@@ -14,7 +14,8 @@ import { hashOf } from '../core/util.js';
 import { ensureBudget, usageOp } from './budget.js';
 import { coverageFor, planOps } from './ops-plan.js';
 import { excerpt, link as presentLink, record } from './present.js';
-import { any, bool, int, list, num, object, PAGING, SNAPSHOT, str, strings, type Ctx, type Operation } from './room.js';
+import { any, bool, int, list, num, object, PAGING, SNAPSHOT, str, strings, View, type Ctx, type Operation } from './room.js';
+import type { Version } from '../core/state.js';
 
 /** The manuscript and what is connected to it. */
 
@@ -29,18 +30,25 @@ export function linkOps(ctx: Ctx, model: Model, scene: string, revision: string,
   const out: LinkDraft = { ops: [], made: [], unresolved: [], skipped: [] };
   const existing = model.all('link').filter((one) => one.data.scene === scene && one.data.revision === revision);
   const table = aliasTable(model);
+  // Looked up in the model given, which may hold records that the same request proposes.
+  const view = new View(model, ctx.actor);
+  const need = (id: unknown): Version => {
+    const version = typeof id === 'string' ? model.get(id) : undefined;
+    if (!version || !view.sees(version.id)) throw new RoomError('not_found', `There is no record with the id ${String(id).slice(0, 80)}.`);
+    return version;
+  };
   for (const [index, input] of inputs.entries()) {
     try {
       if (!isObject(input)) throw new RoomError('invalid', 'A connection is an object.');
       const relation = checkRelation(input.relation);
       const [targetId, item] = String(input.target ?? '').split('#');
-      const target = ctx.need(targetId);
+      const target = need(targetId);
       const anchors = Array.isArray(input.ranges) && input.ranges.length ? input.ranges : [input];
       const ranges: Range[] = anchors.map((anchor: any) => resolveAnchor(blocks, anchor));
       const detail: Record<string, unknown> = {};
       for (const key of DETAIL) {
         if (typeof input[key] !== 'string' || !input[key]) continue;
-        if (key !== 'channel' && key !== 'mode' && input[key] !== 'reader') ctx.need(input[key]);
+        if (key !== 'channel' && key !== 'mode' && input[key] !== 'reader') need(input[key]);
         detail[key] = input[key];
       }
       if (input.only === true) detail.only = true;
@@ -68,7 +76,7 @@ export function linkOps(ctx: Ctx, model: Model, scene: string, revision: string,
           ...(typeof input.confidence === 'number' ? { confidence: Math.max(0, Math.min(1, input.confidence)) } : {}), ...(typeof input.note === 'string' && input.note ? { note: input.note.slice(0, 2000) } : {}),
           ...(typeof input.item === 'string' && !item ? { target: `${target.id}#${input.item}` } : {}),
           context: semanticContext(model, scene, blocks, ranges),
-          ...(Array.isArray(input.basis) ? { basis: input.basis.map(String).map((basis: string) => ({ id: basis, rev: ctx.need(basis).rev })) } : {}),
+          ...(Array.isArray(input.basis) ? { basis: input.basis.map(String).map((basis: string) => ({ id: basis, rev: need(basis).rev })) } : {}),
         },
       });
       out.made.push({ index, id, review });

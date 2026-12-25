@@ -291,6 +291,23 @@ describe('several at work', () => {
     expect(work.find((one: any) => one.id === c)).toMatchObject({ state: 'active' });
   });
 
+  it('12c: a draft brings along what it adds to the story, as a proposal that a reviewer accepts', () => {
+    const { room, a } = twoWriters();
+    const draft = room.call(ada, 'submit_draft', {
+      scene: 's14', assignment: a, text: `${P1}\n\nCal pushed the letter under the door and ran. I picked it up.`,
+      records: [{ type: 'event', id: 'ev-door', title: 'Cal leaves the letter under the door', effects: [{ kind: 'transfer', item: 'letter', from: 'char-cal', to: 'jamie' }], scene: 's14' }],
+      links: [{ target: 'ev-door', relation: 'depicts', quote: 'pushed the letter under the door' }], deviations: ['He does not hand it over; he cannot face her.'],
+    });
+    expect(draft).toMatchObject({ unresolved: [], records: [{ id: 'ev-door', made: true }], links: [{ review: 'proposed' }] });
+    // Ada plans as well as writes, so it is planned; from somebody who only writes it would be a proposal.
+    expect(room.call(ann, 'get_records', { ids: ['ev-door'] }).records[0].data).toMatchObject({ status: 'planned' });
+    expect(draft.checks.findings.find((finding: any) => finding.item === 'd')).toMatchObject({ outcome: 'unknown' });
+    // Planned, it changes nothing. Once the passage that shows it is accepted as evidence, it does.
+    room.call(rev, 'review_link', { links: [draft.links[0].id], disposition: 'accept' });
+    expect(room.call(ann, 'get_coverage', { scene: 's14', revision: draft.revision }).items.find((one: any) => one.item === 'd')).toMatchObject({ outcome: 'pass' });
+    expect(room.call(ann, 'get_records', { type: 'comment', about: 's14' }).records).toHaveLength(1);
+  });
+
   it('13: of two changes made from one base the second is refused with what differs, and neither text is lost', () => {
     const room = openRoom(tempDir());
     room.call(ann, 'put_records', { records: [{ type: 'scene', id: 's1' }] });
