@@ -51,13 +51,15 @@ export class McpServer {
       },
       {
         name: 'sign_in',
-        description: 'Sets the name your work is recorded under, once. Work recorded under the same name in an earlier session is yours again. What you may do does not change.',
+        description: 'Sets the name your work is recorded under, once and before anything else is done. Work recorded under the same name in an earlier session is yours again. What you may do does not change.',
         input: object({ name: str('Your name.'), keep: bool('Leave unset.') }, ['name']),
         reader: true,
         run: (_ctx, input) => {
           const name = String(input.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
           if (!name || !slug(name)) throw new RoomError('invalid', 'Give a name with at least one letter or digit.');
           if (this.signedIn && this.actor.name !== name) throw new RoomError('forbidden', `This session is ${this.actor.name}, and stays that.`);
+          // Work already done here is on record under the session's first name. Taking another now would make it somebody else's.
+          if (!this.signedIn && this.room.engine.journal.count > 0) throw new RoomError('forbidden', `This session has already done work as ${this.actor.name}, and stays that. A name is given before anything else.`);
           this.actor = { ...this.actor, id: `agent-${slug(name)}`, name };
           this.signedIn = true;
           return { ok: true, you: { id: this.actor.id, name: this.actor.name, roles: this.actor.roles } };
@@ -76,7 +78,9 @@ export class McpServer {
 
   call(name: string, args: unknown): { content: Array<{ type: 'text'; text: string }>; isError: boolean } {
     try {
-      const result = this.room.call(this.actor, name, args ?? {});
+      // An answer has to fit. A long scene comes in parts unless the caller says how much it takes.
+      const given = (typeof args === 'object' && args !== null ? args : {}) as Record<string, unknown>;
+      const result = this.room.call(this.actor, name, name === 'read_scene' && given.max_chars === undefined ? { ...given, max_chars: given.links === true ? 9000 : 24_000 } : given);
       let text = JSON.stringify(result);
       if (text.length > MAX_ANSWER) return { content: [{ type: 'text', text: JSON.stringify({ code: 'too_large', message: `The answer is ${text.length} characters, more than fits. Ask for less at a time: a smaller limit, fewer scenes, or one record.` }) }], isError: true };
       return { content: [{ type: 'text', text }], isError: false };

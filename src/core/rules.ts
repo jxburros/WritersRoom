@@ -161,7 +161,7 @@ function checkItem(model: Model, scene: SceneInfo, contract: string, item: Item)
       const ok = places.length >= min && places.length <= max;
       return make(rule, ok ? 'pass' : 'fail', `"${item.phrase}" stands ${places.length} time${places.length === 1 ? '' : 's'}.`, { expected: bounds, observed: places.length, evidence: places, searched, subject: item.id });
     }
-    const hits = scoped.filter((link) => link.relation === 'named' && link.target === target && link.source === SCAN_SOURCE && link.review !== 'rejected' && link.validity !== 'pending');
+    const hits = scoped.filter((link) => link.relation === 'named' && link.target === target && link.source === SCAN_SOURCE && link.review !== 'rejected' && (!link.stored || link.validity === 'current'));
     const sure = hits.filter((link) => link.qualifies);
     const unsure = hits.filter((link) => !link.qualifies);
     const outcome: Outcome = sure.length > max ? 'fail' : sure.length + unsure.length > max ? 'unknown' : sure.length >= min ? 'pass' : sure.length + unsure.length >= min ? 'unknown' : 'fail';
@@ -230,7 +230,7 @@ function checkItem(model: Model, scene: SceneInfo, contract: string, item: Item)
     const held = holderOf(model, target, { scene: scene.id, edge });
     const evidence: Evidence[] = held.evidence.slice(0, 4).flatMap((effect): Evidence[] => (effect.links.length ? effect.links.map((link) => ({ link, scene: effect.place.scene })) : effect.record ? [{ record: effect.record }] : []));
     const wanted = model.name(item.equals) || item.equals;
-    const records = [item.equals ?? '', ...held.evidence.map((effect) => effect.record ?? '')].filter(Boolean);
+    const records = [item.equals ?? '', held.holder ?? '', held.planned ?? '', ...held.evidence.flatMap((effect) => [effect.record ?? '', effect.value ?? '', effect.from ?? ''])].filter(Boolean);
     if (held.certainty === 'conflict') return make('ITEM-01', 'fail', held.issues.join(' '), { expected: item.equals, observed: held.holder, evidence, records });
     // A handover that somebody has proposed here and nobody has reviewed yet leaves the question open.
     const about = (link: LinkView) => link.target === target || (model.get(link.target)?.data.effects ?? []).some((effect: { item?: string }) => effect.item === target);
@@ -250,7 +250,7 @@ function checkItem(model: Model, scene: SceneInfo, contract: string, item: Item)
     const evidence = located.evidence.flatMap((effect) => effect.links.map((link) => ({ link, scene: effect.place.scene })));
     if (located.certainty === 'unknown') return make('TIME-01', 'unknown', `No accepted record says where ${who} is.`, { expected: item.equals, evidence });
     const ok = (located.place === item.equals) !== negate;
-    return make('TIME-01', ok ? 'pass' : 'fail', `${who} is at ${model.name(located.place)}.`, { expected: item.equals, observed: located.place, evidence, records: [item.equals ?? ''].filter(Boolean) });
+    return make('TIME-01', ok ? 'pass' : 'fail', `${who} is at ${model.name(located.place)}.`, { expected: item.equals, observed: located.place, evidence, records: [item.equals ?? '', located.place ?? ''].filter(Boolean) });
   }
 
   if (predicate === 'knows_at_exit' || predicate === 'knows_at_entry') {
@@ -272,6 +272,8 @@ function checkItem(model: Model, scene: SceneInfo, contract: string, item: Item)
     const evidence = shown.flatMap((exposure) => exposure.links.map((link) => ({ link, scene: exposure.scene })));
     const wantHidden = (predicate === 'reader_not_told') !== negate;
     if (shown.length) return make('READ-01', wantHidden ? 'fail' : 'pass', `The reader is told ${who} in ${shown[0]!.scene}.`, { expected: wantHidden ? 'hidden' : 'revealed', observed: 'revealed', evidence });
+    const pending = links.filter((link) => link.stored && link.target === target && link.relation === 'reveals_to_reader' && !link.qualifies && link.review !== 'rejected');
+    if (pending.length) return make('READ-01', 'unknown', `${pending.length} connection${pending.length === 1 ? '' : 's'} that would show the reader being told ${who} ${pending.length === 1 ? 'waits' : 'wait'} for a reviewer.`, { expected: wantHidden ? 'hidden' : 'revealed', observed: 'not reviewed', evidence: pending.map(evidenceOf) });
     const review = assertion(model, scene.id, 'reader_review', MAIN_FRAME);
     if (review) return make('READ-01', wantHidden ? 'pass' : 'fail', `${review.by} read the scene as a reader would and signed that it does not give ${who} away.`, { expected: wantHidden ? 'hidden' : 'revealed', observed: 'hidden', evidence: [{ record: review.id }] });
     return make('READ-01', 'unknown', `No revelation of ${who} is recorded, and nobody has yet read the scene for it. That nothing is recorded does not show the secret was kept.`, { expected: wantHidden ? 'hidden' : 'revealed', observed: 'no record' });
@@ -285,7 +287,11 @@ function checkItem(model: Model, scene: SceneInfo, contract: string, item: Item)
   const waiting = scoped.filter((link) => fits(link) && !link.qualifies && link.review !== 'rejected');
   const what = `${relation.replace(/_/g, ' ')} ${who}`;
   if (found.length) return make(rule, negate ? 'fail' : 'pass', negate ? `A reviewed passage ${what}, which this scene must not do.` : `A reviewed passage ${what}.`, { evidence: found.map(evidenceOf) });
-  if (negate) return make(rule, complete ? 'pass' : 'unknown', complete ? `No passage ${what}, and the scene's review is signed as complete.` : `No passage that ${what} is recorded. That alone does not show there is none.`, { evidence: waiting.map(evidenceOf) });
+  if (negate) {
+    // Something that somebody proposed, or that was accepted and has to be looked at again, keeps the question open whatever was signed.
+    if (waiting.length) return make(rule, 'unknown', `${waiting.length} connection${waiting.length === 1 ? '' : 's'} that would show a passage ${what} ${waiting.length === 1 ? 'waits' : 'wait'} for a reviewer.`, { evidence: waiting.map(evidenceOf) });
+    return make(rule, complete ? 'pass' : 'unknown', complete ? `No passage ${what}, and the scene's review is signed as complete.` : `No passage that ${what} is recorded. That alone does not show there is none.`);
+  }
   const gone = waiting.filter(lost);
   const message = gone.length ? `The passage that used to show this no longer does: ${gone[0]!.why ?? ''}` : waiting.length ? `${waiting.length} proposed connection${waiting.length === 1 ? ' is' : 's are'} waiting for a reviewer.` : `No reviewed passage ${what}.`;
   return make(rule, complete && !waiting.length ? 'fail' : 'unknown', message, { evidence: waiting.map(evidenceOf) });
@@ -422,12 +428,13 @@ function possession(model: Model): Finding[] {
         known = false;
         continue;
       }
+      if (effect.mode === 'ends') { known = false; continue; }
       const giver = effect.mode === 'holds' ? null : effect.from;
       if (known && ((giver && giver !== holder) || (effect.mode === 'holds' && effect.value !== holder))) {
         found.push(finding(model, {
           rule: 'ITEM-01', ...(scene ? { scene } : {}), target: item, subject: `chain.${item}.${effect.links[0] ?? effect.record}`, outcome: 'fail', severity: 'block',
           message: effect.mode === 'holds' ? `${model.name(effect.value)} has ${model.name(item)} here, but ${model.name(holder)} had it and no handover is recorded.` : `${model.name(giver)} hands over ${model.name(item)} here, but ${model.name(holder)} had it.`,
-          expected: holder, observed: giver ?? effect.value, evidence, records: [holder ?? '', effect.value ?? ''].filter(Boolean),
+          expected: holder, observed: giver ?? effect.value, evidence, records: [holder ?? '', effect.value ?? '', giver ?? ''].filter(Boolean),
         }));
       }
       holder = effect.value;
@@ -442,7 +449,7 @@ function possession(model: Model): Finding[] {
       found.push(finding(model, {
         rule: 'ITEM-01', scene: use.place.scene, target: item, subject: `use.${item}.${use.links[0]}`, outcome: held.certainty === 'known' || held.certainty === 'conflict' ? 'fail' : 'unknown', severity: 'block',
         message: held.certainty === 'known' ? `${model.name(use.subject)} uses ${model.name(item)} here, but ${model.name(held.holder) || 'nobody'} holds it.` : `${model.name(use.subject)} uses ${model.name(item)} here, and it is not known who holds it. ${held.issues.join(' ')}`.trim(),
-        expected: use.subject, observed: held.holder, evidence: [...use.links.map((link) => ({ link, scene: use.place.scene })), ...held.evidence.slice(0, 2).flatMap((effect) => effect.links.map((link) => ({ link, scene: effect.place.scene })))], records: [use.subject],
+        expected: use.subject, observed: held.holder, evidence: [...use.links.map((link) => ({ link, scene: use.place.scene })), ...held.evidence.slice(0, 2).flatMap((effect) => effect.links.map((link) => ({ link, scene: effect.place.scene })))], records: [use.subject, held.holder ?? ''].filter(Boolean),
       }));
     }
     void broken;
@@ -677,12 +684,13 @@ export function validate(model: Model, options: ValidateOptions = {}): Finding[]
   const found = [...scenes.flatMap((scene) => sceneFindings(model, scene.id)), ...globalFindings(model).filter((one) => !scope || (one.scene !== undefined && scope.has(one.scene)))]
     .filter((one) => !options.rules?.length || options.rules.includes(one.rule))
     .map((one): Finding => {
-      const waiver = waivers.filter((record) => record.data.finding === one.key && record.data.deps === one.deps).sort((a, b) => compare(a.ts, b.ts)).pop();
+      const decisions = waivers.filter((record) => record.data.finding === one.key && record.data.deps === one.deps).sort((a, b) => compare(a.ts, b.ts));
       const open = one.outcome === 'fail' || one.outcome === 'unknown';
-      if (!waiver) return { ...one, blocks: open && one.severity === 'block' };
-      // A waiver lets the work go on. It does not make the check pass.
-      const blocking = waiver.actor.roles.some((role) => policy.waiveBlocking.includes(role));
-      return { ...one, waiver: { id: waiver.id, by: waiver.actor.name, reason: String(waiver.data.reason ?? ''), disposition: String(waiver.data.disposition ?? 'waived'), blocking }, blocks: open && one.severity === 'block' && !blocking };
+      if (!decisions.length) return { ...one, blocks: open && one.severity === 'block' };
+      // A waiver lets the work go on. It does not make the check pass. A note is only a note, whoever wrote it and whenever.
+      const lifts = decisions.filter((record) => (record.data.disposition ?? 'waive') === 'waive' && record.actor.roles.some((role) => policy.waiveBlocking.includes(role))).pop();
+      const waiver = lifts ?? decisions[decisions.length - 1]!;
+      return { ...one, waiver: { id: waiver.id, by: waiver.actor.name, reason: String(waiver.data.reason ?? ''), disposition: String(waiver.data.disposition ?? 'waive'), blocking: Boolean(lifts) }, blocks: open && one.severity === 'block' && !lifts };
     });
   const index = (one: Finding) => (one.scene ? model.scene(one.scene)?.index ?? 1e9 : 1e9);
   found.sort((a, b) => compare(index(a), index(b)) || compare(a.rule, b.rule) || compare(a.key, b.key));

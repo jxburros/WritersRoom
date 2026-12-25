@@ -105,7 +105,7 @@ export function refusal(actor: ActorRef, op: Op, before: Before | undefined, pol
     // Nothing a model inferred becomes canon by the say of the agent that inferred it.
     if (next.status === 'accepted' && before?.data.status !== 'accepted' && (type === 'fact' || type === 'event' || type === 'relationship')) {
       if (!has(actor, 'author', 'coordinator', 'reviewer')) return 'Only a reviewer, a coordinator or the author can accept this as true in the story.';
-      if (actor.kind === 'agent' && !policy.selfReview && before && mine && ['inferred', 'proposed', 'unknown', undefined].includes(before.data.status)) return 'You put this forward yourself, so someone else has to accept it.';
+      if (actor.kind === 'agent' && !policy.selfReview && before && mine) return 'You put this forward yourself, so someone else has to accept it.';
       if (actor.kind === 'agent' && op.op === 'create' && !has(actor, 'author', 'coordinator')) return 'An agent cannot add something to the story as already accepted. Add it as proposed; a reviewer accepts it.';
     }
     return null;
@@ -113,13 +113,16 @@ export function refusal(actor: ActorRef, op: Op, before: Before | undefined, pol
 
   if (type === 'link') {
     if (!has(actor, 'author', 'coordinator', 'planner', 'writer', 'reviewer')) return 'Readers cannot connect passages.';
-    const verdict = next.review;
-    if (verdict === 'accepted' || verdict === 'rejected') {
-      if (before?.data.review === verdict) return null;
-      if (!has(actor, 'author', 'coordinator', 'reviewer')) return 'Only a reviewer, a coordinator or the author can accept or reject a connection.';
+    const reviewed = before && before.data.review !== 'proposed' && before.data.review !== undefined;
+    // Any verdict is a reviewer's to give, and so is any change to evidence that has one: where it is, what it points at, what it says.
+    const judging = op.op !== 'delete' && ('review' in next ? next.review !== 'proposed' || reviewed : false);
+    const reshaping = op.op === 'patch' && reviewed && Object.keys(op.set).some((key) => key !== 'note');
+    if (judging || reshaping || (op.op === 'delete' && reviewed)) {
+      if (!has(actor, 'author', 'coordinator', 'reviewer')) return 'Only a reviewer, a coordinator or the author can accept, reject or change a connection that was reviewed.';
       // Saying which of two namesakes a name means is a review of the scanner's find, not of one's own proposal.
       const namesake = op.op === 'create' && next.relation === 'named' && next.source === 'alias-scan-v1';
-      if (verdict === 'accepted' && actor.kind === 'agent' && !policy.selfReview && !namesake && (op.op === 'create' || mine)) return 'You proposed this connection yourself, so someone else has to accept it.';
+      const accepting = (op.op === 'create' ? next.review : next.review ?? before?.data.review) === 'accepted';
+      if (accepting && actor.kind === 'agent' && !policy.selfReview && !namesake && (op.op === 'create' || mine)) return 'You proposed this connection yourself, so someone else has to accept it.';
     }
     return null;
   }

@@ -141,6 +141,20 @@ export function semanticContext(model: Model, scene: string, blocks: Block[], ra
   return `${CONTEXT_VERSION}:${hashOf([contextHash(blocks, ranges), frames.map((frame) => model.frameHash(scene, frame))])}`;
 }
 
+/**
+ * What a record says, as far as evidence for it depends on that: who an event
+ * moves a thing to, what a fact claims. Whether it is accepted, and what it is
+ * called, are not part of it.
+ */
+export function meaningOf(version: Version | undefined): string | null {
+  if (!version) return null;
+  const data = version.data;
+  if (version.type === 'event') return hashOf([data.participants ?? null, data.effects ?? null, data.location ?? null]);
+  if (version.type === 'fact') return hashOf([data.subject ?? null, data.predicate ?? null, data.object ?? null, data.value ?? null, data.perspective ?? null]);
+  if (version.type === 'relationship') return hashOf([data.from ?? null, data.to ?? null, data.dimension ?? null, data.state ?? null]);
+  return null;
+}
+
 /** What a link has to carry so that a later change to its surroundings can be noticed. */
 export function linkContext(model: Model, scene: string, revision: string, ranges: Range[]): string {
   return semanticContext(model, scene, model.blocks(scene, revision), ranges);
@@ -194,6 +208,8 @@ export function evaluate(model: Model, version: Version, revision: string): Link
     if (typeof data.context === 'string' && (comparable ? data.context !== semanticContext(model, data.scene, now.blocks, ranges) : data.revision !== revision)) {
       return finish({ ...view, validity: 'stale', why: 'The sentence around it, or the part of the scene it is in, has changed since it was recorded.' });
     }
+    // Accepted as showing one thing, it does not show another because the record was rewritten.
+    if (typeof data.targetMeaning === 'string' && data.targetMeaning !== meaningOf(model.get(target))) return finish({ ...view, validity: 'stale', why: `${model.name(target) || target}, which it points at, says something else now than when this was recorded.` });
     for (const basis of Array.isArray(data.basis) ? data.basis : []) {
       if (model.get(basis.id)?.rev !== basis.rev) return finish({ ...view, validity: 'stale', why: `${model.name(basis.id) || basis.id}, which it rests on, has changed.` });
     }
@@ -208,8 +224,18 @@ export function sceneLinks(model: Model, scene: string, revision?: string): Scen
   const at = revision ?? model.get(scene)?.data.revision;
   if (!at) return { revision: '', links: [], hits: [] };
   return model.memo(`links.scene.${scene}.${at}`, () => {
-    const stored = (storedByScene(model).get(scene) ?? []).map((version) => evaluate(model, version, at));
     const table = aliasTable(model);
+    const blocksNow = new Map(model.blocks(scene, at).map((block) => [block.id, block]));
+    const stored = (storedByScene(model).get(scene) ?? []).map((version) => {
+      const link = evaluate(model, version, at);
+      // Somebody's word on whose name it is holds for a name. If the text there is no longer that name ("Will" grown into "Willow"), it holds for nothing.
+      if (link.relation === 'named' && link.source === SCAN_SOURCE && link.validity === 'current') {
+        const range = link.ranges[0];
+        const block = range ? blocksNow.get(range.block) : undefined;
+        if (!block || !scanText(block.text, table).some((hit) => hit.start === range!.start && hit.end === range!.end && hit.candidates.includes(link.target))) return { ...link, validity: 'stale' as const, qualifies: false, why: 'The words there are no longer this name.' };
+      }
+      return link;
+    });
     const hits: Array<Hit & { block: string }> = [];
     const links: LinkView[] = [...stored];
     const blocks = model.blocks(scene, at);

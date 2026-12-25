@@ -21,11 +21,27 @@ export class ApiError extends Error {
 
 let session: Promise<Session> | null = null;
 
+const KEY = 'writers-room-key';
+
+/** The key comes in the address the app is opened with. It is kept for this browser and taken out of the address bar. */
+function keyFromAddress(): string {
+  const params = new URLSearchParams(location.search);
+  const given = params.get('key');
+  if (given) {
+    try { localStorage.setItem(KEY, given); } catch { /* then it lasts as long as the page */ }
+    params.delete('key');
+    history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`);
+    return given;
+  }
+  try { return localStorage.getItem(KEY) ?? ''; } catch { return ''; }
+}
+
 export function getSession(): Promise<Session> {
   if (!session) {
-    session = fetch('/session', { cache: 'no-store' }).then(async (res) => {
-      if (!res.ok) throw new ApiError('forbidden', 'The app could not sign in to the engine. Open it at the address it was started on.', undefined, res.status);
-      return (await res.json()) as Session;
+    const token = keyFromAddress();
+    session = fetch('/session', { cache: 'no-store', headers: token ? { Authorization: `Bearer ${token}` } : {} }).then(async (res) => {
+      if (!res.ok) throw new ApiError('forbidden', 'The app has no key for this project, or an old one. Open it from the address shown where Writers Room was started; that address carries the key.', undefined, res.status);
+      return { ...((await res.json()) as Omit<Session, 'token'>), token };
     });
     // A failed sign-in may be tried again.
     session.catch(() => { session = null; });

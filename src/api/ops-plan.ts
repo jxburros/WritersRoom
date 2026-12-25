@@ -7,8 +7,8 @@ import { gate, validate } from '../core/rules.js';
 import { normalizeRecord, PLAN_KINDS, slug } from '../core/schema.js';
 import type { Version } from '../core/state.js';
 import { wordCount } from '../core/text.js';
-import { asArray, compare, isId, isObject, newId, page, RoomError, same } from '../core/util.js';
-import { any, bool, list, object, PAGING, SNAPSHOT, str, strings, type Ctx, type Operation } from './room.js';
+import { asArray, compare, isId, isObject, newId, page, randomWord, RoomError, same } from '../core/util.js';
+import { any, bool, list, object, PAGING, SNAPSHOT, str, strings, View, type Ctx, type Operation } from './room.js';
 import { brief, record, who } from './present.js';
 
 /** The plan: the project itself and everything in it that is not prose. */
@@ -32,6 +32,15 @@ export function planOps(ctx: Ctx, records: Array<Record<string, any>>): { ops: O
   const ops: Op[] = [];
   const ids: Array<{ id: string; type: string; made: boolean }> = [];
   const taken = new Set<string>();
+  const open = ctx.view.full;
+  /** For somebody who may not see everything, what they may not see is not there: naming it fails as naming nothing does. */
+  const visible = (full: Model): Model => {
+    if (open) return full;
+    const view = new View(full, ctx.actor);
+    const shown = Object.create(full) as Model;
+    shown.get = (id) => (id && view.sees(id) ? full.get(id) : undefined);
+    return shown;
+  };
   let model = ctx.model;
   // A record may name one that comes later in the same request. It then waits for that one.
   const queue = records.map((input, index) => ({ input, index }));
@@ -63,7 +72,7 @@ export function planOps(ctx: Ctx, records: Array<Record<string, any>>): { ops: O
     if (!isObject(input)) throw new RoomError('invalid', `Record ${index + 1} is not an object.`);
     const given = typeof input.id === 'string' && input.id ? input.id : undefined;
     const before = given ? model.get(given) : input.type === 'project' ? model.get('project') : undefined;
-    if (before && !ctx.view.sees(before.id)) throw new RoomError('not_found', `There is no record with the id ${given}.`);
+    if (before && !ctx.view.sees(before.id)) throw new RoomError('invalid', `The id ${given} cannot be used. Choose another.`);
     const type = before?.type ?? input.type;
     if (typeof type !== 'string' || !PLAN_KINDS.includes(type)) throw new RoomError('invalid', `Record ${index + 1} needs a type. These can be made here: ${PLAN_KINDS.join(', ')}.`);
     if (input.type && before && input.type !== before.type) throw new RoomError('invalid', `${before.id} is a ${before.type}, not a ${input.type}.`);
@@ -75,7 +84,7 @@ export function planOps(ctx: Ctx, records: Array<Record<string, any>>): { ops: O
       const { id: _id, type: _type, delete: _delete, ...fields } = input;
       if (!before && !fields.status && (type === 'fact' || type === 'event' || type === 'relationship')) fields.status = has(ctx.actor, 'author') ? 'accepted' : has(ctx.actor, 'coordinator', 'planner') ? 'planned' : 'proposed';
       if (!before && !fields.status && !has(ctx.actor, 'author', 'coordinator', 'planner') && type !== 'contract') fields.status = 'proposed';
-      const data = normalizeRecord(type, { ...fields, id: before?.id ?? given }, model, before?.data);
+      const data = normalizeRecord(type, { ...fields, id: before?.id ?? given }, visible(model), before?.data);
       if (before) {
         // A former name stays an alias: the manuscript still uses it.
         if (type === 'object' && before.data.name && data.name !== before.data.name) {
@@ -90,10 +99,10 @@ export function planOps(ctx: Ctx, records: Array<Record<string, any>>): { ops: O
       } else {
         const name = String(data.name ?? data.title ?? '');
         const id = type === 'project' ? 'project'
-          : given ? (model.state.history.has(given) ? fail(`The id ${given} was used before for something that is gone. Choose another.`) : isId(given) ? given : fail(`"${given}" cannot be an id. Use letters, digits, - and _.`))
+          : given ? (model.state.history.has(given) ? fail(open ? `The id ${given} was used before for something that is gone. Choose another.` : `The id ${given} cannot be used. Choose another.`) : isId(given) ? given : fail(`"${given}" cannot be an id. Use letters, digits, - and _.`))
             : type === 'scene' ? nextNumbered(model, taken, 's') : type === 'chapter' ? nextNumbered(model, taken, 'ch') : type === 'book' ? nextNumbered(model, taken, 'book')
               : type === 'contract' ? freeId(model, taken, `${data.scene}.contract`, newId('contract'))
-                : type === 'object' ? freeId(model, taken, slug(name), newId('obj')) : type === 'event' ? freeId(model, taken, `ev-${slug(name)}`, newId('ev')) : newId(type === 'relationship' ? 'rel' : type);
+                : type === 'object' ? (open ? freeId(model, taken, slug(name), newId('obj')) : freeId(model, taken, `${slug(name) || 'obj'}-${randomWord(4)}`, newId('obj'))) : type === 'event' ? freeId(model, taken, `ev-${slug(name)}`, newId('ev')) : newId(type === 'relationship' ? 'rel' : type);
         if (type === 'scene' && data.order === undefined) {
           const siblings = model.all('scene').filter((scene) => (scene.data.chapter ?? null) === (data.chapter ?? null) && (scene.data.book ?? null) === (data.book ?? null));
           data.order = siblings.reduce((most, scene) => Math.max(most, typeof scene.data.order === 'number' ? scene.data.order : 0), 0) + 1;
@@ -119,7 +128,7 @@ function outline(ctx: Ctx): unknown {
     const { blocking, undisposed } = gate(mine);
     return {
       id: scene.id, title: scene.data.title ?? null, book: scene.book, chapter: scene.chapter, order: scene.index + 1, ...(view.clearance === 'reader' ? {} : { state: scene.data.state ?? 'planned' }),
-      revision: revision ? `r${revision.number}` : null, words: revision ? revision.blocks.reduce((sum, block) => sum + wordCount(block.text), 0) : 0,
+      revision: revision ? `r${revision.number}` : null, words: revision ? revision.blocks.slice(0, view.blocksUpTo(scene.id)).reduce((sum, block) => sum + wordCount(block.text), 0) : 0,
       ...(view.full ? { blocking: blocking.length, warnings: undisposed.length, has_contract: Boolean(model.get(scene.data.contract)) } : {}),
     };
   });
@@ -223,7 +232,7 @@ export const planOperations: Operation[] = [
 function isBefore(ctx: Ctx, version: Version): boolean {
   // Versions made on the branch this one was started from, before it was started.
   const head = ctx.engine.branch(ctx.branch).heads.get(version.id);
-  for (let at = head; at; at = at.prev ? ctx.engine.state.versionAt(version.id, at.prev) : undefined) if (at === version) return true;
+  for (let at = head, hops = 0; at && hops < 10_000; at = at.prev && at.prev !== at.rev ? ctx.engine.state.versionAt(version.id, at.prev) : undefined, hops += 1) if (at === version) return true;
   return false;
 }
 
@@ -231,5 +240,5 @@ export function coverageFor(ctx: Ctx, id: string): unknown {
   const { model, view } = ctx;
   const found = coverage(model, id);
   const scenes = found.scenes.filter((scene) => view.text(scene.scene));
-  return view.full ? found : { ...found, scenes, notes: [], totals: undefined };
+  return view.full ? found : { ...found, scenes: scenes.map((scene) => ({ ...scene, planned: scene.planned.map(() => 'planned') })), notes: [], totals: undefined };
 }

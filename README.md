@@ -49,7 +49,7 @@ node dist/cli.js demo --folder ~/blue-seal
 node dist/cli.js serve --folder ~/blue-seal
 ```
 
-Your browser opens on the review app. It listens on this computer only. A project lives in a folder called `writers-room` inside the folder you name; see [Where things live](#where-things-live).
+Your browser opens on the review app. It listens on this computer only, and the address it opens with carries a key; the same address is printed in the terminal. The page keeps the key and takes it out of the address bar. Without it nothing is answered, so another program on the computer cannot act as you. A project lives in a folder called `writers-room` inside the folder you name; see [Where things live](#where-things-live).
 
 To start from a manuscript you already have:
 
@@ -78,7 +78,7 @@ Writers Room is a program that speaks MCP over its own input and output, which i
    - Confirm that you trust the program. Togetherness starts it once to see what it offers.
 3. On **New run**, under **What agents get**, give it to everyone or to some.
 
-Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 9,100 tokens with every call for all 37. Untick the ones a run does not need under **What it offers**.
+Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 9,300 tokens with every call for all 37. Untick the ones a run does not need under **What it offers**.
 
 **How it fits the way Togetherness works.** Togetherness gives every agent its own instance of a tool, on its own copy of the working folder, and saves the files a call changed back into the working folder. If two agents change the same file, one change is dropped. A database file would lose work at once. So a project is kept as a journal of small text files, and each instance only ever adds to files of its own. Two instances never touch the same file, and copies are brought together by copying files. Every instance reads all the files in one fixed order and arrives at the same project. See [How it keeps one story from many copies](#how-it-keeps-one-story-from-many-copies).
 
@@ -99,7 +99,9 @@ What follows from that, for a run:
 | `--role coordinator` | also resolves conflicts and changes what is protected, if you delegated that. |
 | `--role reader` `--through s14` | gets the published prose up to that scene and nothing else. For a blind reader's report. |
 | `--clearance limited` | sees the plan without anything marked restricted or secret. |
-| `--actor Ada` | is recorded under that name. Without it, an agent names itself once with `sign_in`. |
+| `--actor Ada` | is recorded under that name. Without it, an agent names itself once with `sign_in`, before it does anything else. |
+
+"Someone else has to review this" is decided by name. With one entry for everybody, agents give their own names, which holds as long as they mean to cooperate: an agent cannot change its name once it has done anything, but nothing stops one from giving a false name at the start. Where that matters, add the program once per agent with `--actor`.
 
 Add the program twice under different names, for example `Writers Room` for the writers and `Reading Room` with `--role reader` for one agent, and give each to whom it is for.
 
@@ -235,7 +237,7 @@ Nothing is ever overwritten. Every version of every record stays, and a branch p
 
 - `GET /api/v1/` lists the operations with their input.
 - `POST /api/v1/<operation>` with a JSON body. The answer has `ok: true` and the result, or an HTTP error status with `{ ok: false, error: { code, message, detail } }`.
-- `Authorization: Bearer <token>` says who is calling. The app's own token is made at each start. Others come from a file you name with `--tokens`: a list of `{ "token", "name", "roles", "clearance", "through" }`. Nothing in the body can change who the caller is.
+- `Authorization: Bearer <token>` says who is calling. The app's own key is kept with your user's settings and comes in the address the app opens with. Others come from a file you name with `--tokens`: a list of `{ "token", "name", "roles", "clearance", "through" }`. Nothing in the body can change who the caller is.
 - `Idempotency-Key` on a request that changes something makes a repeat return the first answer. The same key with different content is refused.
 - Lists come in pages (`limit`, `cursor`, `next_cursor`). Most operations take `branch`, and reading ones take `snapshot`.
 
@@ -288,7 +290,7 @@ Run them as `node dist/cli.js <command>`. `--folder` names the working folder, `
     export/manuscript.md           written when you ask for it
 ```
 
-The review app remembers which series of journal files is its own for a folder in `~/.local/state/writers-room` (`%LOCALAPPDATA%\WritersRoom` on Windows), so that a year of daily use does not leave a file per day. Nothing else is kept outside the folder. The folder can be put under version control, copied, or synced as it is.
+The review app remembers its key and which series of journal files is its own for a folder in `~/.local/state/writers-room` (`%LOCALAPPDATA%\WritersRoom` on Windows), so that a year of daily use does not leave a file per day. Nothing else is kept outside the folder. The folder can be put under version control, copied, or synced as it is.
 
 ## Tests
 
@@ -303,6 +305,7 @@ npm test
 | `tests/milestones.test.ts` | Milestones 2 to 5: a ten-chapter story with planted contradictions; three writers on three sealed copies; branches, alternatives, voice and reader reports; a 100,000-word manuscript through reorder, rename, deletion, merge and round trip |
 | `tests/engine.test.ts` | The journal, the fixed order, rules of who may change what, reservations, branches, the seal |
 | `tests/interfaces.test.ts` | The MCP program and the HTTP API from outside |
+| `tests/review.test.ts` | The faults an independent review of the engine found after the rest passed, each as the scenario in which it showed |
 | `tests/togetherness.test.ts` | Runs inside Togetherness, through its own tool code, with scripted agents. Needs a checkout of Togetherness beside this one (or `TOGETHERNESS_DIR`) with `npm ci` done, and `npm run build:server` here. Skipped otherwise |
 
 On the 100,000-word fixture, on the machine this was written on: the first full validation takes about 0.2 seconds, the next ones are answered from what was kept, and reopening the project from its files takes a few milliseconds.

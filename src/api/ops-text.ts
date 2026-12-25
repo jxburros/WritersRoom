@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { has } from '../core/access.js';
+import { has, policyOf } from '../core/access.js';
 import type { Op } from '../core/journal.js';
-import { aliasTable, linkById, passagesFor, RELATIONS, SCAN_SOURCE, sceneLinks, semanticContext, type LinkView } from '../core/links.js';
+import { aliasTable, linkById, meaningOf, passagesFor, RELATIONS, SCAN_SOURCE, sceneLinks, semanticContext, type LinkView } from '../core/links.js';
 import { alignBlocks, paragraphs, plainText, resolveAnchor, type Block, type Incoming, type Range, type RevisionData } from '../core/manuscript.js';
 import { interval, MAIN_FRAME, type Model } from '../core/model.js';
 import { contractItems, validate, type Finding } from '../core/rules.js';
@@ -13,7 +13,7 @@ import { effects, frameFingerprint } from '../core/world.js';
 import { hashOf } from '../core/util.js';
 import { ensureBudget, usageOp } from './budget.js';
 import { coverageFor, planOps } from './ops-plan.js';
-import { excerpt, link as presentLink, record } from './present.js';
+import { excerpt, link as wholeLink, record } from './present.js';
 import { any, bool, int, list, num, object, PAGING, SNAPSHOT, str, strings, View, type Ctx, type Operation } from './room.js';
 import type { Version } from '../core/state.js';
 
@@ -70,7 +70,7 @@ export function linkOps(ctx: Ctx, model: Model, scene: string, revision: string,
       const frame = blocks.find((block) => block.id === ranges[0]!.block)?.frame ?? MAIN_FRAME;
       out.ops.push({
         op: 'create', type: 'link', id, data: {
-          target: item ? `${target.id}#${item}` : target.id, targetRev: target.rev, relation, scene, revision, frame, ranges,
+          target: item ? `${target.id}#${item}` : target.id, targetRev: target.rev, ...(meaningOf(target) ? { targetMeaning: meaningOf(target) } : {}), relation, scene, revision, frame, ranges,
           source: relation === 'named' ? SCAN_SOURCE : input.source === 'extractor' ? 'extractor' : human || has(ctx.actor, 'reviewer') && !has(ctx.actor, 'writer') ? 'reviewer' : 'writer',
           review, ...(review === 'accepted' ? { reviewedBy: ctx.actor, reviewedAt: ctx.now } : {}), ...(Object.keys(detail).length ? { detail } : {}),
           ...(typeof input.confidence === 'number' ? { confidence: Math.max(0, Math.min(1, input.confidence)) } : {}), ...(typeof input.note === 'string' && input.note ? { note: input.note.slice(0, 2000) } : {}),
@@ -86,6 +86,15 @@ export function linkOps(ctx: Ctx, model: Model, scene: string, revision: string,
     }
   }
   return out;
+}
+
+/** A link as one actor may see it: of the things a name could be, only those the actor may know of. */
+let showing: Ctx | null = null;
+function presentLink(model: Model, link: LinkView): Record<string, unknown> {
+  const shown = wholeLink(model, link);
+  if (!showing || showing.view.full || !link.candidates) return shown;
+  const view = showing.view;
+  return { ...shown, candidates: link.candidates.filter((id) => view.sees(id)).map((id) => ({ id, name: model.name(id) })) };
 }
 
 export function summary(findings: Finding[]): Record<string, number> {
@@ -109,7 +118,7 @@ export function connectionsAcross(model: Model, scene: string, from: string | un
   return out;
 }
 
-function sceneView(ctx: Ctx, id: string, revisionId?: string, options: { links?: boolean; contract?: boolean } = {}): Record<string, unknown> {
+function sceneView(ctx: Ctx, id: string, revisionId?: string, options: { links?: boolean; contract?: boolean; after?: string; maxChars?: number } = {}): Record<string, unknown> {
   const { model, view } = ctx;
   const scene = model.scene(id);
   if (!scene || !view.text(id)) throw new RoomError('not_found', `There is no scene with the id ${String(id).slice(0, 80)}.`);
@@ -117,18 +126,39 @@ function sceneView(ctx: Ctx, id: string, revisionId?: string, options: { links?:
   const revision = revisionId && !reader ? model.revision(revisionId) : model.published(id);
   if (revisionId && !reader && (!revision || revision.scene !== id)) throw new RoomError('not_found', `Scene ${id} has no revision ${revisionId}.`);
   const upTo = view.blocksUpTo(id);
-  const blocks = (revision?.blocks ?? []).slice(0, upTo);
+  const allowed = (revision?.blocks ?? []).slice(0, upTo);
+  // A long scene comes in parts, each ending on a whole paragraph.
+  const from = options.after ? allowed.findIndex((block) => block.id === options.after) + 1 : 0;
+  if (options.after && from === 0) throw new RoomError('not_found', `Scene ${id} has no paragraph ${options.after}.`);
+  let blocks = allowed.slice(from);
+  if (options.maxChars) {
+    let size = 0;
+    const fits = blocks.findIndex((block) => { size += block.text.length + 40; return size > options.maxChars!; });
+    if (fits > 0) blocks = blocks.slice(0, fits); else if (fits === 0) blocks = blocks.slice(0, 1);
+  }
+  const more = from + blocks.length < allowed.length;
   const out: Record<string, unknown> = {
     scene: reader ? { id, title: scene.data.title ?? null } : { id, title: scene.data.title ?? null, book: scene.book, chapter: scene.chapter, pov: scene.data.pov ?? null, location: scene.data.location ?? null, time: scene.data.time ?? null, frames: model.frames(id), state: scene.data.state ?? 'planned', summary: scene.data.summary ?? null, rev: scene.version.rev },
     revision: revision ? { id: revision.id, number: revision.number, label: `r${revision.number}`, ...(reader ? {} : { parent: revision.parent, by: revision.version.actor.name, at: revision.version.ts, published: scene.data.revision === revision.id }) } : null,
     blocks: blocks.map((block) => ({ id: block.id, text: block.text, ...(block.frame && !reader ? { frame: block.frame } : {}) })),
-    words: blocks.reduce((sum, block) => sum + wordCount(block.text), 0),
+    words: allowed.reduce((sum, block) => sum + wordCount(block.text), 0),
+    ...(more ? { next_after: blocks[blocks.length - 1]!.id, note: 'The scene goes on. Ask again with after set to next_after.' } : {}),
   };
+  const shown = new Set(blocks.map((block) => block.id));
   if (reader) return out;
-  if (options.links && revision) out.links = sceneLinks(model, id, revision.id).links.filter((link) => view.link(link)).map((link) => presentLink(model, link));
+  if (options.links && revision) out.links = sceneLinks(model, id, revision.id).links.filter((link) => view.link(link) && (!(from || more) || link.ranges.some((range) => shown.has(range.block)))).map((link) => presentLink(model, link));
   if (options.contract !== false) {
     const contract = model.get(scene.data.contract);
-    if (contract) out.contract = { id: contract.id, revision: contract.data.revision, rev: contract.rev, items: contractItems(contract.data).filter((item) => !item.target || view.sees(item.target)), freedoms: contract.data.freedoms ?? [], cast: contract.data.cast ?? null };
+    if (contract) {
+      const seen = (ids: unknown): string[] => (Array.isArray(ids) ? ids.filter((one) => view.sees(one)) : []);
+      const cast = contract.data.cast;
+      out.contract = {
+        id: contract.id, revision: contract.data.revision, rev: contract.rev, items: contractItems(contract.data).filter((item) => [item.target, item.equals, item.who, item.what].every((one) => !one || view.sees(one))), freedoms: contract.data.freedoms ?? [],
+        // A cast that leaves somebody out for the asker is not said to be complete.
+        cast: cast ? { expected: seen(cast.expected), forbidden: seen(cast.forbidden), ...(cast.closed && seen(cast.expected).length === (cast.expected ?? []).length ? { closed: true } : {}) } : null,
+        ...(Array.isArray(contract.data.strategies) ? { strategies: contract.data.strategies.filter((one: { who: string }) => view.sees(one.who)) } : {}),
+      };
+    }
   }
   out.revisions = model.all('revision').filter((one) => one.data.scene === id).sort((a, b) => compare(b.data.number, a.data.number) || compare(b.ts, a.ts)).slice(0, 60)
     .map((one) => ({ id: one.id, label: `r${one.data.number}`, parent: one.data.parent, by: one.actor.name, at: one.ts, published: one.id === scene.data.revision, earlier: Boolean(scene.data.revision) && one.id !== scene.data.revision && model.isAncestor(one.id, scene.data.revision) }));
@@ -202,13 +232,13 @@ export function manuscriptMarkdown(ctx: Ctx, book?: string): string {
   return `${parts.join('\n\n')}\n`;
 }
 
-export const textOperations: Operation[] = [
+const operations: Operation[] = [
   {
     name: 'read_scene',
     description: 'The text of a scene as paragraphs with their ids, with the scene\'s point of view, place, frames and contract. Gives the published revision unless another is named. With links: everything connected to its passages, recorded or found by the name scanner.',
-    input: object({ scene: str('The scene.'), revision: str('A revision of it, such as a draft. Default: the published one.'), links: bool('Include the connections.'), snapshot: SNAPSHOT }, ['scene']),
+    input: object({ scene: str('The scene.'), revision: str('A revision of it, such as a draft. Default: the published one.'), links: bool('Include the connections.'), after: str('For a long scene: go on after this paragraph, from next_after of the answer before.'), max_chars: int('Give at most about this much text, ending on a whole paragraph.'), snapshot: SNAPSHOT }, ['scene']),
     reader: true,
-    run: (ctx, input) => ({ ...sceneView(ctx, String(input.scene), typeof input.revision === 'string' && input.revision ? input.revision : undefined, { links: input.links === true }), snapshot: ctx.snapshot }),
+    run: (ctx, input) => ({ ...sceneView(ctx, String(input.scene), typeof input.revision === 'string' && input.revision ? input.revision : undefined, { links: input.links === true, ...(typeof input.after === 'string' && input.after ? { after: input.after } : {}), ...(Number(input.max_chars) > 0 ? { maxChars: Number(input.max_chars) } : {}) }), snapshot: ctx.snapshot }),
   },
   {
     name: 'submit_draft',
@@ -315,6 +345,8 @@ export const textOperations: Operation[] = [
         }
         if (verdict === 'accepted' && (view.validity === 'deleted' || view.validity === 'ambiguous' || view.validity === 'dangling')) throw new RoomError('invalid_anchor', `${id} cannot be accepted as it is: ${view.why} Record the connection again on the passage it belongs to.`, { link: id, validity: view.validity });
         const set: Record<string, unknown> = { ...judged };
+        // Accepted, it is accepted for what its target says now.
+        if (verdict === 'accepted' && meaningOf(model.get(view.target))) Object.assign(set, { targetRev: model.get(view.target)!.rev, targetMeaning: meaningOf(model.get(view.target)) });
         if (verdict === 'accepted' && view.validity !== 'pending' && (view.anchored !== view.revision || view.validity === 'stale')) {
           Object.assign(set, { revision: view.revision, ranges: view.ranges, frame: view.frame, context: semanticContext(model, view.scene, model.blocks(view.scene, view.revision), view.ranges) });
           const basis = model.get(id)?.data.basis;
@@ -336,7 +368,7 @@ export const textOperations: Operation[] = [
   {
     name: 'sign_review',
     description: 'Signs that a review of a scene is complete, for the exact text it has now. complete_cast: the people named as present are everyone who is physically there in that frame, and those named as remote take part only from afar. reader_review: read as a reader would, the scene gives away nothing it should not. complete_review: every passage that matters is connected, so what is not recorded is not there. Any later change to that text makes the signature void.',
-    input: object({ scene: str('The scene.'), kind: str('What is signed.', { enum: ['complete_cast', 'reader_review', 'complete_review'] }), frame: str('For complete_cast: the frame. Default: the main one.'), present: strings('For complete_cast: everyone physically present.'), remote: strings('For complete_cast: those who take part only from afar.'), note: str('A note.'), withdraw: str('Instead: the id of a signature to take back.') }, ['scene', 'kind']),
+    input: object({ scene: str('The scene.'), kind: str('What is signed.', { enum: ['complete_cast', 'reader_review', 'complete_review'] }), revision: str('The revision that was read. Default: the published one.'), frame: str('For complete_cast: the frame. Default: the main one.'), present: strings('For complete_cast: everyone physically present.'), remote: strings('For complete_cast: those who take part only from afar.'), note: str('A note.'), withdraw: str('Instead: the id of a signature to take back.') }, ['scene', 'kind']),
     writes: true,
     run: (ctx, input) => {
       const scene = ctx.need(input.scene, 'scene');
@@ -347,12 +379,14 @@ export const textOperations: Operation[] = [
       }
       const kind = String(input.kind);
       if (!['complete_cast', 'reader_review', 'complete_review'].includes(kind)) throw new RoomError('invalid', 'The kind is complete_cast, reader_review or complete_review.');
-      const revision = ctx.model.published(scene.id);
-      if (!revision) throw new RoomError('invalid', `${scene.id} has no published text to sign for.`);
+      const revision = typeof input.revision === 'string' && input.revision ? ctx.model.revision(input.revision) : ctx.model.published(scene.id);
+      if (!revision || revision.scene !== scene.id) throw new RoomError(input.revision ? 'not_found' : 'invalid', input.revision ? `Scene ${scene.id} has no revision ${input.revision}.` : `${scene.id} has no published text to sign for. Name the draft that was read.`);
+      // A review of one's own text is no review.
+      if (ctx.actor.kind === 'agent' && !policyOf(ctx.model.project()).selfReview && revision.version.madeBy.id === ctx.actor.id) throw new RoomError('missing_authority', 'You wrote this text, so someone else has to sign its review.');
       const frame = typeof input.frame === 'string' && input.frame ? input.frame : MAIN_FRAME;
       if (!ctx.model.frames(scene.id).some((one) => one.id === frame)) throw new RoomError('not_found', `Scene ${scene.id} has no frame ${frame}.`);
       const people = (value: unknown) => asArray(value as string[]).map((id) => ctx.need(id).id);
-      const fingerprint = kind === 'complete_cast' ? frameFingerprint(ctx.model, scene.id, frame) : hashOf(revision.blocks.map((block) => [block.id, block.text]));
+      const fingerprint = kind === 'complete_cast' ? frameFingerprint(ctx.model, scene.id, frame, revision.id) : hashOf(revision.blocks.map((block) => [block.id, block.text]));
       const id = newId('sign');
       const written = ctx.write([{ op: 'create', type: 'assertion', id, data: { kind, scene: scene.id, revision: revision.id, fingerprint, ...(kind === 'complete_cast' ? { frame, present: people(input.present), remote: people(input.remote) } : {}), ...(typeof input.note === 'string' && input.note ? { note: input.note.slice(0, 2000) } : {}) } }]);
       return { ok: true, id, tx: written.tx, snapshot: written.snapshot, signed_for: { scene: scene.id, revision: revision.id, label: `r${revision.number}` } };
@@ -495,9 +529,9 @@ export const textOperations: Operation[] = [
       return {
         passage: { scene: scene.id, revision: revision.id, label: `r${revision.number}`, ...range }, links: links.map((link) => presentLink(model, link)), formerly: formerly.map((link) => presentLink(model, link)),
         plan: [...targets].map((id) => model.get(id)).filter((version) => version && view.sees(version.id)).map((version) => ({ id: version!.id, type: version!.type, name: model.name(version!.id), ...(version!.data.kind ? { kind: version!.data.kind } : {}), ...(version!.data.status ? { status: version!.data.status } : {}) })),
-        contract_items: contract ? contractItems(contract.data).filter((item) => item.target && targets.has(item.target) && view.sees(item.target)) : [],
+        contract_items: contract ? contractItems(contract.data).filter((item) => item.target && targets.has(item.target) && [item.target, item.equals, item.who, item.what].every((one) => !one || view.sees(one))) : [],
         state_effects: published ? effects(model).filter((effect) => effect.links.some((link) => ids.has(link))).map((effect) => ({ kind: effect.kind, subject: effect.subject, subject_name: model.name(effect.subject), value: effect.value, value_name: model.name(effect.value), ...(effect.from ? { from: effect.from } : {}), ...(effect.mode ? { mode: effect.mode } : {}), standing: effect.standing, links: effect.links })) : [],
-        findings, notes: model.all('comment').filter((note) => note.data.scene === scene.id && (!note.data.block || note.data.block === block.id)).map(record), snapshot: ctx.snapshot,
+        findings, notes: model.all('comment').filter((note) => note.data.scene === scene.id && (!note.data.block || note.data.block === block.id) && view.sees(note.id)).map(record), snapshot: ctx.snapshot,
       };
     },
   },
@@ -617,3 +651,12 @@ export const textOperations: Operation[] = [
     },
   },
 ];
+
+/** Every operation here shows links, and shows them as its caller may see them. Calls do not overlap, so one place to remember the caller is enough. */
+export const textOperations: Operation[] = operations.map((operation) => ({
+  ...operation,
+  run: (ctx, input) => {
+    showing = ctx;
+    try { return operation.run(ctx, input); } finally { showing = null; }
+  },
+}));

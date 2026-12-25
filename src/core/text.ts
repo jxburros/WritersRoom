@@ -99,8 +99,8 @@ export function findWhole(hay: Normalized, needle: string): Span[] {
     const after = end < hay.text.length ? firstChar(hay.text, end) : undefined;
     if (isWordChar(firstChar(needle, 0)) && isWordChar(before)) continue;
     if (isWordChar(lastChar(needle, needle.length)) && isWordChar(after)) continue;
-    // "O'Brien" is not a mention of "O", but "Cal's" is one of "Cal".
-    if (after === "'" && isWordChar(firstChar(hay.text, end + 1)) && !/^'s(?![\p{L}\p{N}])/iu.test(hay.text.slice(end, end + 3))) continue;
+    // "O'Brien" is not a mention of "O", but "Cal's" and "Cal'll" are mentions of "Cal".
+    if (after === "'" && isWordChar(firstChar(hay.text, end + 1)) && !/^'(s|d|ll|ve|re|m)(?![\p{L}\p{N}])/iu.test(hay.text.slice(end, end + 4))) continue;
     if (before === "'" && at > 1 && isWordChar(lastChar(hay.text, at - 1))) continue;
     found.push({ start: hay.from[at]!, end: hay.to[end - 1]! });
   }

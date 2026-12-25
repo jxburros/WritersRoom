@@ -64,11 +64,11 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
   ].filter(Boolean).join('\n'), [scene.id]);
 
   const contract = model.get(scene.data.contract);
-  const items = contractItems(contract?.data).filter((item) => (!item.target || view.sees(item.target)) && (!item.equals || view.sees(item.equals)));
+  const items = contractItems(contract?.data).filter((item) => [item.target, item.equals, item.who, item.what].every((id) => !id || view.sees(id)));
   if (contract) {
     add('contract', `The contract (revision ${contract.data.revision})`, true, 0, [
       ...items.map((item) => itemLine(model, item)),
-      contract.data.cast?.expected?.length ? `Expected in the scene: ${contract.data.cast.expected.filter((id: string) => view.sees(id)).map((id: string) => model.name(id)).join(', ')}${contract.data.cast.closed ? ' (and nobody else)' : ''}` : '',
+      contract.data.cast?.expected?.length ? `Expected in the scene: ${contract.data.cast.expected.filter((id: string) => view.sees(id)).map((id: string) => model.name(id)).join(', ')}${contract.data.cast.closed && contract.data.cast.expected.every((id: string) => view.sees(id)) ? ' (and nobody else)' : ''}` : '',
       contract.data.freedoms?.length ? `Free here:\n${contract.data.freedoms.map((one: string) => `- ${one}`).join('\n')}` : '',
       ...(Array.isArray(contract.data.strategies) ? contract.data.strategies.filter((one: any) => view.sees(one.who)).map((one: any) => `What ${model.name(one.who)} is after: ${[one.goal, one.withholds ? `keeps back: ${one.withholds}` : '', one.fears ? `fears: ${one.fears}` : '', one.concedes ? `might give way on: ${one.concedes}` : ''].filter(Boolean).join('; ')}`) : []),
     ].filter(Boolean).join('\n'), [contract.id]);

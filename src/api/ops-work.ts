@@ -95,11 +95,17 @@ function compileEdits(ctx: Ctx, input: Record<string, any>): { ops: Op[]; scenes
   return { ops, scenes };
 }
 
+/** Whether a change is this actor's own work: it proposed it, or wrote a text it publishes. */
+function ownWork(model: Model, change: Version, actor: string): boolean {
+  if (change.madeBy.id === actor) return true;
+  return ((change.data.ops ?? []) as Op[]).some((op) => op.op === 'patch' && typeof op.set.revision === 'string' && model.get(op.set.revision)?.madeBy.id === actor);
+}
+
 function approvalsOf(model: Model, change: Version): { approved: string[]; objections: Array<{ by: string; note: string }> } {
   const latest = new Map<string, Version>();
   for (const approval of model.all('approval').filter((one) => one.data.change === change.id).sort((a, b) => compare(a.ts, b.ts))) latest.set(approval.actor.id, approval);
   const policy = policyOf(model.project());
-  const counts = (approval: Version) => approval.actor.id !== change.madeBy.id || policy.selfReview || approval.actor.kind === 'human';
+  const counts = (approval: Version) => approval.actor.kind === 'human' || policy.selfReview || !ownWork(model, change, approval.actor.id);
   return {
     approved: [...latest.values()].filter((one) => one.data.verdict === 'approve' && counts(one)).map((one) => one.actor.name),
     objections: [...latest.values()].filter((one) => one.data.verdict === 'request_changes').map((one) => ({ by: one.actor.name, note: String(one.data.note ?? '') })),
@@ -122,17 +128,17 @@ function differences(model: Model, base: string | null, theirs: string | null, y
   return out.slice(0, 40);
 }
 
-function commit(ctx: Ctx, change: Version, expectedHead?: string): Record<string, unknown> {
+function commit(ctx: Ctx, change: Version, expectedHead?: string, inOne = false): Record<string, unknown> {
   try {
-    return tryCommit(ctx, change, expectedHead);
+    return tryCommit(ctx, change, expectedHead, inOne);
   } catch (error) {
     // Whoever is refused has to be able to name the change: to decide on its findings, or to send it again.
-    if (error instanceof RoomError && (error.detail === undefined || isObject(error.detail))) throw new RoomError(error.code, error.message, { ...(error.detail as object | undefined), change: change.id });
+    if (!inOne && error instanceof RoomError && (error.detail === undefined || isObject(error.detail))) throw new RoomError(error.code, error.message, { ...(error.detail as object | undefined), change: change.id });
     throw error;
   }
 }
 
-function tryCommit(ctx: Ctx, change: Version, expectedHead?: string): Record<string, unknown> {
+function tryCommit(ctx: Ctx, change: Version, expectedHead: string | undefined, inOne: boolean): Record<string, unknown> {
   const { model } = ctx;
   if (change.data.status !== 'proposed') throw new RoomError('invalid', `That change is ${change.data.status}.`);
   const ops = change.data.ops as Op[];
@@ -169,7 +175,7 @@ function tryCommit(ctx: Ctx, change: Version, expectedHead?: string): Record<str
   const before = new Map(validate(model, { includePassing: false }).map((finding) => [finding.key, finding.outcome]));
   const lease = assignment?.data.lease ? [{ op: 'release' as const, id: assignment.data.lease as string }] : [];
   const written = ctx.write([
-    ...ops, { op: 'patch', id: change.id, set: { status: 'committed', committedBy: who(ctx.actor), approvedBy: approved } },
+    ...ops, inOne ? { op: 'create', type: 'change', id: change.id, data: { ...change.data, status: 'committed', committedBy: who(ctx.actor), approvedBy: approved } } : { op: 'patch', id: change.id, set: { status: 'committed', committedBy: who(ctx.actor), approvedBy: approved } },
     ...(assignment ? [{ op: 'patch' as const, id: assignment.id, set: { status: 'committed' } }] : []), ...lease,
   ], { reason: change.data.title ?? change.data.rationale });
   const now = ctx.model;
@@ -195,8 +201,8 @@ function compareBranches(ctx: Ctx, sourceName: string, targetName: string): Reco
   const baseOf = (id: string) => {
     // The last version both branches have in common.
     const theirs = new Set<string>();
-    for (let at = target.heads.get(id); at; at = at.prev ? ctx.engine.state.versionAt(id, at.prev) : undefined) theirs.add(at.rev);
-    for (let at = source.heads.get(id); at; at = at.prev ? ctx.engine.state.versionAt(id, at.prev) : undefined) if (theirs.has(at.rev)) return at;
+    for (let at = target.heads.get(id), hops = 0; at && hops < 10_000; at = at.prev && at.prev !== at.rev ? ctx.engine.state.versionAt(id, at.prev) : undefined, hops += 1) theirs.add(at.rev);
+    for (let at = source.heads.get(id), hops = 0; at && hops < 10_000; at = at.prev && at.prev !== at.rev ? ctx.engine.state.versionAt(id, at.prev) : undefined, hops += 1) if (theirs.has(at.rev)) return at;
     return undefined;
   };
   for (const id of new Set([...source.heads.keys(), ...target.heads.keys()])) {
@@ -221,7 +227,7 @@ function compareBranches(ctx: Ctx, sourceName: string, targetName: string): Reco
     return { scene: scene.id, title: scene.data.title ?? null, [sourceName]: x ? { revision: x.id, words: x.blocks.reduce((sum, block) => sum + wordCount(block.text), 0) } : null, [targetName]: y ? { revision: y.id, words: y.blocks.reduce((sum, block) => sum + wordCount(block.text), 0) } : null, blocks: differences(a, null, y?.id ?? null, x?.id ?? null).length };
   });
   return {
-    source: sourceName, target: targetName, forked_from: source.forked?.from ?? null, records: records.sort((x, y) => compare(String(x.type), String(y.type)) || compare(String(x.id), String(y.id))).slice(0, 300), total: records.length, conflicts,
+    source: sourceName, target: targetName, forked_from: source.forked?.from ?? null, records: records.sort((x, y) => compare(String(x.type), String(y.type)) || compare(String(x.id), String(y.id))), total: records.length, conflicts,
     scenes, preserved: (a.project().protected ?? []) as string[],
     findings: { only_in_source: [...mine.values()].filter((finding) => !theirs.has(finding.key) && ctx.view.finding(finding)).map(({ key, rule, scene, outcome, message }) => ({ key, rule, scene, outcome, message })), resolved_in_source: [...theirs.values()].filter((finding) => !mine.has(finding.key) && ctx.view.finding(finding)).map(({ key, rule, scene, outcome, message }) => ({ key, rule, scene, outcome, message })) },
     new_work: a.scenes().filter((scene) => !a.published(scene.id) && !b.get(scene.id)).map((scene) => scene.id),
@@ -411,7 +417,7 @@ export const workOperations: Operation[] = [
       if (input.verdict !== 'approve' && input.verdict !== 'request_changes') throw new RoomError('invalid', 'The verdict is approve or request_changes.');
       if (input.verdict === 'request_changes' && !String(input.note ?? '').trim()) throw new RoomError('invalid', 'Say what should change.');
       const policy = policyOf(ctx.model.project());
-      if (input.verdict === 'approve' && change.madeBy.id === ctx.actor.id && ctx.actor.kind === 'agent' && !policy.selfReview) throw new RoomError('missing_authority', 'You proposed this change yourself, so someone else has to approve it.');
+      if (input.verdict === 'approve' && ctx.actor.kind === 'agent' && !policy.selfReview && ownWork(ctx.model, change, ctx.actor.id)) throw new RoomError('missing_authority', 'This change is your own work: you proposed it, or it publishes a text you wrote. Someone else has to approve it.');
       const id = newId('ok');
       const written = ctx.write([{ op: 'create', type: 'approval', id, data: { change: change.id, verdict: input.verdict, ...(typeof input.note === 'string' && input.note ? { note: input.note.slice(0, 4000) } : {}) } }]);
       return { ok: true, id, tx: written.tx, snapshot: written.snapshot, ...approvalsOf(ctx.model, change), required: policy.approvals };
@@ -427,8 +433,9 @@ export const workOperations: Operation[] = [
       const { ops, scenes } = compileEdits(ctx, input);
       const id = newId('chg');
       const assignment = ctx.model.all('assignment').find((one) => one.data.actor?.id === ctx.actor.id && !['committed', 'released'].includes(one.data.status) && scenes.some((scene) => one.data.drafts?.[scene] === input.revision));
-      ctx.write([{ op: 'create', type: 'change', id, data: { title: typeof input.title === 'string' && input.title ? input.title.slice(0, 300) : `Publish ${scenes.join(', ')}`, base: ctx.snapshot, head: ctx.engine.branch(ctx.branch).head, ops, scenes, reads: [], preserved: [], status: 'proposed', ...(assignment ? { assignment: assignment.id } : {}) } }]);
-      return commit(ctx, ctx.model.get(id)!);
+      // Nothing is written unless all of it is: a refusal leaves no half-made change behind, and a request sent twice is done once.
+      const data = { title: typeof input.title === 'string' && input.title ? input.title.slice(0, 300) : `Publish ${scenes.join(', ')}`, base: ctx.snapshot, head: ctx.engine.branch(ctx.branch).head, ops, scenes, reads: [], preserved: [], status: 'proposed', ...(assignment ? { assignment: assignment.id } : {}) };
+      return commit(ctx, { id, type: 'change', data, madeBy: ctx.actor, actor: ctx.actor } as unknown as Version, undefined, true);
     },
   },
   {
@@ -447,7 +454,7 @@ export const workOperations: Operation[] = [
       const into = typeof input.into === 'string' && input.into ? input.into : MAIN;
       ctx.engine.branch(name);
       ctx.engine.branch(into);
-      if (input.action === 'compare') return compareBranches(ctx, name, into);
+      if (input.action === 'compare') { const compared = compareBranches(ctx, name, into); const all = compared.records as unknown[]; return { ...compared, records: all.slice(0, 300), ...(all.length > 300 ? { cut: `Only the first 300 of ${all.length} records that differ are listed. A merge takes all of them.` } : {}) }; }
       if (input.action !== 'merge') throw new RoomError('invalid', 'The action is list, create, compare or merge.');
       const { ops, skipped } = mergeOps(ctx, name, into, input.prefer_source === true);
       if (!ops.length) return { ok: true, nothing_to_merge: true, skipped };

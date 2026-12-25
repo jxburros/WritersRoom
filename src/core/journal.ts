@@ -65,7 +65,8 @@ export const DEFAULT_SEGMENT_BYTES = 64 * 1024;
 /** One transaction. Togetherness keeps text files of at most 512 KB. */
 export const MAX_TX_BYTES = 300 * 1024;
 
-interface FileSeen { size: number; mtimeMs: number; lines: number }
+type Mode = 'ours' | 'sealed' | 'other-key' | 'plain';
+interface FileSeen { size: number; mtimeMs: number; lines: number; mode?: Mode }
 
 class Seal {
   private key: Buffer;
@@ -115,6 +116,8 @@ export class Journal {
   /** Files that could not be used, and why. */
   readonly problems = new Map<string, string>();
   private files = new Map<string, FileSeen>();
+  /** Whether each file in the folder can be read with what this engine was given. */
+  private modes = new Map<string, Mode>();
   /** This writer's own files as they should be, by number. */
   private own: string[][] = [];
   private ownBytes: number[] = [];
@@ -143,13 +146,18 @@ export class Journal {
     let names: string[];
     try { names = fs.readdirSync(this.dir).filter((name) => SEGMENT.test(name)).sort(); } catch { return false; }
     let found = false;
+    for (let segment = 1; segment <= this.own.length; segment += 1) {
+      if (names.includes(`${this.writer}-${String(segment).padStart(4, '0')}.jsonl`)) continue;
+      try { this.save(segment); } catch { this.ownBytes[segment - 1] = -1; }
+    }
+    this.modes.clear();
     for (const name of names) {
       const [, writer, number] = SEGMENT.exec(name)!;
       const file = path.join(this.dir, name);
       let stat: fs.Stats;
       try { stat = fs.statSync(file); } catch { continue; }
       const seen = this.files.get(name);
-      if (seen && seen.size === stat.size && seen.mtimeMs === stat.mtimeMs) continue;
+      if (seen && seen.size === stat.size && seen.mtimeMs === stat.mtimeMs) { if (seen.mode) this.modes.set(name, seen.mode); continue; }
       let text: string;
       try { text = fs.readFileSync(file, 'utf8'); } catch { continue; }
       const lines = text.split('\n');
@@ -159,13 +167,20 @@ export class Journal {
       if (writer === this.writer && this.own[segment - 1]) {
         // Somebody else changed a file of ours. It is put right at the next write.
         if (lines.join('\n') !== this.own[segment - 1]!.join('\n')) this.ownBytes[segment - 1] = -1;
-        this.files.set(name, { size: stat.size, mtimeMs: stat.mtimeMs, lines: lines.length });
+        this.files.set(name, { size: stat.size, mtimeMs: stat.mtimeMs, lines: lines.length, mode: 'ours' });
+        this.modes.set(name, 'ours');
         continue;
       }
       const from = seen && seen.lines <= lines.length ? seen.lines : 0;
       if (this.read(name, writer!, segment, lines, from)) found = true;
-      this.files.set(name, { size: stat.size, mtimeMs: stat.mtimeMs, lines: lines.length });
+      const mode = this.modes.get(name);
+      this.files.set(name, { size: stat.size, mtimeMs: stat.mtimeMs, lines: lines.length, ...(mode ? { mode } : {}) });
     }
+    // One stray file must not lock everybody out. Only a folder in which nothing can be read is refused.
+    const modes = [...this.modes.values()];
+    const readable = modes.some((mode) => mode === 'ours');
+    if (!readable && !this.seal && modes.includes('sealed')) throw new RoomError('sealed', 'This project is sealed. Start Writers Room with its key (--seal).');
+    if (!readable && this.seal && modes.includes('other-key')) throw new RoomError('sealed', 'This project is sealed with another key.');
     return found;
   }
 
@@ -177,12 +192,23 @@ export class Journal {
       this.problems.set(name, header?.wr > FORMAT ? 'It was written by a newer version of Writers Room.' : 'Its first line does not match its name.');
       return false;
     }
-    if (header.sealed && !this.seal) throw new RoomError('sealed', 'This project is sealed. Start Writers Room with its key (--seal).');
-    if (header.sealed && header.check !== this.seal!.check) throw new RoomError('sealed', 'This project is sealed with another key.');
+    if (header.sealed && !this.seal) {
+      this.modes.set(name, 'sealed');
+      this.problems.set(name, 'It is sealed, and this project was opened without a key, so it was left out.');
+      return false;
+    }
+    if (header.sealed && header.check !== this.seal!.check) {
+      this.modes.set(name, 'other-key');
+      this.problems.set(name, 'It is sealed with another key, so it was left out.');
+      return false;
+    }
     if (!header.sealed && this.seal) {
+      this.modes.set(name, 'plain');
       this.problems.set(name, 'It is not sealed, so it was left out. In a sealed project only sealed files count.');
       return false;
     }
+    this.modes.set(name, 'ours');
+    this.problems.delete(name);
     let found = false;
     for (let index = Math.max(1, from); index < lines.length; index += 1) {
       const line = lines[index]!;
@@ -190,7 +216,8 @@ export class Journal {
       const plain = this.seal ? this.seal.open(line, `${writer}/${segment}`) : line;
       let tx: Tx;
       try { tx = JSON.parse(plain ?? ''); } catch { this.problems.set(name, `Line ${index + 1} could not be read and was left out, with all that follows it from this writer.`); continue; }
-      if (typeof tx !== 'object' || tx === null || tx.writer !== writer || !Number.isInteger(tx.n) || tx.n < 1 || !Array.isArray(tx.ops)) {
+      if (typeof tx !== 'object' || tx === null || tx.writer !== writer || !Number.isInteger(tx.n) || tx.n < 1 || !Array.isArray(tx.ops) || tx.ops.some((op) => typeof op !== 'object' || op === null || typeof op.op !== 'string')
+        || typeof tx.clock !== 'number' || typeof tx.ts !== 'number' || typeof tx.branch !== 'string' || typeof tx.actor !== 'object' || tx.actor === null || typeof tx.actor.id !== 'string' || !Array.isArray(tx.actor.roles) || (tx.seen !== undefined && (typeof tx.seen !== 'object' || tx.seen === null))) {
         this.problems.set(name, `Line ${index + 1} is not a transaction of this writer.`);
         continue;
       }
@@ -231,27 +258,30 @@ export class Journal {
   /** How many transactions this writer has written. */
   get count(): number { return this.byWriter.get(this.writer)?.length ?? 0; }
 
-  /** Add a transaction of this writer and save it. */
+  /** Add a transaction of this writer and save it. If it cannot be saved, it was never added. */
   append(tx: Tx): void {
     if (tx.writer !== this.writer || tx.n !== this.count + 1) throw new Error('A transaction out of turn.');
     const plain = JSON.stringify(tx);
     if (Buffer.byteLength(plain) > MAX_TX_BYTES) throw new RoomError('too_large', 'That is too much for one change. Send it in parts.');
-    let segment = this.own.length;
-    const line = (at: number) => (this.seal ? this.seal.close(plain, `${this.writer}/${at}`) : plain);
-    if (segment === 0 || this.ownBytes[segment - 1]! + Buffer.byteLength(plain) > this.segmentBytes) {
-      segment += 1;
+    const opened = this.own.length === 0 || this.ownBytes[this.own.length - 1]! + Buffer.byteLength(plain) > this.segmentBytes;
+    const segment = this.own.length + (opened ? 1 : 0);
+    if (opened) {
       const header = JSON.stringify({ wr: FORMAT, writer: this.writer, segment, ...(this.seal ? { sealed: true, check: this.seal.check } : {}) });
       this.own.push([header]);
       this.ownBytes.push(Buffer.byteLength(header) + 1);
     }
-    const added = line(segment);
-    this.own[segment - 1]!.push(added);
-    if (this.ownBytes[segment - 1]! >= 0) this.ownBytes[segment - 1]! += Buffer.byteLength(added) + 1;
+    this.own[segment - 1]!.push(this.seal ? this.seal.close(plain, `${this.writer}/${segment}`) : plain);
+    try {
+      this.save(segment);
+    } catch (error) {
+      this.own[segment - 1]!.pop();
+      if (opened) { this.own.pop(); this.ownBytes.pop(); }
+      throw error;
+    }
     const known = this.byWriter.get(this.writer) ?? [];
     this.byWriter.set(this.writer, known);
     known.push(tx);
-    this.save(segment);
-    // Any of ours that somebody else changed.
+    // Any of ours that somebody else changed or removed.
     for (let other = 1; other < segment; other += 1) if (this.ownBytes[other - 1] === -1) this.save(other);
   }
 

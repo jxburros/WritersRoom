@@ -59,6 +59,8 @@ function aliases(value: unknown): Array<Record<string, unknown>> | undefined {
   return list.length ? list : undefined;
 }
 
+const PREFIX: Record<string, string> = { Entry: 'in', Requirement: 'r', Exit: 'out', Prohibited: 'no' };
+
 function items(value: unknown, where: string): Array<Record<string, unknown>> | undefined {
   const list = asArray(value as any).filter(isObject).map((item, index) => {
     const predicate = oneOf(item.predicate ?? (item.text && !item.target ? 'editorial' : undefined), PREDICATES, `The predicate of ${where} item ${item.id ?? index + 1}`) ?? bad(`${where} item ${item.id ?? index + 1} needs a predicate. These exist: ${PREDICATES.join(', ')}.`);
@@ -66,7 +68,7 @@ function items(value: unknown, where: string): Array<Record<string, unknown>> | 
     if (predicate === 'phrase_count' && !text(item.phrase)) bad(`${where} item ${item.id ?? index + 1} needs the phrase to count.`);
     if ((predicate === 'holder_at_exit' || predicate === 'holder_at_entry' || predicate.startsWith('location_at')) && !text(item.equals, 80)) bad(`${where} item ${item.id ?? index + 1} (${predicate}) needs "equals": who or where it should be.`);
     return drop({
-      id: text(item.id, 40) ?? `${where[0]!.toLowerCase()}${index + 1}`, target: text(item.target, 80), predicate, scope: text(item.scope, 80), min: number(item.min), max: number(item.max), equals: text(item.equals, 80), what: text(item.what, 80), who: text(item.who, 80),
+      id: text(item.id, 40) ?? `${PREFIX[where] ?? 'i'}${index + 1}`, target: text(item.target, 80), predicate, scope: text(item.scope, 80), min: number(item.min), max: number(item.max), equals: text(item.equals, 80), what: text(item.what, 80), who: text(item.who, 80),
       phrase: text(item.phrase, 300), relation: text(item.relation, 40), channel: text(item.channel, 40), negate: item.negate === true ? true : undefined, evidence: text(item.evidence, 80),
       severity: oneOf(item.severity === 'blocking' ? 'block' : item.severity, ['block', 'warning', 'info'] as const, 'severity'), owner: text(item.owner, 80), rationale: text(item.rationale, 1000), text: text(item.text, 1000),
       when: isObject(item.when) && text(item.when.record, 80) ? { record: item.when.record, ...(text(item.when.field, 40) ? { field: item.when.field } : {}), equals: item.when.equals } : undefined,
@@ -78,6 +80,17 @@ function items(value: unknown, where: string): Array<Record<string, unknown>> | 
     seen.add(item.id as string);
   }
   return list.length ? list : undefined;
+}
+
+function contractData(input: Record<string, any>, model: Model, before?: Record<string, any>): Record<string, unknown> {
+  return drop({
+    scene: exists(model, input.scene ?? before?.scene, 'scene', 'scene') ?? bad('A contract is for a scene.'), revision: (before?.revision ?? 0) + 1,
+    entry: items(input.entry, 'Entry'), requirements: items(input.requirements ?? input.required, 'Requirement'), exit: items(input.exit, 'Exit'), prohibited: items(input.prohibited, 'Prohibited'),
+    editorial: asArray(input.editorial).map((one, index) => (typeof one === 'string' ? { id: `e${index + 1}`, text: one } : one)).filter((one) => isObject(one) && text(one.text)).map((one, index) => drop({ id: text(one.id, 40) ?? `e${index + 1}`, text: text(one.text, 1000), severity: oneOf(one.severity, ['block', 'warning', 'info'] as const, 'severity') })),
+    freedoms: asArray(input.freedoms).map((one) => text(one, 2000)).filter(Boolean),
+    cast: isObject(input.cast) ? drop({ expected: ids(input.cast.expected), forbidden: ids(input.cast.forbidden), closed: input.cast.closed === true ? true : undefined }) : undefined,
+    strategies: asArray(input.strategies).filter(isObject).map((one) => drop({ who: exists(model, one.who, 'strategies.who', 'object') ?? bad('A strategy is somebody\'s: give who.'), goal: text(one.goal, 2000), withholds: text(one.withholds, 2000), fears: text(one.fears, 2000), concedes: text(one.concedes, 2000) })), ...common(input),
+  });
 }
 
 type Normalizer = (input: Record<string, any>, model: Model, before?: Record<string, any>) => Record<string, unknown>;
@@ -154,14 +167,16 @@ const NORMALIZERS: Record<string, Normalizer> = {
       revision: before?.revision, contract: before?.contract, ...common(input),
     });
   },
-  contract: (input, model, before) => drop({
-    scene: exists(model, input.scene ?? before?.scene, 'scene', 'scene') ?? bad('A contract is for a scene.'), revision: (before?.revision ?? 0) + 1,
-    entry: items(input.entry, 'Entry'), requirements: items(input.requirements ?? input.required, 'Requirement'), exit: items(input.exit, 'Exit'), prohibited: items(input.prohibited, 'Prohibited'),
-    editorial: asArray(input.editorial).map((one, index) => (typeof one === 'string' ? { id: `e${index + 1}`, text: one } : one)).filter((one) => isObject(one) && text(one.text)).map((one, index) => drop({ id: text(one.id, 40) ?? `e${index + 1}`, text: text(one.text, 1000), severity: oneOf(one.severity, ['block', 'warning', 'info'] as const, 'severity') })),
-    freedoms: asArray(input.freedoms).map((one) => text(one, 2000)).filter(Boolean),
-    cast: isObject(input.cast) ? drop({ expected: ids(input.cast.expected), forbidden: ids(input.cast.forbidden), closed: input.cast.closed === true ? true : undefined }) : undefined,
-    strategies: asArray(input.strategies).filter(isObject).map((one) => drop({ who: exists(model, one.who, 'strategies.who', 'object') ?? bad('A strategy is somebody\'s: give who.'), goal: text(one.goal, 2000), withholds: text(one.withholds, 2000), fears: text(one.fears, 2000), concedes: text(one.concedes, 2000) })), ...common(input),
-  }),
+  contract: (input, model, before) => {
+    const data = contractData(input, model, before);
+    // A finding is known by its item's id, so an id means one item in the whole contract.
+    const seen = new Set<string>();
+    for (const item of [...(data.entry as any[] ?? []), ...(data.requirements as any[] ?? []), ...(data.exit as any[] ?? []), ...(data.prohibited as any[] ?? []), ...(data.editorial as any[] ?? [])]) {
+      if (seen.has(item.id)) bad(`Two items of the contract have the id ${item.id}. Give each its own.`);
+      seen.add(item.id);
+    }
+    return data;
+  },
   exception: (input, model) => drop({ kind: oneOf(input.kind, ['callback', 'refrain'] as const, 'kind') ?? 'callback', scene: exists(model, input.scene, 'scene', 'scene') ?? bad('An exception is for a passage in a scene.'), block: text(input.block, 40), text: text(input.text, 2000), reason: text(input.reason, 2000) ?? bad('Say why this repeat is meant.'), withdrawn: input.withdrawn === true ? true : undefined }),
   proposal: (input) => drop({ question: text(input.question, 4000) ?? bad('What is the question?'), state: oneOf(input.state, ['collecting', 'comparing', 'decided'] as const, 'state') ?? 'collecting', chosen: text(input.chosen, 80), reasons: isObject(input.reasons) ? input.reasons : undefined, protects: asArray(input.protects).map((one) => text(one, 2000)).filter(Boolean), ...common(input) }),
   alternative: (input, model) => drop({

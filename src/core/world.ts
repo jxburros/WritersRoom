@@ -127,6 +127,8 @@ export function effects(model: Model): Effect[] {
       // With no scene to begin in, it holds from before the first page.
       const place: Place = scene ? model.place(scene, -1) : { scene: '', reading: -1, block: -1, frame: MAIN_FRAME, mode: 'present', story: -1 };
       found.push({ kind, subject: data.subject, value: data.object ?? data.value ?? null, ...(kind === 'knows' ? { mode: data.certainty ?? 'learns' } : {}), place, links: [], record: fact.id, basis: 'fact', standing: data.status === 'accepted' ? 'accepted' : 'planned' });
+      // It may say until when. After that, nothing is known from it.
+      if (kind !== 'knows' && typeof data.until === 'string' && model.scene(data.until)) found.push({ kind, subject: data.subject, value: null, mode: 'ends', place: model.place(data.until, END), links: [], record: fact.id, basis: 'fact', standing: data.status === 'accepted' ? 'accepted' : 'planned' });
     }
     return found.sort(order);
   });
@@ -171,6 +173,11 @@ export function holderOf(model: Model, item: string, moment: Moment): Held {
       certainty = 'unknown';
       issues.push(`${describe(model, effect)} is no longer supported${effect.why ? `: ${effect.why}` : '.'}`);
       evidence.unshift(effect);
+      continue;
+    }
+    if (effect.mode === 'ends') {
+      // Only what the fact itself established ends with it.
+      if (evidence[0]?.record === effect.record) { holder = null; certainty = 'unknown'; issues.push(`${model.name(item)} was with ${model.name(evidence[0]!.value)} until ${effect.place.scene}. Nothing accepted says who has it after.`); }
       continue;
     }
     if (effect.mode === 'holds') {
@@ -318,6 +325,8 @@ export function factsAbout(model: Model, subject: string | undefined, perspectiv
 export function locationOf(model: Model, person: string, moment: Moment): { place: string | null; certainty: 'known' | 'unknown'; evidence: Effect[] } {
   const at = momentPlace(model, moment);
   const all = effects(model).filter((effect) => (effect.kind === 'location' || (effect.kind === 'presence' && effect.mode === 'physical' && effect.place.mode === 'present')) && effect.subject === person && effect.standing === 'accepted' && upTo(effect, at));
-  const last = all[all.length - 1];
-  return { place: last?.value ?? null, certainty: last && last.value ? 'known' : 'unknown', evidence: all.slice(-3).reverse() };
+  // A fact that has run out ends only what it established itself.
+  const standing = all.filter((effect, index) => effect.mode !== 'ends' || all[index - 1]?.record === effect.record || index === all.length - 1 && all.slice(0, index).reverse().find((one) => one.mode !== 'ends')?.record === effect.record);
+  const last = standing[standing.length - 1];
+  return { place: last?.value ?? null, certainty: last && last.value ? 'known' : 'unknown', evidence: standing.slice(-3).reverse() };
 }

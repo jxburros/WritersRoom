@@ -120,8 +120,10 @@ export class State {
     return this.history.get(id)?.find((version) => version.rev === rev);
   }
 
+  /** The change that was made under a key, if one was made and stands. */
   keyed(actor: ActorRef, key: string): { tx: string; hash: string } | undefined {
-    return this.keys.get(`${actor.id}\n${key}`);
+    const first = this.keys.get(`${actor.id}\n${key}`);
+    return first && this.status.get(first.tx)?.status === 'applied' ? first : undefined;
   }
 
   /** Leases on any of these records that somebody else holds at this time. */
@@ -165,7 +167,8 @@ export class State {
       const at = `${tx.actor.id}\n${tx.key}`;
       const hash = tx.hash ?? contentHash(tx);
       const first = this.keys.get(at);
-      if (first) return first.hash === hash ? { status: 'duplicate', detail: { first: first.tx } } : reject('key_reuse', 'That key was already used for a different request.', { first: first.tx });
+      // A request that was sent and did not last may be sent again under its key.
+      if (first && this.status.get(first.tx)?.status === 'applied') return first.hash === hash ? { status: 'duplicate', detail: { first: first.tx } } : reject('key_reuse', 'That key was already used for a different request.', { first: first.tx });
       this.keys.set(at, { tx: id, hash });
     }
     const starts = tx.ops.find((op): op is Extract<Op, { op: 'branch' }> => op.op === 'branch' && op.name === tx.branch);
@@ -188,6 +191,7 @@ export class State {
     const leases: Lease[] = [];
     const releases: string[] = [];
     for (const op of tx.ops) {
+      if (typeof op !== 'object' || op === null || !['create', 'patch', 'delete', 'branch', 'lease', 'release'].includes(op.op)) return reject('invalid', 'It holds something that is not a change.');
       if (op.op === 'branch') {
         if (!/^[a-z0-9][a-z0-9_-]{0,39}$/.test(op.name)) return reject('invalid', 'A branch name is lower-case letters, digits, - and _.');
         if (this.branches.has(op.name)) return reject('conflict', `There is already a branch called ${op.name}.`, { changed: [{ branch: op.name }] });
@@ -200,9 +204,14 @@ export class State {
       if (op.op === 'lease') {
         const no = refusal(tx.actor, op, undefined, policy);
         if (no) return reject('forbidden', no);
-        const held = this.heldByOthers(op.scope, tx.actor, tx.ts);
+        if (!Array.isArray(op.scope) || typeof op.until !== 'number') return reject('invalid', 'A reservation needs what it is for and until when.');
+        // Extended by a coordinator, it is still its holder's.
+        const existing = this.leases.get(op.id);
+        const holder = existing && existing.released === undefined ? existing.actor : tx.actor;
+        if (holder.id !== tx.actor.id && !overrides) return reject('forbidden', 'Only its holder, a coordinator or the author can extend a reservation.');
+        const held = this.heldByOthers(op.scope, holder, tx.ts);
         if (held.length && !overrides) return reject('leased', `${held[0]!.actor.name} has reserved this.`, { leases: held.map(({ id: lease, scope, actor, until }) => ({ id: lease, scope, by: actor.name, until })) });
-        leases.push({ id: op.id, scope: op.scope, actor: tx.actor, until: op.until, tx: id, ts: tx.ts, ...(op.assignment ? { assignment: op.assignment } : {}) });
+        leases.push({ id: op.id, scope: op.scope, actor: holder, until: op.until, tx: id, ts: tx.ts, ...(op.assignment ? { assignment: op.assignment } : {}) });
         continue;
       }
       if (op.op === 'release') {
@@ -212,6 +221,7 @@ export class State {
         continue;
       }
       if (!isId(op.id)) return reject('invalid', `"${String(op.id).slice(0, 40)}" cannot be an id.`);
+      if ((op.op === 'create' && (typeof op.data !== 'object' || op.data === null || Array.isArray(op.data))) || (op.op === 'patch' && (typeof op.set !== 'object' || op.set === null))) return reject('invalid', 'A change to a record needs its content.');
       const before = pending.get(op.id) ?? (branch ?? this.branches.get(starts!.from))?.heads.get(op.id);
       const live = before && !before.deleted ? before : undefined;
       if (op.op === 'create') {
@@ -226,7 +236,8 @@ export class State {
       const no = refusal(tx.actor, op, live ? { type: live.type, data: live.data, actor: live.madeBy } : undefined, policy);
       if (no) return reject('forbidden', no, { id: op.id });
       const scope = type === 'revision' ? [String((op.op === 'create' ? op.data : live!.data).scene ?? '')] : type === 'scene' ? [op.id] : [];
-      if (scope.length && !overrides) {
+      // Looking at what a change would do is open to a reviewer while the scene is reserved. Making it is not.
+      if (scope.length && !overrides && !trial) {
         const held = this.heldByOthers(scope, tx.actor, tx.ts);
         if (held.length) return reject('leased', `${held[0]!.actor.name} has reserved ${scope[0]}.`, { leases: held.map(({ id: lease, actor, until }) => ({ id: lease, scope: scope[0], by: actor.name, until })) });
       }
@@ -248,8 +259,10 @@ export class State {
         }
       }
       if (op.op === 'delete' && op.base !== undefined && op.base !== live!.rev) return reject('conflict', `${op.id} was changed by ${live!.actor.name} in the meantime.`, { changed: [this.describe(branch, op.id)] });
+      // Touched twice in one transaction, it is still one version: what it replaces is what was there before the transaction.
+      const twice = pending.has(op.id);
       const version: Version = {
-        id: op.id, type, rev: id, prev: before?.rev ?? null, number: (before?.number ?? 0) + 1, data, actor: tx.actor, madeBy: before?.madeBy ?? tx.actor, ts: tx.ts, madeAt: before?.madeAt ?? tx.ts,
+        id: op.id, type, rev: id, prev: twice ? before!.prev : before?.rev ?? null, number: twice ? before!.number : (before?.number ?? 0) + 1, data, actor: tx.actor, madeBy: before?.madeBy ?? tx.actor, ts: tx.ts, madeAt: before?.madeAt ?? tx.ts,
         ...(tx.reason ? { reason: tx.reason } : {}), branch: tx.branch, ...(op.op === 'delete' ? { deleted: true } : {}),
       };
       pending.set(op.id, version);

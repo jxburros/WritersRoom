@@ -111,8 +111,14 @@ describe('the HTTP API', () => {
     // A page elsewhere that has this computer's address under its own name gets nothing.
     expect(await new Promise((resolve) => http.get({ host: '127.0.0.1', port: served!.port, path: '/session', headers: { Host: 'evil.example' } }, (response) => { response.resume(); resolve(response.statusCode); }))).toBe(403);
     expect((await fetch(`${served.url}api/v1/get_project`, { method: 'POST', headers: { Authorization: `Bearer ${served.token}`, Origin: 'https://evil.example' }, body: '{}' })).status).toBe(403);
-    const session = await (await fetch(`${served.url}session`)).json() as any;
-    expect(session).toMatchObject({ token: served.token, you: { name: 'Ann' }, api: 1 });
+    // The key is never handed to whoever asks. With it, the app learns who it is.
+    expect((await fetch(`${served.url}session`)).status).toBe(401);
+    const session = await (await fetch(`${served.url}session`, { headers: { Authorization: `Bearer ${served.token}` } })).json() as any;
+    expect(session).toMatchObject({ you: { name: 'Ann' }, api: 1 });
+    expect(session.token).toBeUndefined();
+    // Requests that cannot be read get an answer and do not stop the app.
+    for (const [path, headers] of [['/session', { Origin: 'null' }], ['//', {}], ['/%', {}]] as const) expect([400, 401, 403, 200]).toContain((await fetch(`${served.url.slice(0, -1)}${path}`, { headers })).status);
+    expect((await fetch(`${served.url}api/v1/head`, { headers: { Authorization: `Bearer ${served.token}` } })).status).toBe(200);
     const listed = await (await fetch(`${served.url}api/v1/`, { headers: { Authorization: `Bearer ${served.token}` } })).json() as any;
     expect(listed.operations.map((one: any) => one.name)).toEqual(expect.arrayContaining(['get_context', 'commit_change']));
 

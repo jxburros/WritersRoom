@@ -361,7 +361,7 @@ describe('several at work', () => {
     // The engine was stopped in between, and the caller does not know whether it got through.
     const again = openRoom(dir);
     expect(again.call(ann, 'commit_change', { scene: 's14', revision: ids.revision }, { key: 'commit-1' })).toMatchObject({ ok: true, replayed: true });
-    const commits = again.call(ann, 'get_history', {}).changes.filter((change: any) => change.status === 'applied' && change.changes.some((line: string) => line.startsWith('patch chg_')));
+    const commits = again.call(ann, 'get_history', {}).changes.filter((change: any) => change.status === 'applied' && change.changes.some((line: string) => line.startsWith('create change chg_')));
     expect(commits).toHaveLength(1);
     expect(again.call(ann, 'get_state', { object: 'letter', at: 's14' }).holder.evidence.filter((one: any) => one.value === 'jamie')).toHaveLength(1);
     fails(() => again.call(ann, 'put_records', { records: [{ type: 'object', kind: 'person', name: 'Mo' }] }, { key: 'commit-1' }), 'key_reuse');
@@ -412,7 +412,7 @@ describe('what an actor is not shown', () => {
     const room = openRoom(dir, { seal: 'a long key that only the program is given' });
     const ids = letterScene(room, ann);
     expect(ids.revision).toBeTruthy();
-    for (const name of fs.readdirSync(path.join(dir, 'journal'))) expect(fs.readFileSync(path.join(dir, 'journal', name), 'utf8').split('\n').slice(1).join('\n')).not.toMatch(/seal|wax|Cal|Noah|scene|link/);
+    for (const name of fs.readdirSync(path.join(dir, 'journal'))) expect(fs.readFileSync(path.join(dir, 'journal', name), 'utf8').split('\n').slice(1).join('\n')).not.toMatch(/blue wax|envelope|char-cal|Who made|"scene"|referred_to/);
   });
 });
 

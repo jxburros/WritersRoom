@@ -40,15 +40,17 @@ function stateFile(dir: string): string {
  * The app keeps one series of journal files per folder for as long as it is the
  * only one running there, so that a year of use does not leave a file per day.
  */
-function writerFor(dir: string): { writer?: string; keep: (writer: string) => void; release: () => void } {
+function writerFor(dir: string): { writer?: string; token: string; keep: (writer: string) => void; release: () => void } {
   const file = stateFile(fs.existsSync(dir) ? fs.realpathSync(dir) : dir);
-  let state: { writer?: string; pid?: number } = {};
+  let state: { writer?: string; pid?: number; token?: string } = {};
   try { state = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* first time here */ }
   let alive = false;
   if (state.pid && state.pid !== process.pid) try { process.kill(state.pid, 0); alive = true; } catch { /* that one has ended */ }
-  const save = (next: { writer?: string; pid?: number }) => { try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(next)); } catch { /* then every start begins a new series */ } };
+  // The app's key is this user's alone: kept where only they can read it, and the same from one start to the next, so that an open page keeps working.
+  const token = typeof state.token === 'string' && state.token.length >= 24 ? state.token : crypto.randomBytes(24).toString('base64url');
+  const save = (next: { writer?: string; pid?: number }) => { try { fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 }); fs.writeFileSync(file, JSON.stringify({ ...next, token }), { mode: 0o600 }); fs.chmodSync(file, 0o600); } catch { /* then every start begins a new series */ } };
   return {
-    ...(state.writer && !alive ? { writer: state.writer } : {}),
+    ...(state.writer && !alive ? { writer: state.writer } : {}), token,
     keep: (writer) => { if (!alive) save({ writer, pid: process.pid }); },
     release: () => { if (!alive) save({ writer: state.writer }); },
   };
@@ -61,6 +63,8 @@ function readTokens(file: string | undefined): Map<string, ActorRef> {
   for (const one of Array.isArray(given) ? given : []) {
     if (typeof one?.token !== 'string' || one.token.length < 16 || typeof one.name !== 'string') throw new RoomError('invalid', 'Each entry of the tokens file needs a name and a token of at least 16 characters.');
     const roles = (Array.isArray(one.roles) ? one.roles : ['writer']).filter((role: Role) => ROLES.includes(role));
+    if (!roles.length) throw new RoomError('invalid', `${one.name} in the tokens file has no role that exists. The roles: ${ROLES.join(', ')}.`);
+    if (one.clearance !== undefined && !['full', 'limited', 'reader'].includes(one.clearance)) throw new RoomError('invalid', `${one.name} in the tokens file has a clearance that does not exist. It is full, limited or reader.`);
     tokens.set(one.token, { id: `${one.kind === 'human' ? 'person' : 'agent'}-${one.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name: one.name, kind: one.kind === 'human' ? 'human' : 'agent', roles, ...(one.clearance ? { clearance: one.clearance } : {}), ...(one.through ? { through: one.through } : {}) });
   }
   return tokens;
@@ -81,7 +85,7 @@ export async function serve(dir: string, options: ServeOptions): Promise<Served>
     room = openRoom(dir, { ...(options.seal ? { seal: options.seal } : {}), ...(options.now ? { now: options.now } : {}) });
   }
   kept.keep(room.engine.journal.writer);
-  const token = crypto.randomBytes(24).toString('base64url');
+  const { token } = kept;
   const tokens = readTokens(options.tokens);
   tokens.set(token, options.author);
   const web = path.join(path.dirname(fileURLToPath(import.meta.url)), 'web');
@@ -94,15 +98,26 @@ export async function serve(dir: string, options: ServeOptions): Promise<Served>
   };
 
   const server = http.createServer((req, res) => {
-    const url = new URL(req.url ?? '/', 'http://local');
+    // Whatever a request looks like, it gets an answer and the app goes on.
+    try { handle(req, res); } catch (error) {
+      if (!options.quiet) console.error(error);
+      if (!res.headersSent) send(res, 400, { ok: false, error: { code: 'invalid', message: 'That request could not be read.' } }); else res.end();
+    }
+  });
+  const handle = (req: http.IncomingMessage, res: http.ServerResponse): void => {
+    const url = new URL((req.url ?? '/').replace(/^\/+/, '/'), 'http://local');
     // A page from somewhere else must not be able to reach this through the browser.
     if (host === '127.0.0.1' && !local(req.headers.host)) { send(res, 403, { ok: false, error: { code: 'forbidden', message: 'Open the app at the address it was started on.' } }); return; }
     const origin = req.headers.origin;
-    if (origin && !local(new URL(origin).host)) { send(res, 403, { ok: false, error: { code: 'forbidden', message: 'Not from another site.' } }); return; }
+    let from = '';
+    try { from = origin ? new URL(origin).host : ''; } catch { from = 'elsewhere'; }
+    if (origin && !local(from)) { send(res, 403, { ok: false, error: { code: 'forbidden', message: 'Not from another site.' } }); return; }
 
     if (url.pathname === '/session' && req.method === 'GET') {
-      if (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin' && req.headers['sec-fetch-site'] !== 'none') { send(res, 403, { ok: false }); return; }
-      send(res, 200, { token, you: options.author, version: VERSION, api: API_VERSION, folder: dir });
+      // Who the caller is, for a caller that has a key. The key itself is never given out here: any program on this computer could ask.
+      const actor = tokens.get(/^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1] ?? '');
+      if (!actor) { send(res, 401, { ok: false, error: { code: 'forbidden', message: 'A key is needed. Open the app from the address shown where it was started.' } }); return; }
+      send(res, 200, { you: actor, version: VERSION, api: API_VERSION, folder: dir });
       return;
     }
     if (url.pathname.startsWith('/api/')) {
@@ -138,21 +153,25 @@ export async function serve(dir: string, options: ServeOptions): Promise<Served>
       return;
     }
     // The app itself.
-    const wanted = path.normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, '');
+    let decoded = '';
+    try { decoded = decodeURIComponent(url.pathname); } catch { decoded = ''; }
+    const wanted = path.normalize(decoded).replace(/^([/\\])+/, '');
     let file = path.join(web, wanted);
     if (!file.startsWith(web) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(web, 'index.html');
     if (!fs.existsSync(file)) { send(res, 200, '<!doctype html><title>Writers Room</title><p>The app has not been built yet. Run <code>npm run build</code>. The API is at <code>/api/v1/</code>.', { 'Content-Type': 'text/html; charset=utf-8' }); return; }
     send(res, 200, fs.readFileSync(file), { 'Content-Type': TYPES[path.extname(file)] ?? 'application/octet-stream', 'Cache-Control': file.includes(`${path.sep}assets${path.sep}`) ? 'public, max-age=31536000, immutable' : 'no-store', 'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'" });
-  });
+  };
 
   const port = await new Promise<number>((resolve, reject) => {
     server.once('error', reject);
     server.listen(options.port ?? Number(process.env.WRITERS_ROOM_PORT ?? 47350), host, () => resolve((server.address() as { port: number }).port));
   });
   const url = `http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${port}/`;
-  if (!options.quiet) console.log(`Writers Room is open at ${url}\nProject folder: ${dir}\nPress Ctrl+C to stop.`);
+  // The address to open carries the key. The page keeps it and takes it out of the address bar.
+  const door = `${url}?key=${token}`;
+  if (!options.quiet) console.log(`Writers Room is open. Use this address, which carries your key:\n  ${door}\nProject folder: ${dir}\nPress Ctrl+C to stop.`);
   if (options.open) {
-    const [command, args] = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
+    const [command, args] = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', door]] : process.platform === 'darwin' ? ['open', [door]] : ['xdg-open', [door]];
     execFile(command!, args as string[], () => undefined);
   }
   const close = () => new Promise<void>((resolve) => { kept.release(); server.close(() => resolve()); server.closeAllConnections(); });

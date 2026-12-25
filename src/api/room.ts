@@ -48,7 +48,8 @@ export class View {
 
   constructor(readonly model: Model, readonly actor: ActorRef) {
     this.clearance = clearanceOf(actor);
-    if (this.clearance !== 'full' && actor.through && model.scene(actor.through.split('#')[0])) {
+    // A limit that cannot be found on this branch is a limit of nothing, never of everything.
+    if (this.clearance !== 'full' && actor.through) {
       try { this.limit = model.readingPosition(actor.through); } catch { this.limit = { reading: -1, block: END }; }
     }
   }
@@ -66,10 +67,11 @@ export class View {
     if (this.full) return true;
     const known = this.seen.get(id);
     if (known !== undefined) return known;
-    this.seen.set(id, false);
+    // Two records that name each other are each judged on their own; the circle itself hides nothing.
+    this.seen.set(id, true);
     const version = this.model.get(id);
     let open = version !== undefined && this.record(version);
-    if (open && version) open = mentions(version).every((other) => other.id === 'reader' || !this.model.get(other.id) || this.sees(other.id));
+    if (open && version) open = related(version).every((other) => other === 'reader' || !this.model.get(other) || this.sees(other));
     this.seen.set(id, open);
     return open;
   }
@@ -78,6 +80,9 @@ export class View {
     if (this.clearance === 'reader') return version.type === 'report' && version.madeBy.id === this.actor.id;
     if (version.type === 'scene' || version.type === 'revision') return this.text(version.type === 'scene' ? version.id : version.data.scene);
     if (version.type === 'link') return this.text(version.data.scene) && maySee(this.actor, version.data);
+    // A contract is given through its scene, with what the actor may not see left out. A change or an approval holds whatever it changes.
+    if (version.type === 'contract') return false;
+    if (version.type === 'change' || version.type === 'approval' || version.type === 'usage') return version.madeBy.id === this.actor.id;
     return maySee(this.actor, version.data);
   }
 
@@ -146,6 +151,16 @@ export class Ctx {
 }
 
 function fail(message: string): never { throw new RoomError('not_found', message); }
+
+/** Every record another record names, whatever kind it is. Whoever may not see one of them is not shown the record. */
+function related(version: Version): string[] {
+  const data = version.data;
+  const found = mentions(version).map((other) => other.id);
+  const add = (...ids: unknown[]) => { for (const id of ids.flat()) if (typeof id === 'string' && id) found.push(id); };
+  add(data.scene, data.about, data.round, data.chosen, data.change, data.assignment, data.parent, data.pov, data.location, data.present, data.remote, data.scope);
+  if (Array.isArray(data.quotes)) add(data.quotes.map((quote: { scene?: string }) => quote?.scene));
+  return found;
+}
 
 export interface CallOptions { branch?: string; key?: string }
 
