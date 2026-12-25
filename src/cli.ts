@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { openRoom } from './api/index.js';
 import { ROLES } from './core/access.js';
 import { DEFAULT_PROJECT_DIR } from './core/engine.js';
@@ -17,6 +18,7 @@ const HELP = `Writers Room ${VERSION}
   writers-room import <file>       Bring a Markdown or text manuscript into a folder.
   writers-room export              Print the manuscript as clean Markdown.
   writers-room validate            Run the checks and print what is open.
+  writers-room measure             Count what went into the project: checks, corrections, revisions, tokens, time.
   writers-room package <file>      Save the whole project, with its history, as one JSON file.
   writers-room unpack <file>       Make a project from such a file, in an empty folder.
 
@@ -134,6 +136,11 @@ async function main(): Promise<void> {
       process.exitCode = result.blocking ? 1 : 0;
       return;
     }
+    case 'measure': {
+      const { measure } = await import('./measure.js');
+      console.log(JSON.stringify(measure(openRoom(projectDir(args), engineOptions(args))), null, 2));
+      return;
+    }
     case 'package': {
       const { pack } = await import('./package.js');
       const file = args.rest[0] ?? 'writers-room-package.json';
@@ -155,7 +162,7 @@ async function main(): Promise<void> {
   }
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   main().catch((error) => {
     console.error(error instanceof RoomError ? error.message : error);
     process.exitCode = 1;

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { openRoom } from './api/index.js';
 import { API_VERSION, type Room } from './api/room.js';
 import { ROLES } from './core/access.js';
@@ -83,7 +84,7 @@ export async function serve(dir: string, options: ServeOptions): Promise<Served>
   const token = crypto.randomBytes(24).toString('base64url');
   const tokens = readTokens(options.tokens);
   tokens.set(token, options.author);
-  const web = path.join(path.dirname(new URL(import.meta.url).pathname), 'web');
+  const web = path.join(path.dirname(fileURLToPath(import.meta.url)), 'web');
   const host = options.host ?? '127.0.0.1';
 
   const send = (res: http.ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}) => {

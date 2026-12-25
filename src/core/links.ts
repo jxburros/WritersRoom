@@ -23,6 +23,8 @@ export const RELATIONS: Record<string, 'surface' | 'participation' | 'physical' 
 };
 
 export const SCAN_SOURCE = 'alias-scan-v1';
+/** How the surroundings of a passage are fingerprinted. Changes when that does. */
+export const CONTEXT_VERSION = 'c1';
 export type Review = 'automatic' | 'proposed' | 'accepted' | 'rejected' | 'ambiguous';
 export type Validity = 'current' | 'stale' | 'ambiguous' | 'deleted' | 'dangling' | 'pending';
 
@@ -136,7 +138,7 @@ const mapped = new Map<string, ReturnType<typeof followRange>[]>();
 /** What a passage's meaning rests on, as one value: the sentences around it and the part of the scene it is in. */
 export function semanticContext(model: Model, scene: string, blocks: Block[], ranges: Range[]): string {
   const frames = [...new Set(ranges.map((range) => blocks.find((block) => block.id === range.block)?.frame ?? MAIN_FRAME))];
-  return hashOf([contextHash(blocks, ranges), frames.map((frame) => model.frameHash(scene, frame))]);
+  return `${CONTEXT_VERSION}:${hashOf([contextHash(blocks, ranges), frames.map((frame) => model.frameHash(scene, frame))])}`;
 }
 
 /** What a link has to carry so that a later change to its surroundings can be noticed. */
@@ -187,7 +189,9 @@ export function evaluate(model: Model, version: Version, revision: string): Link
   view.frame = frame;
   // What a passage means rests on what stands around it. A name is a name wherever it stands.
   if (view.relation !== 'named') {
-    if (typeof data.context === 'string' && data.context !== semanticContext(model, data.scene, now.blocks, ranges)) {
+    // A fingerprint made by another version of the engine cannot be compared. It is trusted for the text it was made on, and for no other.
+    const comparable = typeof data.context === 'string' && data.context.startsWith(`${CONTEXT_VERSION}:`);
+    if (typeof data.context === 'string' && (comparable ? data.context !== semanticContext(model, data.scene, now.blocks, ranges) : data.revision !== revision)) {
       return finish({ ...view, validity: 'stale', why: 'The sentence around it, or the part of the scene it is in, has changed since it was recorded.' });
     }
     for (const basis of Array.isArray(data.basis) ? data.basis : []) {
