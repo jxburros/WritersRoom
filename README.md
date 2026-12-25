@@ -1,2 +1,331 @@
-# WritersRoom
-Make AI books better
+# Writers Room
+
+A shared workspace where authors and AI agents plan, draft and revise long fiction. The plan, the manuscript and the connections between them are kept together, so that anyone can pick a story decision, find the words that carry it, and see what would break if those words changed.
+
+This is the engine and review app described in [Storyloom-Spec.md](Storyloom-Spec.md) (Storyloom was the working name), with the changes listed under [Differences from the specification](#differences-from-the-specification). It runs on your own computer: a TypeScript/Node.js engine, a review app in the browser, a JSON API, and a program that gives the same operations to agents over the Model Context Protocol. [Togetherness](https://github.com/jxburros/Togetherness) can give it to the agents of a run as one of [your tools](#use-it-from-togetherness).
+
+Nothing in it calls a model. Finding names, following passages through revisions, checking scenes against their contracts and working out what a change would break are all done from the text and from what people and agents have recorded.
+
+## What it does
+
+Open a scene with its contract on the left, clean prose in the centre and evidence on the right. The example from the specification, Scene 14:
+
+> “Noah would have told me.”
+>
+> Cal slid the envelope across the kitchen table. I slipped it into my coat, careful of the blue wax.
+
+| The contract asks | What is found | Result |
+|---|---|---|
+| Name Cal | The word in paragraph 2 | Pass, by scanning the text |
+| Put Cal in the room | A reviewed passage in which Cal acts, in the part of the scene that happens now | Pass, by annotation |
+| Keep Noah offsite | His name in somebody's speech, and nothing that says where he is | Unknown, until a reviewer signs the cast as complete |
+| Jamie receives the letter | A reviewed handover from Cal to Jamie | Pass, by recorded state |
+| Plant the seal clue | "blue wax" connected to the clue as a setup | Pass, by annotation |
+| Conceal the maker | No revelation is recorded, and nobody has read the scene for it | Unknown |
+
+Replace the second paragraph with "Cal called from the station. The envelope was gone." The name check still passes. The presence, the handover and the clue lose their evidence and become unknown. A later scene in which Jamie opens the letter is flagged, because nobody is known to hold it any more. Scenes that did not depend on any of this stay as they were.
+
+`npm test` runs exactly this, and the rest of the [specification's acceptance suite](#tests).
+
+## Run it
+
+This needs [Node.js](https://nodejs.org) 22.13 or newer.
+
+```bash
+npm install
+```
+
+```bash
+npm run build
+```
+
+Put the example in a folder and open it:
+
+```bash
+node dist/cli.js demo --folder ~/blue-seal
+```
+
+```bash
+node dist/cli.js serve --folder ~/blue-seal
+```
+
+Your browser opens on the review app. It listens on this computer only, and the address it opens with carries a key; the same address is printed in the terminal. The page keeps the key and takes it out of the address bar. Without it nothing is answered, so another program on the computer cannot act as you. A project lives in a folder called `writers-room` inside the folder you name; see [Where things live](#where-things-live).
+
+To start from a manuscript you already have:
+
+```bash
+node dist/cli.js import my-book.md --folder ~/my-book
+```
+
+In Markdown, a first- or second-level heading starts a chapter, and a third-level heading or a line of `***` or `---` starts a scene.
+
+## Use it from Togetherness
+
+Writers Room is a program that speaks MCP over its own input and output, which is what Togetherness asks of a tool.
+
+1. Build it once, as above.
+2. In Togetherness, open **Settings**, **Your tools**, and add a program:
+   - **Name:** `Writers Room`
+   - **Program:** `node` (or the full path of `node.exe`)
+   - **Arguments**, one per line:
+     ```
+     /full/path/to/WritersRoom/dist/cli.js
+     mcp
+     --folder
+     {folder}
+     ```
+   - **Kinds of file it may leave in the working folder:** leave empty. Everything it writes is text.
+   - Confirm that you trust the program. Togetherness starts it once to see what it offers.
+3. On **New run**, under **What agents get**, give it to everyone or to some.
+
+Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 9,300 tokens with every call for all 37. Untick the ones a run does not need under **What it offers**.
+
+**How it fits the way Togetherness works.** Togetherness gives every agent its own instance of a tool, on its own copy of the working folder, and saves the files a call changed back into the working folder. If two agents change the same file, one change is dropped. A database file would lose work at once. So a project is kept as a journal of small text files, and each instance only ever adds to files of its own. Two instances never touch the same file, and copies are brought together by copying files. Every instance reads all the files in one fixed order and arrives at the same project. See [How it keeps one story from many copies](#how-it-keeps-one-story-from-many-copies).
+
+What follows from that, for a run:
+
+- **Nothing is lost.** What an agent drafts is saved as a revision the moment it is submitted, whoever publishes first.
+- **Two agents can make changes at the same moment that cannot both stand,** such as reserving the same scene. Both are told it worked. When their copies meet, one change stands on every copy and the other agent is told in the `notices` of its next answer, with what the change was. Reserving a scene first (`claim_work`) keeps this to the cheap moment before the writing.
+- **You can watch and review while the run goes.** Run `node dist/cli.js serve --folder <the run's working folder>` and the review app shows what agents have saved, a few seconds behind. What you accept, sign or publish there reaches each agent before its next call.
+- **The journal shows up among the run's files.** Agents see `writers-room/journal/…` change like any other file. There is one series of files per agent per run, in pieces of at most 64 KB, so Togetherness's limits on file size and on files listed are not reached by a normal book.
+
+**Who may do what** is set by how you add the program, never by what an agent says:
+
+| Add to the arguments | The agent |
+|---|---|
+| nothing | is a writer, planner and reviewer. It may not accept its own evidence or approve its own change. |
+| `--role writer` | drafts and proposes. Somebody else reviews. |
+| `--role reviewer` | accepts evidence, signs reviews, approves changes. |
+| `--role coordinator` | also resolves conflicts and changes what is protected, if you delegated that. |
+| `--role reader` `--through s14` | gets the published prose up to that scene and nothing else. For a blind reader's report. |
+| `--clearance limited` | sees the plan without anything marked restricted or secret. |
+| `--actor Ada` | is recorded under that name. Without it, an agent names itself once with `sign_in`, before it does anything else. |
+
+"Someone else has to review this" is decided by name. With one entry for everybody, agents give their own names, which holds as long as they mean to cooperate: an agent cannot change its name once it has done anything, but nothing stops one from giving a false name at the start. Where that matters, add the program once per agent with `--actor`.
+
+Add the program twice under different names, for example `Writers Room` for the writers and `Reading Room` with `--role reader` for one agent, and give each to whom it is for.
+
+**Keeping a secret from an agent.** In a run every agent can also read the files in the folder with its own file tools, and the journal is text. If one agent must not see what another may (a reader, or a character played blind), add `--seal` and a key of your choice to the arguments of every copy of the program. The journal is then encrypted and signed with that key. An agent that opens the files sees nothing, and a file that was not written with the key is ignored. Give the same key to `serve` to open the project yourself.
+
+**What this does not cover.** Writers Room has been run through Togetherness's own tool code with scripted agents on Linux: two agents writing, reviewing and publishing a scene, and a reader on a sealed project. It has not been tried with real models, or by hand on Windows.
+
+## The review app
+
+| View | The question it answers |
+|---|---|
+| Scene workspace | Which exact lines satisfy this scene's requirements? |
+| Plan | Where was this character named, present, speaking, remembered, or expected and missing? |
+| Plot and timeline | Which events depend on this decision, and when does the reader find out? |
+| Revision comparison | Which connections survived, which changed meaning, and who has to look at their work again? |
+| Review inbox | What blocks publication, what needs somebody's judgement, and what can be waived? |
+| Production board | Who is active, waiting, blocked or working from an assumption, and what have they spent? |
+
+There is also an overview (the outline, the brief, import, export and the package to download) and a log of every change.
+
+Highlights can be turned off, and a reading mode shows the prose alone. Every status is shown as a word, not only as a colour. Findings and passages can be stepped through with the keyboard; `?` lists the keys. Every view and selection has an address that can be opened again. The app looks at the project every few seconds, so what agents save appears without reloading.
+
+Publishing from the scene workspace goes through the same gates as an agent's commit. When it is refused, the findings that block are listed with what each would take, and what else would need another look if it went through.
+
+## The pieces
+
+**Records.** Everything in the plan has an id that never changes. Names, chapter numbers and file names may.
+
+| Record | What it holds |
+|---|---|
+| Project, book, chapter | The brief, audience, genre, point of view, style examples, protected outcomes, review policy and budget; the order of reading |
+| Object | A person, place, item, group, rule, theme, clue, secret, promise, arc, thread or motif: its name and aliases, who may see it, whether it has to be on the page |
+| Fact | Subject, predicate and value; from when until when; whose perspective (the world, a character, the reader); where it comes from |
+| Event | Who takes part and how, where and when, what must come before it, and what it changes: a handover, a move, something learned |
+| Relationship | One direction between two people, in words, with the reason and the scene. Earlier states are kept |
+| Scene | Its place in the book, point of view, location, time, and frames: parts of it that are a memory, a dream, a letter |
+| Contract | What a scene must do: entry state, requirements, exit state, what must not happen, where the writer is free, and intentions only a person can judge |
+| Revision | The text of a scene as paragraphs with ids. Never changed; a new one is made |
+| Link | A passage, what it is connected to, how, who said so, whether it was reviewed and whether it still holds |
+| Change | Proposed edits with what they were based on, what they would affect, who approved, and the result |
+| Assignment | Who is working on what, what they read, what they take for granted, their drafts and their budget |
+
+**How true, and who may change it.** These are kept apart. A record's *status* is unknown, inferred, proposed, planned, accepted or superseded. Its *authority* is fixed (only the author changes it), protected (the author or a delegate), preferred, flexible or open. Something planned is never reported as the case: a planned death does not make anyone dead in `get_state`.
+
+**Links.** A link says what a passage means for a record.
+
+| Relation | Meaning |
+|---|---|
+| named, referred_to | The passage is its name, or a pronoun or description that means it |
+| present, enters, exits, acts, speaks, addressed | It takes part, in a frame and by a channel. Speaking on the phone is taking part from afar |
+| located_at, holds, transfers, uses | Where things and people are, and who has what |
+| depicts, reports, denies, imagines | How the prose shows an event or fact. Reporting a claim does not make it true |
+| learns, suspects, believes, conceals, reveals_to_reader | What somebody, or the reader, comes to know |
+| sets_up, advances, complicates, pays_off, echoes | What the passage does for a promise, thread, clue, motif or arc |
+| supports, contradicts | Evidence for or against a fact or a decision |
+
+Names are found by a scanner that reads only manuscript text. It compares whole words, so "Cal" is not found in "Calvin"; it handles possessives, punctuation and accents; and when two people share a name, or a name is also an ordinary word, it reports the hit and leaves open who is meant until somebody says. Other links are recorded by a writer along with the draft (by quote; the offsets are worked out), by a person selecting a passage, or by an agent that proposes them afterwards. A link from a writer is a proposal. It counts as evidence once a reviewer accepts it.
+
+Links are stored apart from the prose, as offsets counted in Unicode code points, with the quote and the words around it. When a scene is revised:
+
+- A paragraph that was not changed keeps its id; so does one that was only edited. A paragraph that is split keeps its id on the first part, and the others say where they came from.
+- A passage is followed only where the text shows it is the same one: untouched, or moved by edits around it. If its place is gone and its words stand in exactly one place, it is moved there. If they stand in several, a person decides. It is never attached to the nearest of several.
+- What a passage *means* rests on the sentence around it and on the part of the scene it is in. If either changes, the link has to be looked at again, even when the quoted word is still there. "Cal entered" changed to "Cal never entered" keeps the name and ends the approval.
+- A link that is stale, rejected, ambiguous or gone satisfies nothing. It stays on record, and what rested on it is flagged.
+
+**Checks.** Every check says what it looked at, what it expected, what it found, and on what basis: the *text* itself, *structured* records that were accepted, or an *editorial* judgement.
+
+| Rule | What it checks |
+|---|---|
+| TXT-01 | Names and phrases that are required or prohibited, with how often |
+| TXT-02 | Length, and lines or phrases repeated by a speaker, with exceptions for repeats that are meant |
+| CAST-01 | Who takes part and how, by frame. A silent character can be present; a name is not a presence |
+| DLG-01 | Turns of dialogue by reviewed speaker |
+| TIME-01 | One person in two places at overlapping times |
+| ITEM-01 | Who holds what: the giver before a handover, the receiver after, two holders at once, somebody using what they do not have |
+| KNOW-01 | Knowledge acted on before it was gained. Guesses, lies and beliefs are told apart |
+| READ-01 | A revelation before the point it is kept for, or a payoff before its setup, in the order of reading |
+| PLOT-01 | Missing prerequisites, events out of order, promises overdue or marked fulfilled with nothing that fulfils them |
+| LINK-01 | Links that point at nothing, no longer hold, or were never resolved |
+| EDIT-01 | Intentions such as "make the silence hurt", which wait for a person |
+
+| Outcome | Meaning |
+|---|---|
+| Pass | Current evidence meets it |
+| Fail | A complete scan, or accepted evidence, shows a violation |
+| Unknown | The evidence is missing, conflicting, stale or ambiguous |
+| Not applicable | Its condition is false |
+
+Missing a required name fails, because every word was read. Missing a presence stays unknown until a reviewer signs that the cast of that frame is complete, for the exact text it has; any edit voids the signature. That nothing is recorded never proves a secret was kept.
+
+Findings that block, and unknowns that block, stop a draft from being approved. A warning needs a recorded decision. A waiver names who gave it, why, and exactly what it was given for. It never turns a finding into a pass, and it lapses when what it rests on changes.
+
+## Working together
+
+**Roles.** The author sets what is fixed, delegates what is protected, and sets budgets. A coordinator schedules and settles ordinary conflicts. Planners propose events and contracts. Writers submit prose and evidence. Reviewers check evidence and judge the writing. A reader sees only released prose up to a point. One model can hold several roles; nobody needs an agent per character.
+
+What an actor may see is enforced on every answer: records, excerpts, search results, counts and findings. A finding about something an actor may not see is withheld from it and left for a reviewer who may. Prose and notes are treated as story, never as instructions.
+
+**A scene, from claim to commit.**
+
+1. `claim_work` reserves the scene for a time and records what the work starts from. If the draft rests on something not established yet, such as that Jamie will hold the letter, it is given as an assumption: drafting goes ahead, approval waits.
+2. `get_context` gives the brief, the contract, how things stand on entry, what is unresolved and what must stay possible later, within a budget of tokens. These always come. People, the end of the scene before, how each has spoken so far, and earlier passages are added by rank while they fit, and what did not fit is listed. If what always comes is more than the budget, it fails and says how much is needed. What was read is recorded on the assignment.
+3. `submit_draft` takes prose, links, proposed records, questions and deviations in one request and answers with every check as if the draft were published.
+4. Reviewers accept or reject links, sign what only a person can know, and decide on warnings.
+5. `propose_change` shows what publishing would do: which checks change, which links stop holding, which other scenes would need review, whose work in progress read something that would change.
+6. `commit_change` publishes text, records and the note of who approved together, or not at all. It checks again that the caller may, that the approvals are there, that nothing it was based on has changed, that no finding blocks, and that the assumptions hold. If not, nothing changes, the draft is kept, and the answer says what stands in the way; for a conflict, what changed and how the two texts differ.
+7. Afterwards, `list_work` marks assignments whose inputs changed.
+
+What an assignment depends on is recorded as questions as well as records: "who holds the letter on entry to Scene 15?" A handover added to an earlier scene changes that answer without touching anything the assignment had read, and is noticed.
+
+**Branches** hold alternate versions of the story. `branches` compares two, record by record and scene by scene, with the checks that fail in only one, and puts a merge forward as a change that is reviewed like any other.
+
+**Alternatives.** For a question about the plot, answers are collected without anyone seeing anyone else's, shown side by side, and the ones not chosen are kept with a short reason.
+
+**Cost.** The engine's own estimates of tokens are kept apart from what providers report. Caps on the project and on an assignment are checked before more work is handed out, rounds of revision can be limited, and nothing here replays a chat: agents exchange drafts, proposals and short decisions.
+
+## How it keeps one story from many copies
+
+A project is a folder of append-only text files, the journal. Each running engine (an agent's instance, the review app) is a *writer* and adds only to files of its own. One line is one change: who made it, on which branch, what it was based on, and what it does.
+
+Every engine reads all writers' changes in the same order: by a counter that is always ahead of everything the writer had seen, then by writer. So a change never comes before one it was built on, and two changes made at the same moment on different copies get an order that is arbitrary but the same everywhere. A change is applied whole or rejected whole, by rules that depend only on what came before it:
+
+- It names the versions it expects. If one of them has changed, it is rejected. Two people may change different fields of one record at the same time.
+- It must have been allowed for whoever made it. This is checked again by every engine that reads it.
+- It must not go against somebody else's reservation.
+- A key that came with the request makes a repeated request count once.
+
+Nothing is ever overwritten. Every version of every record stays, and a branch points at the versions it shows. A *snapshot* names a point in the journal; any engine that has the files up to it gives the same manuscript, plan, evidence and findings for it.
+
+## The API
+
+`serve` offers every operation as JSON over HTTP, for agents that Togetherness does not start:
+
+- `GET /api/v1/` lists the operations with their input.
+- `POST /api/v1/<operation>` with a JSON body. The answer has `ok: true` and the result, or an HTTP error status with `{ ok: false, error: { code, message, detail } }`.
+- `Authorization: Bearer <token>` says who is calling. The app's own key is kept with your user's settings and comes in the address the app opens with. Others come from a file you name with `--tokens`: a list of `{ "token", "name", "roles", "clearance", "through" }`. Nothing in the body can change who the caller is.
+- `Idempotency-Key` on a request that changes something makes a repeat return the first answer. The same key with different content is refused.
+- Lists come in pages (`limit`, `cursor`, `next_cursor`). Most operations take `branch`, and reading ones take `snapshot`.
+
+Error codes: `invalid`, `not_found`, `forbidden`, `missing_authority`, `conflict`, `stale_input`, `invalid_anchor`, `unresolved_gate`, `budget_exhausted`, `leased`, `key_reuse`, `too_large`, `sealed`.
+
+| Operation | It gives |
+|---|---|
+| `get_context` | Ranked sections for a scene within a token budget, their sources, what was left out, what was read |
+| `get_state` | The facts in force for a record at a point in the story, from one perspective, with what they rest on |
+| `get_reader_exposure` | What a reader has met up to a position |
+| `find_passages` | The passages connected to a record, direct or through an event, with excerpts |
+| `inspect_passage` | The links, plan items, state effects and findings on a passage |
+| `get_coverage` | Where something is planned, supported, missing, unexpected or stale |
+| `claim_work` | An assignment, a reservation and the assumptions it works from |
+| `submit_draft` | A draft revision, unresolved passages and the checks |
+| `review_link` | The evidence as it now stands and the checks that changed |
+| `validate` | Findings with their evidence, the same every time for the same snapshot |
+| `propose_change` | A change, what it would affect and the approvals it needs |
+| `commit_change` | A new snapshot, or a conflict that says what differs |
+
+There are 35 in all; the rest cover records, history, search, import and export, review queues, branches, dialogue, reports and budgets.
+
+## Command line
+
+```
+writers-room serve [folder]      Open the review app on a folder.
+writers-room mcp [folder]        Give the tools to an agent, over this program's input and output.
+writers-room tools               List the tools an agent gets, with what their descriptions cost.
+writers-room demo [folder]       Put the example scene in a folder.
+writers-room import <file>       Bring a Markdown or text manuscript into a folder.
+writers-room export              Print the manuscript as clean Markdown.
+writers-room validate            Run the checks and print what is open.
+writers-room measure             Count what went into the project: checks, corrections, revisions, tokens, time.
+writers-room package <file>      Save the whole project, with its history, as one file.
+writers-room unpack <file>       Make a project from such a file, in an empty folder.
+```
+
+Run them as `node dist/cli.js <command>`. `--folder` names the working folder, `--dir` the project's folder inside it, and `--seal` or `--seal-file` the key of a sealed project.
+
+**Export.** `export` gives clean Markdown or plain text: prose and headings, and nothing the engine added. Plain text alone cannot bring links back. For that, `package` saves the journal itself as one JSON file, and `unpack` restores every id, passage, decision, link and version from it.
+
+**Measuring whether it helps.** Run the same brief, model and budget through a plain outline, through one agent with Writers Room, and through a team with it, with the same continuity traps planted. `measure` then counts for each project what can be counted: open findings by rule, approvals given over a blocking finding, links rejected and changes sent back, revisions per scene, changes lost to a concurrent one, tokens estimated and reported, elapsed time, and the averages of what blind readers scored for voice, coherence, pacing and credibility in their reports. Contradictions that were missed and false alarms have to be judged against the list of what was planted.
+
+## Where things live
+
+```
+<working folder>/
+  writers-room/
+    journal/<writer>-0001.jsonl    one series of files per writer; text, append-only
+    export/manuscript.md           written when you ask for it
+```
+
+The review app remembers its key and which series of journal files is its own for a folder in `~/.local/state/writers-room` (`%LOCALAPPDATA%\WritersRoom` on Windows), so that a year of daily use does not leave a file per day. Nothing else is kept outside the folder. The folder can be put under version control, copied, or synced as it is.
+
+## Tests
+
+```bash
+npm test
+```
+
+| File | What it covers |
+|---|---|
+| `tests/opening.test.ts` | Milestone 1: the opening example and its rewrite, end to end, without a model |
+| `tests/acceptance.test.ts` | The 20 cases of the specification's acceptance suite, by number |
+| `tests/milestones.test.ts` | Milestones 2 to 5: a ten-chapter story with planted contradictions; three writers on three sealed copies; branches, alternatives, voice and reader reports; a 100,000-word manuscript through reorder, rename, deletion, merge and round trip |
+| `tests/engine.test.ts` | The journal, the fixed order, rules of who may change what, reservations, branches, the seal |
+| `tests/interfaces.test.ts` | The MCP program and the HTTP API from outside |
+| `tests/review.test.ts` | The faults an independent review of the engine found after the rest passed, each as the scenario in which it showed |
+| `tests/togetherness.test.ts` | Runs inside Togetherness, through its own tool code, with scripted agents. Needs a checkout of Togetherness beside this one (or `TOGETHERNESS_DIR`) with `npm ci` done, and `npm run build:server` here. Skipped otherwise |
+
+On the 100,000-word fixture, on the machine this was written on: the first full validation takes about 0.2 seconds, the next ones are answered from what was kept, and reopening the project from its files takes a few milliseconds.
+
+## Differences from the specification
+
+- **Storage is a journal of text files, not SQLite.** The specification proposes one SQLite database and one engine process. Togetherness gives each agent its own instance on its own copy of the folder, where a database file could not be shared. The journal gives the same guarantees in that setting: changes are atomic, history is immutable, and commits conflict where they must. The indexes by passage and by target are built in memory when a project is opened. Full-text search reads the manuscript directly, which takes milliseconds at 100,000 words.
+- **A conflict between two copies is found when they meet,** not at the moment of the second commit. Within one engine (the review app, the HTTP API) the second commit is refused at once, as specified. Between copies, both commits are accepted locally, and when the copies meet, one stands and the other's author is told. Nothing is lost either way.
+- **Name hits are not stored.** The scanner works them out from the text each time, so there is nothing to keep in step. A hit gets a link id that is the same every time for the same revision, paragraph, offset and target.
+- **Who the caller is comes from how the program was started** (`--role`, `--actor`) when it runs as an MCP program, since nothing else is known about the caller there. An agent can give itself a name once; it cannot change what it may do.
+- **The seal is an addition.** The specification's rule that a restricted agent learns nothing through any route cannot be kept by an engine alone when that agent can also read the project's files, as in a Togetherness run.
+- **Reader speculation** has no model of its own. What a reader suspects is a report a reader files, tied to passages.
+- **Embeddings** are not used. The specification asks for them only if retrieval tests show a gap; context is put together by rule and rank.
+- **Not built,** as deferred in the specification: publishing, cover art, audio, a full word processor, custom training, story formulas, and simulation of a population.
+
+## What has and has not been tried
+
+- All tests pass on Linux with Node.js 22. Windows runs in CI and has not been tried by hand.
+- Agents in the tests are scripted. No real model has used the tools yet, so the wording of the tool descriptions and of the guide has not been tried on one.
+- The review app has been used in Chromium only, with the example and small projects. Not tried: a screen reader, very long scenes, plans of thousands of records.
+- The review app has no screens yet for comparing and merging branches, for alternatives, for dialogue or for searching the manuscript; those are operations only. A link made in the app covers one passage in one paragraph. An event's participants and effects are edited as JSON. Closing the page with unsaved text asks first; moving to another view inside the app does not.
+- Reopening a project reads the whole journal. That is fast at the sizes tested (a 100,000-word book with its plan). A journal is never shortened, so a project that is revised for years keeps growing, and nothing here compacts it yet.
+- Each start of the MCP program is a new writer with files of its own. Many short sessions leave many small files.

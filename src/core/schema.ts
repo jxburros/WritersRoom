@@ -1,0 +1,205 @@
+import { AUTHORITY, TRUTH } from './access.js';
+import type { Model } from './model.js';
+import { RELATIONS } from './links.js';
+import { eventOrderEdges, orderCycle } from './rules.js';
+import { asArray, isId, isObject, RoomError } from './util.js';
+
+/**
+ * What each kind of record may hold. Input is read leniently (a string where a
+ * list is expected, a name where an object is) and stored in one shape, so that
+ * everything that reads records can rely on it.
+ */
+
+export const OBJECT_KINDS = ['person', 'place', 'item', 'group', 'rule', 'theme', 'clue', 'secret', 'promise', 'arc', 'thread', 'motif', 'other'] as const;
+export const COVERAGE = ['required', 'optional', 'background', 'hidden', 'retired'] as const;
+export const FRAME_MODES = ['present', 'memory', 'flashback', 'dream', 'letter', 'vision', 'imagined', 'report'] as const;
+export const PREDICATES = [
+  'name_count', 'phrase_count', 'word_count', 'physically_present', 'physically_absent', 'participates', 'dialogue_turns', 'holder_at_entry', 'holder_at_exit', 'location_at_entry', 'location_at_exit',
+  'knows_at_entry', 'knows_at_exit', 'reader_told', 'reader_not_told', 'sets_up', 'plants', 'advances', 'complicates', 'pays_off', 'echoes', 'event_occurs', 'fact_established', 'link_exists', 'learns', 'suspects', 'believes', 'conceals', 'editorial',
+] as const;
+
+const bad = (message: string, detail?: unknown): never => { throw new RoomError('invalid', message, detail); };
+const text = (value: unknown, max = 20_000): string | undefined => (typeof value === 'string' && value.trim() ? value.trim().slice(0, max) : undefined);
+const oneOf = <T extends string>(value: unknown, allowed: readonly T[], what: string): T | undefined => {
+  if (value === undefined || value === null || value === '') return undefined;
+  if (!allowed.includes(value as T)) bad(`${what} is one of: ${allowed.join(', ')}. Got "${String(value).slice(0, 40)}".`);
+  return value as T;
+};
+const ids = (value: unknown): string[] | undefined => {
+  const list = asArray(value as string | string[]).map(String).filter(Boolean);
+  return list.length ? [...new Set(list)] : undefined;
+};
+const number = (value: unknown): number | undefined => (typeof value === 'number' && Number.isFinite(value) ? value : typeof value === 'string' && value.trim() && Number.isFinite(Number(value)) ? Number(value) : undefined);
+const time = (value: unknown): Record<string, unknown> | undefined => {
+  if (value === undefined || value === null || value === '') return undefined;
+  if (typeof value === 'number' || typeof value === 'string') return { start: value };
+  if (!isObject(value)) return undefined;
+  const out: Record<string, unknown> = {};
+  for (const key of ['start', 'end', 'at']) if (typeof value[key] === 'number' || (typeof value[key] === 'string' && value[key])) out[key] = value[key];
+  return Object.keys(out).length ? out : undefined;
+};
+const drop = <T extends Record<string, unknown>>(data: T): T => {
+  for (const key of Object.keys(data)) if (data[key] === undefined) delete data[key];
+  return data;
+};
+
+function common(input: Record<string, any>): Record<string, unknown> {
+  let visibility: unknown;
+  if (typeof input.visibility === 'string') visibility = { level: oneOf(input.visibility, ['open', 'restricted', 'secret'] as const, 'visibility') };
+  else if (isObject(input.visibility)) visibility = drop({ level: oneOf(input.visibility.level, ['open', 'restricted', 'secret'] as const, 'visibility') ?? 'open', allow: ids(input.visibility.allow), until: text(input.visibility.until, 80) });
+  return {
+    status: oneOf(input.status, TRUTH, 'status'), authority: oneOf(input.authority, AUTHORITY, 'authority'), visibility,
+    note: text(input.note), tags: ids(input.tags),
+  };
+}
+
+function aliases(value: unknown): Array<Record<string, unknown>> | undefined {
+  const list = asArray(value as any).map((alias) => (typeof alias === 'string' ? { text: alias } : alias)).filter((alias) => isObject(alias) && text(alias.text))
+    .map((alias) => drop({ text: text(alias.text, 120)!, exact: alias.exact === true || alias.caseSensitive === true ? true : undefined, common: alias.common === true ? true : undefined, retired: alias.retired === true ? true : undefined, note: text(alias.note, 300), from: text(alias.from, 80), until: text(alias.until, 80) }));
+  return list.length ? list : undefined;
+}
+
+const PREFIX: Record<string, string> = { Entry: 'in', Requirement: 'r', Exit: 'out', Prohibited: 'no' };
+
+function items(value: unknown, where: string): Array<Record<string, unknown>> | undefined {
+  const list = asArray(value as any).filter(isObject).map((item, index) => {
+    const predicate = oneOf(item.predicate ?? (item.text && !item.target ? 'editorial' : undefined), PREDICATES, `The predicate of ${where} item ${item.id ?? index + 1}`) ?? bad(`${where} item ${item.id ?? index + 1} needs a predicate. These exist: ${PREDICATES.join(', ')}.`);
+    if (predicate !== 'word_count' && predicate !== 'phrase_count' && predicate !== 'editorial' && !text(item.target, 80)) bad(`${where} item ${item.id ?? index + 1} (${predicate}) needs a target.`);
+    if (predicate === 'phrase_count' && !text(item.phrase)) bad(`${where} item ${item.id ?? index + 1} needs the phrase to count.`);
+    if ((predicate === 'holder_at_exit' || predicate === 'holder_at_entry' || predicate.startsWith('location_at')) && !text(item.equals, 80)) bad(`${where} item ${item.id ?? index + 1} (${predicate}) needs "equals": who or where it should be.`);
+    return drop({
+      id: text(item.id, 40) ?? `${PREFIX[where] ?? 'i'}${index + 1}`, target: text(item.target, 80), predicate, scope: text(item.scope, 80), min: number(item.min), max: number(item.max), equals: text(item.equals, 80), what: text(item.what, 80), who: text(item.who, 80),
+      phrase: text(item.phrase, 300), relation: text(item.relation, 40), channel: text(item.channel, 40), negate: item.negate === true ? true : undefined, evidence: text(item.evidence, 80),
+      severity: oneOf(item.severity === 'blocking' ? 'block' : item.severity, ['block', 'warning', 'info'] as const, 'severity'), owner: text(item.owner, 80), rationale: text(item.rationale, 1000), text: text(item.text, 1000),
+      when: isObject(item.when) && text(item.when.record, 80) ? { record: item.when.record, ...(text(item.when.field, 40) ? { field: item.when.field } : {}), equals: item.when.equals } : undefined,
+    });
+  });
+  const seen = new Set<string>();
+  for (const item of list) {
+    if (seen.has(item.id as string)) bad(`Two contract items have the id ${item.id}.`);
+    seen.add(item.id as string);
+  }
+  return list.length ? list : undefined;
+}
+
+function contractData(input: Record<string, any>, model: Model, before?: Record<string, any>): Record<string, unknown> {
+  return drop({
+    scene: exists(model, input.scene ?? before?.scene, 'scene', 'scene') ?? bad('A contract is for a scene.'), revision: (before?.revision ?? 0) + 1,
+    entry: items(input.entry, 'Entry'), requirements: items(input.requirements ?? input.required, 'Requirement'), exit: items(input.exit, 'Exit'), prohibited: items(input.prohibited, 'Prohibited'),
+    editorial: asArray(input.editorial).map((one, index) => (typeof one === 'string' ? { id: `e${index + 1}`, text: one } : one)).filter((one) => isObject(one) && text(one.text)).map((one, index) => drop({ id: text(one.id, 40) ?? `e${index + 1}`, text: text(one.text, 1000), severity: oneOf(one.severity, ['block', 'warning', 'info'] as const, 'severity') })),
+    freedoms: asArray(input.freedoms).map((one) => text(one, 2000)).filter(Boolean),
+    cast: isObject(input.cast) ? drop({ expected: ids(input.cast.expected), forbidden: ids(input.cast.forbidden), closed: input.cast.closed === true ? true : undefined }) : undefined,
+    strategies: asArray(input.strategies).filter(isObject).map((one) => drop({ who: exists(model, one.who, 'strategies.who', 'object') ?? bad('A strategy is somebody\'s: give who.'), goal: text(one.goal, 2000), withholds: text(one.withholds, 2000), fears: text(one.fears, 2000), concedes: text(one.concedes, 2000) })), ...common(input),
+  });
+}
+
+type Normalizer = (input: Record<string, any>, model: Model, before?: Record<string, any>) => Record<string, unknown>;
+
+const exists = (model: Model, id: unknown, what: string, type?: string): string | undefined => {
+  if (id === undefined || id === null || id === '') return undefined;
+  const record = model.get(String(id));
+  if (!record || (type && record.type !== type)) bad(`${what}: there is no ${type ?? 'record'} with the id ${String(id).slice(0, 80)}.`, { missing: String(id) });
+  return String(id);
+};
+
+const NORMALIZERS: Record<string, Normalizer> = {
+  project: (input) => drop({
+    title: text(input.title, 300), brief: text(input.brief), audience: text(input.audience, 2000), genre: text(input.genre, 500), pov: text(input.pov, 2000),
+    style: asArray(input.style).map((one) => text(one, 4000)).filter(Boolean), protected: asArray(input.protected).map((one) => text(one, 2000)).filter(Boolean), questions: asArray(input.questions).map((one) => text(one, 2000)).filter(Boolean),
+    freedoms: asArray(input.freedoms).map((one) => text(one, 2000)).filter(Boolean),
+    policy: isObject(input.policy) ? input.policy : undefined, budget: isObject(input.budget) ? drop({ tokens: number(input.budget.tokens), cost: number(input.budget.cost), rounds: number(input.budget.rounds) }) : undefined,
+    repetition: isObject(input.repetition) ? input.repetition : undefined, defaults: isObject(input.defaults) ? input.defaults : undefined,
+  }),
+  book: (input) => drop({ title: text(input.title, 300) ?? bad('A book needs a title.'), order: number(input.order), brief: text(input.brief), ...common(input) }),
+  chapter: (input, model) => drop({ title: text(input.title, 300), book: exists(model, input.book, 'book', 'book'), order: number(input.order), summary: text(input.summary), ...common(input) }),
+  object: (input, model) => {
+    const kind = oneOf(input.kind, OBJECT_KINDS, 'kind') ?? 'other';
+    const plot = isObject(input.plot) ? drop({
+      question: text(input.plot.question, 2000), change: text(input.plot.change, 2000), stakes: text(input.plot.stakes, 2000), depends: ids(input.plot.depends),
+      state: oneOf(input.plot.state, ['open', 'fulfilled', 'subverted', 'unresolved', 'retired'] as const, 'plot.state'), from: exists(model, input.plot.from, 'plot.from', 'scene'), by: exists(model, input.plot.by, 'plot.by', 'scene'),
+      next: text(input.plot.next, 2000), maxGap: number(input.plot.maxGap), severity: oneOf(input.plot.severity, ['block', 'warning', 'info'] as const, 'plot.severity'),
+    }) : undefined;
+    return drop({
+      kind, name: text(input.name, 200) ?? bad('It needs a name.'), aliases: aliases(input.aliases), description: text(input.description), lifecycle: oneOf(input.lifecycle, ['active', 'draft', 'retired'] as const, 'lifecycle'),
+      parent: exists(model, input.parent, 'parent', 'object'), coverage: oneOf(input.coverage, COVERAGE, 'coverage'), unique: input.unique === false ? false : undefined,
+      exactName: input.exactName === true ? true : undefined, commonName: input.commonName === true ? true : undefined, scanName: input.scanName === false ? false : undefined,
+      revealAfter: exists(model, input.revealAfter, 'revealAfter', 'scene'), profile: isObject(input.profile) ? input.profile : undefined, voice: isObject(input.voice) ? input.voice : undefined, plot, ...common(input),
+    });
+  },
+  fact: (input, model) => drop({
+    subject: exists(model, input.subject, 'subject') ?? bad('A fact needs a subject.'), predicate: text(input.predicate, 120) ?? bad('A fact needs a predicate, such as "holder", "location" or "is".'),
+    object: exists(model, input.object, 'object'), value: input.object ? undefined : input.value, from: text(input.from, 80), until: text(input.until, 80),
+    perspective: input.perspective === 'reader' || input.perspective === 'world' || input.perspective === undefined ? input.perspective : exists(model, input.perspective, 'perspective', 'object'),
+    certainty: oneOf(input.certainty, ['learns', 'suspects', 'believes', 'told'] as const, 'certainty'), event: exists(model, input.event, 'event', 'event'),
+    provenance: isObject(input.provenance) ? input.provenance : text(input.provenance, 500) ? { note: input.provenance } : undefined, ...common(input),
+  }),
+  event: (input, model, before) => {
+    const participants = asArray(input.participants).map((one) => (typeof one === 'string' ? { id: one } : one)).filter(isObject).map((one) => drop({ id: exists(model, one.id, 'participant')!, role: text(one.role, 60) }));
+    const effects = asArray(input.effects).filter(isObject).map((effect) => {
+      const kind = oneOf(effect.kind, ['transfer', 'move', 'learn'] as const, 'The kind of an effect') ?? bad('An effect needs a kind: transfer, move or learn.');
+      if (kind === 'transfer') return drop({ kind, item: exists(model, effect.item, 'effect.item', 'object') ?? bad('A transfer needs the item.'), from: exists(model, effect.from, 'effect.from'), to: exists(model, effect.to, 'effect.to') });
+      if (kind === 'move') return drop({ kind, who: exists(model, effect.who, 'effect.who') ?? bad('A move needs who.'), to: exists(model, effect.to, 'effect.to') });
+      return drop({ kind, who: effect.who === 'reader' ? 'reader' : exists(model, effect.who, 'effect.who') ?? bad('Learning needs who.'), what: exists(model, effect.what, 'effect.what') ?? bad('Learning needs what.'), certainty: oneOf(effect.certainty, ['learns', 'suspects', 'believes', 'told'] as const, 'certainty') });
+    });
+    const data = drop({
+      title: text(input.title ?? input.name, 300) ?? bad('An event needs a title.'), description: text(input.description), participants: participants.length ? participants : undefined, location: exists(model, input.location, 'location'),
+      time: time(input.time), after: ids(input.after), before: ids(input.before), prerequisites: ids(input.prerequisites), causes: ids(input.causes), effects: effects.length ? effects : undefined,
+      scene: exists(model, input.scene, 'scene', 'scene'), coverage: oneOf(input.coverage, COVERAGE, 'coverage'), onPage: input.onPage === false ? false : undefined, ...common(input),
+    });
+    // Strict order must not go in a circle.
+    const others = model.all('event').filter((event) => event.id !== input.id).map((event) => ({ id: event.id, data: event.data }));
+    const loop = orderCycle(eventOrderEdges([...others, { id: String(input.id ?? '(new)'), data }]));
+    if (loop) bad(`That would put events in a circle, each before the next: ${[...loop, loop[0]].map((id) => model.name(id) || id).join(' → ')}.`, { cycle: loop });
+    void before;
+    return data;
+  },
+  relationship: (input, model) => drop({
+    from: exists(model, input.from, 'from', 'object') ?? bad('A relationship needs "from".'), to: exists(model, input.to, 'to', 'object') ?? bad('A relationship needs "to".'), dimension: text(input.dimension, 80) ?? 'regard',
+    state: text(input.state, 2000) ?? bad('Say how things stand, in words.'), reason: text(input.reason, 2000), event: exists(model, input.event, 'event', 'event'), scene: exists(model, input.scene, 'scene', 'scene'), ...common(input),
+  }),
+  scene: (input, model, before) => {
+    const frames = asArray(input.frames).filter(isObject).map((frame) => drop({
+      id: isId(frame.id) ? frame.id : bad('A frame needs an id, such as "memory-1".'), label: text(frame.label, 200), mode: oneOf(frame.mode, FRAME_MODES, 'The mode of a frame') ?? 'present', location: exists(model, frame.location, 'frame.location'), time: time(frame.time),
+    }));
+    return drop({
+      title: text(input.title, 300), book: exists(model, input.book, 'book', 'book'), chapter: exists(model, input.chapter, 'chapter', 'chapter'), order: number(input.order), pov: exists(model, input.pov, 'pov'), location: exists(model, input.location, 'location'),
+      time: time(input.time), after: ids(input.after), frames: frames.length ? frames : undefined, summary: text(input.summary), state: oneOf(input.state, ['planned', 'drafting', 'in_review', 'accepted'] as const, 'state') ?? before?.state ?? 'planned',
+      revision: before?.revision, contract: before?.contract, ...common(input),
+    });
+  },
+  contract: (input, model, before) => {
+    const data = contractData(input, model, before);
+    // A finding is known by its item's id, so an id means one item in the whole contract.
+    const seen = new Set<string>();
+    for (const item of [...(data.entry as any[] ?? []), ...(data.requirements as any[] ?? []), ...(data.exit as any[] ?? []), ...(data.prohibited as any[] ?? []), ...(data.editorial as any[] ?? [])]) {
+      if (seen.has(item.id)) bad(`Two items of the contract have the id ${item.id}. Give each its own.`);
+      seen.add(item.id);
+    }
+    return data;
+  },
+  exception: (input, model) => drop({ kind: oneOf(input.kind, ['callback', 'refrain'] as const, 'kind') ?? 'callback', scene: exists(model, input.scene, 'scene', 'scene') ?? bad('An exception is for a passage in a scene.'), block: text(input.block, 40), text: text(input.text, 2000), reason: text(input.reason, 2000) ?? bad('Say why this repeat is meant.'), withdrawn: input.withdrawn === true ? true : undefined }),
+  proposal: (input) => drop({ question: text(input.question, 4000) ?? bad('What is the question?'), state: oneOf(input.state, ['collecting', 'comparing', 'decided'] as const, 'state') ?? 'collecting', chosen: text(input.chosen, 80), reasons: isObject(input.reasons) ? input.reasons : undefined, protects: asArray(input.protects).map((one) => text(one, 2000)).filter(Boolean), ...common(input) }),
+  alternative: (input, model) => drop({
+    round: exists(model, input.round, 'round', 'proposal') ?? bad('An alternative answers a question that was opened.'), title: text(input.title, 300) ?? bad('Give it a title.'), summary: text(input.summary), motivation: text(input.motivation, 4000), support: text(input.support, 4000),
+    surprise: text(input.surprise, 4000), cost: text(input.cost, 4000), compatible: text(input.compatible, 4000), breaks: ids(input.breaks), ...common(input),
+  }),
+};
+
+/** A record's content in the shape it is stored in. For a change, what was there before is filled in first. */
+export function normalizeRecord(type: string, input: Record<string, any>, model: Model, before?: Record<string, any>): Record<string, unknown> {
+  const normalizer = NORMALIZERS[type];
+  if (!normalizer) throw new RoomError('invalid', `Records of the kind ${type} are not made this way. These are: ${Object.keys(NORMALIZERS).join(', ')}.`);
+  const merged = before ? { ...before, ...input } : input;
+  return normalizer(merged, model, before);
+}
+
+export const PLAN_KINDS = Object.keys(NORMALIZERS);
+
+export function checkRelation(relation: unknown): string {
+  if (typeof relation !== 'string' || !RELATIONS[relation]) throw new RoomError('invalid', `There is no relation called "${String(relation).slice(0, 40)}". These exist: ${Object.keys(RELATIONS).join(', ')}.`);
+  return relation;
+}
+
+export function slug(textValue: string): string {
+  return textValue.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
+}

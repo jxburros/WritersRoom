@@ -1,0 +1,704 @@
+import { policyOf } from './access.js';
+import { allLinks, linksByTarget, sceneLinks, SCAN_SOURCE, type LinkView } from './links.js';
+import { END, interval, MAIN_FRAME, type Model, type SceneInfo } from './model.js';
+import { normalize, pointLength, spoken, wordCount, wordsOf } from './text.js';
+import { compare, hashOf } from './util.js';
+import { assertion, effects, exposures, holderOf, knowledge, locationOf, momentPlace, presence, type Effect } from './world.js';
+
+/**
+ * The checks. Each one says what it looked at, what it expected, what it found
+ * and on what basis. None of them calls a model: text checks read the words,
+ * structured checks read accepted annotations and state. Run twice on the same
+ * snapshot, they give the same findings in the same order.
+ */
+
+export const RULES: Record<string, { version: number; title: string; basis: 'text' | 'structured' | 'editorial' }> = {
+  'TXT-01': { version: 1, title: 'Required or prohibited names and phrases', basis: 'text' },
+  'TXT-02': { version: 1, title: 'Length and repeated lines', basis: 'text' },
+  'CAST-01': { version: 1, title: 'Who takes part, and how', basis: 'structured' },
+  'DLG-01': { version: 1, title: 'Dialogue turns by speaker', basis: 'structured' },
+  'TIME-01': { version: 1, title: 'One person in two places', basis: 'structured' },
+  'ITEM-01': { version: 1, title: 'Who holds what', basis: 'structured' },
+  'KNOW-01': { version: 1, title: 'Knowledge used before it was gained', basis: 'structured' },
+  'READ-01': { version: 1, title: 'What the reader learns, and when', basis: 'structured' },
+  'PLOT-01': { version: 1, title: 'Prerequisites, promises and order', basis: 'structured' },
+  'LINK-01': { version: 1, title: 'Connections that no longer hold', basis: 'structured' },
+  'EDIT-01': { version: 1, title: 'Editorial intentions', basis: 'editorial' },
+};
+
+export type Outcome = 'pass' | 'fail' | 'unknown' | 'not_applicable';
+export type Severity = 'block' | 'warning' | 'info';
+
+export interface Evidence { link?: string; scene?: string; block?: string; quote?: string; note?: string; record?: string }
+
+export interface Finding {
+  key: string;
+  rule: string;
+  version: number;
+  scene?: string;
+  contract?: string;
+  item?: string;
+  target?: string;
+  outcome: Outcome;
+  severity: Severity;
+  basis: 'text' | 'structured' | 'editorial';
+  message: string;
+  expected?: unknown;
+  observed?: unknown;
+  evidence: Evidence[];
+  /** What was looked through to reach the result. */
+  searched?: string;
+  /** Every record the finding tells something about. Somebody who may not see one of them is not shown the finding. */
+  records: string[];
+  /** Changes when what the finding rests on changes. A waiver is for one value of this. */
+  deps: string;
+  waiver?: { id: string; by: string; reason: string; disposition: string; blocking: boolean };
+  /** Whether it stands in the way of approval as things are. */
+  blocks: boolean;
+  actions: string[];
+}
+
+interface Draft { rule: string; scene?: string; contract?: string; item?: string; target?: string; subject?: string; outcome: Outcome; severity: Severity; message: string; expected?: unknown; observed?: unknown; evidence?: Evidence[]; searched?: string; records?: string[]; basis?: Finding['basis'] }
+
+function finding(model: Model, draft: Draft): Finding {
+  const rule = RULES[draft.rule]!;
+  const evidence = draft.evidence ?? [];
+  const revision = draft.scene ? model.get(draft.scene)?.data.revision ?? null : null;
+  const actions = draft.outcome === 'pass' || draft.outcome === 'not_applicable' ? [] : ['correct_prose', 'correct_link', 'propose_plan_change', 'request_exception'];
+  return {
+    key: [draft.rule, draft.scene ?? '-', draft.item ?? draft.subject ?? draft.target ?? '-'].join(':'), rule: draft.rule, version: rule.version,
+    ...(draft.scene ? { scene: draft.scene } : {}), ...(draft.contract ? { contract: draft.contract } : {}), ...(draft.item ? { item: draft.item } : {}), ...(draft.target ? { target: draft.target } : {}),
+    outcome: draft.outcome, severity: draft.severity, basis: draft.basis ?? rule.basis, message: draft.message,
+    ...(draft.expected !== undefined ? { expected: draft.expected } : {}), ...(draft.observed !== undefined ? { observed: draft.observed } : {}),
+    evidence, ...(draft.searched ? { searched: draft.searched } : {}),
+    records: [...new Set([...(draft.records ?? []), ...(draft.scene ? [draft.scene] : []), ...(draft.target ? [draft.target] : []), ...(draft.contract ? [draft.contract] : [])])],
+    deps: hashOf([draft.rule, rule.version, revision, draft.outcome, draft.expected ?? null, draft.observed ?? null, evidence.map((one) => [one.link ?? null, one.block ?? null, one.quote ?? null, one.record ?? null])]),
+    blocks: false, actions,
+  };
+}
+
+const evidenceOf = (link: LinkView): Evidence => ({ link: link.id, scene: link.scene, block: link.ranges[0]?.block, quote: link.ranges.map((range) => range.quote).join(' … ') });
+const names = (model: Model, ids: Array<string | null | undefined>): string => ids.map((id) => model.name(id) || String(id)).join(', ');
+const label = (scene: SceneInfo): string => scene.data.title ? `${scene.id} (${scene.data.title})` : scene.id;
+const lost = (link: LinkView): boolean => link.stored && link.review === 'accepted' && !link.qualifies;
+
+// ---- the requirements of one scene ----
+
+export interface Item {
+  id: string;
+  section?: 'entry' | 'required' | 'exit' | 'prohibited';
+  target?: string;
+  predicate: string;
+  scope?: string;
+  min?: number;
+  max?: number;
+  equals?: string;
+  what?: string;
+  who?: string;
+  phrase?: string;
+  relation?: string;
+  channel?: string;
+  negate?: boolean;
+  evidence?: string;
+  severity?: Severity;
+  owner?: string;
+  rationale?: string;
+  text?: string;
+  when?: { record: string; field?: string; equals: unknown };
+}
+
+export function contractItems(contract: Record<string, any> | undefined): Item[] {
+  if (!contract) return [];
+  const from = (list: unknown, section: Item['section']): Item[] => (Array.isArray(list) ? list.filter((item) => item && typeof item === 'object').map((item) => ({ section, ...item })) : []);
+  return [...from(contract.entry, 'entry'), ...from(contract.requirements, 'required'), ...from(contract.exit, 'exit'), ...from(contract.prohibited, 'prohibited'),
+    ...from(contract.editorial, 'required').map((item) => ({ ...item, predicate: 'editorial' }))];
+}
+
+const NARRATIVE = new Set(['sets_up', 'advances', 'complicates', 'pays_off', 'echoes']);
+
+function inScope(model: Model, scene: string, item: Item, frame: string): boolean {
+  if (!item.scope || item.scope === 'scene') return true;
+  return model.frames(scene).some((one) => one.id === item.scope) ? frame === item.scope : true;
+}
+
+function checkItem(model: Model, scene: SceneInfo, contract: string, item: Item): Finding {
+  const severity: Severity = item.severity ?? (item.predicate === 'editorial' ? 'info' : 'block');
+  const base = { scene: scene.id, contract, item: item.id, ...(item.target ? { target: item.target } : {}), severity };
+  const make = (rule: string, outcome: Outcome, message: string, more: Partial<Draft> = {}): Finding => finding(model, { rule, outcome, message, ...base, ...more });
+  if (item.when && model.get(item.when.record)?.data[item.when.field ?? 'status'] !== item.when.equals) {
+    return make('PLOT-01', 'not_applicable', `Does not apply: ${model.name(item.when.record) || item.when.record} is not ${String(item.when.equals)}.`, { records: [item.when.record] });
+  }
+  const revision = model.published(scene.id);
+  const { links } = sceneLinks(model, scene.id);
+  const scoped = links.filter((link) => inScope(model, scene.id, item, link.frame));
+  const negate = item.negate === true || item.section === 'prohibited';
+  const complete = assertion(model, scene.id, 'complete_review', MAIN_FRAME);
+  const target = item.target ?? '';
+  const who = model.name(target) || target;
+  const searched = revision ? `All ${revision.blocks.length} paragraphs of ${scene.id} r${revision.number}.` : `${scene.id} has no text yet.`;
+  const predicate = item.predicate === 'plants' ? 'sets_up' : item.predicate;
+
+  // Text checks: the words themselves, all of them.
+  if (predicate === 'name_count' || predicate === 'phrase_count' || predicate === 'word_count') {
+    const rule = predicate === 'word_count' ? 'TXT-02' : 'TXT-01';
+    if (!revision) return make(rule, 'unknown', `${scene.id} has no text yet.`, { searched });
+    const min = negate ? 0 : item.min ?? (item.max === undefined ? 1 : 0);
+    const max = negate ? 0 : item.max ?? Infinity;
+    const bounds = { ...(min > 0 ? { min } : {}), ...(max < Infinity ? { max } : {}) };
+    if (predicate === 'word_count') {
+      const count = revision.blocks.filter((block) => inScope(model, scene.id, item, block.frame ?? MAIN_FRAME)).reduce((sum, block) => sum + wordCount(block.text), 0);
+      const ok = count >= min && count <= max;
+      return make(rule, ok ? 'pass' : 'fail', `${count} words${ok ? '' : `, where ${min > 0 ? `at least ${min}` : ''}${min > 0 && max < Infinity ? ' and ' : ''}${max < Infinity ? `at most ${max}` : ''} are wanted`}.`, { expected: bounds, observed: count, searched });
+    }
+    if (predicate === 'phrase_count') {
+      const phrase = normalize(String(item.phrase ?? '').trim()).text;
+      const places: Evidence[] = [];
+      for (const block of revision.blocks) {
+        if (!inScope(model, scene.id, item, block.frame ?? MAIN_FRAME) || !phrase) continue;
+        const hay = normalize(block.text);
+        for (let at = hay.text.indexOf(phrase); at !== -1; at = hay.text.indexOf(phrase, at + 1)) places.push({ scene: scene.id, block: block.id, quote: Array.from(block.text).slice(hay.from[at]!, hay.to[at + phrase.length - 1]!).join('') });
+      }
+      const ok = places.length >= min && places.length <= max;
+      return make(rule, ok ? 'pass' : 'fail', `"${item.phrase}" stands ${places.length} time${places.length === 1 ? '' : 's'}.`, { expected: bounds, observed: places.length, evidence: places, searched, subject: item.id });
+    }
+    const hits = scoped.filter((link) => link.relation === 'named' && link.target === target && link.source === SCAN_SOURCE && link.review !== 'rejected' && (!link.stored || link.validity === 'current'));
+    const sure = hits.filter((link) => link.qualifies);
+    const unsure = hits.filter((link) => !link.qualifies);
+    const outcome: Outcome = sure.length > max ? 'fail' : sure.length + unsure.length > max ? 'unknown' : sure.length >= min ? 'pass' : sure.length + unsure.length >= min ? 'unknown' : 'fail';
+    const words = outcome === 'pass' ? `${who} is named ${sure.length} time${sure.length === 1 ? '' : 's'}.`
+      : outcome === 'unknown' ? `${unsure.length} name${unsure.length === 1 ? '' : 's'} could be ${who} or something else. Somebody has to say which.`
+        : sure.length > max ? `${who} is named ${sure.length} time${sure.length === 1 ? '' : 's'}; at most ${max} ${max === 1 ? 'is' : 'are'} allowed.` : `${who} is not named${min > 1 ? ` ${min} times (${sure.length} found)` : ''}.`;
+    return make(rule, outcome, words, { expected: bounds, observed: { named: sure.length, ambiguous: unsure.length }, evidence: [...sure, ...unsure].map(evidenceOf), searched });
+  }
+
+  if (predicate === 'editorial') {
+    const reviews = model.all('report').filter((report) => report.data.kind === 'editorial' && report.data.scene === scene.id && report.data.item === item.id && report.data.revision === revision?.id);
+    const last = reviews.sort((a, b) => compare(a.ts, b.ts)).pop();
+    const outcome: Outcome = last?.data.verdict === 'pass' ? 'pass' : last?.data.verdict === 'fail' ? 'fail' : 'unknown';
+    return make('EDIT-01', outcome, last ? `${last.actor.name}: ${String(last.data.text ?? last.data.verdict).slice(0, 300)}` : `Waiting for an editorial review: ${item.text ?? item.rationale ?? ''}`, { expected: item.text, evidence: last ? [{ record: last.id }] : [], subject: item.id });
+  }
+  if (!revision) return make('PLOT-01', 'unknown', `${scene.id} has no text yet.`, { searched });
+
+  if (predicate === 'physically_present' || predicate === 'physically_absent' || predicate === 'participates') {
+    const there = presence(model, scene.id).filter((one) => one.person === target && inScope(model, scene.id, item, one.frame));
+    const physical = there.filter((one) => one.physical);
+    const frame = item.scope && item.scope !== 'scene' && model.frames(scene.id).some((one) => one.id === item.scope) ? item.scope : MAIN_FRAME;
+    const cast = assertion(model, scene.id, 'complete_cast', frame);
+    const evidence = there.flatMap((one) => one.links.map((link) => ({ link, scene: scene.id })));
+    const named = scoped.filter((link) => link.relation === 'named' && link.target === target && link.qualifies);
+    const gone = scoped.filter((link) => link.target === target && lost(link));
+    const absent = predicate === 'physically_absent' ? !negate : predicate === 'physically_present' ? negate : false;
+    if (predicate === 'participates') {
+      const fits = there.filter((one) => !item.channel || one.channels.includes(item.channel));
+      if (fits.length) return make('CAST-01', negate ? 'fail' : 'pass', `${who} takes part (${fits.flatMap((one) => one.channels).join(', ')}).`, { evidence });
+      if (cast) return make('CAST-01', negate ? 'pass' : 'fail', `${cast.by} signed the cast of this part of the scene as complete, and ${who} is not in it.`, { evidence: [{ record: cast.id }] });
+      return make('CAST-01', 'unknown', `Nothing reviewed says that ${who} takes part.`, { evidence: named.map(evidenceOf) });
+    }
+    if (physical.length) return make('CAST-01', absent ? 'fail' : 'pass', `${who} is in the scene${absent ? ', and must not be' : ''}.`, { expected: absent ? 'absent' : 'present', observed: 'present', evidence });
+    const remoteOnly = there.length > 0 && (cast?.remote.includes(target) || scoped.some((link) => link.target === target && link.qualifies && link.detail.only === true));
+    if (cast && !cast.present.includes(target)) {
+      return make('CAST-01', absent ? 'pass' : 'fail', `${cast.by} signed the cast of this part of the scene as complete, and ${who} is ${cast.remote.includes(target) ? 'in it only from afar' : 'not in it'}.`, { expected: absent ? 'absent' : 'present', observed: 'absent', evidence: [{ record: cast.id }, ...evidence] });
+    }
+    if (remoteOnly) return make('CAST-01', absent ? 'pass' : 'fail', `${who} takes part only from afar (${there.flatMap((one) => one.channels).join(', ')}).`, { expected: absent ? 'absent' : 'present', observed: 'remote', evidence });
+    if (absent) {
+      const elsewhere = model.all('fact').find((fact) => fact.data.status === 'accepted' && fact.data.predicate === 'location' && fact.data.subject === target && fact.data.object && fact.data.object !== model.frame(scene.id, frame).location && (!fact.data.from || (model.scene(fact.data.from)?.index ?? 0) <= scene.index) && (!fact.data.until || (model.scene(fact.data.until)?.index ?? 1e9) >= scene.index));
+      if (elsewhere) return make('CAST-01', 'pass', `${who} is at ${model.name(elsewhere.data.object)} for this scene.`, { expected: 'absent', observed: 'elsewhere', evidence: [{ record: elsewhere.id }], records: [elsewhere.id] });
+    }
+    const notes = [
+      named.length ? `${who} is named in ${[...new Set(named.map((link) => link.ranges[0]?.block))].join(', ')}, but a name is not a presence.` : '',
+      there.length ? `${who} takes part by ${there.flatMap((one) => one.channels).join(', ')}${there.some((one) => model.frame(scene.id, one.frame).mode !== 'present') ? ', in a part of the scene that is not the present action' : ''}.` : '',
+      gone.length ? `Earlier evidence no longer applies: ${gone[0]!.why ?? ''}` : '',
+      absent ? 'It takes a location for them that is verified, or a cast that a reviewer signed as complete.' : 'It takes a reviewed passage that shows them there.',
+    ].filter(Boolean);
+    return make('CAST-01', 'unknown', notes.join(' '), { expected: absent ? 'absent' : 'present', observed: there.length ? 'remote or not now' : 'no evidence', evidence: [...evidence, ...named.map(evidenceOf), ...gone.map(evidenceOf)] });
+  }
+
+  if (predicate === 'dialogue_turns') {
+    const turns = scoped.filter((link) => link.relation === 'speaks' && link.target === target && link.qualifies && (!item.channel || (link.detail.channel ?? 'physical') === item.channel));
+    const min = item.min ?? 1;
+    const max = item.max ?? Infinity;
+    if (turns.length > max) return make('DLG-01', 'fail', `${who} speaks ${turns.length} times; at most ${max} ${max === 1 ? 'is' : 'are'} wanted.`, { expected: { max }, observed: turns.length, evidence: turns.map(evidenceOf) });
+    if (turns.length >= min) return make('DLG-01', 'pass', `${who} speaks ${turns.length} time${turns.length === 1 ? '' : 's'}.`, { expected: { min }, observed: turns.length, evidence: turns.map(evidenceOf) });
+    const said = revision.blocks.flatMap((block) => spoken(block.text).map((span) => ({ block: block.id, ...span })));
+    const open = said.filter((span) => !links.some((link) => link.relation === 'speaks' && link.qualifies && link.ranges.some((range) => range.block === span.block && range.start < span.end && range.end > span.start)));
+    if (!open.length) return make('DLG-01', 'fail', `${who} speaks ${turns.length} time${turns.length === 1 ? '' : 's'}, and every line in the scene has a reviewed speaker. ${min} ${min === 1 ? 'is' : 'are'} wanted.`, { expected: { min }, observed: turns.length, evidence: turns.map(evidenceOf), searched });
+    return make('DLG-01', 'unknown', `${who} has ${turns.length} reviewed turn${turns.length === 1 ? '' : 's'} of the ${min} wanted. ${open.length} spoken passage${open.length === 1 ? ' has' : 's have'} no reviewed speaker. A name inside somebody's speech is not a turn.`, { expected: { min }, observed: turns.length, evidence: [...turns.map(evidenceOf), ...open.slice(0, 5).map((span) => ({ scene: scene.id, block: span.block, quote: span.text.slice(0, 80) }))] });
+  }
+
+  if (predicate === 'holder_at_exit' || predicate === 'holder_at_entry') {
+    const edge = predicate === 'holder_at_exit' ? 'exit' : 'entry';
+    const held = holderOf(model, target, { scene: scene.id, edge });
+    const evidence: Evidence[] = held.evidence.slice(0, 4).flatMap((effect): Evidence[] => (effect.links.length ? effect.links.map((link) => ({ link, scene: effect.place.scene })) : effect.record ? [{ record: effect.record }] : []));
+    const wanted = model.name(item.equals) || item.equals;
+    const records = [item.equals ?? '', held.holder ?? '', held.planned ?? '', ...held.evidence.flatMap((effect) => [effect.record ?? '', effect.value ?? '', effect.from ?? ''])].filter(Boolean);
+    if (held.certainty === 'conflict') return make('ITEM-01', 'fail', held.issues.join(' '), { expected: item.equals, observed: held.holder, evidence, records });
+    // A handover that somebody has proposed here and nobody has reviewed yet leaves the question open.
+    const about = (link: LinkView) => link.target === target || (model.get(link.target)?.data.effects ?? []).some((effect: { item?: string }) => effect.item === target);
+    const pending = edge === 'exit' ? links.filter((link) => link.stored && link.review === 'proposed' && link.validity === 'current' && ['transfers', 'holds', 'depicts'].includes(link.relation) && about(link)) : [];
+    if (held.certainty === 'known' && (held.holder === item.equals) === negate && pending.length) {
+      return make('ITEM-01', 'unknown', `${model.name(held.holder) || 'Nobody'} holds ${who} as far as is accepted. ${pending.length} proposed connection${pending.length === 1 ? '' : 's'} about it in this scene ${pending.length === 1 ? 'waits' : 'wait'} for a reviewer.`, { expected: item.equals, observed: held.holder, evidence: [...pending.map(evidenceOf), ...evidence], records });
+    }
+    if (held.certainty === 'known') {
+      const ok = (held.holder === item.equals) !== negate;
+      return make('ITEM-01', ok ? 'pass' : 'fail', `${model.name(held.holder) || 'Nobody'} holds ${who} at the ${edge === 'exit' ? 'end' : 'start'} of the scene${ok ? '' : `; it ${negate ? 'must not be' : 'should be'} ${wanted}`}.`, { expected: item.equals, observed: held.holder, evidence, records });
+    }
+    return make('ITEM-01', 'unknown', held.issues.length ? held.issues.join(' ') : `No accepted record says who holds ${who} at the ${edge === 'exit' ? 'end' : 'start'} of the scene.${held.planned ? ` The plan has it with ${model.name(held.planned)}.` : ''}`, { expected: item.equals, observed: null, evidence, records });
+  }
+
+  if (predicate === 'location_at_exit' || predicate === 'location_at_entry') {
+    const located = locationOf(model, target, { scene: scene.id, edge: predicate === 'location_at_exit' ? 'exit' : 'entry' });
+    const evidence = located.evidence.flatMap((effect) => effect.links.map((link) => ({ link, scene: effect.place.scene })));
+    if (located.certainty === 'unknown') return make('TIME-01', 'unknown', `No accepted record says where ${who} is.`, { expected: item.equals, evidence });
+    const ok = (located.place === item.equals) !== negate;
+    return make('TIME-01', ok ? 'pass' : 'fail', `${who} is at ${model.name(located.place)}.`, { expected: item.equals, observed: located.place, evidence, records: [item.equals ?? '', located.place ?? ''].filter(Boolean) });
+  }
+
+  if (predicate === 'knows_at_exit' || predicate === 'knows_at_entry') {
+    const what = item.what ?? item.equals ?? '';
+    const known = knowledge(model, target, what, momentPlace(model, { scene: scene.id, edge: predicate === 'knows_at_exit' ? 'exit' : 'entry' }));
+    const evidence = known.evidence.flatMap((effect) => effect.links.map((link) => ({ link, scene: effect.place.scene })));
+    const knows = known.state === 'learns';
+    if (negate) {
+      if (knows) return make('KNOW-01', 'fail', `${who} has learned ${model.name(what)}, and must not have.`, { evidence, records: [what] });
+      return make('KNOW-01', complete ? 'pass' : 'unknown', complete ? `Nothing shows ${who} learning ${model.name(what)}, and the scene's review is signed as complete.` : `Nothing recorded shows ${who} learning ${model.name(what)}. That alone does not show it was kept from them.`, { evidence, records: [what] });
+    }
+    if (knows) return make('KNOW-01', 'pass', `${who} has learned ${model.name(what)}.`, { evidence, records: [what] });
+    return make('KNOW-01', complete ? 'fail' : 'unknown', known.state === 'none' ? `Nothing accepted shows ${who} learning ${model.name(what)}.` : `${who} only ${known.state === 'told' ? 'has been told' : known.state} ${model.name(what)}.`, { observed: known.state, evidence, records: [what] });
+  }
+
+  if (predicate === 'reader_not_told' || predicate === 'reader_told') {
+    const position = { reading: scene.index, block: END };
+    const shown = exposures(model, position).filter((exposure) => exposure.subject === target && exposure.kind === 'revealed');
+    const evidence = shown.flatMap((exposure) => exposure.links.map((link) => ({ link, scene: exposure.scene })));
+    const wantHidden = (predicate === 'reader_not_told') !== negate;
+    if (shown.length) return make('READ-01', wantHidden ? 'fail' : 'pass', `The reader is told ${who} in ${shown[0]!.scene}.`, { expected: wantHidden ? 'hidden' : 'revealed', observed: 'revealed', evidence });
+    const pending = links.filter((link) => link.stored && link.target === target && link.relation === 'reveals_to_reader' && !link.qualifies && link.review !== 'rejected');
+    if (pending.length) return make('READ-01', 'unknown', `${pending.length} connection${pending.length === 1 ? '' : 's'} that would show the reader being told ${who} ${pending.length === 1 ? 'waits' : 'wait'} for a reviewer.`, { expected: wantHidden ? 'hidden' : 'revealed', observed: 'not reviewed', evidence: pending.map(evidenceOf) });
+    const review = assertion(model, scene.id, 'reader_review', MAIN_FRAME);
+    if (review) return make('READ-01', wantHidden ? 'pass' : 'fail', `${review.by} read the scene as a reader would and signed that it does not give ${who} away.`, { expected: wantHidden ? 'hidden' : 'revealed', observed: 'hidden', evidence: [{ record: review.id }] });
+    return make('READ-01', 'unknown', `No revelation of ${who} is recorded, and nobody has yet read the scene for it. That nothing is recorded does not show the secret was kept.`, { expected: wantHidden ? 'hidden' : 'revealed', observed: 'no record' });
+  }
+
+  // Everything else asks for a reviewed passage with a given meaning.
+  const relation = NARRATIVE.has(predicate) ? predicate : predicate === 'event_occurs' ? 'depicts' : predicate === 'fact_established' ? 'supports' : predicate === 'link_exists' ? String(item.relation ?? '') : predicate;
+  const fits = (link: LinkView) => link.target === target && (link.relation === relation || (predicate === 'event_occurs' && link.relation === 'transfers')) && (!item.who || link.detail.who === item.who) && (!link.item || link.item === item.id);
+  const rule = NARRATIVE.has(relation) || predicate === 'event_occurs' ? 'PLOT-01' : ['learns', 'suspects', 'believes', 'conceals'].includes(relation) ? 'KNOW-01' : relation === 'reveals_to_reader' ? 'READ-01' : 'PLOT-01';
+  const found = scoped.filter((link) => fits(link) && link.qualifies);
+  const waiting = scoped.filter((link) => fits(link) && !link.qualifies && link.review !== 'rejected');
+  const what = `${relation.replace(/_/g, ' ')} ${who}`;
+  if (found.length) return make(rule, negate ? 'fail' : 'pass', negate ? `A reviewed passage ${what}, which this scene must not do.` : `A reviewed passage ${what}.`, { evidence: found.map(evidenceOf) });
+  if (negate) {
+    // Something that somebody proposed, or that was accepted and has to be looked at again, keeps the question open whatever was signed.
+    if (waiting.length) return make(rule, 'unknown', `${waiting.length} connection${waiting.length === 1 ? '' : 's'} that would show a passage ${what} ${waiting.length === 1 ? 'waits' : 'wait'} for a reviewer.`, { evidence: waiting.map(evidenceOf) });
+    return make(rule, complete ? 'pass' : 'unknown', complete ? `No passage ${what}, and the scene's review is signed as complete.` : `No passage that ${what} is recorded. That alone does not show there is none.`);
+  }
+  const gone = waiting.filter(lost);
+  const message = gone.length ? `The passage that used to show this no longer does: ${gone[0]!.why ?? ''}` : waiting.length ? `${waiting.length} proposed connection${waiting.length === 1 ? ' is' : 's are'} waiting for a reviewer.` : `No reviewed passage ${what}.`;
+  return make(rule, complete && !waiting.length ? 'fail' : 'unknown', message, { evidence: waiting.map(evidenceOf) });
+}
+
+export function sceneFindings(model: Model, id: string): Finding[] {
+  return model.memo(`findings.scene.${id}`, () => {
+    const scene = model.scene(id);
+    if (!scene) return [];
+    const contract = model.get(scene.data.contract) ?? model.all('contract').find((one) => one.data.scene === id);
+    if (!contract) return [];
+    const found = contractItems(contract.data).map((item) => checkItem(model, scene, contract.id, item));
+    const cast = contract.data.cast;
+    if (cast?.closed === true && Array.isArray(cast.expected) && model.published(id)) {
+      for (const one of presence(model, id).filter((entry) => entry.physical && !cast.expected.includes(entry.person))) {
+        found.push(finding(model, { rule: 'CAST-01', scene: id, contract: contract.id, target: one.person, subject: `unexpected.${one.person}`, outcome: 'fail', severity: 'warning', message: `${model.name(one.person)} is in the scene, and the contract does not expect them.`, evidence: one.links.map((link) => ({ link, scene: id })) }));
+      }
+    }
+    return found;
+  });
+}
+
+// ---- checks over the whole manuscript ----
+
+function repetition(model: Model): Finding[] {
+  const settings = model.project().repetition ?? {};
+  const minWords: number = settings.minWords ?? 5;
+  const window: number = settings.window ?? 1e9;
+  const phraseWords: number = settings.phraseWords ?? 6;
+  const phraseWindow: number = settings.phraseWindow ?? 3;
+  const allowed = model.all('exception').filter((one) => one.data.withdrawn !== true);
+  const excused = (scene: string, block: string, line: string) => allowed.find((one) => one.data.scene === scene && (!one.data.block || one.data.block === block) && (!one.data.text || wordsOf(String(one.data.text)).join(' ') === line || line.includes(wordsOf(String(one.data.text)).join(' '))));
+  const found: Finding[] = [];
+  const lines = new Map<string, { scene: SceneInfo; block: string; text: string }>();
+  const phrases = new Map<string, { scene: SceneInfo; block: string; text: string }>();
+  for (const scene of model.scenes()) {
+    const revision = model.published(scene.id);
+    if (!revision) continue;
+    const speakers = sceneLinks(model, scene.id).links.filter((link) => link.relation === 'speaks' && link.qualifies);
+    for (const block of revision.blocks) {
+      for (const span of spoken(block.text)) {
+        const said = wordsOf(span.text);
+        const line = said.join(' ');
+        const speaker = speakers.find((link) => link.ranges.some((range) => range.block === block.id && range.start < span.end && range.end > span.start))?.target ?? null;
+        if (said.length >= minWords) {
+          const before = lines.get(line);
+          if (before && scene.index - before.scene.index <= window && !(before.scene.id === scene.id && before.block === block.id)) {
+            const exception = excused(scene.id, block.id, line);
+            if (!exception) {
+              found.push(finding(model, {
+                rule: 'TXT-02', scene: scene.id, subject: `line.${block.id}.${span.start}`, outcome: 'fail', severity: settings.severity ?? 'warning',
+                message: `This line was already said in ${label(before.scene)}: "${span.text.slice(0, 120)}"`, expected: 'a line not said before', observed: 'the same line',
+                evidence: [{ scene: scene.id, block: block.id, quote: span.text }, { scene: before.scene.id, block: before.block, quote: before.text, note: 'earlier' }], records: [before.scene.id],
+              }));
+            }
+          } else if (!before) lines.set(line, { scene, block: block.id, text: span.text });
+        }
+        if (speaker && said.length >= phraseWords) {
+          const mine = new Set<string>();
+          for (let at = 0; at + phraseWords <= said.length; at += 1) {
+            const phrase = `${speaker}\n${said.slice(at, at + phraseWords).join(' ')}`;
+            if (mine.has(phrase)) continue;
+            mine.add(phrase);
+            const before = phrases.get(phrase);
+            if (before && before.scene.id !== scene.id && scene.index - before.scene.index <= phraseWindow && lines.get(line)?.scene.id === scene.id && !excused(scene.id, block.id, said.slice(at, at + phraseWords).join(' '))) {
+              found.push(finding(model, {
+                rule: 'TXT-02', scene: scene.id, target: speaker, subject: `phrase.${block.id}.${at}`, outcome: 'fail', severity: 'info',
+                message: `${model.name(speaker)} used the same words in ${label(before.scene)}: "${said.slice(at, at + phraseWords).join(' ')}"`,
+                evidence: [{ scene: scene.id, block: block.id, quote: span.text.slice(0, 160) }, { scene: before.scene.id, block: before.block, quote: before.text.slice(0, 160), note: 'earlier' }], records: [before.scene.id],
+              }));
+              break;
+            }
+            if (!before) phrases.set(phrase, { scene, block: block.id, text: span.text });
+          }
+        }
+      }
+    }
+  }
+  return found;
+}
+
+function twoPlaces(model: Model): Finding[] {
+  const found: Finding[] = [];
+  const stays: Array<{ person: string; scene: SceneInfo; place: string; start: number | null; end: number | null; links: string[] }> = [];
+  for (const scene of model.scenes()) {
+    for (const one of presence(model, scene.id)) {
+      if (!one.physical) continue;
+      const frame = model.frame(scene.id, one.frame);
+      if (!frame.location) continue;
+      const { start, end } = interval(frame.time);
+      stays.push({ person: one.person, scene, place: frame.location, start, end, links: one.links });
+    }
+  }
+  for (let a = 0; a < stays.length; a += 1) {
+    for (let b = a + 1; b < stays.length; b += 1) {
+      const [one, other] = [stays[a]!, stays[b]!];
+      if (one.person !== other.person || one.place === other.place || one.scene.id === other.scene.id) continue;
+      if (one.start === null || other.start === null) continue;
+      // With both ends known the answer is certain. With an end missing, they may overlap or not.
+      const certain = one.end !== null && other.end !== null;
+      const overlap = certain ? one.start < other.end! && other.start < one.end! : (one.end === null || other.start < one.end) && (other.end === null || one.start < other.end) && one.start !== other.start ? null : one.start === other.start;
+      if (overlap === false) continue;
+      found.push(finding(model, {
+        rule: 'TIME-01', scene: other.scene.id, target: one.person, subject: `${one.person}.${one.scene.id}`, outcome: overlap === true ? 'fail' : 'unknown', severity: overlap === true ? 'block' : 'warning',
+        message: overlap === true ? `${model.name(one.person)} is at ${model.name(one.place)} in ${label(one.scene)} and at ${model.name(other.place)} in ${label(other.scene)} at the same time.`
+          : `${model.name(one.person)} is at ${model.name(one.place)} in ${label(one.scene)} and at ${model.name(other.place)} in ${label(other.scene)}. One of the two has no end time, so they may overlap.`,
+        expected: 'one place at a time', observed: [one.place, other.place], evidence: [...one.links.map((link) => ({ link, scene: one.scene.id })), ...other.links.map((link) => ({ link, scene: other.scene.id }))], records: [one.scene.id, one.place, other.place],
+      }));
+    }
+  }
+  return found;
+}
+
+function possession(model: Model): Finding[] {
+  const found: Finding[] = [];
+  const all = effects(model);
+  const items = [...new Set(all.filter((effect) => effect.kind === 'holder').map((effect) => effect.subject))].sort();
+  for (const item of items) {
+    if (model.get(item)?.data.unique === false) continue;
+    let holder: string | null = null;
+    let known = false;
+    let broken: Effect | null = null;
+    for (const effect of all) {
+      if (effect.subject !== item || effect.kind !== 'holder' || effect.standing === 'planned' || effect.place.story === null) continue;
+      const scene = effect.place.scene || undefined;
+      const evidence = effect.links.map((link) => ({ link, scene: effect.place.scene }));
+      if (effect.standing === 'unsupported') {
+        broken = effect;
+        found.push(finding(model, {
+          rule: 'ITEM-01', ...(scene ? { scene } : {}), target: item, subject: `support.${item}.${effect.links[0] ?? effect.record}`, outcome: 'unknown', severity: 'block',
+          message: `${model.name(item)} changing hands${effect.value ? ` to ${model.name(effect.value)}` : ''} is no longer supported${effect.why ? `: ${effect.why}` : '.'} Who holds it from here on is not known.`,
+          evidence: [...evidence, ...(effect.record ? [{ record: effect.record }] : [])], records: [effect.value ?? '', effect.record ?? ''].filter(Boolean),
+        }));
+        known = false;
+        continue;
+      }
+      if (effect.mode === 'ends') { known = false; continue; }
+      const giver = effect.mode === 'holds' ? null : effect.from;
+      if (known && ((giver && giver !== holder) || (effect.mode === 'holds' && effect.value !== holder))) {
+        found.push(finding(model, {
+          rule: 'ITEM-01', ...(scene ? { scene } : {}), target: item, subject: `chain.${item}.${effect.links[0] ?? effect.record}`, outcome: 'fail', severity: 'block',
+          message: effect.mode === 'holds' ? `${model.name(effect.value)} has ${model.name(item)} here, but ${model.name(holder)} had it and no handover is recorded.` : `${model.name(giver)} hands over ${model.name(item)} here, but ${model.name(holder)} had it.`,
+          expected: holder, observed: giver ?? effect.value, evidence, records: [holder ?? '', effect.value ?? '', giver ?? ''].filter(Boolean),
+        }));
+      }
+      holder = effect.value;
+      known = true;
+      broken = null;
+    }
+    // Whoever uses the thing later should be the one who has it.
+    for (const use of all) {
+      if (use.kind !== 'use' || use.value !== item || use.standing !== 'accepted') continue;
+      const held = holderOf(model, item, { scene: use.place.scene, edge: use.place.block });
+      if (held.certainty === 'known' && held.holder === use.subject) continue;
+      found.push(finding(model, {
+        rule: 'ITEM-01', scene: use.place.scene, target: item, subject: `use.${item}.${use.links[0]}`, outcome: held.certainty === 'known' || held.certainty === 'conflict' ? 'fail' : 'unknown', severity: 'block',
+        message: held.certainty === 'known' ? `${model.name(use.subject)} uses ${model.name(item)} here, but ${model.name(held.holder) || 'nobody'} holds it.` : `${model.name(use.subject)} uses ${model.name(item)} here, and it is not known who holds it. ${held.issues.join(' ')}`.trim(),
+        expected: use.subject, observed: held.holder, evidence: [...use.links.map((link) => ({ link, scene: use.place.scene })), ...held.evidence.slice(0, 2).flatMap((effect) => effect.links.map((link) => ({ link, scene: effect.place.scene })))], records: [use.subject, held.holder ?? ''].filter(Boolean),
+      }));
+    }
+    void broken;
+  }
+  return found;
+}
+
+function knowledgeUse(model: Model): Finding[] {
+  const found: Finding[] = [];
+  for (const use of effects(model)) {
+    if (use.kind !== 'use' || !use.value || use.standing !== 'accepted') continue;
+    const what = model.get(use.value);
+    if (!what || (what.type === 'object' && !['secret', 'clue', 'rule', 'theme'].includes(what.data.kind))) continue;
+    if (use.mode === 'lie' || use.mode === 'guess') continue;
+    const known = knowledge(model, use.subject, use.value, use.place);
+    const evidence = [...use.links.map((link) => ({ link, scene: use.place.scene })), ...known.later.flatMap((effect) => effect.links.map((link) => ({ link, scene: effect.place.scene, note: 'learned later' })))];
+    const enough = use.mode === 'belief' ? known.state !== 'none' : known.state === 'learns';
+    if (enough) continue;
+    found.push(finding(model, {
+      rule: 'KNOW-01', scene: use.place.scene, target: use.subject, subject: `${use.subject}.${use.value}.${use.links[0]}`, outcome: 'fail', severity: 'block',
+      message: known.later.length ? `${model.name(use.subject)} acts on ${model.name(use.value)} here, and only learns it in ${known.later[0]!.place.scene}.`
+        : known.state === 'none' ? `${model.name(use.subject)} acts on ${model.name(use.value)} here, and nothing accepted shows how they came to know it.` : `${model.name(use.subject)} acts on ${model.name(use.value)} as known, but so far only ${known.state === 'told' ? 'has been told it' : `${known.state} it`}.`,
+      expected: 'learned before use', observed: known.state, evidence, records: [use.value],
+    }));
+  }
+  return found;
+}
+
+function readerOrder(model: Model): Finding[] {
+  const found: Finding[] = [];
+  const all = exposures(model);
+  const subjects = new Set(all.map((exposure) => exposure.subject));
+  const payoffs = allLinks(model).filter((link) => link.relation === 'pays_off' && link.qualifies);
+  for (const link of payoffs) subjects.add(link.target);
+  for (const subject of [...subjects].sort()) {
+    const record = model.get(subject);
+    if (!record) continue;
+    const reveals = all.filter((exposure) => exposure.subject === subject && exposure.kind === 'revealed');
+    const setups = all.filter((exposure) => exposure.subject === subject && exposure.kind === 'clue');
+    const paid = payoffs.filter((link) => link.target === subject).map((link) => ({ link, reading: model.scene(link.scene)?.index ?? 0, block: Math.max(0, model.blocks(link.scene).findIndex((block) => block.id === link.ranges[0]?.block)) }))
+      .sort((a, b) => compare(a.reading, b.reading) || compare(a.block, b.block));
+    // Not before the point the plan keeps it hidden until.
+    const until = record.data.revealAfter ?? (typeof record.data.visibility === 'object' ? record.data.visibility?.until : undefined) ?? record.data.plot?.revealAfter;
+    const limit = typeof until === 'string' ? model.scene(until) : undefined;
+    const first = reveals[0];
+    if (first && limit && first.reading < limit.index) {
+      found.push(finding(model, {
+        rule: 'READ-01', scene: first.scene, target: subject, subject: `early.${subject}`, outcome: 'fail', severity: 'block',
+        message: `The reader is told ${model.name(subject)} in ${first.scene}. The plan keeps it hidden until ${label(limit)}.`, expected: `not before ${limit.id}`, observed: first.scene, evidence: first.links.map((link) => ({ link, scene: first.scene })), records: [limit.id],
+      }));
+    }
+    // A payoff or a revelation needs its setup to have come first, in the order of reading.
+    const earliest = [first ? { reading: first.reading, block: first.block, scene: first.scene, links: first.links, word: 'revealed' } : null, paid[0] ? { reading: paid[0].reading, block: paid[0].block, scene: paid[0].link.scene, links: [paid[0].link.id], word: 'paid off' } : null]
+      .filter((one): one is NonNullable<typeof one> => one !== null).sort((a, b) => compare(a.reading, b.reading) || compare(a.block, b.block))[0];
+    if (!earliest) continue;
+    const needsSetup = setups.length > 0 || (record.type === 'object' && ['clue', 'promise'].includes(record.data.kind) && record.data.coverage !== 'background');
+    if (!needsSetup) continue;
+    const prior = setups.filter((setup) => setup.reading < earliest.reading || (setup.reading === earliest.reading && setup.block < earliest.block));
+    if (prior.length) continue;
+    found.push(finding(model, {
+      rule: 'READ-01', scene: earliest.scene, target: subject, subject: `setup.${subject}`, outcome: setups.length ? 'fail' : 'unknown', severity: setups.length ? 'block' : 'warning',
+      message: setups.length ? `${model.name(subject)} is ${earliest.word} in ${earliest.scene}, before it is set up in ${setups[0]!.scene}. The reader meets them in that order.` : `${model.name(subject)} is ${earliest.word} in ${earliest.scene}, and no earlier passage is recorded as setting it up.`,
+      expected: 'set up first', observed: setups.length ? `set up in ${setups[0]!.scene}` : 'no setup recorded',
+      evidence: [...earliest.links.map((link) => ({ link, scene: earliest.scene })), ...setups.slice(0, 1).flatMap((setup) => setup.links.map((link) => ({ link, scene: setup.scene, note: 'setup' })))], records: setups.slice(0, 1).map((setup) => setup.scene),
+    }));
+  }
+  return found;
+}
+
+/** A loop among "this must come before that". Returns the ids on it, or null. */
+export function orderCycle(edges: Map<string, string[]>): string[] | null {
+  const state = new Map<string, 1 | 2>();
+  const stack: string[] = [];
+  const visit = (node: string): string[] | null => {
+    state.set(node, 1);
+    stack.push(node);
+    for (const next of edges.get(node) ?? []) {
+      if (state.get(next) === 1) return stack.slice(stack.indexOf(next));
+      if (!state.has(next)) { const loop = visit(next); if (loop) return loop; }
+    }
+    stack.pop();
+    state.set(node, 2);
+    return null;
+  };
+  for (const node of [...edges.keys()].sort()) if (!state.has(node)) { const loop = visit(node); if (loop) return loop; }
+  return null;
+}
+
+/** For each event, the events that must come before it. */
+export function eventOrderEdges(events: Array<{ id: string; data: Record<string, any> }>): Map<string, string[]> {
+  const edges = new Map<string, string[]>();
+  const add = (later: string, earlier: string) => edges.set(later, [...(edges.get(later) ?? []), earlier]);
+  for (const event of events) {
+    if (!edges.has(event.id)) edges.set(event.id, []);
+    for (const earlier of [...(Array.isArray(event.data.prerequisites) ? event.data.prerequisites : []), ...(Array.isArray(event.data.after) ? event.data.after : [])]) add(event.id, String(earlier));
+    for (const later of Array.isArray(event.data.before) ? event.data.before : []) add(String(later), event.id);
+  }
+  return edges;
+}
+
+function plot(model: Model): Finding[] {
+  const found: Finding[] = [];
+  const events = model.all('event');
+  const edges = eventOrderEdges(events);
+  const loop = orderCycle(edges);
+  if (loop) {
+    found.push(finding(model, { rule: 'PLOT-01', subject: `cycle.${[...loop].sort()[0]}`, target: loop[0], outcome: 'fail', severity: 'block', message: `These events each have to come before the next, in a circle: ${names(model, [...loop, loop[0]])}.`, records: loop, evidence: loop.map((record) => ({ record })) }));
+  }
+  const byTarget = linksByTarget(model);
+  const shown = (event: string) => (byTarget.get(event) ?? []).filter((link) => (link.relation === 'depicts' || link.relation === 'transfers') && link.qualifies)
+    .map((link) => ({ link, place: model.place(link.scene, Math.max(0, model.blocks(link.scene).findIndex((block) => block.id === link.ranges[0]?.block)), link.frame) }))
+    .sort((a, b) => compare(a.place.story ?? 1e12, b.place.story ?? 1e12) || compare(a.place.block, b.place.block));
+  for (const event of events) {
+    const mine = shown(event.id)[0];
+    if (!mine) continue;
+    for (const earlier of edges.get(event.id) ?? []) {
+      const record = model.get(earlier);
+      if (!record) continue;
+      const theirs = shown(earlier)[0];
+      const required = (event.data.prerequisites ?? []).includes(earlier);
+      if (theirs && mine.place.story !== null && theirs.place.story !== null && (theirs.place.story > mine.place.story || (theirs.place.story === mine.place.story && theirs.place.block > mine.place.block))) {
+        found.push(finding(model, {
+          rule: 'PLOT-01', scene: mine.link.scene, target: event.id, subject: `order.${event.id}.${earlier}`, outcome: 'fail', severity: 'block',
+          message: `${model.name(event.id)} happens in ${mine.link.scene}, before ${model.name(earlier)} in ${theirs.link.scene}, which has to come first.`, expected: `${earlier} first`, observed: `${event.id} first`,
+          evidence: [evidenceOf(mine.link), evidenceOf(theirs.link)], records: [earlier, theirs.link.scene],
+        }));
+      } else if (!theirs && required && !(record.data.status === 'accepted' && (record.data.coverage === 'background' || record.data.onPage === false))) {
+        found.push(finding(model, {
+          rule: 'PLOT-01', scene: mine.link.scene, target: event.id, subject: `prerequisite.${event.id}.${earlier}`, outcome: 'unknown', severity: 'block',
+          message: `${model.name(event.id)} happens in ${mine.link.scene}. It needs ${model.name(earlier)} to have happened, and no reviewed passage shows that.`, expected: `${earlier} shown before`, observed: 'not shown', evidence: [evidenceOf(mine.link), { record: earlier }], records: [earlier],
+        }));
+      }
+    }
+  }
+  // Promises and threads.
+  const scenes = model.scenes();
+  const written = scenes.filter((scene) => model.published(scene.id));
+  const lastWritten = written[written.length - 1];
+  for (const thread of model.all('object')) {
+    if (!['promise', 'thread', 'arc', 'clue'].includes(thread.data.kind)) continue;
+    const plan = thread.data.plot ?? {};
+    const state = plan.state ?? 'open';
+    const links = (byTarget.get(thread.id) ?? []).filter((link) => link.qualifies && NARRATIVE.has(link.relation));
+    const paid = links.filter((link) => link.relation === 'pays_off');
+    const last = links.map((link) => model.scene(link.scene)!).filter(Boolean).sort((a, b) => compare(a.index, b.index)).pop();
+    if (state === 'fulfilled' && !paid.length) {
+      found.push(finding(model, { rule: 'PLOT-01', target: thread.id, subject: `fulfilled.${thread.id}`, outcome: 'fail', severity: 'warning', message: `${thread.data.name} is marked as fulfilled, and no reviewed passage pays it off.`, expected: 'a passage that pays it off', observed: 'none' }));
+    }
+    if (state !== 'open') continue;
+    const by = typeof plan.by === 'string' ? model.scene(plan.by) : undefined;
+    if (by && lastWritten && lastWritten.index > by.index && !paid.length) {
+      found.push(finding(model, {
+        rule: 'PLOT-01', scene: by.id, target: thread.id, subject: `overdue.${thread.id}`, outcome: 'fail', severity: plan.severity ?? 'warning',
+        message: `${thread.data.name} was to be resolved by ${label(by)}. The manuscript is past that, and it is still open.${last ? ` It last moved in ${label(last)}.` : ''}`, expected: `resolved by ${by.id}`, observed: 'open',
+        evidence: links.slice(-2).map(evidenceOf),
+      }));
+    }
+    const gap = typeof plan.maxGap === 'number' ? plan.maxGap : null;
+    if (gap !== null && last && lastWritten && lastWritten.index - last.index > gap) {
+      found.push(finding(model, {
+        rule: 'PLOT-01', scene: lastWritten.id, target: thread.id, subject: `gap.${thread.id}`, outcome: 'fail', severity: 'info',
+        message: `${thread.data.name} has not moved for ${lastWritten.index - last.index} scenes (since ${label(last)}); it is meant to move every ${gap}.`, expected: { maxGap: gap }, observed: lastWritten.index - last.index, evidence: links.slice(-1).map(evidenceOf),
+      }));
+    }
+  }
+  return found;
+}
+
+function hygiene(model: Model): Finding[] {
+  const found: Finding[] = [];
+  for (const scene of model.scenes()) {
+    const { links } = sceneLinks(model, scene.id);
+    const hits = new Map<string, LinkView[]>();
+    for (const link of links) {
+      if (!link.stored) {
+        if (link.review === 'ambiguous') {
+          const key = `${link.ranges[0]!.block}.${link.ranges[0]!.start}`;
+          hits.set(key, [...(hits.get(key) ?? []), link]);
+        }
+        continue;
+      }
+      if (link.review === 'rejected' || link.validity === 'pending') continue;
+      if (link.validity === 'current') continue;
+      const was = link.review === 'accepted';
+      found.push(finding(model, {
+        rule: 'LINK-01', scene: scene.id, target: link.target, subject: `${link.id}`, outcome: link.validity === 'dangling' ? 'fail' : 'unknown', severity: was ? 'warning' : 'info',
+        message: `${link.validity === 'dangling' ? 'A connection points at something that is gone' : link.validity === 'deleted' ? 'The passage of a connection is gone' : link.validity === 'ambiguous' ? 'A connection could now be in more than one place' : 'A connection has to be looked at again'}: "${link.ranges.map((range) => range.quote).join(' … ').slice(0, 80)}" ${link.relation.replace(/_/g, ' ')} ${model.name(link.target) || link.target}. ${link.why ?? ''}`.trim(),
+        expected: 'current', observed: link.validity, evidence: [evidenceOf(link)],
+      }));
+    }
+    for (const [key, same] of hits) {
+      found.push(finding(model, {
+        rule: 'LINK-01', scene: scene.id, subject: `name.${key}`, outcome: 'unknown', severity: 'info',
+        message: `"${same[0]!.ranges[0]!.quote}" in ${same[0]!.ranges[0]!.block} could be ${same.length > 1 ? names(model, same.map((link) => link.target)).replace(/, ([^,]*)$/, ' or $1') : `${model.name(same[0]!.target)}, or just the word`}. Nobody has said which.`,
+        expected: 'one meaning', observed: same.map((link) => link.target), evidence: [evidenceOf(same[0]!)], records: same.map((link) => link.target),
+      }));
+    }
+    // Paragraph lengths that a link's offsets cannot be inside are caught when the link is made; a dangling quote is the one thing that can still go wrong here.
+    for (const link of links) {
+      if (!link.stored || link.validity !== 'current') continue;
+      const blocks = model.blocks(scene.id);
+      const bad = link.ranges.find((range) => { const block = blocks.find((one) => one.id === range.block); return !block || range.end > pointLength(block.text) || Array.from(block.text).slice(range.start, range.end).join('') !== range.quote; });
+      if (bad) found.push(finding(model, { rule: 'LINK-01', scene: scene.id, target: link.target, subject: `quote.${link.id}`, outcome: 'fail', severity: 'warning', message: `The quote of a connection does not match the text at ${bad.block} ${bad.start}–${bad.end}.`, evidence: [evidenceOf(link)] }));
+    }
+  }
+  // What the story is said to rest on, and no longer does.
+  for (const fact of model.all('fact')) {
+    if (fact.data.status !== 'accepted') continue;
+    const support = (linksByTarget(model).get(fact.id) ?? []).filter((link) => link.stored && link.relation === 'supports' && link.review === 'accepted');
+    if (support.length && !support.some((link) => link.qualifies)) {
+      found.push(finding(model, {
+        rule: 'LINK-01', scene: support[0]!.scene, target: fact.id, subject: `support.${fact.id}`, outcome: 'unknown', severity: 'warning',
+        message: `Nothing in the manuscript supports this accepted fact any more: ${model.name(fact.data.subject)} ${fact.data.predicate} ${model.name(fact.data.object) || String(fact.data.value ?? '')}. ${support[0]!.why ?? ''}`.trim(), expected: 'a passage that supports it', observed: 'none current', evidence: support.map(evidenceOf),
+      }));
+    }
+  }
+  return found;
+}
+
+function globalFindings(model: Model): Finding[] {
+  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...plot(model), ...hygiene(model)]);
+}
+
+export interface ValidateOptions { scenes?: string[]; rules?: string[]; includePassing?: boolean }
+
+/** Every finding for the scope, in a fixed order, with waivers that still apply noted on them. */
+export function validate(model: Model, options: ValidateOptions = {}): Finding[] {
+  const scope = options.scenes ? new Set(options.scenes) : null;
+  const scenes = model.scenes().filter((scene) => !scope || scope.has(scene.id));
+  const policy = policyOf(model.project());
+  const waivers = model.all('waiver').filter((waiver) => waiver.data.withdrawn !== true);
+  const found = [...scenes.flatMap((scene) => sceneFindings(model, scene.id)), ...globalFindings(model).filter((one) => !scope || (one.scene !== undefined && scope.has(one.scene)))]
+    .filter((one) => !options.rules?.length || options.rules.includes(one.rule))
+    .map((one): Finding => {
+      const decisions = waivers.filter((record) => record.data.finding === one.key && record.data.deps === one.deps).sort((a, b) => compare(a.ts, b.ts));
+      const open = one.outcome === 'fail' || one.outcome === 'unknown';
+      if (!decisions.length) return { ...one, blocks: open && one.severity === 'block' };
+      // A waiver lets the work go on. It does not make the check pass. A note is only a note, whoever wrote it and whenever.
+      const lifts = decisions.filter((record) => (record.data.disposition ?? 'waive') === 'waive' && record.actor.roles.some((role) => policy.waiveBlocking.includes(role))).pop();
+      const waiver = lifts ?? decisions[decisions.length - 1]!;
+      return { ...one, waiver: { id: waiver.id, by: waiver.actor.name, reason: String(waiver.data.reason ?? ''), disposition: String(waiver.data.disposition ?? 'waive'), blocking: Boolean(lifts) }, blocks: open && one.severity === 'block' && !lifts };
+    });
+  const index = (one: Finding) => (one.scene ? model.scene(one.scene)?.index ?? 1e9 : 1e9);
+  found.sort((a, b) => compare(index(a), index(b)) || compare(a.rule, b.rule) || compare(a.key, b.key));
+  return options.includePassing === false ? found.filter((one) => one.outcome !== 'pass' && one.outcome !== 'not_applicable') : found;
+}
+
+/** What stands between a scene and approval: blocking findings, and warnings nobody has dealt with. */
+export function gate(findings: Finding[]): { blocking: Finding[]; undisposed: Finding[] } {
+  const open = findings.filter((one) => one.outcome === 'fail' || one.outcome === 'unknown');
+  return { blocking: open.filter((one) => one.blocks), undisposed: open.filter((one) => one.severity === 'warning' && !one.waiver) };
+}
