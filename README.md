@@ -111,13 +111,17 @@ Add the program twice under different names, for example `Writers Room` for the 
 | View | The question it answers |
 |---|---|
 | Scene workspace | Which exact lines satisfy this scene's requirements? |
-| Records | Where was this character named, present, speaking, remembered, or expected and missing? |
+| Plan | Where was this character named, present, speaking, remembered, or expected and missing? |
 | Plot and timeline | Which events depend on this decision, and when does the reader find out? |
 | Revision comparison | Which connections survived, which changed meaning, and who has to look at their work again? |
 | Review inbox | What blocks publication, what needs somebody's judgement, and what can be waived? |
 | Production board | Who is active, waiting, blocked or working from an assumption, and what have they spent? |
 
-Highlights can be turned off for an uncluttered reading mode. Every status is shown as a word, not only as a colour. Findings and passages can be stepped through with the keyboard; `?` lists the keys.
+There is also an overview (the outline, the brief, import, export and the package to download) and a log of every change.
+
+Highlights can be turned off, and a reading mode shows the prose alone. Every status is shown as a word, not only as a colour. Findings and passages can be stepped through with the keyboard; `?` lists the keys. Every view and selection has an address that can be opened again. The app looks at the project every few seconds, so what agents save appears without reloading.
+
+Publishing from the scene workspace goes through the same gates as an agent's commit. When it is refused, the findings that block are listed with what each would take, and what else would need another look if it went through.
 
 ## The pieces
 
@@ -317,6 +321,7 @@ On the 100,000-word fixture, on the machine this was written on: the first full 
 
 - All tests pass on Linux with Node.js 22. Windows runs in CI and has not been tried by hand.
 - Agents in the tests are scripted. No real model has used the tools yet, so the wording of the tool descriptions and of the guide has not been tried on one.
-- The review app has been used in Chromium only.
+- The review app has been used in Chromium only, with the example and small projects. Not tried: a screen reader, very long scenes, plans of thousands of records.
+- The review app has no screens yet for comparing and merging branches, for alternatives, for dialogue or for searching the manuscript; those are operations only. A link made in the app covers one passage in one paragraph. An event's participants and effects are edited as JSON. Leaving a paragraph you are editing drops the unsaved text without asking.
 - Reopening a project reads the whole journal. That is fast at the sizes tested (a 100,000-word book with its plan). A journal is never shortened, so a project that is revised for years keeps growing, and nothing here compacts it yet.
 - Each start of the MCP program is a new writer with files of its own. Many short sessions leave many small files.
