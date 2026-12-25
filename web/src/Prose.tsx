@@ -169,6 +169,13 @@ export function ProseEditor({ blocks, frames, onSave, onCancel, busy }: { blocks
   const set = (key: number, change: Partial<EditBlock>): void => setEdit((all) => all.map((one) => (one.key === key ? { ...one, ...change } : one)));
   const addAfter = (key: number): void => setEdit((all) => { const at = all.findIndex((one) => one.key === key); const frame = all[at]?.frame ?? 'main'; return [...all.slice(0, at + 1), { key: (next.current += 1), text: '', frame }, ...all.slice(at + 1)]; });
   const changed = edit.length !== blocks.length || edit.some((one, index) => one.id !== blocks[index]?.id || one.text.trim() !== blocks[index]?.text || one.frame !== (blocks[index]?.frame ?? 'main'));
+  // Closing or reloading the page with unsaved text asks first.
+  useEffect(() => {
+    if (!changed) return undefined;
+    const ask = (event: BeforeUnloadEvent): void => { event.preventDefault(); };
+    window.addEventListener('beforeunload', ask);
+    return () => window.removeEventListener('beforeunload', ask);
+  }, [changed]);
   const save = (): void => {
     // A blank line inside a paragraph parts it in two. The first part keeps the id.
     const out = edit.flatMap((one) => one.text.split(/\n\s*\n/).map((text) => text.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean).map((text, index) => ({ ...(index === 0 && one.id ? { id: one.id } : {}), text, ...(one.frame !== 'main' ? { frame: one.frame } : {}) })));
