@@ -1,0 +1,187 @@
+import { has, type Visibility } from './access.js';
+import { checkAssumption, readOf, type Assumption, type Query, type Read } from './deps.js';
+import type { ActorRef } from './journal.js';
+import { passagesFor, sceneLinks } from './links.js';
+import { plainText } from './manuscript.js';
+import type { Model } from './model.js';
+import { contractItems, validate, type Item } from './rules.js';
+import { spoken, wordsOf } from './text.js';
+import { estimateTokens, RoomError } from './util.js';
+import { holderOf, locationOf } from './world.js';
+
+/**
+ * What a writer is given before drafting a scene. What must be known (the
+ * brief, the contract, how things stand on entry, what is unresolved, what must
+ * hold later) always goes in. The rest is added by rank while it fits the
+ * budget, and whatever was left out is listed. Nothing is chosen by similarity.
+ */
+
+export interface Section { id: string; title: string; mandatory: boolean; rank: number; tokens: number; text: string; sources: string[] }
+
+export interface Context {
+  scene: string;
+  budget: number;
+  used: number;
+  sections: Section[];
+  omitted: Array<{ id: string; title: string; tokens: number }>;
+  dependencies: { records: Array<{ id: string; rev: string }>; reads: Read[] };
+  assumptions: Array<Assumption & { holds: boolean | null; now: unknown }>;
+}
+
+export interface Sees { sees: (id: string | undefined | null) => boolean; text: (scene: string) => boolean; finding: (finding: any) => boolean }
+
+const itemLine = (model: Model, item: Item): string => {
+  const target = item.target ? `${model.name(item.target) || item.target} [${item.target}]` : '';
+  const bounds = [item.min !== undefined ? `at least ${item.min}` : '', item.max !== undefined ? `at most ${item.max}` : '', item.equals ? `= ${model.name(item.equals) || item.equals} [${item.equals}]` : '', item.phrase ? `"${item.phrase}"` : '', item.what ? `what: ${model.name(item.what) || item.what}` : ''].filter(Boolean).join(', ');
+  return `- ${item.id} (${item.section ?? 'required'}, ${item.severity ?? (item.predicate === 'editorial' ? 'editorial' : 'block')}): ${item.predicate === 'editorial' ? item.text : `${item.negate ? 'not ' : ''}${item.predicate} ${target}`}${bounds ? ` — ${bounds}` : ''}${item.scope && item.scope !== 'scene' ? ` — in ${item.scope}` : ''}${item.rationale ? ` — ${item.rationale}` : ''}`;
+};
+
+export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId: string, budget: number, options: { assumptions?: Assumption[]; draft?: string } = {}): Context {
+  const scene = model.needScene(sceneId);
+  const sections: Section[] = [];
+  const records = new Map<string, string>();
+  const reads: Read[] = [];
+  const cite = (id: string | undefined | null) => { const version = model.get(id); if (version) records.set(version.id, version.rev); };
+  const ask = (query: Query) => { const read = readOf(model, query); if (!reads.some((one) => JSON.stringify(one.query) === JSON.stringify(query))) reads.push(read); };
+  const add = (id: string, title: string, mandatory: boolean, rank: number, text: string, sources: string[] = []) => {
+    if (!text.trim()) return;
+    for (const source of sources) cite(source);
+    sections.push({ id, title, mandatory, rank, tokens: estimateTokens(text), text: text.trim(), sources });
+  };
+
+  const project = model.project();
+  cite('project');
+  add('brief', 'The brief', true, 0, [
+    project.title ? `Title: ${project.title}` : '', project.brief ?? '', project.genre ? `Genre: ${project.genre}` : '', project.audience ? `Audience: ${project.audience}` : '', project.pov ? `Point of view: ${project.pov}` : '',
+    project.protected?.length ? `Protected outcomes (these must stay possible):\n${project.protected.map((one: string) => `- ${one}`).join('\n')}` : '',
+    project.freedoms?.length ? `Where you are free:\n${project.freedoms.map((one: string) => `- ${one}`).join('\n')}` : '',
+  ].filter(Boolean).join('\n'), ['project']);
+
+  const frames = model.frames(scene.id);
+  add('scene', `Scene ${scene.id}${scene.data.title ? `: ${scene.data.title}` : ''}`, true, 0, [
+    scene.data.summary ?? '', scene.data.pov && view.sees(scene.data.pov) ? `Narrated by: ${model.name(scene.data.pov)} [${scene.data.pov}]` : '', scene.data.location && view.sees(scene.data.location) ? `Place: ${model.name(scene.data.location)} [${scene.data.location}]` : '',
+    scene.data.time ? `Time: ${JSON.stringify(scene.data.time)}` : '', frames.length > 1 ? `Frames: ${frames.map((frame) => `${frame.id} (${frame.mode})`).join(', ')}` : '',
+  ].filter(Boolean).join('\n'), [scene.id]);
+
+  const contract = model.get(scene.data.contract);
+  const items = contractItems(contract?.data).filter((item) => (!item.target || view.sees(item.target)) && (!item.equals || view.sees(item.equals)));
+  if (contract) {
+    add('contract', `The contract (revision ${contract.data.revision})`, true, 0, [
+      ...items.map((item) => itemLine(model, item)),
+      contract.data.cast?.expected?.length ? `Expected in the scene: ${contract.data.cast.expected.filter((id: string) => view.sees(id)).map((id: string) => model.name(id)).join(', ')}${contract.data.cast.closed ? ' (and nobody else)' : ''}` : '',
+      contract.data.freedoms?.length ? `Free here:\n${contract.data.freedoms.map((one: string) => `- ${one}`).join('\n')}` : '',
+    ].filter(Boolean).join('\n'), [contract.id]);
+    ask({ q: 'contract', scene: scene.id });
+  }
+
+  // How things stand on entry, for whatever the contract is about.
+  const subjects = [...new Set([scene.data.pov, ...items.flatMap((item) => [item.target, item.equals, item.who]), ...(contract?.data.cast?.expected ?? [])].filter((id): id is string => typeof id === 'string' && view.sees(id)))];
+  const entry: string[] = [];
+  for (const id of subjects) {
+    const record = model.get(id);
+    if (record?.type !== 'object') continue;
+    cite(id);
+    if (record.data.kind === 'item') {
+      const held = holderOf(model, id, { scene: scene.id, edge: 'entry' });
+      ask({ q: 'holder', item: id, at: `${scene.id}:entry` });
+      entry.push(`- ${record.data.name} [${id}]: ${held.certainty === 'known' && view.sees(held.holder) ? `held by ${model.name(held.holder) || 'nobody'}` : held.certainty === 'conflict' ? `the record contradicts itself: ${held.issues.join(' ')}` : `holder not known${held.issues.length ? ` (${held.issues.join(' ')})` : ''}`}${held.planned !== undefined && held.certainty !== 'known' && view.sees(held.planned) ? `; planned: ${model.name(held.planned)}` : ''}`);
+    } else if (record.data.kind === 'person') {
+      const located = locationOf(model, id, { scene: scene.id, edge: 'entry' });
+      ask({ q: 'location', who: id, at: `${scene.id}:entry` });
+      if (located.certainty === 'known' && view.sees(located.place)) entry.push(`- ${record.data.name} [${id}]: last at ${model.name(located.place)}`);
+    }
+  }
+  const assumptions = (options.assumptions ?? []).map((assumption) => ({ ...assumption, ...checkAssumption(model, assumption) }));
+  for (const assumption of options.assumptions ?? []) { const { expected: _expected, note: _note, ...query } = assumption; try { ask(query); } catch { /* a question about something that is gone is reported with the assumption */ } }
+  add('entry', 'How things stand on entry', true, 0, [
+    ...entry,
+    ...assumptions.map((one) => `- Assumed: ${JSON.stringify({ ...one, holds: undefined, now: undefined, note: undefined })} — ${one.holds === true ? 'this is the case' : one.holds === false ? `NOT the case now (${JSON.stringify(one.now)})` : 'not established yet; approval waits for it'}${one.note ? ` — ${one.note}` : ''}`),
+  ].join('\n'), []);
+
+  const open = validate(model, { scenes: [scene.id], includePassing: false }).filter((finding) => view.finding(finding));
+  const notes = model.all('comment').filter((note) => note.data.scene === scene.id && note.data.open !== false && view.sees(note.id));
+  add('open', 'Unresolved', true, 0, [
+    ...open.filter((finding) => model.published(scene.id)).map((finding) => `- ${finding.rule}${finding.item ? ` ${finding.item}` : ''} ${finding.outcome}${finding.blocks ? ' (blocks approval)' : ''}: ${finding.message}`),
+    ...notes.map((note) => `- ${note.data.kind ?? 'note'} from ${note.actor.name}: ${note.data.text}`),
+  ].join('\n'), notes.map((note) => note.id));
+
+  // What later scenes and the plan need from this one. Constraints only; no later prose.
+  const future: string[] = [];
+  for (const later of model.scenes()) {
+    if (later.index <= scene.index) continue;
+    for (const item of contractItems(model.get(later.data.contract)?.data)) {
+      if (item.section !== 'entry' && !item.predicate.endsWith('_at_entry')) continue;
+      if (!item.target || !view.sees(item.target) || (item.equals && !view.sees(item.equals))) continue;
+      future.push(`- ${later.id} needs on entry: ${item.predicate} ${model.name(item.target)}${item.equals ? ` = ${model.name(item.equals)}` : ''}`);
+    }
+  }
+  for (const thread of model.all('object')) {
+    if (!view.sees(thread.id) || !['promise', 'thread', 'arc', 'clue', 'secret'].includes(thread.data.kind)) continue;
+    const visibility = thread.data.visibility as Visibility | undefined;
+    const until = thread.data.revealAfter ?? visibility?.until;
+    if (until && (model.scene(until)?.index ?? -1) > scene.index) future.push(`- ${thread.data.name} [${thread.id}] must not be revealed to the reader before ${until}.`);
+    if (thread.data.plot?.by && (thread.data.plot.state ?? 'open') === 'open' && (model.scene(thread.data.plot.by)?.index ?? -1) >= scene.index) future.push(`- ${thread.data.name} [${thread.id}] is open and is to be resolved by ${thread.data.plot.by}.`);
+  }
+  add('future', 'What has to stay possible later', true, 0, future.join('\n'), []);
+
+  const current = model.revision(options.draft) ?? model.published(scene.id);
+  if (current) add('text', `The scene as it is (${options.draft ? 'your draft' : 'published'}, r${current.number})`, true, 0, current.blocks.map((block) => `[${block.id}] ${block.text}`).join('\n\n'), [current.id]);
+  ask({ q: 'text', scene: scene.id });
+
+  // ---- optional, by rank ----
+  const people = subjects.filter((id) => model.get(id)?.data.kind === 'person');
+  for (const id of people) {
+    const data = model.get(id)!.data;
+    const lines = [data.description ?? '', ...Object.entries(data.profile ?? {}).map(([key, value]) => `${key}: ${typeof value === 'string' ? value : JSON.stringify(value)}`), ...Object.entries(data.voice ?? {}).map(([key, value]) => `voice, ${key}: ${typeof value === 'string' ? value : JSON.stringify(value)}`)].filter(Boolean);
+    add(`person.${id}`, `${data.name}`, false, 1, lines.join('\n'), [id]);
+  }
+  for (const relationship of model.all('relationship')) {
+    if (!people.includes(relationship.data.from) || !people.includes(relationship.data.to) || !view.sees(relationship.id)) continue;
+    add(`rel.${relationship.id}`, `${model.name(relationship.data.from)} toward ${model.name(relationship.data.to)} (${relationship.data.dimension})`, false, 1, `${relationship.data.state}${relationship.data.reason ? ` — ${relationship.data.reason}` : ''}`, [relationship.id]);
+  }
+  const scenes = model.scenes();
+  const previous = scenes.slice(0, scene.index).reverse().find((one) => model.published(one.id) && view.text(one.id));
+  if (previous) {
+    const text = plainText(model.published(previous.id)!.blocks);
+    const words = text.split(/\s+/);
+    add('previous', `The end of the scene before (${previous.id})`, false, 2, words.length > 260 ? `… ${words.slice(-260).join(' ')}` : text, [previous.id]);
+    ask({ q: 'text', scene: previous.id });
+  }
+  // How each of them has sounded so far. Only from earlier scenes: nothing a later scene says can leak back.
+  for (const id of people) {
+    const lines: string[] = [];
+    for (const earlier of scenes.slice(0, scene.index).reverse()) {
+      if (lines.length >= 5 || !view.text(earlier.id)) continue;
+      const revision = model.published(earlier.id);
+      if (!revision) continue;
+      for (const link of sceneLinks(model, earlier.id).links) {
+        if (lines.length >= 5 || link.relation !== 'speaks' || link.target !== id || !link.qualifies) continue;
+        const block = revision.blocks.find((one) => one.id === link.ranges[0]?.block);
+        const said = block ? spoken(block.text).find((span) => span.start < link.ranges[0]!.end && span.end > link.ranges[0]!.start) : undefined;
+        if (said && wordsOf(said.text).length >= 3) lines.push(`- (${earlier.id}) “${said.text}”`);
+      }
+    }
+    add(`voice.${id}`, `How ${model.name(id)} has spoken`, false, 3, lines.join('\n'), [id]);
+  }
+  for (const id of subjects) {
+    const earlier = passagesFor(model, id).filter(({ link }) => link.qualifies && link.relation !== 'named' && (model.scene(link.scene)?.index ?? 1e9) < scene.index && view.text(link.scene)).slice(-3);
+    if (!earlier.length) continue;
+    add(`history.${id}`, `Earlier passages about ${model.name(id)}`, false, 4, earlier.map(({ link }) => `- (${link.scene}, ${link.relation.replace(/_/g, ' ')}) “${link.ranges.map((range) => range.quote).join(' … ')}”`).join('\n'), [id]);
+  }
+  if (Array.isArray(project.style)) project.style.forEach((example: string, index: number) => add(`style.${index + 1}`, `Style example ${index + 1}`, false, 5, example, ['project']));
+
+  const mandatory = sections.filter((section) => section.mandatory);
+  const needed = mandatory.reduce((sum, section) => sum + section.tokens, 0);
+  if (needed > budget) {
+    throw new RoomError('budget_exhausted', `What a writer has to be given for ${scene.id} takes about ${needed} tokens, and the budget is ${budget}. Raise the budget, or split the scene.`, { needed, budget, sections: mandatory.map(({ id, title, tokens }) => ({ id, title, tokens })) });
+  }
+  let used = needed;
+  const kept = [...mandatory];
+  const omitted: Context['omitted'] = [];
+  for (const section of sections.filter((one) => !one.mandatory).sort((a, b) => a.rank - b.rank)) {
+    if (used + section.tokens <= budget) { kept.push(section); used += section.tokens; } else omitted.push({ id: section.id, title: section.title, tokens: section.tokens });
+  }
+  void has;
+  void actor;
+  return { scene: scene.id, budget, used, sections: kept, omitted, dependencies: { records: [...records].map(([id, rev]) => ({ id, rev })), reads }, assumptions };
+}

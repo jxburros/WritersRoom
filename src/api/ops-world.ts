@@ -101,10 +101,16 @@ export const worldOperations: Operation[] = [
   {
     name: 'validate',
     description: 'Runs the checks on scenes, a book or everything, and gives each finding with its rule, what was expected and found, the evidence, the basis (text: the words; structured: accepted annotations and state; editorial: a person\'s judgement) and the outcome: pass, fail, unknown or not applicable. No model is called. The same snapshot gives the same findings in the same order.',
-    input: object({ scenes: strings('Only these scenes.'), book: str('Only this book.'), rules: strings(`Only these rules: ${Object.keys(RULES).join(', ')}.`), include_passing: bool('Also give checks that pass or do not apply. Default: only what is open.'), ...PAGING, snapshot: SNAPSHOT }),
+    input: object({ scenes: strings('Only these scenes.'), revision: str('With exactly one scene: check it as if this revision, such as a draft, were its published text.'), book: str('Only this book.'), rules: strings(`Only these rules: ${Object.keys(RULES).join(', ')}.`), include_passing: bool('Also give checks that pass or do not apply. Default: only what is open.'), ...PAGING, snapshot: SNAPSHOT }),
     run: (ctx, input) => {
-      const { model } = ctx;
+      let { model } = ctx;
       let scenes: string[] | undefined = asArray(input.scenes).map(String);
+      if (typeof input.revision === 'string' && input.revision) {
+        if (scenes.length !== 1) throw new RoomError('invalid', 'To check a draft, name the one scene it is of.');
+        const revision = model.revision(input.revision);
+        if (!revision || revision.scene !== scenes[0]) throw new RoomError('not_found', `Scene ${scenes[0]} has no revision ${input.revision}.`);
+        if (model.get(scenes[0])?.data.revision !== revision.id) model = ctx.preview([{ op: 'patch', id: scenes[0]!, set: { revision: revision.id } }]);
+      }
       if (input.book) scenes = model.scenes().filter((scene) => scene.book === input.book && (!scenes!.length || scenes!.includes(scene.id))).map((scene) => scene.id);
       if (!scenes.length && !input.book) scenes = undefined;
       for (const scene of scenes ?? []) ctx.need(scene, 'scene');

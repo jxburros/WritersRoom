@@ -74,7 +74,12 @@ export function refusal(actor: ActorRef, op: Op, before: Before | undefined, pol
     return op.op === 'create' && (type === 'report' || type === 'comment' || type === 'usage') ? null : 'A reader can read released prose and file reports, and nothing else.';
   }
   if (IMMUTABLE.has(type) && op.op !== 'create') return `A ${type} is never changed once made. Make a new one.`;
-  if (type === 'project') return has(actor, 'author', 'coordinator') ? null : 'Only the author or a coordinator can change the project.';
+  if (type === 'project') {
+    if (has(actor, 'author', 'coordinator')) return null;
+    // A team with no author at hand may write down what the project is. Its rules and budget stay the author's.
+    if (op.op === 'create' && has(actor, 'planner')) return op.data.policy || op.data.budget ? 'Only the author or a coordinator can set the project\'s rules and budget.' : null;
+    return 'Only the author or a coordinator can change the project.';
+  }
 
   if (before && op.op !== 'create') {
     const authority = before.data.authority as Authority | undefined;
