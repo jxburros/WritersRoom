@@ -232,6 +232,12 @@ function checkItem(model: Model, scene: SceneInfo, contract: string, item: Item)
     const wanted = model.name(item.equals) || item.equals;
     const records = [item.equals ?? '', ...held.evidence.map((effect) => effect.record ?? '')].filter(Boolean);
     if (held.certainty === 'conflict') return make('ITEM-01', 'fail', held.issues.join(' '), { expected: item.equals, observed: held.holder, evidence, records });
+    // A handover that somebody has proposed here and nobody has reviewed yet leaves the question open.
+    const about = (link: LinkView) => link.target === target || (model.get(link.target)?.data.effects ?? []).some((effect: { item?: string }) => effect.item === target);
+    const pending = edge === 'exit' ? links.filter((link) => link.stored && link.review === 'proposed' && link.validity === 'current' && ['transfers', 'holds', 'depicts'].includes(link.relation) && about(link)) : [];
+    if (held.certainty === 'known' && (held.holder === item.equals) === negate && pending.length) {
+      return make('ITEM-01', 'unknown', `${model.name(held.holder) || 'Nobody'} holds ${who} as far as is accepted. ${pending.length} proposed connection${pending.length === 1 ? '' : 's'} about it in this scene ${pending.length === 1 ? 'waits' : 'wait'} for a reviewer.`, { expected: item.equals, observed: held.holder, evidence: [...pending.map(evidenceOf), ...evidence], records });
+    }
     if (held.certainty === 'known') {
       const ok = (held.holder === item.equals) !== negate;
       return make('ITEM-01', ok ? 'pass' : 'fail', `${model.name(held.holder) || 'Nobody'} holds ${who} at the ${edge === 'exit' ? 'end' : 'start'} of the scene${ok ? '' : `; it ${negate ? 'must not be' : 'should be'} ${wanted}`}.`, { expected: item.equals, observed: held.holder, evidence, records });
