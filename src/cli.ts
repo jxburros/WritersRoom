@@ -38,6 +38,7 @@ For serve:
   --port <n>          Default 47350.
   --no-open           Do not open the browser.
   --name <name>       Your name as author. Default: Author.
+  --tokens <file>     Tokens for agents that call the API: a JSON list of { token, name, roles, clearance, through }.
 `;
 
 export interface Args { command: string; rest: string[]; flags: Map<string, string | true> }
@@ -45,7 +46,7 @@ export interface Args { command: string; rest: string[]; flags: Map<string, stri
 export function parseArgs(argv: string[]): Args {
   const flags = new Map<string, string | true>();
   const rest: string[] = [];
-  const takes = new Set(['folder', 'dir', 'seal', 'seal-file', 'role', 'actor', 'clearance', 'through', 'port', 'name', 'out', 'book', 'segment-kb', 'host']);
+  const takes = new Set(['folder', 'dir', 'seal', 'seal-file', 'role', 'actor', 'clearance', 'through', 'port', 'name', 'out', 'book', 'segment-kb', 'host', 'tokens']);
   for (let at = 0; at < argv.length; at += 1) {
     const arg = argv[at]!;
     if (!arg.startsWith('--')) { rest.push(arg); continue; }
@@ -97,7 +98,7 @@ async function main(): Promise<void> {
     }
     case 'serve': {
       const { serve } = await import('./http.js');
-      await serve(projectDir(args), { ...engineOptions(args), port: Number(flag(args, 'port')) || undefined, host: flag(args, 'host'), open: !args.flags.has('no-open'), author: author(args) });
+      await serve(projectDir(args), { ...engineOptions(args), port: Number(flag(args, 'port')) || undefined, host: flag(args, 'host'), open: !args.flags.has('no-open'), author: author(args), tokens: flag(args, 'tokens') });
       return;
     }
     case 'tools': {

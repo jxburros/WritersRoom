@@ -262,8 +262,14 @@ export class Journal {
     const text = `${this.own[segment - 1]!.join('\n')}\n`;
     // Whoever copies the folder meanwhile gets the old file or the new one, never half of one.
     const temp = `${file}.${process.pid}.tmp`;
-    fs.writeFileSync(temp, text);
-    fs.renameSync(temp, file);
+    try {
+      fs.writeFileSync(temp, text);
+      fs.renameSync(temp, file);
+    } catch {
+      // On Windows a file that somebody is reading cannot be replaced. It can still be written.
+      fs.writeFileSync(file, text);
+      fs.rmSync(temp, { force: true });
+    }
     this.ownBytes[segment - 1] = Buffer.byteLength(text);
     const stat = fs.statSync(file);
     this.files.set(name, { size: stat.size, mtimeMs: stat.mtimeMs, lines: this.own[segment - 1]!.length });
