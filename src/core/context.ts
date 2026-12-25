@@ -75,7 +75,9 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
   }
 
   // How things stand on entry, for whatever the contract is about.
-  const subjects = [...new Set([scene.data.pov, ...items.flatMap((item) => [item.target, item.equals, item.who]), ...(contract?.data.cast?.expected ?? [])].filter((id): id is string => typeof id === 'string' && view.sees(id)))];
+  // Whoever the contract names, and whoever is already in the text.
+  const inText = (model.revision(options.draft) ?? model.published(scene.id)) ? sceneLinks(model, scene.id, options.draft ?? undefined).links.filter((link) => link.qualifies && model.get(link.target)?.data.kind === 'person').map((link) => link.target) : [];
+  const subjects = [...new Set([scene.data.pov, ...items.flatMap((item) => [item.target, item.equals, item.who]), ...(contract?.data.cast?.expected ?? []), ...inText].filter((id): id is string => typeof id === 'string' && view.sees(id)))];
   const entry: string[] = [];
   for (const id of subjects) {
     const record = model.get(id);

@@ -29,7 +29,8 @@ export function share(...dirs: string[]): void {
         if (!name.endsWith('.jsonl')) continue;
         const text = fs.readFileSync(path.join(source, name));
         const target = path.join(to, 'journal', name);
-        if (!fs.existsSync(target) || !fs.readFileSync(target).equals(text)) fs.writeFileSync(target, text);
+        // A file only ever grows, and only its own writer adds to it. A shorter one is an older copy and never replaces a longer.
+        if (!fs.existsSync(target) || fs.statSync(target).size < text.length) fs.writeFileSync(target, text);
       }
     }
   }

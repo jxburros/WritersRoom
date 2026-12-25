@@ -442,11 +442,12 @@ export const workOperations: Operation[] = [
       const { ops, skipped } = mergeOps(ctx, name, into, input.prefer_source === true);
       if (!ops.length) return { ok: true, nothing_to_merge: true, skipped };
       const target = new Ctx(ctx.room, ctx.actor, into, ctx.key, ctx.hash);
-      const { impact } = impactOf(target, ops);
+      const { impact, after } = impactOf(target, ops);
       const scenes = ops.flatMap((op) => (op.op === 'patch' && typeof op.set.revision === 'string' && target.model.get(op.id)?.type === 'scene' ? [op.id] : op.op === 'create' && op.type === 'scene' && op.data.revision ? [op.id] : []));
       const id = newId('chg');
       const written = target.write([{ op: 'create', type: 'change', id, data: { title: `Merge ${name} into ${into}`, base: ctx.snapshot, head: ctx.engine.branch(into).head, ops, scenes, reads: [], preserved: target.model.project().protected ?? [], status: 'proposed', merge: { from: name }, impact: { new: impact.findings.new.length, resolved: impact.findings.resolved.length, needs_review: impact.needs_review } } }], { reason: `Merge ${name} into ${into}` });
-      return { ok: true, change: id, branch: into, tx: written.tx, snapshot: written.snapshot, records: ops.length, skipped, impact, required_approvals: requiredApprovals(target), note: `Commit it on the target: commit_change with "branch": "${into}".` };
+      const waiting = gate(scenes.length ? validate(after, { scenes }) : []);
+      return { ok: true, change: id, branch: into, tx: written.tx, snapshot: written.snapshot, records: ops.length, skipped, impact, checks: { blocking: openFindings(target, waiting.blocking), undisposed: openFindings(target, waiting.undisposed) }, required_approvals: requiredApprovals(target), note: `Commit it on the target: commit_change with "branch": "${into}".` };
     },
   },
   {

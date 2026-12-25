@@ -33,7 +33,33 @@ export function planOps(ctx: Ctx, records: Array<Record<string, any>>): { ops: O
   const ids: Array<{ id: string; type: string; made: boolean }> = [];
   const taken = new Set<string>();
   let model = ctx.model;
-  for (const [index, input] of records.entries()) {
+  // A record may name one that comes later in the same request. It then waits for that one.
+  const queue = records.map((input, index) => ({ input, index }));
+  const made = new Map<number, { id: string; type: string; made: boolean }>();
+  let waited = 0;
+  while (queue.length) {
+    const { input, index } = queue.shift()!;
+    const opsBefore = ops.length;
+    const idsBefore = ids.length;
+    try {
+      one(input, index);
+      waited = 0;
+    } catch (error) {
+      const missing = error instanceof RoomError && isObject(error.detail) ? error.detail.missing : undefined;
+      if (typeof missing !== 'string' || waited >= queue.length || !queue.some((later) => isObject(later.input) && later.input.id === missing)) throw error;
+      ops.length = opsBefore;
+      ids.length = idsBefore;
+      queue.push({ input, index });
+      waited += 1;
+      continue;
+    }
+    if (ids.length > idsBefore) made.set(index, ids[ids.length - 1]!);
+    // Later records in the same request may name this one.
+    if (queue.length && ops.length > opsBefore) model = ctx.preview(ops);
+  }
+  return { ops, ids: records.map((_record, index) => made.get(index)!).filter(Boolean) };
+
+  function one(input: Record<string, any>, index: number): void {
     if (!isObject(input)) throw new RoomError('invalid', `Record ${index + 1} is not an object.`);
     const given = typeof input.id === 'string' && input.id ? input.id : undefined;
     const before = given ? model.get(given) : input.type === 'project' ? model.get('project') : undefined;
@@ -79,10 +105,7 @@ export function planOps(ctx: Ctx, records: Array<Record<string, any>>): { ops: O
         ids.push({ id, type, made: true });
       }
     }
-    // Later records in the same request may name this one.
-    if (index < records.length - 1 && ops.length) model = ctx.preview(ops);
   }
-  return { ops, ids };
 }
 
 function fail(message: string): never { throw new RoomError('invalid', message); }

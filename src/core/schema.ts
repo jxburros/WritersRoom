@@ -85,7 +85,7 @@ type Normalizer = (input: Record<string, any>, model: Model, before?: Record<str
 const exists = (model: Model, id: unknown, what: string, type?: string): string | undefined => {
   if (id === undefined || id === null || id === '') return undefined;
   const record = model.get(String(id));
-  if (!record || (type && record.type !== type)) bad(`${what}: there is no ${type ?? 'record'} with the id ${String(id).slice(0, 80)}.`);
+  if (!record || (type && record.type !== type)) bad(`${what}: there is no ${type ?? 'record'} with the id ${String(id).slice(0, 80)}.`, { missing: String(id) });
   return String(id);
 };
 

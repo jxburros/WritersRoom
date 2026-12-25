@@ -58,6 +58,11 @@ export class View {
   /** Whether the actor may know of this record at all. A record that names a hidden one is hidden too. */
   sees(id: string | undefined | null): boolean {
     if (!id) return true;
+    // While answers to a question are being collected, nobody sees anyone else's, whatever else they may see.
+    if (id.startsWith('alternative_')) {
+      const answer = this.model.get(id);
+      if (answer?.type === 'alternative' && answer.madeBy.id !== this.actor.id && this.model.get(answer.data.round)?.data.state === 'collecting' && !this.actor.roles.some((role) => role === 'author' || role === 'coordinator')) return false;
+    }
     if (this.full) return true;
     const known = this.seen.get(id);
     if (known !== undefined) return known;
@@ -72,7 +77,6 @@ export class View {
   private record(version: Version): boolean {
     if (this.clearance === 'reader') return version.type === 'report' && version.madeBy.id === this.actor.id;
     if (version.type === 'scene' || version.type === 'revision') return this.text(version.type === 'scene' ? version.id : version.data.scene);
-    if (version.type === 'alternative' && version.madeBy.id !== this.actor.id && this.model.get(version.data.round)?.data.state === 'collecting') return false;
     if (version.type === 'link') return this.text(version.data.scene) && maySee(this.actor, version.data);
     return maySee(this.actor, version.data);
   }

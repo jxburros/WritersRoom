@@ -90,7 +90,9 @@ export function refusal(actor: ActorRef, op: Op, before: Before | undefined, pol
   const next = op.op === 'create' ? op.data : op.op === 'patch' ? op.set : {};
   if (PLAN_TYPES.has(type)) {
     const planner = has(actor, 'author', 'coordinator', 'planner');
-    if (!planner) {
+    // How far a scene is, and which revision is its text, is work in progress and not the plan. Approval is checked where a change is committed.
+    const progress = type === 'scene' && op.op === 'patch' && Object.keys(op.set).every((key) => key === 'state' || key === 'revision');
+    if (!planner && !progress) {
       // Discovery writing: a writer may put forward what the draft turned up, as a proposal.
       if (!has(actor, 'writer', 'reviewer')) return 'Only planners, coordinators and the author can change the plan.';
       if (op.op === 'create' && type !== 'contract' && (next.status ?? 'proposed') !== 'proposed' && next.status !== 'inferred' && next.status !== 'unknown') return 'A writer can add to the plan only as a proposal.';

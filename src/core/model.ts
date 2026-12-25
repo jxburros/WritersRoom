@@ -161,7 +161,8 @@ export class Model {
 
   frameHash(scene: string, id: string | undefined): string {
     const frame = this.frame(scene, id);
-    return hashOf([frame.id, frame.mode, frame.location ?? null, frame.time ?? null, this.get(scene)?.data.pov ?? null]);
+    // When and where a scene is set can be corrected without changing what its passages mean. Who tells it, and whether it is now or remembered, cannot.
+    return hashOf([frame.id, frame.mode, this.get(scene)?.data.pov ?? null]);
   }
 
   /**
