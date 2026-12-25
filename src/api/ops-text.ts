@@ -130,6 +130,8 @@ function sceneView(ctx: Ctx, id: string, revisionId?: string, options: { links?:
     const contract = model.get(scene.data.contract);
     if (contract) out.contract = { id: contract.id, revision: contract.data.revision, rev: contract.rev, items: contractItems(contract.data).filter((item) => !item.target || view.sees(item.target)), freedoms: contract.data.freedoms ?? [], cast: contract.data.cast ?? null };
   }
+  out.revisions = model.all('revision').filter((one) => one.data.scene === id).sort((a, b) => compare(b.data.number, a.data.number) || compare(b.ts, a.ts)).slice(0, 60)
+    .map((one) => ({ id: one.id, label: `r${one.data.number}`, parent: one.data.parent, by: one.actor.name, at: one.ts, published: one.id === scene.data.revision, earlier: Boolean(scene.data.revision) && one.id !== scene.data.revision && model.isAncestor(one.id, scene.data.revision) }));
   out.drafts = model.all('revision').filter((one) => one.data.scene === id && one.id !== scene.data.revision && (!scene.data.revision || !model.isAncestor(one.id, scene.data.revision)))
     .sort((a, b) => compare(b.ts, a.ts)).slice(0, 10).map((one) => ({ id: one.id, label: `r${one.data.number}`, parent: one.data.parent, by: one.actor.name, at: one.ts }));
   return out;
@@ -414,8 +416,8 @@ export const textOperations: Operation[] = [
             groups.set(key, [...(groups.get(key) ?? []), link]);
           }
           for (const [key, links] of groups) {
-            const block = model.blocks(scene.id, revision).find((one) => one.id === links[0]!.ranges[0]?.block);
-            items.push({ kind: key.split(' ')[0], scene: scene.id, scene_title: scene.data.title ?? null, revision, draft: revision !== scene.data.revision, links: links.map((link) => presentLink(model, link)), excerpt: block && links[0]!.ranges[0] ? excerpt(block.text, links[0]!.ranges[0].start, links[0]!.ranges[0].end) : null });
+            const block = links[0]!.validity === 'current' || links[0]!.validity === 'stale' ? model.blocks(scene.id, revision).find((one) => one.id === links[0]!.ranges[0]?.block) : undefined;
+            items.push({ kind: key.split(' ')[0], scene: scene.id, scene_title: scene.data.title ?? null, revision, draft: revision !== scene.data.revision, links: links.map((link) => presentLink(model, link)), excerpt: block && links[0]!.ranges[0] ? excerpt(block.text, links[0]!.ranges[0].start, links[0]!.ranges[0].end) : links[0]!.ranges.map((range) => range.quote).join(' … ') });
           }
         }
         for (const finding of validate(model, { scenes: [scene.id], rules: ['EDIT-01'] })) if (finding.outcome === 'unknown' && view.finding(finding)) items.push({ kind: 'editorial', scene: scene.id, scene_title: scene.data.title ?? null, finding });
@@ -461,7 +463,8 @@ export const textOperations: Operation[] = [
       return {
         target: { id: target.id, name: model.name(target.id), type: target.type },
         passages: paged.items.map(({ link, path: way, via }) => {
-          const block = model.blocks(link.scene, link.revision).find((one) => one.id === link.ranges[0]?.block);
+          const placed = link.validity === 'current' || link.validity === 'stale';
+          const block = placed ? model.blocks(link.scene, link.revision).find((one) => one.id === link.ranges[0]?.block) : undefined;
           return { ...presentLink(model, link), path: way, ...(via ? { via: via.map((one) => ({ ...one, name: model.name(one.id) })) } : {}), scene_title: model.scene(link.scene)?.data.title ?? null, excerpt: block && link.ranges[0] ? excerpt(block.text, link.ranges[0].start, link.ranges[0].end) : link.ranges.map((range) => range.quote).join(' … ') };
         }),
         total: paged.total, ...(paged.next_cursor ? { next_cursor: paged.next_cursor } : {}), snapshot: ctx.snapshot,
@@ -480,14 +483,17 @@ export const textOperations: Operation[] = [
       const block = revision.blocks.find((one) => one.id === input.block);
       if (!block) throw new RoomError('invalid_anchor', `Scene ${scene.id} ${`r${revision.number}`} has no paragraph ${input.block}.`);
       const range = input.quote || Number.isInteger(input.start) ? resolveAnchor(revision.blocks, { block: block.id, quote: input.quote, start: input.start, end: input.end, before: input.before, after: input.after, occurrence: input.occurrence }) : { block: block.id, start: 0, end: Array.from(block.text).length, quote: block.text };
-      const links = sceneLinks(model, scene.id, revision.id).links.filter((link) => view.link(link) && link.ranges.some((one) => one.block === range.block && one.start < range.end && one.end > range.start));
+      const touching = sceneLinks(model, scene.id, revision.id).links.filter((link) => view.link(link) && link.ranges.some((one) => one.block === range.block && one.start < range.end && one.end > range.start));
+      // A connection whose passage is gone still has its old offsets. They say where it was, not what is here.
+      const links = touching.filter((link) => link.validity === 'current' || link.validity === 'stale' || link.validity === 'pending' || link.validity === 'dangling');
+      const formerly = touching.filter((link) => !links.includes(link));
       const ids = new Set(links.map((link) => link.id));
       const targets = new Set(links.map((link) => link.target));
       const contract = model.get(scene.data.contract);
       const published = scene.data.revision === revision.id;
       const findings = published ? validate(model, { scenes: [scene.id] }).filter((finding) => view.finding(finding) && (finding.evidence.some((one) => (one.link && ids.has(one.link)) || (one.scene === scene.id && one.block === block.id)))) : [];
       return {
-        passage: { scene: scene.id, revision: revision.id, label: `r${revision.number}`, ...range }, links: links.map((link) => presentLink(model, link)),
+        passage: { scene: scene.id, revision: revision.id, label: `r${revision.number}`, ...range }, links: links.map((link) => presentLink(model, link)), formerly: formerly.map((link) => presentLink(model, link)),
         plan: [...targets].map((id) => model.get(id)).filter((version) => version && view.sees(version.id)).map((version) => ({ id: version!.id, type: version!.type, name: model.name(version!.id), ...(version!.data.kind ? { kind: version!.data.kind } : {}), ...(version!.data.status ? { status: version!.data.status } : {}) })),
         contract_items: contract ? contractItems(contract.data).filter((item) => item.target && targets.has(item.target) && view.sees(item.target)) : [],
         state_effects: published ? effects(model).filter((effect) => effect.links.some((link) => ids.has(link))).map((effect) => ({ kind: effect.kind, subject: effect.subject, subject_name: model.name(effect.subject), value: effect.value, value_name: model.name(effect.value), ...(effect.from ? { from: effect.from } : {}), ...(effect.mode ? { mode: effect.mode } : {}), standing: effect.standing, links: effect.links })) : [],
@@ -510,10 +516,13 @@ export const textOperations: Operation[] = [
       const contract = model.get(scene.data.contract);
       const order = contractItems(contract?.data).map((item) => item.id);
       const defined = new Map(contractItems(contract?.data).map((item) => [item.id, item]));
-      const findings = validate(model, { scenes: [scene.id] }).filter((finding) => finding.contract && ctx.view.finding(finding)).sort((a, b) => order.indexOf(a.item ?? '') - order.indexOf(b.item ?? ''));
+      const all = validate(model, { scenes: [scene.id] }).filter((finding) => ctx.view.finding(finding));
+      const findings = all.filter((finding) => finding.contract).sort((a, b) => order.indexOf(a.item ?? '') - order.indexOf(b.item ?? ''));
       return {
         scene: scene.id, contract: scene.data.contract ?? null, revision: model.get(scene.id)?.data.revision ?? null,
-        items: findings.map((finding) => ({ ...finding, target_name: model.name(finding.target), definition: defined.get(finding.item ?? '') ?? null })), ...summary(findings), snapshot: ctx.snapshot,
+        items: findings.map((finding) => ({ ...finding, target_name: model.name(finding.target), definition: defined.get(finding.item ?? '') ?? null })),
+        // What no item of the contract asks for and the scene is still held to.
+        other: all.filter((finding) => !finding.contract && finding.outcome !== 'pass' && finding.outcome !== 'not_applicable'), ...summary(all), snapshot: ctx.snapshot,
       };
     },
   },

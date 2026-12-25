@@ -123,6 +123,16 @@ function differences(model: Model, base: string | null, theirs: string | null, y
 }
 
 function commit(ctx: Ctx, change: Version, expectedHead?: string): Record<string, unknown> {
+  try {
+    return tryCommit(ctx, change, expectedHead);
+  } catch (error) {
+    // Whoever is refused has to be able to name the change: to decide on its findings, or to send it again.
+    if (error instanceof RoomError && (error.detail === undefined || isObject(error.detail))) throw new RoomError(error.code, error.message, { ...(error.detail as object | undefined), change: change.id });
+    throw error;
+  }
+}
+
+function tryCommit(ctx: Ctx, change: Version, expectedHead?: string): Record<string, unknown> {
   const { model } = ctx;
   if (change.data.status !== 'proposed') throw new RoomError('invalid', `That change is ${change.data.status}.`);
   const ops = change.data.ops as Op[];
@@ -151,7 +161,7 @@ function commit(ctx: Ctx, change: Version, expectedHead?: string): Record<string
   const findings = scenes.length ? validate(after, { scenes }) : [];
   const { blocking, undisposed } = gate(findings);
   if (blocking.length) throw new RoomError('unresolved_gate', `${blocking.length} finding${blocking.length === 1 ? ' blocks' : 's block'} approval. The draft is kept.`, { gate: 'findings', blocking: openFindings(ctx, blocking) });
-  if (undisposed.length) throw new RoomError('unresolved_gate', `${undisposed.length} warning${undisposed.length === 1 ? ' has' : 's have'} no decision yet. Each needs one, with a reason (resolve_finding, with this change), before the draft is approved.`, { gate: 'warnings', undisposed: openFindings(ctx, undisposed) });
+  if (undisposed.length) throw new RoomError('unresolved_gate', `${undisposed.length} warning${undisposed.length === 1 ? ' has' : 's have'} no decision yet. Each needs one, with a reason, before the draft is approved.`, { gate: 'warnings', undisposed: openFindings(ctx, undisposed), how: 'resolve_finding, with this change' });
   const assumptions = ((assignment?.data.assumptions ?? []) as Assumption[]).map((assumption) => ({ ...assumption, ...checkAssumption(after, assumption) })).filter((one) => one.holds !== true);
   if (assumptions.length) throw new RoomError('unresolved_gate', 'This draft was written on an assumption that is not established yet. It is kept, and can be approved once the assumption holds.', { gate: 'assumptions', assumptions });
 

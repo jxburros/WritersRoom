@@ -275,7 +275,8 @@ export function mapRange(from: Block[], to: Block[], range: Range): Moved {
     const kept = keptMap(source.text, kin.map((block) => block.text).join(JOIN));
     const at: number[] = [];
     for (let index = range.start; index < range.end; index += 1) if (kept[index]! >= 0) at.push(kept[index]!);
-    if (at.length * 2 < range.end - range.start) return null;
+    // A letter or two that happen to recur are not the passage.
+    if (at.length < 4 || at.length * 5 < (range.end - range.start) * 3 || at[at.length - 1]! - at[0]! + 1 > (range.end - range.start) * 2) return null;
     let offset = 0;
     for (const block of kin) {
       const length = pointLength(block.text);
