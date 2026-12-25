@@ -483,12 +483,23 @@ export const textOperations: Operation[] = [
   {
     name: 'get_coverage',
     description: 'For an object: every scene where the plan expects it or the manuscript has it, with what is planned, what is supported by evidence, what is missing, what appears unplanned and what evidence no longer applies. For a scene: each item of its contract with the evidence for it and the result. Objects that nothing points at are answered too.',
-    input: object({ object: str('An object of the plan.'), scene: str('Or a scene, for its contract.'), snapshot: SNAPSHOT }),
+    input: object({ object: str('An object of the plan.'), scene: str('Or a scene, for its contract.'), revision: str('With a scene: as if this revision, such as a draft, were its published text.'), snapshot: SNAPSHOT }),
     run: (ctx, input) => {
       if (input.object) return { coverage: coverageFor(ctx, ctx.need(input.object).id), snapshot: ctx.snapshot };
       const scene = ctx.need(input.scene, 'scene');
-      const findings = validate(ctx.model, { scenes: [scene.id] }).filter((finding) => finding.contract && ctx.view.finding(finding));
-      return { scene: scene.id, contract: scene.data.contract ?? null, items: findings.map((finding) => ({ item: finding.item, target: finding.target, target_name: ctx.model.name(finding.target), outcome: finding.outcome, severity: finding.severity, basis: finding.basis, message: finding.message, evidence: finding.evidence, blocks: finding.blocks })), ...summary(findings), snapshot: ctx.snapshot };
+      let model = ctx.model;
+      if (typeof input.revision === 'string' && input.revision && scene.data.revision !== input.revision) {
+        if (model.revision(input.revision)?.scene !== scene.id) throw new RoomError('not_found', `Scene ${scene.id} has no revision ${input.revision}.`);
+        model = ctx.preview([{ op: 'patch', id: scene.id, set: { revision: input.revision } }]);
+      }
+      const contract = model.get(scene.data.contract);
+      const order = contractItems(contract?.data).map((item) => item.id);
+      const defined = new Map(contractItems(contract?.data).map((item) => [item.id, item]));
+      const findings = validate(model, { scenes: [scene.id] }).filter((finding) => finding.contract && ctx.view.finding(finding)).sort((a, b) => order.indexOf(a.item ?? '') - order.indexOf(b.item ?? ''));
+      return {
+        scene: scene.id, contract: scene.data.contract ?? null, revision: model.get(scene.id)?.data.revision ?? null,
+        items: findings.map((finding) => ({ ...finding, target_name: model.name(finding.target), definition: defined.get(finding.item ?? '') ?? null })), ...summary(findings), snapshot: ctx.snapshot,
+      };
     },
   },
   {

@@ -161,7 +161,7 @@ function checkItem(model: Model, scene: SceneInfo, contract: string, item: Item)
       const ok = places.length >= min && places.length <= max;
       return make(rule, ok ? 'pass' : 'fail', `"${item.phrase}" stands ${places.length} time${places.length === 1 ? '' : 's'}.`, { expected: bounds, observed: places.length, evidence: places, searched, subject: item.id });
     }
-    const hits = scoped.filter((link) => link.relation === 'named' && link.target === target && link.source === SCAN_SOURCE);
+    const hits = scoped.filter((link) => link.relation === 'named' && link.target === target && link.source === SCAN_SOURCE && link.review !== 'rejected' && link.validity !== 'pending');
     const sure = hits.filter((link) => link.qualifies);
     const unsure = hits.filter((link) => !link.qualifies);
     const outcome: Outcome = sure.length > max ? 'fail' : sure.length + unsure.length > max ? 'unknown' : sure.length >= min ? 'pass' : sure.length + unsure.length >= min ? 'unknown' : 'fail';

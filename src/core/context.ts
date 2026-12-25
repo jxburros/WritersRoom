@@ -140,6 +140,9 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
     add(`rel.${relationship.id}`, `${model.name(relationship.data.from)} toward ${model.name(relationship.data.to)} (${relationship.data.dimension})`, false, 1, `${relationship.data.state}${relationship.data.reason ? ` — ${relationship.data.reason}` : ''}`, [relationship.id]);
   }
   const scenes = model.scenes();
+  // What the scene before ends on matters whether or not it is written yet.
+  const before = scenes[scene.index - 1];
+  if (before && view.text(before.id)) ask({ q: 'text', scene: before.id });
   const previous = scenes.slice(0, scene.index).reverse().find((one) => model.published(one.id) && view.text(one.id));
   if (previous) {
     const text = plainText(model.published(previous.id)!.blocks);

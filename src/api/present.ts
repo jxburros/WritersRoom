@@ -25,7 +25,7 @@ export function link(model: Model, view: LinkView): Record<string, unknown> {
     ...(view.anchored !== view.revision ? { recorded_in: view.anchored } : {}), ranges: view.ranges.map(({ block, start, end, quote }) => ({ block, start, end, quote })),
     source: view.source, review: view.review, validity: view.validity, counts: view.qualifies, ...(view.moved ? { moved: view.moved } : {}), ...(view.why ? { why: view.why } : {}),
     ...(Object.keys(view.detail).length ? { detail: view.detail } : {}), ...(view.candidates ? { candidates: view.candidates.map((id) => ({ id, name: model.name(id) })) } : {}),
-    ...(view.confidence !== undefined ? { confidence: view.confidence } : {}), ...(view.by ? { by: view.by.name } : {}), ...(view.reviewedBy ? { reviewed_by: view.reviewedBy.name } : {}), ...(view.note ? { note: view.note } : {}), ...(view.rev ? { rev: view.rev } : {}),
+    ...(view.alias ? { alias: view.alias } : {}), ...(view.confidence !== undefined ? { confidence: view.confidence } : {}), ...(view.by ? { by: view.by.name } : {}), ...(view.reviewedBy ? { reviewed_by: view.reviewedBy.name } : {}), ...(view.note ? { note: view.note } : {}), ...(view.rev ? { rev: view.rev } : {}),
   };
 }
 

@@ -80,3 +80,14 @@ export function checkAssumption(model: Model, assumption: Assumption): { holds: 
   if (typeof now === 'object' && now !== null && (now as any).unknown) return { holds: null, now };
   return { holds: hashOf(now) === hashOf(assumption.expected), now };
 }
+
+/** The passages an answer rests on, for showing somebody why what they took for granted is not so. */
+export function because(model: Model, query: Query): Array<{ scene: string; link?: string; record?: string; quote?: string }> {
+  try {
+    const effects = query.q === 'holder' ? holderOf(model, String(query.item), moment(model, query.at)).evidence : query.q === 'location' ? locationOf(model, String(query.who), moment(model, query.at)).evidence : [];
+    return effects.slice(0, 3).map((effect) => {
+      const link = effect.links[0] ? model.get(effect.links[0]) : undefined;
+      return { scene: effect.place.scene, ...(effect.links[0] ? { link: effect.links[0] } : {}), ...(effect.record ? { record: effect.record } : {}), ...(link ? { quote: (link.data.ranges ?? []).map((range: { quote: string }) => range.quote).join(' … ') } : {}) };
+    });
+  } catch { return []; }
+}

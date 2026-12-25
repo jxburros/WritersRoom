@@ -232,10 +232,14 @@ export type Moved =
   | { how: 'same' | 'moved'; range: Range }
   /** The old place is gone, but the quote stands in exactly one place. */
   | { how: 'relocated'; range: Range }
+  /** Most of it is still there, in place, but the passage itself was changed. */
+  | { how: 'edited'; range: Range }
   | { how: 'ambiguous'; candidates: Range[] }
   | { how: 'deleted' };
 
 const JOIN = '\u0000';
+/** How much of what stands on either side of a passage has to be unchanged for it to count as the same passage among several alike. */
+const NEAR = 8;
 
 /** Where a range of one revision is in the next. `to` may name paragraphs of `from` as what it was split from. */
 export function mapRange(from: Block[], to: Block[], range: Range): Moved {
@@ -248,6 +252,11 @@ export function mapRange(from: Block[], to: Block[], range: Range): Moved {
     const first = kept[range.start] ?? -1;
     let whole = first >= 0;
     for (let at = range.start + 1; whole && at < range.end; at += 1) if (kept[at] !== first + (at - range.start)) whole = false;
+    // Where the same words stand more than once, a match of the words alone shows nothing: what stands around them has to have been kept as well.
+    if (whole && allIndexes(points(joined), points(range.quote)).length > 1) {
+      const length = pointLength(source.text);
+      for (let at = Math.max(0, range.start - NEAR); whole && at < Math.min(length, range.end + NEAR); at += 1) if (kept[at] !== first + (at - range.start)) whole = false;
+    }
     if (whole) {
       let offset = 0;
       for (const block of kin) {
@@ -261,24 +270,43 @@ export function mapRange(from: Block[], to: Block[], range: Range): Moved {
     }
   }
   // Not shown to be the same characters. The quote may still stand in one place only.
+  const edited = (): Moved | null => {
+    if (!source || !kin.length) return null;
+    const kept = keptMap(source.text, kin.map((block) => block.text).join(JOIN));
+    const at: number[] = [];
+    for (let index = range.start; index < range.end; index += 1) if (kept[index]! >= 0) at.push(kept[index]!);
+    if (at.length * 2 < range.end - range.start) return null;
+    let offset = 0;
+    for (const block of kin) {
+      const length = pointLength(block.text);
+      if (at[0]! >= offset && at[at.length - 1]! < offset + length) return { how: 'edited', range: rangeAt(block, at[0]! - offset, at[at.length - 1]! - offset + 1) };
+      offset += length + 1;
+    }
+    return null;
+  };
   const places = (kin.length ? kin : to).flatMap((block) => allIndexes(points(block.text), points(range.quote)).map((start) => rangeAt(block, start, start + pointLength(range.quote))));
-  if (!places.length) return { how: 'deleted' };
+  if (!places.length) return edited() ?? { how: 'deleted' };
   if (places.length === 1) return { how: 'relocated', range: places[0]! };
   const fits = places.filter((place) => (range.prefix ?? '') === (place.prefix ?? '') && (range.suffix ?? '') === (place.suffix ?? ''));
   // Never the nearest of several by default.
   return fits.length === 1 ? { how: 'relocated', range: fits[0]! } : { how: 'ambiguous', candidates: places.slice(0, 10) };
 }
 
-const WORST = ['same', 'moved', 'relocated', 'ambiguous', 'deleted'] as const;
+const WORST = ['same', 'moved', 'relocated', 'edited', 'ambiguous', 'deleted'] as const;
 
 /** Follow a range through a chain of revisions, oldest first. */
-export function followRange(chain: Block[][], range: Range): Moved {
+export function followRange(chain: Block[][], range: Range, from = 1): Moved {
   let now: Moved = { how: 'same', range };
-  for (let step = 1; step < chain.length; step += 1) {
+  for (let step = from; step < chain.length; step += 1) {
     if (now.how === 'ambiguous' || now.how === 'deleted') return now;
     const next = mapRange(chain[step - 1]!, chain[step]!, now.range);
-    if (next.how === 'ambiguous' || next.how === 'deleted') return next;
-    now = { how: WORST[Math.max(WORST.indexOf(now.how), WORST.indexOf(next.how))] as 'same' | 'moved' | 'relocated', range: next.range };
+    if (next.how === 'deleted') return next;
+    if (next.how === 'ambiguous') {
+      // Nobody said which of them it was. If later none of them is left, it is gone.
+      const left = next.candidates.map((candidate) => followRange(chain, candidate, step + 1)).flatMap((later) => (later.how === 'deleted' ? [] : later.how === 'ambiguous' ? later.candidates : [later.range]));
+      return left.length ? { how: 'ambiguous', candidates: left.slice(0, 10) } : { how: 'deleted' };
+    }
+    now = { how: WORST[Math.max(WORST.indexOf(now.how), WORST.indexOf(next.how))] as 'same' | 'moved' | 'relocated' | 'edited', range: next.range };
   }
   return now;
 }

@@ -1,6 +1,6 @@
 import { has, policyOf } from '../core/access.js';
 import { buildContext } from '../core/context.js';
-import { changedReads, checkAssumption, type Assumption, type Read } from '../core/deps.js';
+import { because, changedReads, checkAssumption, type Assumption, type Read } from '../core/deps.js';
 import type { Op } from '../core/journal.js';
 import { resolveAnchor, type Range } from '../core/manuscript.js';
 import { Model } from '../core/model.js';
@@ -25,7 +25,7 @@ function assignmentView(ctx: Ctx, version: Version): Record<string, unknown> {
   const live = lease && lease.released === undefined && lease.until > ctx.now;
   const done = ['committed', 'released'].includes(data.status);
   const changed = done ? [] : [...changedReads(model, data.reads as Read[]), ...((data.records ?? []) as Array<{ id: string; rev: string }>).filter((one) => model.get(one.id)?.rev !== one.rev).map((one) => ({ query: { q: 'record', id: one.id }, now: model.get(one.id)?.rev ?? null }))];
-  const assumptions = ((data.assumptions ?? []) as Assumption[]).map((assumption) => ({ ...assumption, ...checkAssumption(model, assumption) }));
+  const assumptions = ((data.assumptions ?? []) as Assumption[]).map((assumption) => { const checked = checkAssumption(model, assumption); return { ...assumption, ...checked, ...(checked.holds === false ? { because: because(model, assumption) } : {}) }; });
   const waiting = assumptions.some((one) => one.holds !== true);
   return {
     id: version.id, title: data.title, kind: data.kind, scope: data.scope, actor: data.actor, status: data.status,

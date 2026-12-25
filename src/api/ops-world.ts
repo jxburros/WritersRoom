@@ -19,6 +19,8 @@ const shown = (ctx: Ctx, effect: Effect): Record<string, unknown> => ({
   basis: effect.basis, standing: effect.standing, ...(effect.links.length ? { links: effect.links } : {}), ...(effect.record ? { record: effect.record } : {}), ...(effect.why ? { why: effect.why } : {}),
 });
 
+const STRENGTH: Record<string, number> = { told: 1, believes: 2, suspects: 2, learns: 3 };
+
 /** The findings of a scope for one actor, with those withheld that tell of something the actor may not see. */
 export function findingsFor(ctx: Ctx, model: Model, options: Parameters<typeof validate>[1]): { visible: Finding[]; withheld: number } {
   const all = validate(model, options);
@@ -75,7 +77,8 @@ export const worldOperations: Operation[] = [
         for (const effect of effects(model)) {
           if (effect.kind !== 'knows' || effect.subject !== target.id || effect.standing !== 'accepted' || !sees(effect)) continue;
           if (effect.place.story === null || place.story === null || effect.place.story > place.story || (effect.place.story === place.story && effect.place.block > place.block)) continue;
-          known.set(String(effect.value), effect);
+          const before = known.get(String(effect.value));
+          if (!before || (STRENGTH[effect.mode ?? 'learns'] ?? 0) >= (STRENGTH[before.mode ?? 'learns'] ?? 0)) known.set(String(effect.value), effect);
         }
         out.knows = [...known.values()].map((effect) => ({ what: effect.value, name: model.name(effect.value), state: effect.mode ?? 'learns', ...shown(ctx, effect) }));
         out.relationships = model.all('relationship').filter((one) => (one.data.from === target.id || one.data.to === target.id) && view.sees(one.id)).map((one) => ({ id: one.id, from: one.data.from, to: one.data.to, dimension: one.data.dimension, state: one.data.state, reason: one.data.reason ?? null, scene: one.data.scene ?? null, status: one.data.status ?? null }));

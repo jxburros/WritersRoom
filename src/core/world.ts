@@ -65,7 +65,8 @@ export function effects(model: Model): Effect[] {
       const standing: Standing = lost ? 'unsupported' : 'accepted';
       const why = lost ? link.why : undefined;
       // A passage that is gone is placed where its scene is.
-      const place = model.place(link.scene, lost && link.validity !== 'stale' ? END : indexOf(link.scene, link.ranges[0]?.block), link.frame);
+      // Within a paragraph, in the order of the words.
+      const place = model.place(link.scene, lost && link.validity !== 'stale' ? END : indexOf(link.scene, link.ranges[0]?.block) + Math.min(0.999, (link.ranges[0]?.start ?? 0) / 100_000), link.frame);
       const base = { place, links: [link.id], basis: 'link' as const, standing, ...(why ? { why } : {}) };
       const target = model.get(link.target);
       const detail = link.detail;

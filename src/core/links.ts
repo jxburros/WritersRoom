@@ -178,6 +178,7 @@ export function evaluate(model: Model, version: Version, revision: string): Link
     if (steps.some((step) => step.how === 'deleted')) return finish({ ...base, validity: 'deleted', why: 'The passage is not in this revision.' });
     if (steps.some((step) => step.how === 'ambiguous')) return finish({ ...base, validity: 'ambiguous', why: 'The passage was changed, and its words now stand in more than one place.' });
     ranges = steps.map((step) => (step as { range: Range }).range);
+    if (steps.some((step) => step.how === 'edited')) return finish({ ...base, ranges, validity: 'stale', why: 'The passage itself was changed.' });
     if (steps.some((step) => step.how === 'relocated')) moved = 'relocated';
     else if (steps.some((step) => step.how === 'moved')) moved = 'moved';
   }
@@ -216,7 +217,9 @@ export function sceneLinks(model: Model, scene: string, revision?: string): Scen
         const chosen = on.find((link) => link.review === 'accepted');
         const not = new Set(on.filter((link) => link.review === 'rejected').map((link) => link.target));
         const candidates = chosen ? [chosen.target] : hit.candidates.filter((candidate) => !not.has(candidate));
-        const sure = candidates.length === 1 && (Boolean(chosen) || !hit.common);
+        // Once somebody has said what it is, their record stands for the hit.
+        if (chosen) continue;
+        const sure = candidates.length === 1 && !hit.common;
         const chars = Array.from(block.text);
         for (const candidate of candidates) {
           links.push({
