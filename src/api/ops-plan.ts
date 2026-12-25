@@ -1,0 +1,212 @@
+import { has, policyOf } from '../core/access.js';
+import { coverage } from '../core/coverage.js';
+import type { Op } from '../core/journal.js';
+import { allLinks } from '../core/links.js';
+import { Model } from '../core/model.js';
+import { gate, validate } from '../core/rules.js';
+import { normalizeRecord, PLAN_KINDS, slug } from '../core/schema.js';
+import type { Version } from '../core/state.js';
+import { wordCount } from '../core/text.js';
+import { asArray, compare, isId, isObject, newId, page, RoomError, same } from '../core/util.js';
+import { any, bool, list, object, PAGING, SNAPSHOT, str, strings, type Ctx, type Operation } from './room.js';
+import { brief, record, who } from './present.js';
+
+/** The plan: the project itself and everything in it that is not prose. */
+
+function freeId(model: Model, taken: Set<string>, wanted: string, fallback: string): string {
+  const base = isId(wanted) ? wanted : fallback;
+  let id = base;
+  for (let n = 2; model.state.history.has(id) || taken.has(id); n += 1) id = `${base}-${n}`;
+  return id;
+}
+
+function nextNumbered(model: Model, taken: Set<string>, prefix: string): string {
+  for (let n = model.all(prefix === 's' ? 'scene' : prefix === 'ch' ? 'chapter' : 'book').length + 1; ; n += 1) {
+    const id = `${prefix}${n}`;
+    if (!model.state.history.has(id) && !taken.has(id)) return id;
+  }
+}
+
+/** The changes that put a list of records into the plan, each checked against the ones before it. */
+export function planOps(ctx: Ctx, records: Array<Record<string, any>>): { ops: Op[]; ids: Array<{ id: string; type: string; made: boolean }> } {
+  const ops: Op[] = [];
+  const ids: Array<{ id: string; type: string; made: boolean }> = [];
+  const taken = new Set<string>();
+  let model = ctx.model;
+  for (const [index, input] of records.entries()) {
+    if (!isObject(input)) throw new RoomError('invalid', `Record ${index + 1} is not an object.`);
+    const given = typeof input.id === 'string' && input.id ? input.id : undefined;
+    const before = given ? model.get(given) : input.type === 'project' ? model.get('project') : undefined;
+    if (before && !ctx.view.sees(before.id)) throw new RoomError('not_found', `There is no record with the id ${given}.`);
+    const type = before?.type ?? input.type;
+    if (typeof type !== 'string' || !PLAN_KINDS.includes(type)) throw new RoomError('invalid', `Record ${index + 1} needs a type. These can be made here: ${PLAN_KINDS.join(', ')}.`);
+    if (input.type && before && input.type !== before.type) throw new RoomError('invalid', `${before.id} is a ${before.type}, not a ${input.type}.`);
+    if (input.delete === true) {
+      if (!before) throw new RoomError('not_found', `There is no record with the id ${given}.`);
+      ops.push({ op: 'delete', id: before.id, base: before.rev });
+      ids.push({ id: before.id, type, made: false });
+    } else {
+      const { id: _id, type: _type, delete: _delete, ...fields } = input;
+      if (!before && !fields.status && (type === 'fact' || type === 'event' || type === 'relationship')) fields.status = has(ctx.actor, 'author') ? 'accepted' : has(ctx.actor, 'coordinator', 'planner') ? 'planned' : 'proposed';
+      if (!before && !fields.status && !has(ctx.actor, 'author', 'coordinator', 'planner') && type !== 'contract') fields.status = 'proposed';
+      const data = normalizeRecord(type, { ...fields, id: before?.id ?? given }, model, before?.data);
+      if (before) {
+        // A former name stays an alias: the manuscript still uses it.
+        if (type === 'object' && before.data.name && data.name !== before.data.name) {
+          const aliases = (data.aliases as Array<{ text: string }> | undefined) ?? [];
+          if (!aliases.some((alias) => alias.text === before.data.name)) data.aliases = [...aliases, { text: before.data.name, note: 'former name' }];
+        }
+        const set: Record<string, unknown> = {};
+        for (const key of new Set([...Object.keys(before.data), ...Object.keys(data)])) if (!same(before.data[key], data[key])) set[key] = data[key] ?? null;
+        if (type === 'contract' && Object.keys(set).length === 1 && 'revision' in set) delete set.revision;
+        if (Object.keys(set).length) ops.push({ op: 'patch', id: before.id, set, base: before.rev });
+        ids.push({ id: before.id, type, made: false });
+      } else {
+        const name = String(data.name ?? data.title ?? '');
+        const id = type === 'project' ? 'project'
+          : given ? (model.state.history.has(given) ? fail(`The id ${given} was used before for something that is gone. Choose another.`) : isId(given) ? given : fail(`"${given}" cannot be an id. Use letters, digits, - and _.`))
+            : type === 'scene' ? nextNumbered(model, taken, 's') : type === 'chapter' ? nextNumbered(model, taken, 'ch') : type === 'book' ? nextNumbered(model, taken, 'book')
+              : type === 'contract' ? freeId(model, taken, `${data.scene}.contract`, newId('contract'))
+                : type === 'object' ? freeId(model, taken, slug(name), newId('obj')) : type === 'event' ? freeId(model, taken, `ev-${slug(name)}`, newId('ev')) : newId(type === 'relationship' ? 'rel' : type);
+        if (type === 'scene' && data.order === undefined) {
+          const siblings = model.all('scene').filter((scene) => (scene.data.chapter ?? null) === (data.chapter ?? null) && (scene.data.book ?? null) === (data.book ?? null));
+          data.order = siblings.reduce((most, scene) => Math.max(most, typeof scene.data.order === 'number' ? scene.data.order : 0), 0) + 1;
+        }
+        if ((type === 'chapter' || type === 'book') && data.order === undefined) data.order = model.all(type).reduce((most, one) => Math.max(most, typeof one.data.order === 'number' ? one.data.order : 0), 0) + 1;
+        taken.add(id);
+        ops.push({ op: 'create', type, id, data });
+        if (type === 'contract') ops.push({ op: 'patch', id: String(data.scene), set: { contract: id } });
+        ids.push({ id, type, made: true });
+      }
+    }
+    // Later records in the same request may name this one.
+    if (index < records.length - 1 && ops.length) model = ctx.preview(ops);
+  }
+  return { ops, ids };
+}
+
+function fail(message: string): never { throw new RoomError('invalid', message); }
+
+function outline(ctx: Ctx): unknown {
+  const { model, view } = ctx;
+  const findings = view.full ? validate(model, { includePassing: false }) : [];
+  const scenes = model.scenes().filter((scene) => view.text(scene.id)).map((scene) => {
+    const revision = model.published(scene.id);
+    const mine = findings.filter((finding) => finding.scene === scene.id);
+    const { blocking, undisposed } = gate(mine);
+    return {
+      id: scene.id, title: scene.data.title ?? null, book: scene.book, chapter: scene.chapter, order: scene.index + 1, ...(view.clearance === 'reader' ? {} : { state: scene.data.state ?? 'planned' }),
+      revision: revision ? `r${revision.number}` : null, words: revision ? revision.blocks.reduce((sum, block) => sum + wordCount(block.text), 0) : 0,
+      ...(view.full ? { blocking: blocking.length, warnings: undisposed.length, has_contract: Boolean(model.get(scene.data.contract)) } : {}),
+    };
+  });
+  const present = (version: Version) => ({ id: version.id, title: version.data.title ?? null, order: version.data.order ?? null });
+  return {
+    books: view.clearance === 'reader' ? [] : model.all('book').sort((a, b) => compare(a.data.order ?? 0, b.data.order ?? 0)).map(present),
+    chapters: view.clearance === 'reader' ? [] : model.all('chapter').sort((a, b) => compare(a.data.order ?? 0, b.data.order ?? 0)).map((chapter) => ({ ...present(chapter), book: chapter.data.book ?? null })),
+    scenes,
+  };
+}
+
+export const planOperations: Operation[] = [
+  {
+    name: 'get_project',
+    description: 'The project: its brief and rules, who you are in it, the books, chapters and scenes in reading order with how far each is, the branches, and counts of what the plan holds.',
+    input: object({ snapshot: SNAPSHOT }),
+    reader: true,
+    run: (ctx) => {
+      const { model, view } = ctx;
+      const project = model.get('project');
+      const you = { ...who(ctx.actor), roles: ctx.actor.roles, clearance: view.clearance, ...(ctx.actor.through ? { reads_through: ctx.actor.through } : {}) };
+      if (view.clearance === 'reader') return { title: project?.data.title ?? null, you, ...(outline(ctx) as object) };
+      const counts: Record<string, number> = {};
+      for (const object of model.all('object')) if (view.sees(object.id)) counts[object.data.kind ?? 'other'] = (counts[object.data.kind ?? 'other'] ?? 0) + 1;
+      return {
+        exists: Boolean(project), project: project ? { ...project.data, rev: project.rev } : null, policy: policyOf(project?.data), you, branch: ctx.branch, snapshot: ctx.snapshot,
+        branches: [...ctx.engine.state.branches.values()].map((branch) => ({ name: branch.name, ...(branch.forked ? { from: branch.forked.from } : {}), changes: branch.log.length })),
+        ...(outline(ctx) as object), objects: counts,
+        counts: { facts: model.all('fact').filter((one) => view.sees(one.id)).length, events: model.all('event').filter((one) => view.sees(one.id)).length, links: view.full ? allLinks(model).filter((link) => link.stored).length : undefined },
+        journal: { sealed: ctx.engine.journal.sealed, writers: ctx.engine.journal.byWriter.size, problems: [...ctx.engine.journal.problems].map(([file, problem]) => ({ file, problem })) },
+      };
+    },
+  },
+  {
+    name: 'put_records',
+    description: `Makes or changes records of the plan, all or none: ${PLAN_KINDS.join(', ')}. With an id that exists, only the fields given are changed; without one, a record is made and its id returned. Later records in one call may name earlier ones by id. Give "delete": true with an id to remove a record. Object kinds: person, place, item, group, rule, theme, clue, secret, promise, arc, thread, motif. status is how true something is (unknown, inferred, proposed, planned, accepted, superseded); authority is who may change it (fixed, protected, preferred, flexible, open). A contract belongs to a scene and lists requirements, each with id, target, predicate and what the predicate needs (min, max, equals, scope, severity block or warning). The guide lists the predicates.`,
+    input: object({ records: list(any('A record: type, optionally id, and its fields.'), 'The records to make or change.'), reason: str('Why, for the history.') }, ['records']),
+    writes: true,
+    run: (ctx, input) => {
+      const records = asArray(input.records);
+      if (!records.length) throw new RoomError('invalid', 'Give at least one record.');
+      const { ops, ids } = planOps(ctx, records);
+      if (!ops.length) return { ok: true, unchanged: true, records: ids, snapshot: ctx.snapshot };
+      const written = ctx.write(ops, { reason: typeof input.reason === 'string' ? input.reason : undefined });
+      const model = ctx.model;
+      return { ok: true, tx: written.tx, snapshot: written.snapshot, records: ids.map((one) => ({ ...one, rev: model.get(one.id)?.rev ?? null })) };
+    },
+  },
+  {
+    name: 'get_records',
+    description: 'Records of the plan by id, or listed by type, kind or words in the name. A list gives each record in short; ask by id for all of one.',
+    input: object({ ids: strings('Records to give in full.'), type: str('Only this type: object, fact, event, relationship, scene, contract, book, chapter, proposal, alternative, exception, assignment, change, comment, report, waiver, assertion.'), kind: str('For objects: only this kind.'), query: str('Only those whose name or title has these words.'), about: str('For facts, events and relationships: only those that name this record.'), ...PAGING, snapshot: SNAPSHOT }),
+    run: (ctx, input) => {
+      const { model, view } = ctx;
+      if (Array.isArray(input.ids) && input.ids.length) {
+        const found = input.ids.map(String).map((id: string) => model.get(id)).filter((version: Version | undefined): version is Version => Boolean(version) && view.sees(version!.id));
+        return { records: found.slice(0, 50).map(record), missing: input.ids.filter((id: string) => !found.some((version: Version) => version.id === id)), snapshot: ctx.snapshot };
+      }
+      const types = typeof input.type === 'string' && input.type ? [input.type] : ['object', 'fact', 'event', 'relationship'];
+      const words = typeof input.query === 'string' ? input.query.toLowerCase().trim() : '';
+      let found = types.flatMap((type) => model.all(type)).filter((version) => view.sees(version.id));
+      if (input.kind) found = found.filter((version) => version.data.kind === input.kind);
+      if (words) found = found.filter((version) => [version.data.name, version.data.title, version.id, ...(version.data.aliases ?? []).map((alias: any) => alias.text)].some((text) => typeof text === 'string' && text.toLowerCase().includes(words)));
+      if (input.about) found = found.filter((version) => JSON.stringify(version.data).includes(`"${input.about}"`));
+      found.sort((a, b) => compare(a.type, b.type) || compare(String(a.data.name ?? a.data.title ?? a.id).toLowerCase(), String(b.data.name ?? b.data.title ?? b.id).toLowerCase()));
+      const paged = page(found, input.cursor, input.limit, 200);
+      return { records: paged.items.map(brief), total: paged.total, ...(paged.next_cursor ? { next_cursor: paged.next_cursor } : {}), snapshot: ctx.snapshot };
+    },
+  },
+  {
+    name: 'get_history',
+    description: 'Every version of a record: who changed what, when and why. For an object also where it is in the manuscript and where the plan expects it. With no id: the latest changes to the project, newest first.',
+    input: object({ id: str('The record.'), connections: bool('For an object: include its manuscript connections by scene.'), ...PAGING }),
+    run: (ctx, input) => {
+      const { model, view } = ctx;
+      if (!input.id) {
+        if (!view.full) throw new RoomError('forbidden', 'The log of all changes is open only to those who may see everything.');
+        const log = ctx.engine.log().reverse().map(({ tx, id, status }) => ({
+          tx: id, at: tx.ts, by: tx.actor.name, branch: tx.branch, status: status.status, ...(status.code ? { code: status.code, message: status.message } : {}), ...(tx.reason ? { reason: tx.reason } : {}),
+          changes: tx.ops.map((op) => ('id' in op ? `${op.op} ${op.op === 'create' ? `${op.type} ` : ''}${op.id}` : `${op.op} ${op.name}`)).slice(0, 12),
+        }));
+        const paged = page(log, input.cursor, input.limit, 100);
+        return { changes: paged.items, total: paged.total, ...(paged.next_cursor ? { next_cursor: paged.next_cursor } : {}) };
+      }
+      const now = ctx.need(input.id);
+      const versions = ctx.engine.history(now.id).filter((version) => version.branch === ctx.branch || ctx.engine.branch(ctx.branch).heads.get(now.id) === version || isBefore(ctx, version));
+      const rows = versions.map((version, index) => {
+        const before = versions[index - 1];
+        const changed = before ? [...new Set([...Object.keys(before.data), ...Object.keys(version.data)])].filter((key) => !same(before.data[key], version.data[key])) : [];
+        return { rev: version.rev, version: version.number, branch: version.branch, by: version.actor.name, at: version.ts, ...(version.reason ? { reason: version.reason } : {}), ...(version.deleted ? { deleted: true } : {}), ...(before ? { changed: Object.fromEntries(changed.map((key) => [key, { from: before.data[key] ?? null, to: version.data[key] ?? null }])) } : { made: true }) };
+      });
+      const paged = page(rows.reverse(), input.cursor, input.limit, 100);
+      return {
+        record: record(now), versions: paged.items, total: paged.total, ...(paged.next_cursor ? { next_cursor: paged.next_cursor } : {}),
+        ...(now.type === 'object' && input.connections !== false ? { connections: coverageFor(ctx, now.id) } : {}),
+      };
+    },
+  },
+];
+
+function isBefore(ctx: Ctx, version: Version): boolean {
+  // Versions made on the branch this one was started from, before it was started.
+  const head = ctx.engine.branch(ctx.branch).heads.get(version.id);
+  for (let at = head; at; at = at.prev ? ctx.engine.state.versionAt(version.id, at.prev) : undefined) if (at === version) return true;
+  return false;
+}
+
+export function coverageFor(ctx: Ctx, id: string): unknown {
+  const { model, view } = ctx;
+  const found = coverage(model, id);
+  const scenes = found.scenes.filter((scene) => view.text(scene.scene));
+  return view.full ? found : { ...found, scenes, notes: [], totals: undefined };
+}

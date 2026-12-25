@@ -1,0 +1,511 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { has } from '../core/access.js';
+import type { Op } from '../core/journal.js';
+import { aliasTable, linkById, passagesFor, RELATIONS, SCAN_SOURCE, sceneLinks, semanticContext, type LinkView } from '../core/links.js';
+import { alignBlocks, paragraphs, plainText, resolveAnchor, type Block, type Incoming, type Range, type RevisionData } from '../core/manuscript.js';
+import { MAIN_FRAME, type Model } from '../core/model.js';
+import { contractItems, validate, type Finding } from '../core/rules.js';
+import { checkRelation } from '../core/schema.js';
+import { normalize, normalizeWords, wordCount } from '../core/text.js';
+import { asArray, compare, isObject, newId, page, RoomError } from '../core/util.js';
+import { effects, frameFingerprint } from '../core/world.js';
+import { hashOf } from '../core/util.js';
+import { coverageFor, planOps } from './ops-plan.js';
+import { excerpt, link as presentLink, record } from './present.js';
+import { any, bool, int, list, object, PAGING, SNAPSHOT, str, strings, type Ctx, type Operation } from './room.js';
+
+/** The manuscript and what is connected to it. */
+
+const DETAIL = ['who', 'from', 'to', 'item', 'place', 'audience', 'channel', 'mode'] as const;
+
+const LINK_INPUT = any('A connection: target (a record id), relation, and the passage as quote with optionally block, before, after or occurrence to say which of several. Depending on the relation also who, from, to, place, audience, channel (physical, phone, letter, memory...), only (true: takes part in no other way), item (the contract item it is evidence for), confidence (0 to 1), note.');
+
+export interface LinkDraft { ops: Op[]; made: Array<{ index: number; id: string; review: string }>; unresolved: Array<{ index: number; error: string; detail?: unknown }>; skipped: Array<{ index: number; why: string; id?: string }> }
+
+/** Turn what a writer sent as connections into records, each with exact offsets. One that cannot be placed is reported and holds nothing else up. */
+export function linkOps(ctx: Ctx, model: Model, scene: string, revision: string, blocks: Block[], inputs: unknown[]): LinkDraft {
+  const out: LinkDraft = { ops: [], made: [], unresolved: [], skipped: [] };
+  const existing = model.all('link').filter((one) => one.data.scene === scene && one.data.revision === revision);
+  const table = aliasTable(model);
+  for (const [index, input] of inputs.entries()) {
+    try {
+      if (!isObject(input)) throw new RoomError('invalid', 'A connection is an object.');
+      const relation = checkRelation(input.relation);
+      const [targetId, item] = String(input.target ?? '').split('#');
+      const target = ctx.need(targetId);
+      const anchors = Array.isArray(input.ranges) && input.ranges.length ? input.ranges : [input];
+      const ranges: Range[] = anchors.map((anchor: any) => resolveAnchor(blocks, anchor));
+      const detail: Record<string, unknown> = {};
+      for (const key of DETAIL) {
+        if (typeof input[key] !== 'string' || !input[key]) continue;
+        if (key !== 'channel' && key !== 'mode' && input[key] !== 'reader') ctx.need(input[key]);
+        detail[key] = input[key];
+      }
+      if (input.only === true) detail.only = true;
+      if (RELATIONS[relation] === 'knowledge' && relation !== 'reveals_to_reader' && relation !== 'conceals' && !detail.who) throw new RoomError('invalid', `"${relation}" needs who: the character, or "reader".`);
+      if ((relation === 'holds' || relation === 'uses') && !detail.who) throw new RoomError('invalid', `"${relation}" needs who.`);
+      if (relation === 'transfers' && target.type !== 'event' && !detail.to) throw new RoomError('invalid', '"transfers" needs to (and from, if known), or an event as its target.');
+      if (relation === 'named') {
+        // A name is found by the scanner. Recording it again is only needed to say which of several it is.
+        const quote = normalizeWords(ranges[0]!.quote);
+        const known = [...(table.folded.get(quote) ?? []), ...(table.exact.get(normalizeWords(ranges[0]!.quote, true)) ?? [])];
+        if (!known.some((entry) => entry.object === target.id)) throw new RoomError('invalid_anchor', `"${ranges[0]!.quote}" is not a name or approved alias of ${model.name(target.id)}. Add the alias to the record, or use referred_to for a pronoun or description.`);
+        if (known.length === 1 && !known[0]!.common) { out.skipped.push({ index, why: 'The scanner finds this name by itself.' }); continue; }
+      }
+      const same = existing.find((one) => one.data.target === String(input.target) && one.data.relation === relation && JSON.stringify(one.data.ranges.map((range: Range) => [range.block, range.start, range.end])) === JSON.stringify(ranges.map((range) => [range.block, range.start, range.end])));
+      if (same) { out.skipped.push({ index, why: 'The same connection is already recorded.', id: same.id }); continue; }
+      const human = ctx.actor.kind === 'human' && has(ctx.actor, 'author', 'coordinator', 'reviewer');
+      const review = relation === 'named' || human ? 'accepted' : 'proposed';
+      const id = newId('link');
+      const frame = blocks.find((block) => block.id === ranges[0]!.block)?.frame ?? MAIN_FRAME;
+      out.ops.push({
+        op: 'create', type: 'link', id, data: {
+          target: item ? `${target.id}#${item}` : target.id, targetRev: target.rev, relation, scene, revision, frame, ranges,
+          source: relation === 'named' ? SCAN_SOURCE : input.source === 'extractor' ? 'extractor' : human || has(ctx.actor, 'reviewer') && !has(ctx.actor, 'writer') ? 'reviewer' : 'writer',
+          review, ...(review === 'accepted' ? { reviewedBy: ctx.actor, reviewedAt: ctx.now } : {}), ...(Object.keys(detail).length ? { detail } : {}),
+          ...(typeof input.confidence === 'number' ? { confidence: Math.max(0, Math.min(1, input.confidence)) } : {}), ...(typeof input.note === 'string' && input.note ? { note: input.note.slice(0, 2000) } : {}),
+          ...(typeof input.item === 'string' && !item ? { target: `${target.id}#${input.item}` } : {}),
+          context: semanticContext(model, scene, blocks, ranges),
+          ...(Array.isArray(input.basis) ? { basis: input.basis.map(String).map((basis: string) => ({ id: basis, rev: ctx.need(basis).rev })) } : {}),
+        },
+      });
+      out.made.push({ index, id, review });
+    } catch (error) {
+      if (!(error instanceof RoomError)) throw error;
+      out.unresolved.push({ index, error: error.message, ...(error.detail === undefined ? {} : { detail: error.detail }) });
+    }
+  }
+  return out;
+}
+
+export function summary(findings: Finding[]): Record<string, number> {
+  const count = (test: (finding: Finding) => boolean) => findings.filter(test).length;
+  return { pass: count((one) => one.outcome === 'pass'), fail: count((one) => one.outcome === 'fail'), unknown: count((one) => one.outcome === 'unknown'), not_applicable: count((one) => one.outcome === 'not_applicable'), blocking: count((one) => one.blocks) };
+}
+
+export const openFindings = (ctx: Ctx, findings: Finding[]): Finding[] => findings.filter((one) => one.outcome !== 'pass' && one.outcome !== 'not_applicable' && ctx.view.finding(one));
+
+/** What became of the recorded connections of a scene between two of its revisions. */
+export function connectionsAcross(model: Model, scene: string, from: string | undefined, to: string): { kept: number; moved: number; stale: string[]; lost: string[]; ambiguous: string[] } {
+  const out = { kept: 0, moved: 0, stale: [] as string[], lost: [] as string[], ambiguous: [] as string[] };
+  if (!from) return out;
+  const before = new Map(sceneLinks(model, scene, from).links.filter((link) => link.stored && link.validity === 'current').map((link) => [link.id, link]));
+  for (const link of sceneLinks(model, scene, to).links) {
+    if (!link.stored || !before.has(link.id)) continue;
+    if (link.validity === 'current') { if (link.moved) out.moved += 1; else out.kept += 1; } else if (link.validity === 'stale') out.stale.push(link.id);
+    else if (link.validity === 'ambiguous') out.ambiguous.push(link.id);
+    else out.lost.push(link.id);
+  }
+  return out;
+}
+
+function sceneView(ctx: Ctx, id: string, revisionId?: string, options: { links?: boolean; contract?: boolean } = {}): Record<string, unknown> {
+  const { model, view } = ctx;
+  const scene = model.scene(id);
+  if (!scene || !view.text(id)) throw new RoomError('not_found', `There is no scene with the id ${String(id).slice(0, 80)}.`);
+  const reader = view.clearance === 'reader';
+  const revision = revisionId && !reader ? model.revision(revisionId) : model.published(id);
+  if (revisionId && !reader && (!revision || revision.scene !== id)) throw new RoomError('not_found', `Scene ${id} has no revision ${revisionId}.`);
+  const upTo = view.blocksUpTo(id);
+  const blocks = (revision?.blocks ?? []).slice(0, upTo);
+  const out: Record<string, unknown> = {
+    scene: reader ? { id, title: scene.data.title ?? null } : { id, title: scene.data.title ?? null, book: scene.book, chapter: scene.chapter, pov: scene.data.pov ?? null, location: scene.data.location ?? null, time: scene.data.time ?? null, frames: model.frames(id), state: scene.data.state ?? 'planned', summary: scene.data.summary ?? null, rev: scene.version.rev },
+    revision: revision ? { id: revision.id, number: revision.number, label: `r${revision.number}`, ...(reader ? {} : { parent: revision.parent, by: revision.version.actor.name, at: revision.version.ts, published: scene.data.revision === revision.id }) } : null,
+    blocks: blocks.map((block) => ({ id: block.id, text: block.text, ...(block.frame && !reader ? { frame: block.frame } : {}) })),
+    words: blocks.reduce((sum, block) => sum + wordCount(block.text), 0),
+  };
+  if (reader) return out;
+  if (options.links && revision) out.links = sceneLinks(model, id, revision.id).links.filter((link) => view.link(link)).map((link) => presentLink(model, link));
+  if (options.contract !== false) {
+    const contract = model.get(scene.data.contract);
+    if (contract) out.contract = { id: contract.id, revision: contract.data.revision, rev: contract.rev, items: contractItems(contract.data).filter((item) => !item.target || view.sees(item.target)), freedoms: contract.data.freedoms ?? [], cast: contract.data.cast ?? null };
+  }
+  out.drafts = model.all('revision').filter((one) => one.data.scene === id && one.id !== scene.data.revision && (!scene.data.revision || !model.isAncestor(one.id, scene.data.revision)))
+    .sort((a, b) => compare(b.ts, a.ts)).slice(0, 10).map((one) => ({ id: one.id, label: `r${one.data.number}`, parent: one.data.parent, by: one.actor.name, at: one.ts }));
+  return out;
+}
+
+function findText(blocks: Block[], query: string, exact: boolean): Array<{ block: string; start: number; end: number; text: string }> {
+  const needle = normalize(query.trim(), exact).text;
+  const found: Array<{ block: string; start: number; end: number; text: string }> = [];
+  if (!needle) return found;
+  for (const block of blocks) {
+    const hay = normalize(block.text, exact);
+    for (let at = hay.text.indexOf(needle); at !== -1; at = hay.text.indexOf(needle, at + needle.length)) found.push({ block: block.id, start: hay.from[at]!, end: hay.to[at + needle.length - 1]!, text: block.text });
+  }
+  return found;
+}
+
+/** Markdown as chapters and scenes. A heading starts a chapter; a line of *** or --- or a third-level heading starts a scene. */
+export function splitManuscript(text: string): { title?: string; chapters: Array<{ title?: string; scenes: Array<{ title?: string; text: string }> }> } {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  const tops = lines.filter((line) => /^#\s+\S/.test(line)).length;
+  const seconds = lines.filter((line) => /^##\s+\S/.test(line)).length;
+  const bookTitle = tops === 1 && seconds > 0;
+  const out: ReturnType<typeof splitManuscript> = { chapters: [] };
+  let chapter: { title?: string; scenes: Array<{ title?: string; text: string }> } | null = null;
+  let scene: { title?: string; text: string } | null = null;
+  const startChapter = (title?: string) => { chapter = { ...(title ? { title } : {}), scenes: [] }; out.chapters.push(chapter); scene = null; };
+  const startScene = (title?: string) => { if (!chapter) startChapter(); scene = { ...(title ? { title } : {}), text: '' }; chapter!.scenes.push(scene); };
+  for (const line of lines) {
+    const heading = /^(#{1,3})\s+(.+?)\s*#*\s*$/.exec(line);
+    if (heading) {
+      if (heading[1] === '#' && bookTitle) { out.title = heading[2]!; continue; }
+      if (heading[1] === '###') startScene(heading[2]!);
+      else startChapter(heading[2]!);
+      continue;
+    }
+    if (/^\s*(\*\s*\*\s*\*|-{3,}|_{3,}|#|\u2042)\s*$/.test(line)) { scene = null; continue; }
+    if (!scene) { if (!line.trim()) continue; startScene(); }
+    (scene as unknown as { text: string }).text += `${line}\n`;
+  }
+  out.chapters = out.chapters.map((one) => ({ ...one, scenes: one.scenes.filter((part) => part.text.trim()) })).filter((one) => one.scenes.length);
+  return out;
+}
+
+/** The manuscript as clean Markdown: prose and headings, and nothing the engine added. */
+export function manuscriptMarkdown(ctx: Ctx, book?: string): string {
+  const { model, view } = ctx;
+  const parts: string[] = [];
+  const title = model.project().title;
+  let lastBook: string | null | undefined;
+  let lastChapter: string | null | undefined;
+  let first = true;
+  if (title && !book) parts.push(`# ${title}`);
+  for (const scene of model.scenes()) {
+    if ((book && scene.book !== book) || !view.text(scene.id)) continue;
+    const revision = model.published(scene.id);
+    if (!revision) continue;
+    if (scene.book !== lastBook && scene.book && model.all('book').length > 1) parts.push(`# ${model.name(scene.book)}`);
+    if (scene.chapter !== lastChapter || scene.book !== lastBook) {
+      if (scene.chapter) parts.push(`## ${model.name(scene.chapter) || scene.chapter}`);
+      first = true;
+    }
+    if (!first) parts.push('* * *');
+    parts.push(plainText(revision.blocks.slice(0, view.blocksUpTo(scene.id))));
+    lastBook = scene.book;
+    lastChapter = scene.chapter;
+    first = false;
+  }
+  return `${parts.join('\n\n')}\n`;
+}
+
+export const textOperations: Operation[] = [
+  {
+    name: 'read_scene',
+    description: 'The text of a scene as paragraphs with their ids, with the scene\'s point of view, place, frames and contract. Gives the published revision unless another is named. With links: everything connected to its passages, recorded or found by the name scanner.',
+    input: object({ scene: str('The scene.'), revision: str('A revision of it, such as a draft. Default: the published one.'), links: bool('Include the connections.'), snapshot: SNAPSHOT }, ['scene']),
+    reader: true,
+    run: (ctx, input) => ({ ...sceneView(ctx, String(input.scene), typeof input.revision === 'string' && input.revision ? input.revision : undefined, { links: input.links === true }), snapshot: ctx.snapshot }),
+  },
+  {
+    name: 'submit_draft',
+    description: 'Saves a new revision of a scene as a draft, together with the connections, proposed records, questions and deviations that go with it. Nothing is published. Paragraphs keep their ids where the text is the same or only edited. Each connection names its passage by quote; the offsets are worked out here, and one that cannot be placed is returned as unresolved without holding up the rest. Returns the revision, what became of earlier connections, and the result of every check as if the draft were published.',
+    input: object({
+      scene: str('The scene.'), text: str('The prose. A blank line parts two paragraphs.'), blocks: list(object({ id: str('The id of the paragraph this replaces, if any.'), text: str('The paragraph.'), frame: str('The frame it belongs to, if not the main one.') }, ['text']), 'Instead of text: the paragraphs one by one.'),
+      base: str('The revision this was written from. Default: your last draft of the scene, or the published revision.'), assignment: str('The assignment this is for.'), links: list(LINK_INPUT, 'Connections between passages of this draft and the plan.'),
+      records: list(any('A record for the plan, as in put_records.'), 'What the draft adds to or changes in the story: events, facts, objects. A writer\'s are saved as proposals.'),
+      questions: strings('Open questions for whoever reviews.'), deviations: strings('Where the draft departs from its contract or the plan, and why.'), partial: bool('True if the draft is not finished.'), note: str('A note on this revision.'),
+    }, ['scene']),
+    writes: true,
+    run: (ctx, input) => {
+      const { model } = ctx;
+      const scene = ctx.need(input.scene, 'scene');
+      const assignment = input.assignment ? ctx.need(input.assignment, 'assignment') : undefined;
+      if (assignment && assignment.data.actor?.id !== ctx.actor.id) throw new RoomError('forbidden', `That assignment is ${assignment.data.actor?.name}'s.`);
+      if (assignment && !(assignment.data.scope ?? []).includes(scene.id)) throw new RoomError('invalid', `That assignment does not cover ${scene.id}.`);
+      const mine = assignment?.data.drafts?.[scene.id];
+      const parentId: string | null = typeof input.base === 'string' && input.base ? input.base : mine ?? scene.data.revision ?? null;
+      const parent = parentId ? model.revision(parentId) : undefined;
+      if (parentId && (!parent || parent.scene !== scene.id)) throw new RoomError('stale_input', `Scene ${scene.id} has no revision ${parentId} to base this on.`);
+      const incoming: Incoming[] | null = Array.isArray(input.blocks) && input.blocks.length ? input.blocks.filter(isObject).map((block: any) => ({ ...(typeof block.id === 'string' && block.id ? { id: block.id } : {}), text: String(block.text ?? '').trim(), ...(typeof block.frame === 'string' && block.frame ? { frame: block.frame } : {}) })).filter((block: Incoming) => block.text)
+        : typeof input.text === 'string' ? paragraphs(input.text) : null;
+      if (incoming && !incoming.length) throw new RoomError('invalid', 'The draft has no text.');
+      for (const block of incoming ?? []) if (block.frame && !model.frames(scene.id).some((frame) => frame.id === block.frame)) throw new RoomError('invalid', `Scene ${scene.id} has no frame "${block.frame}". Its frames: ${model.frames(scene.id).map((frame) => frame.id).join(', ')}.`);
+      const aligned = incoming ? alignBlocks(parent?.blocks ?? [], incoming, parent?.next ?? 1) : null;
+      const changed = aligned !== null && (!parent || JSON.stringify(aligned.blocks.map((block) => [block.id, block.text, block.frame ?? null])) !== JSON.stringify(parent.blocks.map((block) => [block.id, block.text, block.frame ?? null])));
+      if (!changed && !parent) throw new RoomError('invalid', 'Send the text of the draft.');
+      const ops: Op[] = [];
+      const revisionId = changed ? newId('rev') : parent!.id;
+      const blocks = changed ? aligned!.blocks : parent!.blocks;
+      if (changed) {
+        const data: RevisionData = { scene: scene.id, parent: parent?.id ?? null, number: (parent?.number ?? 0) + 1, blocks, next: aligned!.next, origin: 'draft', ...(typeof input.note === 'string' && input.note ? { note: input.note.slice(0, 2000) } : {}) };
+        ops.push({ op: 'create', type: 'revision', id: revisionId, data });
+        if ((scene.data.state ?? 'planned') === 'planned') ops.push({ op: 'patch', id: scene.id, set: { state: 'drafting' } });
+      }
+      const plan = asArray(input.records).length ? planOps(ctx, asArray(input.records)) : { ops: [], ids: [] };
+      ops.push(...plan.ops);
+      // Connections may point at records proposed in the same request.
+      const withPlan = plan.ops.length ? ctx.preview(plan.ops) : model;
+      const links = linkOps(ctx, withPlan, scene.id, revisionId, blocks, asArray(input.links));
+      ops.push(...links.ops);
+      for (const [kind, texts] of [['question', asArray(input.questions)], ['deviation', asArray(input.deviations)]] as const) {
+        for (const text of texts) if (typeof text === 'string' && text.trim()) ops.push({ op: 'create', type: 'comment', id: newId('note'), data: { about: scene.id, scene: scene.id, revision: revisionId, kind, text: text.trim().slice(0, 4000), open: true } });
+      }
+      if (assignment) ops.push({ op: 'patch', id: assignment.id, set: { drafts: { ...(assignment.data.drafts ?? {}), [scene.id]: revisionId }, status: input.partial === true ? 'active' : 'submitted', rounds: (assignment.data.rounds ?? 0) + (changed ? 1 : 0) } });
+      if (!ops.length) return { ok: true, unchanged: true, revision: revisionId, unresolved: links.unresolved, skipped: links.skipped, snapshot: ctx.snapshot };
+      const written = ctx.write(ops, { reason: typeof input.note === 'string' ? input.note : `Draft of ${scene.id}` });
+      // The checks, as they would come out if this draft were the published text.
+      const after = ctx.preview([{ op: 'patch', id: scene.id, set: { revision: revisionId } }]);
+      const findings = validate(after, { scenes: [scene.id] });
+      return {
+        ok: true, tx: written.tx, snapshot: written.snapshot, revision: revisionId, label: `r${changed ? (parent?.number ?? 0) + 1 : parent!.number}`, parent: changed ? parent?.id ?? null : parent!.parent, published: false,
+        blocks: blocks.map((block) => ({ id: block.id, words: wordCount(block.text), ...(parent && !parent.blocks.some((old) => old.id === block.id && old.text === block.text) ? { changed: true } : {}), ...(block.from ? { from: block.from } : {}) })),
+        links: links.made, unresolved: links.unresolved, skipped: links.skipped, records: plan.ids,
+        connections: connectionsAcross(after, scene.id, scene.data.revision, revisionId),
+        checks: { ...summary(findings), findings: openFindings(ctx, findings) },
+      };
+    },
+  },
+  {
+    name: 'add_links',
+    description: 'Records connections between passages of a revision that already exists and the plan. Each names its passage by quote; offsets are worked out here. A reviewer\'s or author\'s own connection counts at once if they are a person; anyone else\'s waits for review.',
+    input: object({ scene: str('The scene.'), revision: str('The revision. Default: the published one.'), links: list(LINK_INPUT, 'The connections.') }, ['scene', 'links']),
+    writes: true,
+    run: (ctx, input) => {
+      const scene = ctx.need(input.scene, 'scene');
+      const revision = ctx.model.revision(typeof input.revision === 'string' && input.revision ? input.revision : scene.data.revision);
+      if (!revision || revision.scene !== scene.id) throw new RoomError('not_found', `Scene ${scene.id} has no ${input.revision ? `revision ${input.revision}` : 'text yet'}.`);
+      const links = linkOps(ctx, ctx.model, scene.id, revision.id, revision.blocks, asArray(input.links));
+      const written = links.ops.length ? ctx.write(links.ops, { reason: `Connections in ${scene.id}` }) : null;
+      return { ok: true, ...(written ? { tx: written.tx } : {}), snapshot: ctx.snapshot, revision: revision.id, links: links.made, unresolved: links.unresolved, skipped: links.skipped };
+    },
+  },
+  {
+    name: 'review_link',
+    description: 'Accepts or rejects connections as evidence, or marks them as unclear. Accepting one whose passage has moved fixes it to where the passage is now. For a name that could be several things, give the scanner\'s link id for the one it is. Returns the connections as they now stand and every check of their scenes whose result changed.',
+    input: object({ links: strings('The connections, by id.'), disposition: str('What to do with them.', { enum: ['accept', 'reject', 'ambiguous'] }), reason: str('Why.'), except: strings('Ids among them to leave as they are.') }, ['links', 'disposition']),
+    writes: true,
+    run: (ctx, input) => {
+      const { model } = ctx;
+      const skip = new Set(asArray(input.except).map(String));
+      const wanted = asArray(input.links).map(String).filter((id) => !skip.has(id));
+      if (!wanted.length) throw new RoomError('invalid', 'Name at least one connection.');
+      const verdict = input.disposition === 'accept' ? 'accepted' : input.disposition === 'reject' ? 'rejected' : input.disposition === 'ambiguous' ? 'ambiguous' : null;
+      if (!verdict) throw new RoomError('invalid', 'The disposition is accept, reject or ambiguous.');
+      const ops: Op[] = [];
+      const scenes = new Set<string>();
+      const ids: string[] = [];
+      for (const id of wanted) {
+        const view = linkById(model, id);
+        if (!view || !ctx.view.link(view)) throw new RoomError('not_found', `There is no connection with the id ${id}.`);
+        scenes.add(view.scene);
+        const judged = { review: verdict, reviewedBy: ctx.actor, reviewedAt: ctx.now, ...(typeof input.reason === 'string' && input.reason ? { reviewReason: input.reason.slice(0, 2000) } : {}) };
+        if (!view.stored) {
+          // The scanner's find is not a record. Saying what it is, or is not, makes one.
+          const made = newId('link');
+          ops.push({ op: 'create', type: 'link', id: made, data: { target: view.target, targetRev: model.get(view.target)?.rev, relation: 'named', scene: view.scene, revision: view.revision, frame: view.frame, ranges: view.ranges, source: SCAN_SOURCE, ...judged } });
+          ids.push(made);
+          continue;
+        }
+        if (verdict === 'accepted' && (view.validity === 'deleted' || view.validity === 'ambiguous' || view.validity === 'dangling')) throw new RoomError('invalid_anchor', `${id} cannot be accepted as it is: ${view.why} Record the connection again on the passage it belongs to.`, { link: id, validity: view.validity });
+        const set: Record<string, unknown> = { ...judged };
+        if (verdict === 'accepted' && view.validity !== 'pending' && (view.anchored !== view.revision || view.validity === 'stale')) {
+          Object.assign(set, { revision: view.revision, ranges: view.ranges, frame: view.frame, context: semanticContext(model, view.scene, model.blocks(view.scene, view.revision), view.ranges) });
+          const basis = model.get(id)?.data.basis;
+          if (Array.isArray(basis)) set.basis = basis.map((one: { id: string }) => ({ id: one.id, rev: model.get(one.id)?.rev ?? null }));
+        }
+        ops.push({ op: 'patch', id, set, base: view.rev });
+        ids.push(id);
+      }
+      const before = new Map(validate(model, { scenes: [...scenes] }).map((finding) => [finding.key, finding.outcome]));
+      const written = ctx.write(ops, { reason: typeof input.reason === 'string' ? input.reason : `Review: ${input.disposition}` });
+      const after = ctx.model;
+      const findings = validate(after, { scenes: [...scenes] });
+      return {
+        ok: true, tx: written.tx, snapshot: written.snapshot, links: ids.map((id) => linkById(after, id)).filter((view): view is LinkView => Boolean(view)).map((view) => presentLink(after, view)),
+        checks_changed: findings.filter((finding) => before.get(finding.key) !== finding.outcome && ctx.view.finding(finding)).map((finding) => ({ key: finding.key, rule: finding.rule, scene: finding.scene, item: finding.item, was: before.get(finding.key) ?? null, now: finding.outcome, message: finding.message })),
+      };
+    },
+  },
+  {
+    name: 'sign_review',
+    description: 'Signs that a review of a scene is complete, for the exact text it has now. complete_cast: the people named as present are everyone who is physically there in that frame, and those named as remote take part only from afar. reader_review: read as a reader would, the scene gives away nothing it should not. complete_review: every passage that matters is connected, so what is not recorded is not there. Any later change to that text makes the signature void.',
+    input: object({ scene: str('The scene.'), kind: str('What is signed.', { enum: ['complete_cast', 'reader_review', 'complete_review'] }), frame: str('For complete_cast: the frame. Default: the main one.'), present: strings('For complete_cast: everyone physically present.'), remote: strings('For complete_cast: those who take part only from afar.'), note: str('A note.'), withdraw: str('Instead: the id of a signature to take back.') }, ['scene', 'kind']),
+    writes: true,
+    run: (ctx, input) => {
+      const scene = ctx.need(input.scene, 'scene');
+      if (typeof input.withdraw === 'string' && input.withdraw) {
+        const signed = ctx.need(input.withdraw, 'assertion');
+        const written = ctx.write([{ op: 'patch', id: signed.id, set: { withdrawn: true }, base: signed.rev }]);
+        return { ok: true, tx: written.tx, snapshot: written.snapshot };
+      }
+      const kind = String(input.kind);
+      if (!['complete_cast', 'reader_review', 'complete_review'].includes(kind)) throw new RoomError('invalid', 'The kind is complete_cast, reader_review or complete_review.');
+      const revision = ctx.model.published(scene.id);
+      if (!revision) throw new RoomError('invalid', `${scene.id} has no published text to sign for.`);
+      const frame = typeof input.frame === 'string' && input.frame ? input.frame : MAIN_FRAME;
+      if (!ctx.model.frames(scene.id).some((one) => one.id === frame)) throw new RoomError('not_found', `Scene ${scene.id} has no frame ${frame}.`);
+      const people = (value: unknown) => asArray(value as string[]).map((id) => ctx.need(id).id);
+      const fingerprint = kind === 'complete_cast' ? frameFingerprint(ctx.model, scene.id, frame) : hashOf(revision.blocks.map((block) => [block.id, block.text]));
+      const id = newId('sign');
+      const written = ctx.write([{ op: 'create', type: 'assertion', id, data: { kind, scene: scene.id, revision: revision.id, fingerprint, ...(kind === 'complete_cast' ? { frame, present: people(input.present), remote: people(input.remote) } : {}), ...(typeof input.note === 'string' && input.note ? { note: input.note.slice(0, 2000) } : {}) } }]);
+      return { ok: true, id, tx: written.tx, snapshot: written.snapshot, signed_for: { scene: scene.id, revision: revision.id, label: `r${revision.number}` } };
+    },
+  },
+  {
+    name: 'find_passages',
+    description: 'The passages of the manuscript connected to a record, in reading order, each with a short excerpt and where exactly it is. A direct connection points at the record; an indirect one points at something that names it, such as an event it takes part in, and is marked as such.',
+    input: object({
+      target: str('The record.'), relations: strings('Only these relations.'), scenes: strings('Only these scenes.'), book: str('Only this book.'), from: str('From this scene on, in reading order.'), to: str('Up to this scene.'),
+      validity: str('Only connections that are: current, stale, ambiguous, deleted, dangling.'), review: str('Only those that are: automatic, proposed, accepted, rejected, ambiguous.'), path: str('direct, indirect or all. Default: all.'), ...PAGING, snapshot: SNAPSHOT,
+    }, ['target']),
+    run: (ctx, input) => {
+      const { model, view } = ctx;
+      const target = ctx.need(input.target);
+      const from = input.from ? model.needScene(input.from).index : -1;
+      const to = input.to ? model.needScene(input.to).index : 1e9;
+      const relations = asArray(input.relations).map(String);
+      const only = asArray(input.scenes).map(String);
+      const found = passagesFor(model, target.id).filter(({ link, path: way }) => {
+        const scene = model.scene(link.scene);
+        if (!scene || !view.link(link)) return false;
+        if (scene.index < from || scene.index > to || (only.length && !only.includes(scene.id)) || (input.book && scene.book !== input.book)) return false;
+        if (relations.length && !relations.includes(link.relation)) return false;
+        if (input.validity && link.validity !== input.validity) return false;
+        if (input.review && link.review !== input.review) return false;
+        return !input.path || input.path === 'all' || input.path === way;
+      });
+      const position = (link: LinkView) => [model.scene(link.scene)!.index, model.blocks(link.scene, link.revision).findIndex((block) => block.id === link.ranges[0]?.block), link.ranges[0]?.start ?? 0] as const;
+      found.sort((a, b) => { const [x, y] = [position(a.link), position(b.link)]; return compare(x[0], y[0]) || compare(x[1], y[1]) || compare(x[2], y[2]) || compare(a.link.id, b.link.id); });
+      const paged = page(found, input.cursor, input.limit, 100);
+      return {
+        target: { id: target.id, name: model.name(target.id), type: target.type },
+        passages: paged.items.map(({ link, path: way, via }) => {
+          const block = model.blocks(link.scene, link.revision).find((one) => one.id === link.ranges[0]?.block);
+          return { ...presentLink(model, link), path: way, ...(via ? { via: via.map((one) => ({ ...one, name: model.name(one.id) })) } : {}), scene_title: model.scene(link.scene)?.data.title ?? null, excerpt: block && link.ranges[0] ? excerpt(block.text, link.ranges[0].start, link.ranges[0].end) : link.ranges.map((range) => range.quote).join(' … ') };
+        }),
+        total: paged.total, ...(paged.next_cursor ? { next_cursor: paged.next_cursor } : {}), snapshot: ctx.snapshot,
+      };
+    },
+  },
+  {
+    name: 'inspect_passage',
+    description: 'Everything that rests on a passage: the connections that overlap it, the contract items and plan records they concern, what they change in the state of the story, the findings that cite them, and the notes on it.',
+    input: object({ scene: str('The scene.'), revision: str('The revision. Default: the published one.'), block: str('The paragraph.'), quote: str('The words, if not the whole paragraph.'), start: int('Instead of quote: the first character.'), end: int('And the one after the last.'), snapshot: SNAPSHOT }, ['scene', 'block']),
+    run: (ctx, input) => {
+      const { model, view } = ctx;
+      const scene = ctx.need(input.scene, 'scene');
+      const revision = model.revision(typeof input.revision === 'string' && input.revision ? input.revision : scene.data.revision);
+      if (!revision || revision.scene !== scene.id) throw new RoomError('not_found', `Scene ${scene.id} has no such text.`);
+      const block = revision.blocks.find((one) => one.id === input.block);
+      if (!block) throw new RoomError('invalid_anchor', `Scene ${scene.id} ${`r${revision.number}`} has no paragraph ${input.block}.`);
+      const range = input.quote || Number.isInteger(input.start) ? resolveAnchor(revision.blocks, { block: block.id, quote: input.quote, start: input.start, end: input.end, before: input.before, after: input.after, occurrence: input.occurrence }) : { block: block.id, start: 0, end: Array.from(block.text).length, quote: block.text };
+      const links = sceneLinks(model, scene.id, revision.id).links.filter((link) => view.link(link) && link.ranges.some((one) => one.block === range.block && one.start < range.end && one.end > range.start));
+      const ids = new Set(links.map((link) => link.id));
+      const targets = new Set(links.map((link) => link.target));
+      const contract = model.get(scene.data.contract);
+      const published = scene.data.revision === revision.id;
+      const findings = published ? validate(model, { scenes: [scene.id] }).filter((finding) => view.finding(finding) && (finding.evidence.some((one) => (one.link && ids.has(one.link)) || (one.scene === scene.id && one.block === block.id)))) : [];
+      return {
+        passage: { scene: scene.id, revision: revision.id, label: `r${revision.number}`, ...range }, links: links.map((link) => presentLink(model, link)),
+        plan: [...targets].map((id) => model.get(id)).filter((version) => version && view.sees(version.id)).map((version) => ({ id: version!.id, type: version!.type, name: model.name(version!.id), ...(version!.data.kind ? { kind: version!.data.kind } : {}), ...(version!.data.status ? { status: version!.data.status } : {}) })),
+        contract_items: contract ? contractItems(contract.data).filter((item) => item.target && targets.has(item.target) && view.sees(item.target)) : [],
+        state_effects: published ? effects(model).filter((effect) => effect.links.some((link) => ids.has(link))).map((effect) => ({ kind: effect.kind, subject: effect.subject, subject_name: model.name(effect.subject), value: effect.value, value_name: model.name(effect.value), ...(effect.from ? { from: effect.from } : {}), ...(effect.mode ? { mode: effect.mode } : {}), standing: effect.standing, links: effect.links })) : [],
+        findings, notes: model.all('comment').filter((note) => note.data.scene === scene.id && (!note.data.block || note.data.block === block.id)).map(record), snapshot: ctx.snapshot,
+      };
+    },
+  },
+  {
+    name: 'get_coverage',
+    description: 'For an object: every scene where the plan expects it or the manuscript has it, with what is planned, what is supported by evidence, what is missing, what appears unplanned and what evidence no longer applies. For a scene: each item of its contract with the evidence for it and the result. Objects that nothing points at are answered too.',
+    input: object({ object: str('An object of the plan.'), scene: str('Or a scene, for its contract.'), snapshot: SNAPSHOT }),
+    run: (ctx, input) => {
+      if (input.object) return { coverage: coverageFor(ctx, ctx.need(input.object).id), snapshot: ctx.snapshot };
+      const scene = ctx.need(input.scene, 'scene');
+      const findings = validate(ctx.model, { scenes: [scene.id] }).filter((finding) => finding.contract && ctx.view.finding(finding));
+      return { scene: scene.id, contract: scene.data.contract ?? null, items: findings.map((finding) => ({ item: finding.item, target: finding.target, target_name: ctx.model.name(finding.target), outcome: finding.outcome, severity: finding.severity, basis: finding.basis, message: finding.message, evidence: finding.evidence, blocks: finding.blocks })), ...summary(findings), snapshot: ctx.snapshot };
+    },
+  },
+  {
+    name: 'search',
+    description: 'Words in the published manuscript, as whole text and not by meaning: every place they stand, with an excerpt. Notes, contracts and drafts are not searched.',
+    input: object({ query: str('The words.'), exact: bool('Match upper and lower case exactly.'), scenes: strings('Only these scenes.'), book: str('Only this book.'), ...PAGING, snapshot: SNAPSHOT }, ['query']),
+    reader: true,
+    run: (ctx, input) => {
+      const { model, view } = ctx;
+      const only = asArray(input.scenes).map(String);
+      const found: Array<Record<string, unknown>> = [];
+      for (const scene of model.scenes()) {
+        if (!view.text(scene.id) || (only.length && !only.includes(scene.id)) || (input.book && scene.book !== input.book)) continue;
+        const revision = model.published(scene.id);
+        if (!revision) continue;
+        for (const hit of findText(revision.blocks.slice(0, view.blocksUpTo(scene.id)), String(input.query ?? ''), input.exact === true)) found.push({ scene: scene.id, scene_title: scene.data.title ?? null, revision: revision.id, block: hit.block, start: hit.start, end: hit.end, excerpt: excerpt(hit.text, hit.start, hit.end) });
+      }
+      const paged = page(found, input.cursor, input.limit, 100);
+      return { hits: paged.items, total: paged.total, ...(paged.next_cursor ? { next_cursor: paged.next_cursor } : {}), snapshot: ctx.snapshot };
+    },
+  },
+  {
+    name: 'import_text',
+    description: 'Brings prose in as published scenes. In Markdown a first- or second-level heading starts a chapter, and a third-level heading or a line of *** or --- starts a scene. Given a scene, the text becomes that scene\'s next published revision instead. For the author or a coordinator.',
+    input: object({ text: str('The prose, as Markdown or plain text.'), book: str('The book to add to. Default: the first, or a new one.'), scene: str('Instead: replace the text of this one scene.'), title: str('A title for the book, if one is made.'), reason: str('Why, for the history.') }, ['text']),
+    writes: true,
+    run: (ctx, input) => {
+      if (!has(ctx.actor, 'author', 'coordinator')) throw new RoomError('forbidden', 'Only the author or a coordinator can bring in prose as published. Anyone else submits a draft.');
+      const { model } = ctx;
+      if (input.scene) {
+        const scene = ctx.need(input.scene, 'scene');
+        const parent = model.published(scene.id);
+        const aligned = alignBlocks(parent?.blocks ?? [], paragraphs(String(input.text)), parent?.next ?? 1);
+        const id = newId('rev');
+        const written = ctx.write([{ op: 'create', type: 'revision', id, data: { scene: scene.id, parent: parent?.id ?? null, number: (parent?.number ?? 0) + 1, blocks: aligned.blocks, next: aligned.next, origin: 'import' } }, { op: 'patch', id: scene.id, set: { revision: id, state: 'accepted' } }], { reason: input.reason ?? 'Imported text' });
+        return { ok: true, tx: written.tx, snapshot: written.snapshot, scenes: [{ id: scene.id, revision: id }], connections: connectionsAcross(ctx.model, scene.id, parent?.id, id) };
+      }
+      const parsed = splitManuscript(String(input.text));
+      if (!parsed.chapters.length) throw new RoomError('invalid', 'There is no prose in that.');
+      const made: Array<{ id: string; revision: string; chapter: string; title: string | null }> = [];
+      let book = input.book ? ctx.need(input.book, 'book').id : model.all('book')[0]?.id;
+      const first: Op[] = [];
+      if (!model.get('project')) first.push({ op: 'create', type: 'project', id: 'project', data: { title: parsed.title ?? input.title ?? 'Untitled' } });
+      if (!book) { book = 'book1'; first.push({ op: 'create', type: 'book', id: book, data: { title: parsed.title ?? input.title ?? 'Book one', order: 1 } }); }
+      let chapterOrder = model.all('chapter').reduce((most, one) => Math.max(most, one.data.order ?? 0), 0);
+      let chapterNumber = model.all('chapter').length;
+      let sceneNumber = model.all('scene').length;
+      const free = (prefix: string, start: number) => { let n = start; while (ctx.model.state.history.has(`${prefix}${n}`)) n += 1; return n; };
+      let pending: Op[] = first;
+      let size = 0;
+      const flush = () => { if (pending.length) ctx.write(pending, { reason: input.reason ?? 'Imported text' }); pending = []; size = 0; };
+      for (const chapter of parsed.chapters) {
+        chapterNumber = free('ch', chapterNumber + 1);
+        chapterOrder += 1;
+        const chapterId = `ch${chapterNumber}`;
+        pending.push({ op: 'create', type: 'chapter', id: chapterId, data: { title: chapter.title ?? `Chapter ${chapterOrder}`, book, order: chapterOrder } });
+        for (const [index, part] of chapter.scenes.entries()) {
+          sceneNumber = free('s', sceneNumber + 1);
+          const sceneId = `s${sceneNumber}`;
+          const aligned = alignBlocks([], paragraphs(part.text), 1);
+          const revision = newId('rev');
+          pending.push({ op: 'create', type: 'scene', id: sceneId, data: { ...(part.title ? { title: part.title } : {}), book, chapter: chapterId, order: index + 1, state: 'accepted', revision } });
+          pending.push({ op: 'create', type: 'revision', id: revision, data: { scene: sceneId, parent: null, number: 1, blocks: aligned.blocks, next: aligned.next, origin: 'import' } });
+          made.push({ id: sceneId, revision, chapter: chapterId, title: part.title ?? null });
+          size += part.text.length;
+          // One change holds only so much.
+          if (size > 120_000) flush();
+        }
+      }
+      flush();
+      return { ok: true, snapshot: ctx.snapshot, book, chapters: parsed.chapters.length, scenes: made };
+    },
+  },
+  {
+    name: 'export',
+    description: 'The published manuscript as clean Markdown: prose and headings, with nothing the engine added. With to_folder it is saved as a file in the project folder and the path returned. For round trips without loss, the project folder itself is the package: its journal holds every id, passage, decision and version.',
+    input: object({ book: str('Only this book.'), to_folder: bool('Save it in the project folder as export/manuscript.md.'), format: str('markdown or text. Default: markdown.') }),
+    reader: true,
+    run: (ctx, input) => {
+      let text = manuscriptMarkdown(ctx, typeof input.book === 'string' && input.book ? input.book : undefined);
+      if (input.format === 'text') text = text.replace(/^#{1,3} /gm, '').replace(/^\* \* \*$/gm, '');
+      if (input.to_folder === true && ctx.view.clearance !== 'reader') {
+        const name = `manuscript${input.book ? `-${String(input.book).replace(/[^A-Za-z0-9_-]/g, '')}` : ''}.${input.format === 'text' ? 'txt' : 'md'}`;
+        const dir = path.join(ctx.room.dir, 'export');
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, name), text);
+        return { ok: true, file: path.posix.join(path.basename(ctx.room.dir), 'export', name), bytes: Buffer.byteLength(text), words: wordCount(text) };
+      }
+      const cut = text.length > 30_000;
+      return { format: input.format === 'text' ? 'text' : 'markdown', words: wordCount(text), text: cut ? text.slice(0, 30_000) : text, ...(cut ? { cut: true, note: 'Only the beginning fits here. Ask for one book, or use to_folder to get all of it as a file.' } : {}) };
+    },
+  },
+];

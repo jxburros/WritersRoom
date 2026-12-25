@@ -143,6 +143,14 @@ export class Engine {
     return this.receipt(txId(tx));
   }
 
+  /** The branch as it would be after a change, without making the change. Throws if the change could not stand. */
+  preview(actor: ActorRef, ops: Op[], options: WriteOptions = {}): BranchState {
+    const tx: Tx = { writer: this.journal.writer, n: this.journal.count + 1, clock: this.clock + 1, seen: {}, ts: this.now(), actor, branch: options.branch ?? MAIN, ops, ...(options.expect?.length ? { expect: options.expect } : {}) };
+    const { status, branch } = this.state.trial(tx);
+    if (status.status !== 'applied' || !branch) throw refused(status);
+    return branch;
+  }
+
   private receipt(id: string): Written {
     const tx = this.state.txs.get(id);
     const records: Written['records'] = [];

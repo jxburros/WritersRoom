@@ -24,6 +24,8 @@ export interface ActorRef {
   kind: 'human' | 'agent' | 'system';
   roles: Role[];
   clearance?: Clearance;
+  /** For an actor that may read only part of the manuscript: the last scene it may read. */
+  through?: string;
 }
 
 export type Op =

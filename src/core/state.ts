@@ -143,6 +143,13 @@ export class State {
     if (tx.key && this.keys.get(`${tx.actor.id}\n${tx.key}`)?.tx === id) this.keys.delete(`${tx.actor.id}\n${tx.key}`);
   }
 
+  /** What a branch would hold if this change were made. Nothing is changed. */
+  trial(tx: Tx): { status: TxStatus; branch: BranchState | null } {
+    const out: { branch?: BranchState } = {};
+    const status = this.attempt(tx, `${tx.writer}.${tx.n}`, out);
+    return { status, branch: out.branch ?? null };
+  }
+
   apply(tx: Tx): TxStatus {
     const id = txId(tx);
     this.txs.set(id, tx);
@@ -152,9 +159,9 @@ export class State {
     return status;
   }
 
-  private attempt(tx: Tx, id: string): TxStatus {
+  private attempt(tx: Tx, id: string, trial?: { branch?: BranchState }): TxStatus {
     const reject = (code: string, message: string, detail?: unknown): TxStatus => ({ status: 'rejected', code, message, ...(detail === undefined ? {} : { detail }) });
-    if (tx.key) {
+    if (tx.key && !trial) {
       const at = `${tx.actor.id}\n${tx.key}`;
       const hash = tx.hash ?? contentHash(tx);
       const first = this.keys.get(at);
@@ -249,6 +256,15 @@ export class State {
       writes.push(version);
     }
 
+    if (trial) {
+      // Nothing is kept: the caller gets the branch as it would be.
+      const would = (branch ?? this.branches.get(starts!.from)!).fork(tx.branch, id, tx.ts, tx.actor);
+      for (const version of pending.values()) would.set(version);
+      would.head = id;
+      would.mut += 1;
+      trial.branch = would;
+      return { status: 'applied' };
+    }
     for (const fork of forks) this.branches.set(fork.name, this.branches.get(fork.from)!.fork(fork.name, id, tx.ts, tx.actor));
     branch = this.branches.get(tx.branch)!;
     for (const version of pending.values()) {

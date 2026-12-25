@@ -15,11 +15,11 @@ export type Truth = (typeof TRUTH)[number];
 export type Authority = (typeof AUTHORITY)[number];
 
 /** The story as planned: what there is, what happens, what must be on the page. */
-export const PLAN_TYPES = new Set(['book', 'chapter', 'object', 'fact', 'event', 'relationship', 'scene', 'contract', 'proposal', 'exception']);
+export const PLAN_TYPES = new Set(['book', 'chapter', 'object', 'fact', 'event', 'relationship', 'scene', 'contract', 'proposal', 'alternative', 'exception']);
 /** Work in progress and what is said about it. */
 export const WORK_TYPES = new Set(['revision', 'assignment', 'change', 'comment', 'usage', 'report', 'approval']);
 /** Evidence, and judgements on it. */
-export const EVIDENCE_TYPES = new Set(['link', 'cast', 'waiver']);
+export const EVIDENCE_TYPES = new Set(['link', 'assertion', 'waiver']);
 export const TYPES = new Set(['project', ...PLAN_TYPES, ...WORK_TYPES, ...EVIDENCE_TYPES]);
 
 /** Never changed once made. A new one is made instead. */
@@ -110,12 +110,14 @@ export function refusal(actor: ActorRef, op: Op, before: Before | undefined, pol
     if (verdict === 'accepted' || verdict === 'rejected') {
       if (before?.data.review === verdict) return null;
       if (!has(actor, 'author', 'coordinator', 'reviewer')) return 'Only a reviewer, a coordinator or the author can accept or reject a connection.';
-      if (verdict === 'accepted' && actor.kind === 'agent' && !policy.selfReview && (op.op === 'create' || mine)) return 'You proposed this connection yourself, so someone else has to accept it.';
+      // Saying which of two namesakes a name means is a review of the scanner's find, not of one's own proposal.
+      const namesake = op.op === 'create' && next.relation === 'named' && next.source === 'alias-scan-v1';
+      if (verdict === 'accepted' && actor.kind === 'agent' && !policy.selfReview && !namesake && (op.op === 'create' || mine)) return 'You proposed this connection yourself, so someone else has to accept it.';
     }
     return null;
   }
-  if (type === 'cast' || type === 'waiver') {
-    return has(actor, 'author', 'coordinator', 'reviewer') ? null : `Only a reviewer, a coordinator or the author can sign a ${type === 'cast' ? 'cast list' : 'waiver'}.`;
+  if (type === 'assertion' || type === 'waiver') {
+    return has(actor, 'author', 'coordinator', 'reviewer') ? null : `Only a reviewer, a coordinator or the author can sign ${type === 'assertion' ? 'that a review is complete' : 'a waiver'}.`;
   }
   if (type === 'approval') {
     if (!has(actor, 'author', 'coordinator', 'reviewer')) return 'Only a reviewer, a coordinator or the author can approve.';
