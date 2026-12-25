@@ -21,12 +21,50 @@ afterEach(async () => { await h?.close(); h = undefined; });
 type Call = { name: string; arguments: Record<string, unknown> };
 type Step = (results: Record<string, any>, said: string) => Call | null;
 
+function scripted(scripts: Record<string, Step[]>, agentName: (request: any) => string) {
+  return (request: any) => {
+      const me = agentName(request);
+      const names = new Map<string, string>();
+      for (const message of request.messages) for (const call of message.tool_calls ?? []) names.set(call.id, call.function.name);
+      const results: Record<string, any> = {};
+      let done = 0;
+      let refused = false;
+      for (const message of request.messages) {
+        if (message.role !== 'tool') continue;
+        const name = names.get(message.tool_call_id) ?? '';
+        if (name === 'finish_turn') continue;
+        const result = JSON.parse(message.content ?? '{}');
+        refused = result.ok === false;
+        if (refused) continue;
+        done += 1;
+        results[name.replace(/^(writers|reading)_room_/, '')] = result.result ?? result;
+      }
+      const said = request.messages.map((message: any) => (typeof message.content === 'string' ? message.content : JSON.stringify(message.content))).join('\n');
+      // A call refused in the opening round is made again when the agent is next woken.
+      if (refused && /"ok":false/.test(String(request.messages.at(-1)?.content ?? ''))) return { toolCalls: [wait] };
+      const steps = scripts[me] ?? [];
+      // Steps that only wait are passed once what they wait for is there.
+      let at = done;
+      for (let index = 0, counted = 0; index < steps.length; index += 1) {
+        const call = steps[index]!(results, said);
+        if (call === null) continue;
+        if (call === wait) { at = -1; break; }
+        if (counted === done) { at = index; break; }
+        counted += 1;
+        at = steps.length;
+      }
+      if (at < 0 || at >= steps.length) return { toolCalls: [wait] };
+      return { toolCalls: [steps[at]!(results, said)!] };
+    };
+}
+
+const wait: Call = { name: 'finish_turn', arguments: { action: 'wait' } };
+
 describe.skipIf(!ready)('in a Togetherness run', () => {
   it('is added as a tool, and two agents on their own copies write, review and publish a scene together', async () => {
     const { harness, runEnded } = await import(path.join(TOGETHERNESS, 'tests', 'helpers.ts'));
     const { agentName } = await import(path.join(TOGETHERNESS, 'server', 'fake-provider.ts'));
     const wr = (name: string, args: Record<string, unknown> = {}): Call => ({ name: `writers_room_${name}`, arguments: args });
-    const wait: Call = { name: 'finish_turn', arguments: { action: 'wait' } };
 
     const scripts: Record<string, Step[]> = {
       Ada: [
@@ -55,41 +93,7 @@ describe.skipIf(!ready)('in a Togetherness run', () => {
       ],
     };
 
-    const brain = (request: any) => {
-      const me = agentName(request);
-      const names = new Map<string, string>();
-      for (const message of request.messages) for (const call of message.tool_calls ?? []) names.set(call.id, call.function.name);
-      const results: Record<string, any> = {};
-      let done = 0;
-      let refused = false;
-      for (const message of request.messages) {
-        if (message.role !== 'tool') continue;
-        const name = names.get(message.tool_call_id) ?? '';
-        if (name === 'finish_turn') continue;
-        const result = JSON.parse(message.content ?? '{}');
-        refused = result.ok === false;
-        if (refused) continue;
-        done += 1;
-        results[name.replace('writers_room_', '')] = result.result ?? result;
-      }
-      const said = request.messages.map((message: any) => (typeof message.content === 'string' ? message.content : JSON.stringify(message.content))).join('\n');
-      // A call refused in the opening round is made again when the agent is next woken.
-      if (refused && /"ok":false/.test(String(request.messages.at(-1)?.content ?? ''))) return { toolCalls: [wait] };
-      const steps = scripts[me] ?? [];
-      // Steps that only wait are passed once what they wait for is there.
-      let at = done;
-      for (let index = 0, counted = 0; index < steps.length; index += 1) {
-        const call = steps[index]!(results, said);
-        if (call === null) continue;
-        if (call === wait) { at = -1; break; }
-        if (counted === done) { at = index; break; }
-        counted += 1;
-        at = steps.length;
-      }
-      if (at < 0 || at >= steps.length) return { toolCalls: [wait] };
-      return { toolCalls: [steps[at]!(results, said)!] };
-    };
-
+    const brain = scripted(scripts, agentName);
     h = await harness({ brain });
     const { id } = await h.api('POST', '/tools', { name: 'Writers Room', command: process.execPath, args: [CLI, 'mcp', '--folder', '{folder}'], endings: [], trusted: true });
     const listed = (await h.api('GET', '/tools')).tools[0];
@@ -126,5 +130,54 @@ describe.skipIf(!ready)('in a Togetherness run', () => {
     const findings = room.call(ann, 'validate', { scenes: ['s1'], include_passing: true }).findings;
     expect(findings.map((finding: any) => [finding.item, finding.outcome])).toEqual([['b', 'pass'], ['a', 'pass']]);
     expect(room.call(ann, 'get_history', {}).changes.every((change: any) => change.status === 'applied')).toBe(true);
+  }, 120_000);
+
+  it('gives one agent only the published prose up to a point, also when that agent reads the folder with its own file tools', async () => {
+    const { harness, runEnded } = await import(path.join(TOGETHERNESS, 'tests', 'helpers.ts'));
+    const { agentName } = await import(path.join(TOGETHERNESS, 'server', 'fake-provider.ts'));
+    const seal = 'a key that only the two programs are started with';
+    const read = (name: string, args: Record<string, unknown> = {}): Call => ({ name: `reading_room_${name}`, arguments: args });
+    const scripts: Record<string, Step[]> = {
+      Rae: [
+        () => read('get_project'),
+        () => read('read_scene', { scene: 's1' }),
+        () => read('search', { query: 'blue wax' }),
+        () => read('file_report', { kind: 'reader', scene: 's1', text: 'Who was expected?', quotes: [{ scene: 's1', quote: 'Nobody came' }] }),
+        () => ({ name: 'list_files', arguments: {} }),
+        (results) => ({ name: 'read_file', arguments: { path: results.list_files.files.map((file: any) => file.path).find((name: string) => /journal\/.*\.jsonl$/.test(name)) } }),
+        () => ({ name: 'search_files', arguments: { query: 'wax' } }),
+        () => read('read_scene', { scene: 's2' }),
+      ],
+    };
+    h = await harness({ brain: scripted(scripts, agentName) });
+    // The author set the book up beforehand, with the same key.
+    const ann = actor('Ann');
+    const before = openRoom(path.join(h.folder, 'writers-room'), { seal });
+    before.call(ann, 'put_records', { records: [{ type: 'object', id: 'maker', kind: 'secret', name: 'Who made the seal', description: 'Her father.', scanName: false }, { type: 'scene', id: 's1', order: 1 }, { type: 'scene', id: 's2', order: 2 }] });
+    before.call(ann, 'import_text', { scene: 's1', text: 'Rain all morning. Nobody came.' });
+    before.call(ann, 'import_text', { scene: 's2', text: 'The seal was her father\u2019s, pressed in blue wax.' });
+
+    const { id } = await h.api('POST', '/tools', { name: 'Reading Room', command: process.execPath, args: [CLI, 'mcp', '--folder', '{folder}', '--seal', seal, '--role', 'reader', '--through', 's1'], endings: [], trusted: true });
+    expect((await h.api('GET', '/tools')).tools[0].tools.map((tool: any) => tool.name).sort()).toEqual(['export', 'file_report', 'get_project', 'guide', 'read_scene', 'report_usage', 'search', 'sign_in']);
+    const rae = await h.addAgent('Rae', await h.addConnection('Fake'));
+    const started = await h.api('POST', '/runs', { directive: 'Read chapter one and say what you make of it.', agentIds: [rae], folder: h.folder, tools: { [id]: true } });
+    await runEnded(h, started.id);
+
+    const last = h.fake.requests.at(-1);
+    const names = new Map<string, string>();
+    for (const message of last.messages) for (const call of message.tool_calls ?? []) names.set(call.id, call.function.name);
+    const answers = Object.fromEntries(last.messages.filter((message: any) => message.role === 'tool').map((message: any) => [names.get(message.tool_call_id), JSON.parse(message.content)]));
+    expect(answers.reading_room_get_project.result.scenes.map((scene: any) => scene.id)).toEqual(['s1']);
+    expect(answers.reading_room_read_scene).toMatchObject({ ok: false, error: { code: 'not_found' } });
+    expect(answers.reading_room_search.result).toMatchObject({ hits: [], total: 0 });
+    expect(answers.reading_room_file_report.result).toMatchObject({ ok: true, quotes: 1 });
+    // The agent's own tools reach the files, and the files say nothing.
+    expect(JSON.stringify(answers.read_file)).toContain('sealed');
+    expect(JSON.stringify(last.messages.filter((message: any) => message.role === 'tool'))).not.toMatch(/wax|father|Who made the seal|maker/);
+    expect(last.messages[0].content).toContain('published prose');
+    expect(last.messages[0].content).not.toContain('contract');
+    // Its report is in the project for the author to read.
+    const after = openRoom(path.join(h.folder, 'writers-room'), { seal });
+    expect(after.call(ann, 'get_records', { type: 'report' }).records).toHaveLength(1);
   }, 120_000);
 });

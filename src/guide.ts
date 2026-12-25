@@ -22,6 +22,9 @@ How it fits together:
 
 The guide tool explains the contract predicates, the relations, the rules and the usual order of work.`;
 
+/** For a caller that is given only the prose. */
+export const READER_INSTRUCTIONS = `Writers Room holds a piece of fiction. You are given its published prose up to a point, as a reader would have it, and nothing else: no plan, no notes, nothing from later on. get_project lists the scenes you can read, read_scene gives one, search finds words in them, and file_report hands in what you make of it. Quotes in a report tie what you say to passages.`;
+
 const lifecycle = `The usual order of work on a scene:
 1. claim_work reserves the scene and makes an assignment. If the draft rests on something not established yet (say, that Jamie holds the letter on entry), give it as an assumption: drafting goes ahead, approval waits for it.
 2. get_context gives the brief, the contract, how things stand on entry, what is unresolved and what must stay possible later, within a token budget. What it read is recorded on the assignment.

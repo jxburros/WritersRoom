@@ -5,7 +5,7 @@ import type { EngineOptions } from './core/engine.js';
 import type { ActorRef } from './core/journal.js';
 import { slug } from './core/schema.js';
 import { RoomError } from './core/util.js';
-import { GUIDE, INSTRUCTIONS } from './guide.js';
+import { GUIDE, INSTRUCTIONS, READER_INSTRUCTIONS } from './guide.js';
 
 /**
  * Writers Room as a program that speaks the Model Context Protocol over its own
@@ -45,6 +45,7 @@ export class McpServer {
         reader: true,
         run: (_ctx, input) => {
           const topic = typeof input.topic === 'string' ? input.topic : '';
+          if (this.readerOnly) return { text: READER_INSTRUCTIONS };
           return GUIDE[topic] ? { topic, text: GUIDE[topic] } : { topics: Object.keys(GUIDE), text: INSTRUCTIONS };
         },
       },
@@ -64,6 +65,8 @@ export class McpServer {
       },
     );
   }
+
+  private get readerOnly(): boolean { return this.actor.roles.every((role) => role === 'reader'); }
 
   tools(): Array<Record<string, unknown>> {
     return this.room.catalog().filter((tool) => this.actor.roles.some((role) => role !== 'reader') || this.room.ops.get(tool.name)!.reader).map((tool) => ({
@@ -98,7 +101,7 @@ export class McpServer {
     switch (method) {
       case 'initialize': {
         const wanted = typeof params?.protocolVersion === 'string' ? params.protocolVersion : PROTOCOLS[0]!;
-        return result({ protocolVersion: PROTOCOLS.includes(wanted) ? wanted : PROTOCOLS[0], capabilities: { tools: { listChanged: false } }, serverInfo: { name: 'Writers Room', version: VERSION }, instructions: INSTRUCTIONS });
+        return result({ protocolVersion: PROTOCOLS.includes(wanted) ? wanted : PROTOCOLS[0], capabilities: { tools: { listChanged: false } }, serverInfo: { name: 'Writers Room', version: VERSION }, instructions: this.readerOnly ? READER_INSTRUCTIONS : INSTRUCTIONS });
       }
       case 'ping': return result({});
       case 'tools/list': return result({ tools: this.tools() });
