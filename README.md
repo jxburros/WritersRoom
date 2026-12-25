@@ -74,7 +74,8 @@ Writers Room is a program that speaks MCP over its own input and output, which i
      --folder
      {folder}
      ```
-   - **File endings:** none. Everything it writes is text.
+   - **Kinds of file it may leave in the working folder:** leave empty. Everything it writes is text.
+   - Confirm that you trust the program. Togetherness starts it once to see what it offers.
 3. On **New run**, under **What agents get**, give it to everyone or to some.
 
 Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 9,100 tokens with every call for all 37. Untick the ones a run does not need under **What it offers**.
