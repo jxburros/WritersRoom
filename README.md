@@ -77,7 +77,7 @@ Writers Room is a program that speaks MCP over its own input and output, which i
    - **File endings:** none. Everything it writes is text.
 3. On **New run**, under **What agents get**, give it to everyone or to some.
 
-Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 8,900 tokens with every call for all 37. Untick the ones a run does not need under **What it offers**.
+Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 9,100 tokens with every call for all 37. Untick the ones a run does not need under **What it offers**.
 
 **How it fits the way Togetherness works.** Togetherness gives every agent its own instance of a tool, on its own copy of the working folder, and saves the files a call changed back into the working folder. If two agents change the same file, one change is dropped. A database file would lose work at once. So a project is kept as a journal of small text files, and each instance only ever adds to files of its own. Two instances never touch the same file, and copies are brought together by copying files. Every instance reads all the files in one fixed order and arrives at the same project. See [How it keeps one story from many copies](#how-it-keeps-one-story-from-many-copies).
 

@@ -70,6 +70,7 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
       ...items.map((item) => itemLine(model, item)),
       contract.data.cast?.expected?.length ? `Expected in the scene: ${contract.data.cast.expected.filter((id: string) => view.sees(id)).map((id: string) => model.name(id)).join(', ')}${contract.data.cast.closed ? ' (and nobody else)' : ''}` : '',
       contract.data.freedoms?.length ? `Free here:\n${contract.data.freedoms.map((one: string) => `- ${one}`).join('\n')}` : '',
+      ...(Array.isArray(contract.data.strategies) ? contract.data.strategies.filter((one: any) => view.sees(one.who)).map((one: any) => `What ${model.name(one.who)} is after: ${[one.goal, one.withholds ? `keeps back: ${one.withholds}` : '', one.fears ? `fears: ${one.fears}` : '', one.concedes ? `might give way on: ${one.concedes}` : ''].filter(Boolean).join('; ')}`) : []),
     ].filter(Boolean).join('\n'), [contract.id]);
     ask({ q: 'contract', scene: scene.id });
   }

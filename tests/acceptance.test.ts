@@ -150,6 +150,17 @@ describe('links in both directions, and through revisions', () => {
     expect(item(other, 's1', 'there')).toMatchObject({ outcome: 'pass' });
   });
 
+  it('08b: a passage moved into a memory is no longer evidence that somebody is there now', () => {
+    const room = oneScene('Cal entered. The room went quiet.');
+    const made = room.call(ann, 'add_links', { scene: 's1', links: [{ target: 'cal', relation: 'enters', quote: 'Cal entered' }] });
+    expect(item(room, 's1', 'there')).toMatchObject({ outcome: 'pass' });
+    const moved = room.call(ann, 'submit_draft', { scene: 's1', blocks: [{ id: 'p1', text: 'Cal entered. The room went quiet.', frame: 'memory' }] });
+    room.engine.write(ann, [{ op: 'patch', id: 's1', set: { revision: moved.revision } }]);
+    expect(room.call(ann, 'read_scene', { scene: 's1', links: true }).links.find((link: any) => link.id === made.links[0].id)).toMatchObject({ validity: 'stale', frame: 'memory', counts: false });
+    expect(item(room, 's1', 'there')).toMatchObject({ outcome: 'unknown' });
+    expect(item(room, 's1', 'name')).toMatchObject({ outcome: 'pass' });
+  });
+
   it('09: removing the only handoff ends its support, flags who holds the item after, and leaves the rest alone', () => {
     const room = openRoom(tempDir());
     const ids = letterScene(room, ann);

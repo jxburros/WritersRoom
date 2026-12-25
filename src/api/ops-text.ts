@@ -4,7 +4,7 @@ import { has } from '../core/access.js';
 import type { Op } from '../core/journal.js';
 import { aliasTable, linkById, passagesFor, RELATIONS, SCAN_SOURCE, sceneLinks, semanticContext, type LinkView } from '../core/links.js';
 import { alignBlocks, paragraphs, plainText, resolveAnchor, type Block, type Incoming, type Range, type RevisionData } from '../core/manuscript.js';
-import { MAIN_FRAME, type Model } from '../core/model.js';
+import { interval, MAIN_FRAME, type Model } from '../core/model.js';
 import { contractItems, validate, type Finding } from '../core/rules.js';
 import { checkRelation } from '../core/schema.js';
 import { normalize, normalizeWords, wordCount } from '../core/text.js';
@@ -14,7 +14,7 @@ import { hashOf } from '../core/util.js';
 import { ensureBudget, usageOp } from './budget.js';
 import { coverageFor, planOps } from './ops-plan.js';
 import { excerpt, link as presentLink, record } from './present.js';
-import { any, bool, int, list, object, PAGING, SNAPSHOT, str, strings, type Ctx, type Operation } from './room.js';
+import { any, bool, int, list, num, object, PAGING, SNAPSHOT, str, strings, type Ctx, type Operation } from './room.js';
 
 /** The manuscript and what is connected to it. */
 
@@ -422,7 +422,7 @@ export const textOperations: Operation[] = [
     description: 'The passages of the manuscript connected to a record, in reading order, each with a short excerpt and where exactly it is. A direct connection points at the record; an indirect one points at something that names it, such as an event it takes part in, and is marked as such.',
     input: object({
       target: str('The record.'), relations: strings('Only these relations.'), scenes: strings('Only these scenes.'), book: str('Only this book.'), from: str('From this scene on, in reading order.'), to: str('Up to this scene.'),
-      validity: str('Only connections that are: current, stale, ambiguous, deleted, dangling.'), review: str('Only those that are: automatic, proposed, accepted, rejected, ambiguous.'), path: str('direct, indirect or all. Default: all.'), ...PAGING, snapshot: SNAPSHOT,
+      time_from: num('Only passages whose scene or frame is set at or after this story time.'), time_to: num('And at or before this one.'), frame: str('Only passages in frames of this mode: present, memory, flashback, dream, letter...'), min_confidence: num('Only connections whose author was at least this sure, 0 to 1.'), validity: str('Only connections that are: current, stale, ambiguous, deleted, dangling.'), review: str('Only those that are: automatic, proposed, accepted, rejected, ambiguous.'), path: str('direct, indirect or all. Default: all.'), ...PAGING, snapshot: SNAPSHOT,
     }, ['target']),
     run: (ctx, input) => {
       const { model, view } = ctx;
@@ -438,6 +438,13 @@ export const textOperations: Operation[] = [
         if (relations.length && !relations.includes(link.relation)) return false;
         if (input.validity && link.validity !== input.validity) return false;
         if (input.review && link.review !== input.review) return false;
+        if (typeof input.min_confidence === 'number' && (link.confidence ?? 1) < input.min_confidence) return false;
+        const frame = model.frame(link.scene, link.frame);
+        if (input.frame && frame.mode !== input.frame) return false;
+        if (typeof input.time_from === 'number' || typeof input.time_to === 'number') {
+          const { start, end } = interval(frame.time ?? scene.data.time);
+          if (start === null || (typeof input.time_from === 'number' && (end ?? start) < input.time_from) || (typeof input.time_to === 'number' && start > input.time_to)) return false;
+        }
         return !input.path || input.path === 'all' || input.path === way;
       });
       const position = (link: LinkView) => [model.scene(link.scene)!.index, model.blocks(link.scene, link.revision).findIndex((block) => block.id === link.ranges[0]?.block), link.ranges[0]?.start ?? 0] as const;
