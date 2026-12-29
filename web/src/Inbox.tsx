@@ -260,7 +260,7 @@ function BlockRow({ one, onChanged }: { one: ReviewBlock; onChanged: () => void 
   const [wrong, setWrong] = useState(false);
   const [everything, setEverything] = useState(false);
   const [text, setText] = useState<BlockText | null>(null);
-  const load = () => action.run(async () => { setText(await readBlock(one.block)); setOpen(true); });
+  const load = () => action.run(async () => { const all = await readBlock(one.block); setText(all); setEverything(all.read.length <= 60); setOpen(true); });
   const sign = (verdict: 'holds' | 'problem', note?: string) => action.run(async () => { await write('review_board', { block: one.block, print: text!.print, verdict, ...(note ? { note } : {}) }); onChanged(); });
   const may = plan.can('author', 'coordinator', 'reviewer');
   const shown = text?.read.filter((piece) => everything || piece.flag) ?? [];
