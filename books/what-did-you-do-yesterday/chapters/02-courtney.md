@@ -154,9 +154,11 @@ I go down and around, right to the roots. Mattress all the way. I get one little
 
 He says a word. He walks up and down. He tells the guys from Six they'll want a second strap around to the oak before dark, and a turnbuckle, and everybody off this piece of boardwalk. Then he stands with his hands on top of his head, looking my way without really seeing me.
 
-"That's Monday's round," he says. "Lower anchors. He'd have done them Monday."
+"That's Monday's round," he says. "Lower anchors. He'd have done them Monday. You with him?"
 
 I'm swinging a little on the rope. I stop myself with my foot.
+
+"I left at two," I say. It's off by twenty minutes. "I had a thing."
 
 "Did he mark it? You see a tick?"
 

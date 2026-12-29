@@ -126,6 +126,8 @@ My thumb's in the arch of your foot. I'm pressing pretty hard.
 
 I'm number nine. He had the line all ruled for me.
 
+And I never walked past anybody. I was in your kitchen with my sleeves rolled up, and I got the same four hundred and twelve dollars they did. So it isn't true, what's on that page. One person in this whole town knows that for a fact, and she helped him write it, and she's got hold of your foot.
+
 "Court?"
 
 It's just us and the curtain. The nurse went for tape. Nobody's going to yell down the hall about a pan. I could say it right now, and I look at it, I look at the whole thing, and I look at your arm.
@@ -228,7 +230,7 @@ It's Colin's writing. It's his fours, with the lid off. It's his pencil, he pres
 
 *0.4. 0.9. 1.6. 2.2.*
 
-And at the top, underlined, *LN*. That's how it goes on the sheet. Lower north. I've written my mark right next to it.
+And at the top, underlined, *LN*. That's how it goes on the sheet. Lower north. I've written my mark right next to it. Six hundred people hang off that tree and the two beside it, and right about now they're all putting supper on.
 
 I turn the page. They go on. I can hear him. I can hear him up a ladder in his own kitchen with his glasses on his head. *One number's gossip.*
 

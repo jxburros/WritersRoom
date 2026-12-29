@@ -4,7 +4,7 @@
 
 You can't lose a six-year-old in two rooms. I'd like to say that first. I looked in his bed, and under his bed, and under my bed, and behind the curtain, and then I'm embarrassed to say I looked in the icebox.
 
-It was twenty past eleven on Tuesday night. The twenty-fourth. Mom was on the late shift. I'd been asleep, and I'd woken up because of a draft, and the reason there was a draft was the door was open. You know that door. I'd hung on it with my whole weight to get it shut, and once it's shut a grown man can't shift it. Tyler had put his back against the frame and gotten his boots on the edge of it, both boots, you could see the marks, and he'd walked it open sideways like a crab.
+It was twenty past eleven on Tuesday night. The twenty-fourth. Mom was on the late shift. I'd been asleep, and I'd woken up because of a draft, and the reason there was a draft was the door was open. You know that door. I'd hung on it with my whole weight to get it shut, and once it was shut a grown man couldn't budge it. Tyler had put his back against the frame and gotten his boots on the edge of it, both boots, you could see the marks, and he'd walked it open sideways like a crab.
 
 He'd left me a note. It was a drawing of him, waving.
 
@@ -20,7 +20,7 @@ I was running by then. I'm just telling you what order it went in.
 
 ***
 
-There's a hundred and ninety steps from the first platform to the boardwalk, and I hadn't been down them at night in two weeks. I'd been going around by the car. It's ten cents, it's no trouble, it's better for your knees.
+There were a hundred and ninety steps from the first platform to the boardwalk, and I hadn't been down them at night in two weeks. I'd been going around by the car. It was ten cents, it was no trouble, it was better for your knees.
 
 I saw his light. It was at the bottom, on the wrong side of the rope the riggers had put up, sitting on the ground by the rail post and pointing at the sky.
 
@@ -42,7 +42,7 @@ It was the cicadas. You couldn't hear them. I'd always been told how loud they'd
 
 "Then somebody's calendar is wrong," I said. My voice was all over the place. "Get up. You're soaked. What are you *doing* down here?"
 
-"I'm not soaked. It's warm. Feel." He took my hand and flattened it out on the ground. It was, too. That bank never even keeps its snow, we have to go up to Ten to sled. Then he said, "I came to see if there was one."
+"I'm not soaked. It's warm. Feel." He took my hand and flattened it out on the ground. It was, too. That bank never even kept its snow, we had to go up to Ten to sled. Then he said, "I came to see if there was one."
 
 "One what?"
 
@@ -104,7 +104,7 @@ I'd love to tell you it was all wise. It was *gutters*. Tin gutters and copper g
 
 A few times, in the middle of something else, he'd say, "It was signed for, though," like he was looking for the rest of it. I run parcels. I thought he meant a parcel.
 
-He'd been to see the Charter Office twice, and it was a very polite lady. I said about what, and he looked at me, and I guess he looked at how old I was. "Drains," he said. "Don't you worry. You're in Four."
+He'd been to see the Charter Office twice, and it was a very polite lady. She'd asked him not to go worrying people until they'd had somebody out to look. I said about what, and he looked at me, and I guess he looked at how old I was. "Drains," he said. "Don't you worry. You're in Four."
 
 And he asked me things. Nobody does that, they ask you what you're doing there. He asked what I'd have if I could have anything, and I was going to say a boat, I had the boat all ready. And I said a door that locks. He didn't laugh. He said what was it for, to keep people out? And I said no. I said I just want to be the one that opens it. He thought about that. He said, "I've got a bolt in the shed. A little brass one. It's two screws. You come by the house, Ashley, and say I said."
 

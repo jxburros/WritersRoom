@@ -196,7 +196,7 @@ She looked at me then. She looked like she hadn't slept since. "I had a kid scre
 
 My father did the buckle while she waited, and wouldn't take anything for it.
 
-After she left I looked at the page. I had it ruled in columns: name, stand, sum, time, passed. Eleven names, and in the last column ten checks and a gap. In three years I had never seen one sum go to two people for a reason you could point at. The closest I ever came was No. 166, a kid who stayed at the Stand Two chess club until they put the lamps out and got 130 for it, three Fridays. We recommended it to three other members. I was one of them. I stayed till they put the lamps out, playing myself, and Preston Keller's brother asked me who was winning, and I got 9. (I put it down to the kid's openings.) There are six other sheets in this town, and any of them would cut off a foot for what I had. And there was a gap in it the size of a woman with a sandal.
+After she left I looked at the page. I had it ruled in columns: name, stand, sum, time, passed. Eleven names, and in the last column ten checks and a gap. In three years I had never seen one sum go to two people for a reason you could point at. The closest I ever came was No. 166, a kid who stayed at the Stand Two chess club until they put the lamps out and got 130 for it, three Fridays. We recommended it to three other members. I was one of them. I stayed till they put the lamps out, playing myself, and Preston Keller's brother asked me who was winning, and it came to nine dollars more than I'd have gotten for staying home. (I put it down to the kid's openings.) There are six other sheets in this town, and any of them would cut off a foot for what I had. And there was a gap in it the size of a woman with a sandal.
 
 Two thirty was her guess. A person with a screaming child doesn't look at a clock. She might easily have passed him and not noticed, and not noticing would be passing by in its purest form, if you thought about it. I thought about it. I put a check, small. Then I drew a line through *2:30, says nobody there*, and a line through Mr. Fisk, all of him, using the ruler.
 
@@ -210,7 +210,7 @@ The last person in on Saturday was a girl of about fifteen with a parcel bag, wh
 
 "Okay so are you the Almanac? You're not how I pictured it. I thought there'd be more of you. I'm not here about the notice, I saw the notice, everybody's seen it, I didn't get it, I got sixty-something, do I look like I got four hundred dollars? This is a separate thing. Do you buy stuff?"
 
-"What sort of stuff?"
+"What kind of stuff?"
 
 "Numbers," she said. "You like numbers. It's in your whole window."
 

@@ -10,7 +10,7 @@ On Wednesday night I looked at the two results and saw what was wrong with them.
 
 I had eleven, anyway. I'd never had more than four for anything.
 
-I did go back over them. I'd like some credit for that. I read all my notes through, and put in the parts I'd skipped, and I saw something. Ross and Wayne always stay in. Dale's always home by four. Crystal was only out because of her door, and there was Mrs. Lathrop, and Luis, and Heather Osborne with the ear. I wrote it in the margin: *Would normally have been home. 7.* Seven out of eleven is a lot. I sat there tapping it. But I don't live in Nine, and neither does Marlene, or Shawn, or No. 9, so it didn't fit all of us; and I already had something that fit all of us. I'd had to help it a little. I got the ruler and drew a line through *7*, the same as I had for Heather's two thirty.
+I did go back over them. I'd like some credit for that. I read all my notes through, and put in the parts I'd skipped, and I saw something. Ross and Wayne always stay in. Dale's always home by four. Crystal was only out because of her door, and there was Mrs. Lathrop, and Luis, and Heather Osborne with the ear. I wrote it in the margin: *Would normally have been home. 7.* Seven out of eleven is a lot. I sat there tapping it. But I don't live in Nine, and neither does Marlene, or Shawn, or No. 9, so it didn't fit all of us; and I already had something that fit all of us. I'd had to help it a little. Also, what would I print? *Not being home: plus 412.06*? You can't sell people that. They'd have to leave. I got the ruler and drew a line through *7*, the same as I had for Heather's two thirty.
 
 I also had Colin Abbott's book, and I'd been reading it all week, inside a catalog of insoles. There were three main columns, headed LN, LM and LS. Under LN, once a week since November, there was a number, and it only ever went up. *0.4. 0.9. 1.6. 2.2.* They were way too small to be mornings, nobody gets forty cents, so I figured he'd found a way to take one thing out of the total and weigh it by itself. But nothing that pays goes up. You do a thing twice and it pays less, you print it and it's dead by Thursday. I didn't get it, and I wanted it so badly my teeth hurt.
 
@@ -18,7 +18,7 @@ I thought LN was a person. I went through my subscribers and found a Lorna Norri
 
 On March 16 LN was at 9.8, and the next number after that was 1.1. I felt that in my chest. All that work, and then it crashes. He didn't seem upset. He'd just written *Rep'd C.O.*, for the second time, which I took for "repeated, carried over," and gone on, *1.3, 1.9*, building it up again from the bottom. The last few pages were stuck together with resin. I tried a fingernail, and quit in case they tore.
 
-I was copying it all out on the back of the window notice, to save paper. The parcel girl's boy, the one who wasn't with her, had gotten at the front of it with a pencil: a man against a post with a hat over his face, and somebody sitting right up next to him with her knees up. It was pretty good. He'd pressed too hard, though, and it came through under November.
+I was copying it all out on the back of the window notice, to save paper. The parcel girl's boy, the one who wasn't with her, had gotten at the front of it with a pencil: a man against a post with a hat over his face, and somebody sitting right up next to him with her knees up. It was pretty good. There hadn't been a second person, I would have written her down. I thought about Crystal Boone, who'd said a woman and then said it was the bags. Then I turned the sheet over, because I needed the back. He'd pressed too hard, and it came through under November.
 
 ***
 
@@ -40,7 +40,7 @@ She had come in after school to see how the new issue was coming, and she was go
 
 "No! They did one seventy-one." She found the page and read it out in her printing-press voice. "'Turning down work in Fernley, by letter: minus 90. In person: minus 90. By leaving the envelope shut and later saying it must have gone astray: nil. Recommended.' That's my favorite one. That one *works*. Tina at the laundry did it too, and she says she's going to have your picture framed."
 
-I said I'd rather she didn't; I don't photograph well, it's the ears. I moved the letter, because the glue was creeping toward it.
+I said please don't; I look terrible in pictures, it's the ears. I moved the letter, because the glue was creeping toward it.
 
 I'm proud of 171. It isn't clever; three people in Nine told me the same thing in the same month, and I wrote it down. But I got out the subscription ledger to show Deja, because she's the only person I know who likes a ledger. The *Early Worm* had lost nineteen readers over the ridge since Christmas. *Tamsett Pays* had lost fourteen. People get offered work, and they're frightened of the take, so they go, and there's another empty door. I had forty-three doors in Nine alone. I'd had forty-three the year before.
 

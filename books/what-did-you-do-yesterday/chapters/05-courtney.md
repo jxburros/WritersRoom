@@ -82,7 +82,7 @@ I know she did. It took her nine minutes. I dry the plate.
 
 The plate has a blue rim with a chip out of it. I go around the rim.
 
-"I was married to him for thirty-one years," she says. "He checked the stove every time we went out, and then he sent me back in to check him. He didn't miss a rotten one."
+"I was married to him for thirty-three years," she says. "He checked the stove every time we went out, and then he sent me back in to check him. He didn't miss a rotten one."
 
 "No," I say.
 

@@ -6,9 +6,9 @@ For eighty-one nights I had been running an experiment on my father, and the Wed
 
 I said good night to him on forty-one nights and did not say it on forty. There was a chart. He didn't know about the chart, because he would have been nice about it, and that would have spoiled the figures. The difference came to four cents, which is nothing, or it is four cents. On night sixty he asked whether he had done something. I told him it was for the Almanac. He said "Ah," and I wrote that down too.
 
-So on Wednesday, April 11, I was sitting on the end of my bed in the dark with my socks on and my slip on my knee, waiting for ten past six.
+So on Wednesday, April 11, 2085, I was sitting on the end of my bed in the dark with my socks on and my slip on my knee, waiting for ten past six.
 
-Everybody waits for it. There are people on Water Street who will tell you they never look until lunch, and at nine minutes past six you can see the light come on under their doors. My father boils the kettle at five past, so he'll have something to be doing. Mr. Beasley, two barges down, plays the tuba at it. Three years ago the town's only tuba player moved away, and Mr. Beasley, who was sixty-six and had never played anything, borrowed the instrument and got through most of "Happy Birthday," and the next morning he was paid twelve hundred dollars. He has played every day since, terribly, and it has never again brought him more than ninety. I think by now he may just like it.
+Everybody waits for it. There are people on Water Street who will tell you they never look until lunch, and at nine minutes past six you can see the light come on under their doors. My father boils the kettle at five past, so he has something to do. Mr. Beasley, two barges down, plays the tuba at it. Three years ago the town's only tuba player moved away, and Mr. Beasley, who was sixty-six and had never played anything, borrowed the instrument and got through most of "Happy Birthday," and the next morning he was paid twelve hundred dollars. He has played every day since, terribly, and it has never again brought him more than ninety. I think by now he may just like it.
 
 Payroll sees what you do. It has eyes in the trees and it weighs you on the stairs, and it goes on from the time you wake up until the time you wake up again. Then in the morning it pays you for it, and it doesn't tell you what for. All you get is the day, the sum and a thank-you, and there you are in your socks with a number, going back over yesterday like somebody who has lost a key.
 
@@ -44,7 +44,7 @@ You write the whole day down, in order, before you talk to anyone. You mark what
 
 I looked at that for a while. I was willing to consider it.
 
-So. Up at six. Oatmeal. Buttons. (Preston Keller noticed the buttons. He said, "Barrow, did you get dressed in a hurry or in a *closet*?" and people laughed, and I laughed too, a beat late. I wrote that down in case it was that.) A quiz on the coast, nine out of ten; I had put Savannah underwater too early. Lunch, the same lunch. School out at two. Home. Glued soles. Folded Almanacs. At four, left on the Tuesday round, which is Stand Nine, with forty-three copies in the canvas bag.
+So. Up at six. Oatmeal. Buttons. (Preston Keller noticed the buttons. He said, "Barrow, did you get dressed in a hurry or in a *closet*?" and people laughed, and I laughed too, a beat late. I wrote that down in case it was that.) A quiz on the coast, nine out of ten; I had put Savannah underwater ten years too early. Lunch, the same lunch. School out at two. Home. Glued soles. Folded Almanacs. At four, left on the Tuesday round, which is Stand Nine, with forty-three copies in the canvas bag.
 
 Nine is my last round of the week and my longest. It's halfway up the hill, and people there like to sit outside, because it's warm, and if you hand them something they talk to you. We used to live there, so they also tell me I've grown. Forty-three doors takes until eight fifteen. The ridge cuts the sun off early on that side, so I do the last half by lamplight.
 
@@ -56,9 +56,9 @@ I put my pencil down and went to see whether the kettle needed anything. It didn
 
 I didn't have to remember it. It was in Tuesday's book in my own writing: "man asleep, lower Nine." He was sitting on the bank just off the walk with his back against the rail post and his hat over his face. His legs were straight out in front of him. One hand was lying in the leaves with the palm up. I figured he was drunk.
 
-I stopped about twelve feet away. I would have had to step over his boots to go on. I thought that if he woke up he would be embarrassed, and then I would be. I thought he might want to talk. I looked at the hat, and the hat was moving, a little, up and down, and I remember being pleased about that, since it meant he was breathing and I didn't have to do anything. I got out my book and wrote him down. Then I turned around and went home with all forty-three Almanacs, and told my father nobody was in.
+I stopped about twelve feet away. I would have had to step over his boots to go on. I thought that if he woke up he would be embarrassed, and then I would be. I thought he might want to talk. I looked at the hat, and the hat was moving, a little, up and down, and I remember being pleased about that, since it meant he was breathing and I didn't have to do anything. I got out my book and wrote him down. Then I turned around and went home with all forty-three Almanacs, and told my father nobody was home.
 
-He'd said, "What, nobody? In Nine?" and I said there must be a thing.
+He'd said, "What, nobody? In all of Nine?" and I said there must be a thing.
 
 The bag was still under the workbench. I could see the strap from where I was sitting.
 
@@ -72,9 +72,9 @@ I crossed out the oatmeal. I crossed out the quiz, and lunch, and the soles, and
 
 You can hide a good morning, and people do, but on Water Street it's about the worst thing anybody could say of you. Whoever has done best on the row cooks for the row. It's called stair breakfast even though the barges don't have any stairs. So at twenty past six I went out on the planks. I took a long step over the tread. Everybody on Water Street knows how, and it fools nobody.
 
-It was still dark, and you could see the whole town. You have to put your head back. It starts at the lake and goes up the hill for a mile, and hardly any of it touches the ground: fourteen stands of big live trees with the houses slung between them on steel cable, stairs and porches and people's laundry, some of it ninety feet in the air. The glass threads in the bark were still glowing green. All the kitchen windows were coming on in between, and swaying, a little. There was a wind. About halfway up was Nine. It had a lot of lights on, down at the bottom, close together. I looked at something else.
+It was still dark, and you could see the whole town. You have to put your head back. This used to be the top corner of South Carolina, where nobody lived but trees. Then the coast went, and Atlanta got too hot to stand in, and forty thousand people came uphill. My father was nine. The roads kept sliding off, so they quit building on the ground. The town starts at the lake and goes up the hill for a mile, and hardly any of it touches the ground: fourteen stands of big live trees with the houses slung between them on steel cable, stairs and porches and people's laundry, some of it ninety feet in the air. The glass threads in the bark were still glowing green. All the kitchen windows were coming on in between, and swaying, a little. There was a wind. About halfway up was Nine. It had a lot of lights on, down at the bottom, close together. I looked at something else.
 
-People come out in their coats and somebody says "Well?" to the air, and whoever has to, owns up.
+People come out in their coats and somebody says "Well?" to the air, and whoever got the most has to say so.
 
 "I think it might be me," I said.
 

@@ -6,7 +6,7 @@ Okay so first off I never touched him. I touched his bag, which was near him, wh
 
 You said start at the beginning and use my own words, and those are them. You've got the map there. Put your finger on the lake and go up the hill until you think you've gone too far, and that's Nine. We were on the fourth platform. It was cheap, but it was sunny, and it was so warm that in January people from other stands thought up reasons to visit you.
 
-So, the Tuesday. On Tuesdays my mom works the late shift at the laundry, down in Three, and Tyler, who's six, goes with her and sleeps in the big hamper. I walk him down there and then I come back up and have the whole place to myself until morning. That's every Tuesday. I'm only telling you so you understand that Tuesday is my favorite day of the week and I had no reason to hang around anywhere.
+So, the Tuesday. On Tuesdays my mom worked the late shift at the laundry, down in Three, and Tyler, who's six, went with her and slept in the big hamper. I'd walk him down there and then I'd come back up and have the whole place to myself until morning. That was every Tuesday. I'm only telling you so you understand that Tuesday was my favorite day of the week and I had no reason to hang around anywhere.
 
 We came down the lower boardwalk about five-thirty. There was a man sitting against the rail post with his hat over his face. I said hello. He didn't say anything, on account of being dead, or drunk. There was a bag. I took the bag. I dropped Tyler at the laundry and came home and I was in by six and read a book. That's Tuesday. You can close the folder on Tuesday.
 
@@ -130,7 +130,7 @@ I'm good at this. I can tell what a person's hoping before they've got their coa
 
 ***
 
-Then I had a parcel for Water Street. It's half an hour down if you don't stop, and that's me on my own. With Tyler it's forty minutes just to Three.
+Then I had a parcel for Water Street. It was half an hour down if you didn't stop, and that was me on my own. With Tyler it was forty minutes just to Three.
 
 I'm going to go through my money for you, so you can see I'm being straight. Tuesday I had three dollars and fifteen cents. I know because I'd tried to buy a dumpling. Wednesday was the sixty-whatever. Thursday was thin, thirty-one. And I'd sold three pages. So I went to the general barge, to the holding shelf. PRUITT, RAIN BOOTS, CHILD'S. It had been up there since February, facing out, and Tyler had been going around in the old ones with his toes folded.
 

@@ -151,9 +151,9 @@ It doesn't matter. I'd have gone after him, but he'd gone. It was dark and there
 
 Now the envelope. It was Wednesday, it had been behind the clock for six days and none of us had said a word about it, and that's how you know. If a thing's no big deal, somebody mentions it.
 
-That morning my mom came in off the late shift. Tyler doesn't go down with her Tuesdays anymore, he'd stopped wanting to, he makes a fuss at the bottom of the steps, so he stays up with me and that's the end of my Tuesdays, but that's fine. She did breakfast. She went to bed. And at eleven she got up again and I came in with a parcel and she was sitting at the table in her good coat.
+That morning my mom came in off the late shift. Tyler didn't go down with her Tuesdays anymore, he'd stopped wanting to, he made a fuss at the bottom of the steps, so he stayed up with me and that was the end of my Tuesdays, but that was fine. She did breakfast. She went to bed. And at eleven she got up again and I came in with a parcel and she was sitting at the table in her good coat.
 
-It isn't a cold place, our place. You could've grown tomatoes. She had her good coat on buttoned to the neck, and the envelope in front of her, and a bread knife.
+It wasn't a cold place, our place. You could've grown tomatoes. She had her good coat on buttoned to the neck, and the envelope in front of her, and a bread knife.
 
 "It's noon today, Sherri says," she said. "I've got to tell them by noon."
 
@@ -181,7 +181,7 @@ She read it with her finger. Then she read it out loud.
 
 You could see it go through her. She started to undo the coat. She undid it from the top and by the third button she was laughing. "It's got to go astray," she said. "We can't leave it sitting there. Where's astray?"
 
-Tyler knew. He got down on the floor and showed us. There's a place by the stove where the wall used to meet the boards, and it didn't quite anymore, you could get your fingers down it. He'd been mailing things in there all month. So my mom got on her knees in her good coat and she put the corner of the envelope to the crack, and then she stopped.
+Tyler knew. He got down on the floor and showed us. There was a place by the stove where the wall used to meet the boards, and it didn't quite anymore, you could get your fingers down it. He'd been mailing things in there all month. So my mom got on her knees in her good coat and she put the corner of the envelope to the crack, and then she stopped.
 
 She was looking at the flap. There was a brown smudge.
 
@@ -191,7 +191,7 @@ She was looking at the flap. There was a brown smudge.
 
 She let go. It went down so easy, you didn't even hear it land.
 
-And that night! You should've been there. She got a chicken. An entire chicken, on nothing, on credit, on the strength of ninety dollars that we'd had all along. She propped the door open, since it won't shut now unless you hang on it, and Heather came down, and Gary came with his griddle and a bottle of something he makes, and he danced with Mrs. Lyle and then with the mop. Everybody had their shoes off because the boards were warm. Mom told them all how it's done. She had the page in her apron and she kept taking it out. "It's *recommended*," she kept saying, and Heather said oh my God, ninety dollars, where were you in February? There was a couple from the second platform with the same envelope on top of their icebox. They went down and got it. We mailed that one too.
+And that night! You should've been there. She got a chicken. An entire chicken, on nothing, on credit, on the strength of ninety dollars that we'd had all along. She propped the door open, since it wouldn't shut by then unless you hung on it, and Heather came down, and Gary came with his griddle and a bottle of something he made, and he danced with Mrs. Lyle and then with the mop. Everybody had their shoes off because the boards were warm. Mom told them all how it's done. She had the page in her apron and she kept taking it out. "It's *recommended*," she kept saying, and Heather said oh my God, ninety dollars, where were you in February? There was a couple from the second platform with the same envelope on top of their icebox. They went down and got it. We mailed that one too.
 
 It worked. I'll say that. Next morning she got ninety-seven, and nothing off. It's the only honest page I ever handed anybody.
 
