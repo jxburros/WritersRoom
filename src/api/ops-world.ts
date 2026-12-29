@@ -149,7 +149,7 @@ export const worldOperations: Operation[] = [
   },
   {
     name: 'get_timeline',
-    description: 'The story in both of its orders: scenes as they are read and where each falls in story time, events with what must come before them and where the manuscript shows them, also those nobody reads: what happens out of sight while the story runs, and what happened before it began, with when the reader is to learn of each. Things that are kept track of (tracked: true on an object): where each is, who has it, what it can do and what is left of it, and all that befell it. Subplots step by step, with every scene at which they move, seen or unseen, and where they stood still too long. Threads with where they last moved.',
+    description: 'The story in both of its orders: scenes as they are read and where each falls in story time, events with what must come before them and where the manuscript shows them, also those nobody reads: what happens out of sight while the story runs, and what happened before it began, with when the reader is to learn of each. Things that are kept track of (tracked: true on an object): where each is, who has it, what it can do and what is left of it, and its history. Subplots step by step, seen or unseen, and where they stood still. Threads with where they last moved.',
     input: object({ snapshot: SNAPSHOT }),
     run: (ctx) => {
       const { model, view } = ctx;

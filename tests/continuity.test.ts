@@ -137,7 +137,7 @@ describe('things that are kept track of', () => {
     log('s1', one, at('state', 'wet', 'She danced in'), uses('odile', 'danced again'));
     expect(why()[0]).toContain('it only works when state is "dry"');
     expect(() => log('s1', one, at('with', 'her aunt', 'It got wet'))).toThrow('is the id of whoever has it');
-    log('s1', one, uses('odile', 'danced in the wig'), at('state', 'wet', 'It got wet'));
+    log('s1', one, uses('odile', 'danced in the wig'), at('state', 'wet', 'It got wet'), { does: 'leaves', subject: 'bar', why: 'Nothing new of the place.' });
     sign(room, 's1', one);
     room.call(author, 'commit_change', { change: change(room, ['s1', one]) });
     expect(room.call(author, 'get_timeline', {}).items).toMatchObject([{ id: 'wig', with: 'odile', state: 'wet', used: 1, left: 0, turns: [{ about: 'with', event_title: 'Peg dies' }, { about: 'state' }, { about: 'use', who: 'odile', scene: 's1' }, { about: 'state', value: 'wet' }] }]);
