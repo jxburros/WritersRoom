@@ -129,3 +129,12 @@ describe('chapters', () => {
     expect(found(room, 'RHYTHM-01')).toEqual([]);
   });
 });
+
+describe('a misspelled field', () => {
+  it('is passed over, and whoever sent it is told', () => {
+    const room = story();
+    expect(room.call(author, 'get_points', { scen: 's1' }).ignored).toContain('scen');
+    expect(room.call(author, 'get_points', { scene: 's1' }).ignored).toBeUndefined();
+    expect(() => room.call(author, 'get_points', { scene: 'nope', limt: 3 })).toThrow('limt');
+  });
+});

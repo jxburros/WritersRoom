@@ -185,6 +185,10 @@ export class Room {
     const operation = this.ops.get(name);
     if (!operation) throw new RoomError('not_found', `There is no operation called ${name}.`);
     if (!isObject(input)) throw new RoomError('invalid', 'The input has to be an object.');
+    // A field that is misspelled is passed over, and whoever sent it is told, or they would wonder.
+    const fields = [...new Set([...Object.keys(operation.input.properties ?? {}), 'branch', 'idempotency_key', 'snapshot'])];
+    const stray = Object.keys(input).filter((one) => !fields.includes(one)).map((one) => one.slice(0, 40));
+    const passed = stray.length ? `Not a field of ${name}, and passed over: ${stray.join(', ')}. It takes: ${fields.join(', ')}.` : '';
     if (clearanceOf(actor) === 'reader' && !operation.reader) throw new RoomError('forbidden', 'A reader can read released prose and file reports, and nothing else.');
     this.engine.sync();
     const branch = typeof input.branch === 'string' && input.branch ? input.branch : options.branch ?? MAIN;
@@ -206,7 +210,12 @@ export class Room {
       }
     }
     const ctx = new Ctx(this, actor, branch, key, hash, typeof input.snapshot === 'string' ? input.snapshot : undefined);
-    const result = operation.run(ctx, input) as Record<string, unknown>;
+    let result: Record<string, unknown>;
+    try { result = operation.run(ctx, input) as Record<string, unknown>; } catch (error) {
+      if (passed && error instanceof RoomError) throw new RoomError(error.code, `${error.message} ${passed}`, error.detail);
+      throw error;
+    }
+    if (passed) result = { ...result, ignored: passed };
     const notices = this.engine.notices(actor);
     const answer = notices.length ? { ...result, notices: notices.map((notice) => ({ ...notice, message: `A change you made did not last: ${notice.message} It was made at the same time as another change that came first. Nothing else of yours is affected; look at what changed and send it again if it still applies.` })) } : result;
     if (key) {

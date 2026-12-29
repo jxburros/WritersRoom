@@ -135,7 +135,7 @@ export function Timeline() {
               return (
                 <li key={id} className={`plotline-${event.where}`}>
                   <span className="small muted plotline-when">{event.where === 'backstory' ? event.when ?? 'before the story' : at ? <a href={href(`scene/${at}`)}>{plan.sceneLabel(at)}</a> : 'some time'}</span>
-                  <span><a href={href(`plan/${id}`)}>{event.title}</a> {event.where === 'page' ? null : <Tag kind="plain">{event.where === 'offstage' ? 'out of sight' : 'before the story'}</Tag>} {READER_WORDS[event.reader] ? <Tag kind={event.reader === 'overdue' || event.reader === 'early' ? 'warn' : event.reader === 'known' ? 'plain' : 'proposed'}>{READER_WORDS[event.reader]}{event.reader === 'waiting' && event.learned && event.learned !== 'later' ? ` ${plan.sceneLabel(event.learned)}` : ''}</Tag> : null}
+                  <span><a href={href(`plan/${id}`)}>{event.title}</a> {event.where === 'page' ? null : <Tag kind="plain">{event.where === 'offstage' ? 'out of sight' : 'before the story'}</Tag>} {READER_WORDS[event.reader] ? <Tag kind={event.reader === 'overdue' || event.reader === 'early' ? 'warn' : event.reader === 'known' ? 'plain' : 'proposed'}>{READER_WORDS[event.reader]}{event.reader !== 'waiting' || !event.learned ? '' : event.learned === 'later' ? ' later' : ` in ${plan.sceneLabel(event.learned)}`}</Tag> : null}
                     {event.description ? <span className="block small">{event.description}</span> : null}
                     {event.threads.length ? <span className="block small muted">Moves {event.threads.map((one) => plan.name(one)).join(', ')}{event.known_by.length ? `. Known to ${event.known_by.map((one) => plan.name(one)).join(', ')}` : ''}</span> : null}</span>
                 </li>
