@@ -6,53 +6,51 @@
 
 *No. 3. Changing one thing a day and writing it down: nil.*
 
-For eighty-one nights I had been running an experiment on my father, and the Wednesday it ended I got up at half past five to be paid for it.
+For eighty-one nights I had been running an experiment on my father, and the Wednesday it ended I got up at five thirty to be paid for it.
 
 I said good night to him on forty-one nights and did not say it on forty. There was a chart. He didn't know about the chart, because he would have been nice about it, and that would have spoiled the figures. The difference came to four cents, which is nothing, or it is four cents. On night sixty he asked whether he had done something. I told him it was for the Almanac. He said "Ah," and I wrote that down too.
 
 So on Wednesday, April 11, I was sitting on the end of my bed in the dark with my socks on and my slip on my knee, waiting for ten past six.
 
-Everybody waits for it. There are people on Water Street who will tell you they never look until lunch, and at nine minutes past six you can see the light come on under their doors. My father boils the kettle at five past so as to have something to be doing. Mr. Beasley, two barges down, plays the tuba at it. He is a terrible tuba player. Three years ago the only good one moved away, and Mr. Beasley, who was sixty-six and had never played anything, borrowed the instrument and got through most of "Happy Birthday," and the next morning he was paid twelve hundred dollars. He has played every day since. It has never again brought him more than ninety. I think by now he may just like it.
-
-I should explain it properly, because I've noticed that people who have lived with a thing all their lives explain it badly.
+Everybody waits for it. There are people on Water Street who will tell you they never look until lunch, and at nine minutes past six you can see the light come on under their doors. My father boils the kettle at five past, so he'll have something to be doing. Mr. Beasley, two barges down, plays the tuba at it. Three years ago the town's only tuba player moved away, and Mr. Beasley, who was sixty-six and had never played anything, borrowed the instrument and got through most of "Happy Birthday," and the next morning he was paid twelve hundred dollars. He has played every day since, terribly, and it has never again brought him more than ninety. I think by now he may just like it.
 
 Payroll sees what you do. It has eyes in the trees and it weighs you on the stairs, and it goes on from the time you wake up until the time you wake up again. Then in the morning it pays you for it, and it doesn't tell you what for. All you get is the day, the sum and a thank-you, and there you are in your socks with a number, going back over yesterday like somebody who has lost a key.
 
-It isn't being mean. We asked it not to. The first winter it published its rates, and helping an old man across a road was on the list, and there was one old man on the lake road who was helped across it forty-one times. He only wanted to go to the store. So the town voted. That's in the charter now, which we learn at school like a poem: it may pay, and it may never instruct, warn or explain. People are proud of that. Nobody wanted a machine telling them what to do. (Forty-one is also my good nights. I noticed that. It doesn't mean anything.)
+It isn't being mean. We asked it not to. The first winter, it told people its rates, and helping an old man across a road was on the list, and there was one old man on the lake road who was helped across it forty-one times. He only wanted to go to the store. So the town voted. That's in the charter now, which we learn at school like a poem: it may pay, and it may never instruct, warn or explain. People are proud of that. Nobody wanted a machine telling them what to do. (Forty-one is also my good nights. I noticed. It doesn't mean anything.)
 
-An ordinary day is between sixty and a hundred eighty. A boy in my year burned his dinner when he was nine, alone in the house, and his parents got seventy-five for it. A girl in my year won the chess final four times, and the fourth time her morning came up forty dollars short. She says she doesn't care, and she has not played since.
+An ordinary day is between sixty and a hundred eighty. A guy in my class burned his dinner when he was nine, alone in the house, and his parents got seventy-five for it. Brianna Cho, who sits in front of me, won the chess final four years running, and the fourth time her morning came up thirty dollars short. She says she doesn't care, and she hasn't played since. I offered to play her once. She said, "Is this for the chart?" and I said yes, because I panicked.
 
-My cousin Rohan used to say it was like living with a very rich aunt who never spoke. Rohan started Barrow's Almanac, which is a weekly sheet, fifteen cents, in which we list what seems to pay. It's on paper because anything on a slip can be changed after you've read it, and people like to be able to come back and wave it at you. Then he got bored, so now it's me. I had one thousand one hundred and eighty-six mornings of my own written down, and a good many of other people's, and two hundred and eight numbered entries, and there was not one that paid that had never let somebody down. That was all I wanted, one. It didn't need to be big. If it had turned out that peeling an orange in one piece paid three cents, always, for anybody, I would have been happy, and eaten a great many oranges.
+My cousin Rohan started Barrow's Almanac, which is a weekly sheet, fifteen cents, in which we list what seems to pay. It's on paper because anything on a slip can be changed after you've read it, and people like to be able to come back and wave it at you. Then he got bored, so now it's me. I had one thousand one hundred and eighty-six mornings of my own written down, and a good many of other people's, and two hundred and eight numbered entries, and there wasn't one that paid that hadn't, sooner or later, let somebody down. That was all I wanted, one. It didn't need to be big. If it had turned out that peeling an orange in one piece paid three cents, always, for anybody, I would have been happy, and eaten a lot of oranges.
 
 At nine minutes past, Mr. Beasley started.
 
-Then the hum came up. All night the pumps push the lake uphill, and at ten past six they let it come down again through the turbines, and you feel that before you hear it. The mooring chains go tight. The lasts swing on their hooks and knock together, forty wooden feet. On the barges it comes in through the soles of your feet, and up in the stands, in the trees, I'm told it comes in through the pillow. Nine thousand people, all at once, stop what they're saying.
+Then the hum came up. All night the pumps push the lake uphill, and at ten past six they let it come down again through the turbines, and you feel that before you hear it. The mooring chains go tight. The wooden feet my father builds boots on swing from their hooks and knock together, toe to toe. On the barges it comes in through the soles of your feet, and up in the stands, in the trees, it comes in through the pillow. Nine thousand people, all at once, stop what they're saying.
 
 My slip lit up. It's a thin one, secondhand, with a crack across the corner, and it had been lying over my knee like a slice of cheese. I picked it up and it went stiff.
 
 `Wed 11 Apr. +412.06. Thank you.`
 
-I read it again with my thumb under each figure. Then I turned the slip off and on.
+I read it again with my thumb under each digit. Then I turned the slip off and on.
 
-My best morning ever was 288.40, on a day when I'd had a cold. I had spent two weeks after that trying to catch another cold. (There are always cents. Rohan has a standing offer of a dollar for a round number, and has never had to pay it.)
+My best morning ever was 288.40, after a day when I'd had a cold. I spent the next two weeks trying to catch another one. (There are always cents. Rohan has a standing offer of a dollar for a round number, and has never had to pay it.)
 
-It's real money, too. It's rent. There are machine halls dug in under the hill, and people a long way off pay to use them, and what they pay is what we get. I don't suppose anybody here thinks about the halls twice a year. I thought about them then. I wondered if they could spare it.
+It's real money, too. It's rent. There are machine halls dug in under the hill, and people a long way off pay to use them, and what they pay is what we get. I doubt anybody here thinks about the halls twice a year. I thought about them then. I wondered if they could spare it.
 
 "Morning," my father said through the curtain, and rattled the cups to show that it was only a greeting. You don't ask. *Good* morning is a question, and it's a rude one.
 
-"Morning," I said. My voice came out kind of high.
+"Morning," I said. My voice cracked. I'm sixteen; it's supposed to be done with that.
 
 ***
 
-There's a method. I made it up when I was thirteen and I've only had to improve it twice.
+There's a method. I made it up when I was thirteen, and I've only had to improve it twice.
 
-You write the whole day down, in order, before you talk to anyone. You mark what was the same as always and cross it out. Whatever's left is what you were paid for, or it's near it. It works best if there is only one thing left, so I have a rule, which is to change one thing a day. (The good nights ran alongside. I know. That was one of the improvements.) Tuesday's one thing had been buttoning my shirt from the bottom.
+You write the whole day down, in order, before you talk to anyone. You mark what was the same as always and cross it out. Whatever's left is what you were paid for, or it's near it. It works best if there is only one thing left, so I have a rule, which is to change one thing a day. Tuesday's one thing had been buttoning my shirt from the bottom.
 
-I looked at that for some time. I'm a fair person and I was willing to consider it.
+I looked at that for a while. I was willing to consider it.
 
-So. Up at six. Porridge. Buttons. School at half past eight: a quiz on the coast, nine out of ten; I had put Savannah underwater too early. Lunch, the same lunch. Out at two. Home. Forty minutes gluing soles. Folded Almanacs. At four, left on the Tuesday round, which is Stand Nine, with forty-three copies in the canvas bag.
+So. Up at six. Oatmeal. Buttons. (Preston Keller noticed the buttons. He said, "Barrow, did you get dressed in a hurry or in a *closet*?" and people laughed, and I laughed too, a beat late. I wrote that down in case it was that.) A quiz on the coast, nine out of ten; I had put Savannah underwater too early. Lunch, the same lunch. School out at two. Home. Glued soles. Folded Almanacs. At four, left on the Tuesday round, which is Stand Nine, with forty-three copies in the canvas bag.
 
-Nine is my last round of the week and my longest. It's halfway up the hill, and people there like to sit outside, because it's warm, and if you hand them something they talk to you. We used to live there, so they also tell me I've grown. Forty-three doors takes until a quarter past eight. The lamps are always on by the time I start down.
+Nine is my last round of the week and my longest. It's halfway up the hill, and people there like to sit outside, because it's warm, and if you hand them something they talk to you. We used to live there, so they also tell me I've grown. Forty-three doors takes until eight fifteen. The ridge cuts the sun off early on that side, so I do the last half by lamplight.
 
 On Tuesday I was home at ten past five.
 
@@ -60,53 +58,55 @@ I put my pencil down and went to see whether the kettle needed anything. It didn
 
 *4:40. Bottom of Nine, lower boardwalk. Man asleep.*
 
-I didn't have to remember it. It was in Tuesday's book in my own writing: "man asleep, lower Nine." He was sitting on the bank just off the walk with his back against the rail post and his hat over his face. His legs were straight out in front of him. One hand was lying in the leaves with the palm up. I had thought he was drunk.
+I didn't have to remember it. It was in Tuesday's book in my own writing: "man asleep, lower Nine." He was sitting on the bank just off the walk with his back against the rail post and his hat over his face. His legs were straight out in front of him. One hand was lying in the leaves with the palm up. I figured he was drunk.
 
-I stopped about twelve feet away. I would have had to step over his boots to go on. I thought that if he woke up he would be embarrassed, and then I would be. I thought he might want to talk. I looked at the hat, and the hat was moving, a little, up and down, and I remember being pleased about that, since it meant he was breathing and there was nothing I was supposed to do. I got out my book and wrote him down. Then I turned around and went home with all forty-three Almanacs, and told my father nobody was in.
+I stopped about twelve feet away. I would have had to step over his boots to go on. I thought that if he woke up he would be embarrassed, and then I would be. I thought he might want to talk. I looked at the hat, and the hat was moving, a little, up and down, and I remember being pleased about that, since it meant he was breathing and I didn't have to do anything. I got out my book and wrote him down. Then I turned around and went home with all forty-three Almanacs, and told my father nobody was in.
 
-He'd said, "What, nobody? In Nine?" and I said there must be something on.
+He'd said, "What, nobody? In Nine?" and I said there must be a thing.
 
 The bag was still under the workbench. I could see the strap from where I was sitting.
 
 Payroll would have seen all of it. There's an eye in the white oak right there, with the bark grown in around it like a navel. No person is allowed to look at what it sees; that's in the charter too. I had always thought of that as a rule for other people's benefit.
 
-I crossed out the porridge. I crossed out the quiz, and lunch, and the soles. I left the buttons for as long as I decently could.
+The tread outside our door had seen it too, in its way. It weighs you going out and it weighs you coming in. On Tuesday it had me leaving with forty-three Almanacs, and an hour and ten minutes later it had me coming home, not one Almanac lighter.
+
+I crossed out the oatmeal. I crossed out the quiz, and lunch, and the soles, and Preston Keller. I left the buttons as long as I could stand to.
 
 ***
 
-You can hide a good morning, and people do, but on Water Street it's about the worst thing anybody could say of you. Whoever has done best on the row cooks for the row. It's called stair breakfast even though the barges don't have any stairs. So at twenty past six I went out on the planks.
+You can hide a good morning, and people do, but on Water Street it's about the worst thing anybody could say of you. Whoever has done best on the row cooks for the row. It's called stair breakfast even though the barges don't have any stairs. So at twenty past six I went out on the planks. I took a long step over the tread. Everybody on Water Street knows how, and it fools nobody.
 
-It was still dark, and you could see the whole town. You have to put your head back. It starts at the lake and goes up the hill for a mile, and hardly any of it touches the ground: fourteen stands of big live trees with the houses slung between them on steel cable, stairs and porches and people's washing, some of it ninety feet up. The glass threads in the bark were still glowing green. All the kitchen windows were coming on in between, and swaying, a little, since there was a wind. About halfway up was Nine. It had a lot of lights on, down at the bottom, close together. I noticed that and I looked at something else.
+It was still dark, and you could see the whole town. You have to put your head back. It starts at the lake and goes up the hill for a mile, and hardly any of it touches the ground: fourteen stands of big live trees with the houses slung between them on steel cable, stairs and porches and people's laundry, some of it ninety feet in the air. The glass threads in the bark were still glowing green. All the kitchen windows were coming on in between, and swaying, a little. There was a wind. About halfway up was Nine. It had a lot of lights on, down at the bottom, close together. I looked at something else.
 
 People come out in their coats and somebody says "Well?" to the air, and whoever has to, owns up.
 
-"I believe it may be me," I said.
+"I think it might be me," I said.
 
 "What've you got, honey?" said Lupe Fuentes, who runs the general barge and can carry two sacks of flour. "Ninety?" Her mother sat up nights with sick people for twenty-six years and got thanked for it. The first morning Payroll paid her, it was 214.70, and she put on her good shoes and went to the Charter Office to give it back. Lupe has the slip framed, over the flour.
 
 I told them.
 
-Mr. Beasley, who still had the tuba on, said, "Four *hundred*?"
+Mr. Beasley still had the tuba on. One of his eyes is on installments, and it cuts out when he's surprised. "Four *hundred*?" he said, with the other one.
 
 "And twelve. And six cents."
 
 "What did you *do*?"
 
-That is what people say. It's a joke, mostly; you say it to anybody who comes in wet or late or with a black eye. *What did you do yesterday?* I'd heard it every day of my life, and I had never before looked at the floor.
+That is what people say. It's a joke, mostly; you say it to anybody who comes in wet or late or with a black eye. *What did you do yesterday?* I'd heard it every day of my life, and I had never looked at the floor before.
 
 "I buttoned my shirt from the bottom," I said.
 
 Before I had the stove lit, four men on the row had done the same, and one of them had it wrong by a hole.
 
-We cook in the shop, because my father has the biggest stove, for the glue. I can cook one thing. I bought forty eggs from Lupe, and it was very strange to press my thumb on the plate and see it go through without wondering. While she was at it she took a bag down from the holding shelf. That's where your things wait until you can pay for them, with your name on, facing out. BARROW, it said. SOLE LEATHER, 60. It had been up there nineteen days, and everybody who'd gone in for salt had read it.
+We cook in the shop, because my father has the biggest stove, for the glue. I can cook one thing. I bought three dozen eggs from Lupe, and it was very strange to press my thumb on the plate and see it go through without wondering. While she was at it she took a bag down from the holding shelf. That's where your things wait until you can pay for them, with your name on, facing out. BARROW, it said. SOLE LEATHER, 60. It had been up there nineteen days, and everybody who'd gone in for salt had read it, including Brianna Cho.
 
-"That's you clear," said Lupe, and she moved a tin along into the gap so it wouldn't look like one.
+"You're all paid up," said Lupe, and she slid a can over into the gap so it wouldn't look like one.
 
-My father took the leather in both arms. He is a small man and gentle, and he smells of glue. He looks at people's feet first and then at their faces, and it has never occurred to him that this could be taken wrongly. He didn't ask what I had done either. He said, "Four hundred!" and touched the top of my head, quickly, the way you'd test an iron. "Your mother will," he said, and then, "Well. Eggs."
+My father took the leather in both arms. He's a small, gentle man, and he smells like glue. He looks at people's feet first and then at their faces, and it has never occurred to him that this could be taken wrongly. He didn't ask what I had done either. He said, "Four hundred!" and touched the top of my head, quickly, the way you'd test an iron. "Your mother will," he said, and then, "Well. Eggs."
 
 My mother is in Fernley, which is over the ridge, eleven miles, and a different subject.
 
-So there were fourteen people in a boot shop. They sat on the fitting stools and the crate of heels and all along the bench where the mended pairs wait with their tickets on, and they ate my eggs, which were brown underneath and wet on top. They were nice about it. The windows steamed. Mr. Beasley had put the tuba in my father's chair. Deja Whitlock, who is twelve and a subscriber, and who had already heard, at half past six in the morning, and come all the way down to the lake on purpose, because her father was on the phone and wouldn't say what about, stood at my elbow with a pencil.
+So there were fourteen people in a boot shop. They sat on the fitting stools and the crate of heels and all along the bench where the mended pairs wait with their tickets on, and they ate my eggs, which were brown underneath and wet on top. They were nice about it. The windows steamed. Mr. Beasley had put the tuba in my father's chair. Deja Whitlock stood at my elbow with a pencil. She's twelve, and a subscriber. It was six thirty in the morning and she had already heard, and come all the way down to the lake on purpose; her father was on the phone, she said, and wouldn't tell her what about.
 
 "Top button or bottom button *first*," she said, "or top button *last*?"
 
@@ -120,7 +120,7 @@ So there were fourteen people in a boot shop. They sat on the fitting stools and
 
 "I have," I said, and showed her my shirt.
 
-I was enjoying it. I had flour on me, although there's no flour in eggs, and people kept looking over at me with their mouths full, and I had more or less persuaded myself that nobody could be paid four hundred dollars for a man asleep. You could walk past sleeping men all day. Nothing would ever get done.
+I was enjoying it. I had flour on me, although there's no flour in eggs, and people kept looking over at me with their mouths full, and I had more or less persuaded myself that nobody could be paid four hundred dollars for a man asleep. You could walk past sleeping men all day. Nobody would ever get anything else done.
 
 Kou Vang came in at a quarter to seven for his work boots. He's eighteen and drives the cable cars, and he has one voice, which he uses for everything.
 
@@ -128,7 +128,7 @@ Kou Vang came in at a quarter to seven for his work boots. He's eighteen and dri
 
 "Is it the wind?" said my father, getting down the boots.
 
-"No, they're using it. For ropes and that. I have to be up there at seven." He looked at the pan. "Are those for anyone?"
+"No, they're using it. For ropes and stuff. I have to be up there at seven." He looked at the pan. "Are those for anyone?"
 
 I gave him a plate.
 
@@ -136,7 +136,7 @@ I gave him a plate.
 
 It took a while to go around the room. The people at the back were still laughing about something. I heard Lupe say, "Colin? Colin with the hammer?" and somebody say no, he was only in here Monday, and somebody else say hush.
 
-"He fell," said Kou. "Off of Nine. One of the anchors went, or something, they don't know. They think he was sitting there for hours. The kid that minds the lamp mule found him, twenty to ten last night. The mule wouldn't go around." He ate some egg. He wasn't being hard. I've known him for years, and he was holding the fork like a screwdriver. "He was just sitting up against the rail post. At the bottom there. With his hat on his face."
+"He fell," said Kou. "Off Nine. One of the anchors went, or something, they don't know. They think he was sitting there for hours. The kid that runs the lamp mule found him, twenty to ten last night. The mule wouldn't go around. They're not programmed to go around." He ate some egg. He wasn't being hard. I've known him for years, and he was holding the fork like a screwdriver. "He was just sitting up against the rail post. At the bottom there. With his hat on his face."
 
 I'd like to be able to say what I felt, but I can only say what I did. I turned the eggs over. They had been turned over already. I turned them back.
 
@@ -158,33 +158,33 @@ My father put his hand on the bench behind him. There was a pair standing there,
 
 I had looked at those boots from twelve feet away. I'd thought about stepping over them. In Tuesday's book, after "man asleep, lower Nine," there are two more words, and I had left them out that morning when I copied it. They're "our boots?" With a question mark.
 
-People had begun putting down their plates. Somebody said poor Gwen. Mr. Beasley went and stood by the tuba and then didn't seem to know what he had gone over there for. Nobody was looking at me at all.
+People had started putting down their plates. Somebody said poor Gwen. Mr. Beasley went and stood by the tuba and then didn't seem to know what he'd gone over there for. Nobody was looking at me at all.
 
-He had been breathing. It was 4:40, and they found him at 9:40, and I'm able to do that sum. Everybody can do that sum.
+He had been breathing. It was 4:40, and they found him at 9:40, and I can do that math. Everybody can do that math.
 
 I thought: it doesn't have to be that. I have over a thousand mornings that say you can't tell from one.
 
 "Nikhil, honey, that's burning," said Lupe.
 
-It was. I pulled the pan off, and the handle was hot, and I said nothing, because the person next to me was talking. It was Marlene Tate, from the end of the row, who teaches clarinet. She's a thin, tidy woman who apologizes to doors. She had been sitting on the crate of heels since before the stove was hot, with her plate on her knees and had not eaten any of it. I had assumed that was the eggs.
+It was. I pulled the pan off, and the handle was hot, and I said nothing, because the person next to me was talking. It was Marlene Tate, from the end of the row, who teaches clarinet. She's a thin, tidy woman who apologizes to doors. She had been sitting on the crate of heels since before the stove was hot, with her plate on her knees, and she hadn't eaten any of it. I'd assumed that was the eggs.
 
-"I should have said," she was saying. "When everybody was asking. I should've put my hand up. I just thought, with you being so pleased, and it's the same, so it isn't as if I did *better*. I don't know what the rule is if it's the same. Is there a rule?"
+"I should have said something," she was saying. "When everybody was asking. I should've raised my hand. I just thought, with you being so pleased, and it's the same, so it's not like I did *better*. I don't know what the rule is if it's the same. Is there a rule?"
 
 "The same what?" I said.
 
 She had her slip in her hand. She turned it around to me and held it by the edges, like a photograph.
 
-"I have a pupil in Nine, Tuesdays, till half past eight," she said. "Only she had a sore lip, so I came away. I went right by him."
+"I teach up in Nine, Tuesdays, four till eight thirty," she said. "Only the first one had a sore lip, and she'd given it to all the rest. So I left. I went right by him."
 
 It said four hundred twelve. It said the six cents.
 
 ## 2. Courtney: Sounding
 
-*No. 112. Saying the haircut is nice: plus 19. Saying so before being asked: minus 3.*
+*No. 143. Locking oneself out until morning: plus 160. For comparison, a locksmith who came at once: minus 22. He has asked for a second opinion, and we are the second opinion.*
 
 You stole my arm. You've had it since about two and I can't feel the hand on the end of it.
 
-It's still dark. The lamp on the winch drum downstairs comes up through the gaps in the floor and puts stripes on you. You sleep like something dropped from a height. One foot's out of the blanket and up against my shin, and it's freezing, it's always freezing, I don't know how you stand over a stove ten hours a day and bring home feet like that.
+It's still dark. The lamp on the winch drum downstairs comes up through the gaps in the floor and puts stripes on you. You're eighteen, you run a kitchen, and you sleep like something dropped from a height. One foot's out of the blanket and up against my shin, and it's freezing, it's always freezing, I don't know how you stand over a stove ten hours a day and bring home feet like that.
 
 "Complaint," I say, into your hair.
 
@@ -218,7 +218,7 @@ I take my slip out on the back stair, in my socks. It's cold and everything's dr
 
 `Wed 11 Apr. +412.06. Thank you.`
 
-The most I ever got was two hundred, one time, and I'd been stung by a hornet.
+I'm seventeen. I've had four years of mornings, and the most I ever got was two hundred, one time, and I'd been stung by a hornet.
 
 So I go through yesterday. It doesn't take long. I sent a message at noon. I put on a clean shirt. I went down to Stand Two and got under your feet, and we cooked, and we ate it, and we danced to that awful song with the canteen shutters down, and we walked home at midnight, and I let you win at walking.
 
@@ -272,7 +272,7 @@ It's five of us. Curtis Whitlock, two riggers from the Stand Six crew, Kou becau
 
 You have to know how a stand's held up or you won't see it.
 
-Everything in Nine hangs from cable, and the cable goes to trunks, and the bottom trunks on the downhill side are the lower anchors. North, middle, south. They're tulip poplars, big ones, three of us couldn't hold hands around the north one. The cable wraps the whole trunk, on wooden blocks so it can't cut. That's what carries the houses. Then beside the cable, about twenty feet up, there's a steel eye, screwed fourteen inches into the wood, and that's for us. That's what you clip your own rope to when you swing out to look at things.
+Everything in Nine hangs from cable, and the cable goes to trunks, and the bottom trunks on the downhill side are the lower anchors. North, middle, south. They're tulip poplars, big ones, three of us couldn't hold hands around the north one. The cable wraps the whole trunk, on wooden blocks so it can't cut. That's what carries the houses. It feels whoever's on it, too, there's something woven in, so Payroll always knows how many are home. Then beside the cable, about twenty feet up, there's a steel eye, screwed fourteen inches into the wood, and that's for us. That's what you clip your own rope to when you swing out to look at things.
 
 Same trunk, same wood. If it'll hold you it'll hold the houses. That's the idea.
 
@@ -292,7 +292,7 @@ He's asking me. He asks because it steadies people.
 
 I need something to go up on. I'm not using his.
 
-I'm going to tell you how I do it, because you've asked me about four times and every time you fall asleep. You throw a little sandbag on a string over a fork you like. You pull the string and it brings your rope over. You tie one end to yourself and leave a long tail hanging off the knot, and the tail does the work. Wind it around the rope four times, going up. Bring it down past itself, across the front, around behind the rope. Then up and out through the bottom two turns. Pull it snug and make it pretty, because ugly knots lie. Tie a stopper in the tail so it can't creep home. Now it slides when you push it and it grips when you sit. You climb by standing up and sitting down.
+I'm going to tell you how I do it, because you've asked me about four times and every time you fall asleep. You throw a little sandbag on a string over a fork you like. You pull the string and it brings your rope over. You tie one end to yourself and leave a long tail hanging off the knot, and the tail does the work. Four turns up the rope, then back down and out through the bottom two. Make it pretty, because ugly knots lie. Now it slides when you push it and it grips when you sit. You climb by standing up and sitting down.
 
 But first you do it a foot off the ground. You sit in it, right there, with your ass over the leaves, and you bounce. You look like a fool. You make it hold you while it doesn't matter.
 
@@ -352,13 +352,13 @@ There's a snail, though, right by my hand. A brown one, big as a thumbnail, goin
 
 It's even true. Colin told me that.
 
-"Yeah," Curtis says. He takes his hands down. "Yeah, I guess they would." And then, not to anybody, "Hell, Colin. You were getting old and you never said," and he goes off up the steps to see about the strap.
+"Yeah," Curtis says. He takes his hands down. "Yeah, I guess they would." And then, not to anybody, "Hell, Colin. You were getting old and you never told anybody," and he goes off up the steps to see about the strap.
 
 ***
 
 Here's Monday.
 
-It's two-twenty. It's sunny. Colin has the three uppers and I have the three lowers, by myself, which I'm not supposed to, because I don't have my ticket and there's supposed to be somebody next to me. He never let me before. He gives me the sheet on its board and says, "I'm not here. You can't see me," and goes off up the steps whistling, flat.
+It's two-twenty. It's sunny. Colin has the three uppers and I have the three lowers, by myself, which I'm not supposed to, because I don't have my ticket and there's supposed to be somebody next to me. He never let me before. He gives me the sheet on its board. "Tell me what you hear," he says. "Don't tell me what you think I'd like." That's a joke, that's from my first week, when I told him every tree in Four was perfect. I say, "They're all beautiful, Colin, and so are you." He says, "I'm not here. You can't see me," and goes off up the steps whistling, flat.
 
 I get as far as the bottom of Nine. I have the mallet in my hand.
 
@@ -366,7 +366,7 @@ And my slip buzzes, and it's you. *Troy went home sick. I have the whole kitchen
 
 I looked at that tree. I did look at it. It had all its new leaves on, the ones like a cat's face. I thought, you're all right. I thought, I'll do you tomorrow.
 
-There's a puck in the white oak, right across from the rail. The bark's grown in around it so far it looks like a belly button. A brown snail was working its way around the glass, cleaning, and it was about half done, so there was plenty left to see out of.
+There's a puck in the white oak, right across from the rail. The bark's grown in around it till there's hardly anything showing but the glass. A brown snail was working its way around the glass, cleaning, and it was about half done, so there was plenty left to see out of.
 
 I signed for north. I signed for middle and south. We don't write our names, we do a mark, it's quicker with cold hands. Mine's a C with the tail brought around through it. I did three of them leaning on the rail, and it took as long as it takes to say it, and I ran. I ran down four hundred steps. You had flour to the elbows. You said, "You came quick," and I said I was in the neighborhood.
 
@@ -432,7 +432,7 @@ I reach up with my free hand. The bunk post's chestnut, Granddaddy cut it. I kno
 
 Okay so first off I never touched him. I touched his bag, which was near him, which is different. And he was already dead, or he was dead later, I'm not a doctor. Tyler was with me. Forget Tyler.
 
-You said start at the beginning and use my own words, and those are them. You've got the map there. Put your finger on the lake and go up the hill until you think you've gone too far, and that's Nine. We were on the fourth platform. It's cheap, but it's sunny, and it's so warm that in January people from other stands think up reasons to visit you.
+You said start at the beginning and use my own words, and those are them. You've got the map there. Put your finger on the lake and go up the hill until you think you've gone too far, and that's Nine. We were on the fourth platform. It was cheap, but it was sunny, and it was so warm that in January people from other stands thought up reasons to visit you.
 
 So, the Tuesday. On Tuesdays my mom works the late shift at the laundry, down in Three, and Tyler, who's six, goes with her and sleeps in the big hamper. I walk him down there and then I come back up and have the whole place to myself until morning. That's every Tuesday. I'm only telling you so you understand that Tuesday is my favorite day of the week and I had no reason to hang around anywhere.
 
@@ -444,25 +444,25 @@ What was in it, since you'll ask:
 
 One flask, tea, cold. Four pencils, all about as long as your thumb. A tin of the stuff climbers put on their knuckles. Half an egg sandwich, and he couldn't stand egg, but she'd gotten hens. A fan of thin metal strips on a pin, like a deck of cards for a robot, each one with a tiny number scratched on it. And a notebook, green, that shiny cloth they make tablecloths out of, with a loop of red string so you could hang it off yourself. I thought, great, a diary, I'll find out something about somebody. It was numbers. Every page, just dates and little numbers. No names, hardly a word, nothing about hens. The last few pages were glued together with sap.
 
-I put it all under my bed. The boards under my bed are always warm, that's the machine halls, all those computers down under the hill, you get the heat for free. So by Wednesday night I had to do something about the sandwich.
+I put it all under my bed. The boards under my bed were always warm, that was the machine halls, all those computers down under the hill, it came up the trunks in pipes and you got it for free. So by Wednesday night I had to do something about the sandwich.
 
 ***
 
 Wednesday, then. The hum came up at ten past six and all the dryer doors started buzzing, the way they do. The cupboard doors. And my slip lit up, and I looked at it, and it was fine. It was ordinary. Sixty-something.
 
-Our stair does breakfast on the landing, on Gary Bassett's griddle, all eleven doors, in our socks. Best number cooks, and nobody checks. There was a man on the second platform who hid a three hundred once and it came out, and that was before I was born, and they still call him Three Hundred.
+Our stair did breakfast on the landing, on Gary Bassett's griddle, all nine doors, in our socks. Best number cooked, and nobody checked. There was a man on the second platform who hid a three hundred once and it came out, and that was before I was born, and they still called him Three Hundred.
 
-So I come up with my mom and Tyler about seven, because I'd gone down to meet them, and I was being nice and carrying the wash, and everybody's already there and it's quiet, for them. They'd had lanterns at the bottom half the night, and now there was a crew down there with ropes.
+So I come up with my mom and Tyler about seven, because I'd gone down to meet them, and I was being nice and carrying the wash. The stairs weigh you, so if you're wondering, I went up eight pounds heavier than I am, and that was towels. And everybody's already there and it's quiet, for them. They'd had lanterns at the bottom half the night, and now there was a crew down there with ropes.
 
 "It's Colin Abbott," Mrs. Lyle told my mom. "The trunk man. He fell."
 
 "Who's that?" I said, and I thought I did it pretty well.
 
-"You've got fluff in your hair," said Gary.
+"You've got lint in your hair," said Gary.
 
-"It's our house. It's all fluff."
+"It's our house. It's all lint."
 
-Gary felt bad about the man, you could see, but he also had a story, and it was killing him. The stair lights had gone out Tuesday, right around seven, some fuse, and they'd stayed out till nearly ten. So he'd gone up and down with candles like somebody in a painting, and people had ended up sitting out on the steps, and somebody had sung. "And the whole time," he kept saying. "We were *singing*. And the whole time." Then he looked at me. "I knocked on yours. I had a candle for you. I knocked twice."
+Gary felt bad about the man, you could see, but he also had a story, and it was killing him. The stair lights had gone out Tuesday, right around seven, some fuse, and by then the sun's been behind the ridge for half an hour and you can't see your own feet, and they'd stayed out till nearly ten. So he'd gone up and down with candles like somebody in a painting, and people had ended up sitting out on the steps, and somebody had sung. "And the whole time," he kept saying. "We were *singing*. And the whole time." Then he looked at me. "I knocked on yours. I had a candle for you. I knocked twice."
 
 "I was reading," I said.
 
@@ -472,9 +472,11 @@ Gary felt bad about the man, you could see, but he also had a story, and it was 
 
 "At seven o'clock?"
 
-"I'm growing," I said, and I took an egg.
+"I'm growing," I said.
 
-Then they did numbers, because you have to, the griddle was hot. Gary was ninety. Mrs. Lyle was seventy-one and wanted it known that she'd cleaned her drains for that. My mom was a hundred and four, which was the top for a minute, and she'd been on her feet eleven hours and she was already rolling up her sleeves. Then Heather Osborne came down from the top landing with her little boy on her hip. He'd had an ear, she'd been at the clinic with him till past ten, and she looked like something you'd find in a pocket. She held her slip way out at the end of her arm like it might go off.
+My mom looked at me, and then she looked at the eggs. I took one.
+
+Then they did numbers, because you have to, the griddle was hot. Gary was ninety. Mrs. Lyle was seventy-one and wanted it known that she'd cleaned her drains for that. My mom was a hundred and four, which was the top for a minute, and she'd been on her feet all night and she was already rolling up her sleeves. Then Heather Osborne came down from the top landing with her little boy on her hip. He'd had an ear, she'd been at the clinic with him till past ten, and she looked like something you'd find in a pocket. She held her slip way out at the end of her arm like it might go off.
 
 "Four hundred and twelve," she said. "And six cents."
 
@@ -504,7 +506,7 @@ I said that already, about the doctor.
 
 It's two dollars for one of mine. The real thing's fifteen cents, but the real thing has to be *true*, so.
 
-I fold on the bench by Gary's birch, because of the smell of the ink, and that's where I was Thursday, about noon, when Gary came down to talk to it. He'd already done his good morning. He does that at ten past six on the dot, right out loud, *good morning*, that exact word and everything, to a tree, and he's done it for eleven years because one time he did it and got nine hundred dollars. This was just a visit. He was looking at the ground.
+I did my folding on the bench by Gary's birch, because of the smell of the ink, and that's where I was Thursday, about noon, when Gary came down to talk to it. I've got a note that excuses me from school, if that's what your face is doing. It's a good note, I wrote it. He'd already done his good morning. He did that at ten past six on the dot, right out loud, *good morning*, that exact word and everything, to a tree, and he'd done it for years and years because one time he did it and got nine hundred dollars. This was just a visit. He was looking at the ground.
 
 "Did you do this?" he said.
 
@@ -524,7 +526,7 @@ He looked at me, and I said I had to go, my ink was drying.
 
 ***
 
-Our door sticks. It does it every April. In March it swings shut like a normal door, and then around when the ramps are finishing either it gets fat or the frame gets thin, and you have to put your shoulder in it. This year the bottom's jammed solid and there's a gap at the top corner you could mail a sandwich through. Mom complains. I don't. We've got two rooms and three people and a curtain, and for about a month each spring I can kick that door shut from the inside and nobody on this earth can get in without making a big thing of it. It isn't a lock. It's the closest I've come.
+Our door stuck. It did it every April. In March it swung shut like a normal door, and then around when the ramps were finishing either it got fat or the frame got thin, and you had to put your shoulder in it. This year the bottom was jammed solid and there was a gap at the top corner you could've mailed a sandwich through. Mom complained. I didn't. We had two rooms and three people and a curtain, and for about a month each spring I could kick that door shut from the inside and nobody on this earth could get in without making a big thing of it. It wasn't a lock. It was the closest I'd come.
 
 So I got it shut, Thursday, and I had the green book out on the bed, and Mom hit the door like a truck.
 
@@ -540,7 +542,9 @@ She had an envelope. She sat down next to me and held it in both hands and didn'
 
 "Third what?"
 
-"Somebody getting a nice offer from over there. Heather had one. She'd just done her floors, so." She turned it over. It was sealed all the way across. "She got a take for saying no. Ninety dollars. Sherri says there's a house goes with it."
+"Somebody getting a nice offer from over there. Heather had one. She'd just done her floors, so." She turned it over. It was sealed all the way across. "She got a take for saying no. Ninety dollars."
+
+A take's when your morning comes up short of what you usually get, and turning down a job will do it every time. My mom was looking at the envelope like it had the ninety in its teeth. "Sherri says there's a house goes with it," she said.
 
 "What kind of a house?"
 
@@ -562,7 +566,7 @@ I paid it. Eighty-six dollars. I also paid the forty-five we still owed from bef
 
 "Well," said Lupe. "Somebody had a good morning."
 
-She says that to everyone.
+She says that to everyone. She tried to sell me earplugs. It's a loud year, so she had a barrel of them by the register, and a sign with a cicada on it with its mouth wide open. They come up every seventeen years and they weren't due till the middle of May. I'd never seen one. I said I'd believe it when I couldn't hear it.
 
 So I had the boots under my arm and I was going along Water Street eating, and it was getting dark, and the signs were on and also upside down in the lake. I wasn't going to the Almanac. I stay away from there as a rule, for professional reasons. But you have to pass it to get to the steps. The front's a boot shop, and there's always a sheet up in the window, and I look at the *B*'s to see if they've had them fixed.
 
@@ -620,15 +624,17 @@ I told him to put the light out.
 
 The notice went up on Thursday, taped to the outside of the shop window. It said *Were you paid 412.06 on Wednesday, April 11? Please come in. There is no charge. All answers are useful.* My father went out and read it, with his hands behind him, and came back in and said it was very neat.
 
-By Friday at two there was a line.
+At school on Thursday Preston Keller had said "*Good* morning, Barrow!" to me across the whole lunchroom, which is like asking somebody what they weigh. So I hadn't expected people to come. But on Friday, when the market packed up at two, there was a line.
 
-I had thought about how to do it. A person who is sitting across a table from you with a pencil in your hand feels accused, and an accused person rounds things off. But a person who has one shoe off will tell you anything. I had seen it all my life. So my father would do the feet and I'd sit on the crate of heels, a little to the side, with my book on my knee, and ask.
+I had thought about how to do it. A person who is sitting across a table from you with a pencil in your hand feels accused, and an accused person rounds things off. But a person who has one shoe off will tell you anything. I had seen it all my life. So my father would do the feet, and I'd sit on the crate of heels, a little to the side, with my book on my knee, and ask.
+
+He does feet with a plate. It's a glass square, set in the floor, that he got off a hospital, and when you stand on it, it lights up red where your weight is and says, "PLEASE HOLD STILL." It's supposed to say it once. People stand up very straight for it, and look worried, and by the time they sit down they're ready to talk to anybody.
 
 The first six people had not been paid 412.06. They'd been paid 41, or 206, which one man pointed out was half, or they had been paid 412.06 in a dream. A woman wanted to know if it was too late to be. Someone had come about a zipper.
 
 Then Ross Dillard and Wayne Lott came in, together, in step.
 
-They're twins, in the sense of the thing people do and not in the sense of being related. Ross is six feet three and has an installment knee, which clicks, and Wayne walks as if he had one. They live on the same landing in Nine and for two years they have done everything the same, at the same time, to see whether it pays the same, and it mostly doesn't, by a dollar or so, and they mostly fight about it. They sat down on the two fitting stools and each took off his left boot.
+They're twins. They aren't related; it's a thing people do. Ross is six foot three and has an installment knee, which clicks, and Wayne walks as if he had one. They live on the same landing in Nine, and for two years they've done everything the same, at the same time, to see whether it pays the same. It mostly doesn't, by a dollar or so, and they mostly fight about it. They both tried to get on the plate at once.
 
 "Four twelve oh six," said Wayne.
 
@@ -636,9 +642,9 @@ They're twins, in the sense of the thing people do and not in the sense of being
 
 "So it works," said Wayne.
 
-"It does work," said my father warmly, with Ross's heel in his hand. "You're walking on the outsides, the both of you."
+"It does work," said my father, looking at the red. "You're walking on the outsides, both of you."
 
-I asked what they had done on Tuesday, and they told me in turns. They had eaten the same oatmeal. They had each written a letter to Wayne's mother. They'd been going to spend the evening in, as they always do, but there was a horseshoe tournament down in Two, and Ross had wanted to go and Wayne hadn't, so they'd had to flip for it, and then they had to both flip, and it went on until they had missed the first round. They left Nine about five. I didn't take most of that down, as it wasn't to the purpose.
+I asked what they had done on Tuesday, and they told me in turns. They had eaten the same oatmeal. They had each written a letter to Wayne's mother. They'd been going to stay in that night, the way they always do, but there was a horseshoe tournament down in Two, and Ross had wanted to go and Wayne hadn't, so they'd had to flip for it, and then they had to both flip, and it went on until they had missed the first round. They left Nine about five. I didn't write most of that down, because it didn't have anything to do with it.
 
 "And on the way out," I said, "at the bottom. Did you pass anybody?"
 
@@ -654,25 +660,25 @@ They stopped being in step.
 
 "Well, he doesn't," said Wayne. He was looking at his sock. "I thought, it can't be Colin, then."
 
-Nobody said anything for a bit. My father asked whether they'd ever thought of a cork insole.
+PLEASE HOLD STILL, said the plate. Nobody was on it. My father asked whether they'd ever thought of a cork insole.
 
 ***
 
 It went like that. They came in one at a time, and it was funny, and then I would ask my question and it wasn't.
 
-Shawn Mabry, twenty-two, who is engaged to a girl in Nine and has his supper there Tuesdays and Thursdays. They'd had a fight about a lamp. He'd walked out before the food was on the table and gone down past the rail post at a quarter past five, still thinking of things he should have said about the lamp. Yes, he'd seen him. He had thought: *lucky man, nobody's talking to him.* He repeated that twice. He asked me if I thought that was why.
+Shawn Mabry is twenty-two and engaged to a girl in Nine, and he has supper at her place Tuesdays and Thursdays. They'd had a fight about a lamp. He'd walked out before the food was on the table and gone down past the rail post at five fifteen, still thinking of things he should have said about the lamp. Yes, he'd seen him. He had thought: *lucky man, nobody's talking to him.* He repeated that twice. He asked me if I thought that was why.
 
-Luis, fourteen, who sleeps at his aunt's in Nine and washes bowls on the noodle barge. The other bowl boy hadn't come in, so he'd had to go back down and do the late turn too. Four fifty. Yes. He had said "excuse me" to the boots.
+Luis is fourteen, sleeps at his aunt's in Nine, and washes bowls on the noodle barge, where he'd been called back down for the late shift. Ten to five. He had said "excuse me" to the boots.
 
-Crystal Boone, from the north stairs, whose door had stuck. It had been sticking since the end of March, she said, and on Tuesday it wouldn't open for anything, she had put her whole behind to it, and in the end she went and stayed with her sister in Four, and did I know anybody who could plane a door? My father knew somebody. She'd passed the post about half past five. She had thought there was a woman with him. Or a girl. Then she thought there wasn't, she might be thinking of the bags.
+Crystal Boone couldn't get into her own house. Her door on the north stairs had been sticking since the end of March, she said, and on Tuesday it wouldn't open for anything, she'd put her whole butt into it, and in the end she went and stayed with her sister in Four, and did we know anybody who could plane a door? My father knew somebody. She'd passed the post about five thirty. She had thought there was a woman with him. Or a girl. Then she thought there wasn't, she might be thinking of the bags.
 
 I asked what bags. She said she didn't know, then. She had been so mad at the door.
 
-They all had a reason. I had expected excuses and I was ready for excuses, but these weren't, quite; they had them ready and then heard them. Marlene Tate had thought the person ahead of her must have checked. Shawn had thought it was private. Luis thought a grown-up would. Wayne thought it couldn't be Colin, because Colin didn't drink, so it had to be someone who did. Everybody who passed that post on Tuesday had seen somebody else's man.
+They all had a reason, and you could see them hear it as it came out. Marlene Tate had thought the person ahead of her must have checked. Shawn had thought it was private. Luis thought a grown-up would. Wayne thought it couldn't be Colin, because Colin didn't drink, so it had to be someone who did. Everybody who passed that post on Tuesday had seen somebody else's man.
 
 I didn't write that down until later, since it isn't data.
 
-What did I say, when they asked me? They did ask. People can't take off a boot and tell you a thing like that without looking up at the end of it to see what you'll do. I said, "Thank you, that's very clear." I said it to six people. I said, "And did you happen to look at the time?"
+People can't tell you a thing like that without looking up at the end of it to see what you'll do. I said, "Thank you, that's very clear." I said it to six people. I said, "And did you happen to look at the time?"
 
 None of them asked if I'd been one, I suppose because I was holding the book.
 
@@ -680,7 +686,7 @@ None of them asked if I'd been one, I suppose because I was holding the book.
 
 Courtney Dunphy came in at the end of Friday, when my father was pulling down the blind.
 
-I knew who she was. She was in the year above me at school and could go up the outside of it. She's an apprentice climber, and she worked for Colin Abbott. She had on a wet jacket with a coil of rope over it, and she stopped in the doorway with one hand flat on the frame, as if she was checking it would hold.
+I knew who she was. She was a year ahead of me at school, and she could go up the outside of it. (I once saw her do it to get a frisbee. She didn't know I existed, and I had been fine with that.) She's an apprentice climber, and she worked for Colin Abbott. She had on a wet jacket with a coil of rope over it, and she stopped in the doorway with one hand flat on the frame, as if she was checking it would hold.
 
 "We're closed," I said, "but not very."
 
@@ -690,11 +696,11 @@ She looked at the window behind her, and the curtain to the back, and me. "It's 
 
 "Yeah."
 
-My father had already pulled out the chair for her. She sat on the front three inches of it. He got her left boot off and turned it over and was pleased; climbers' boots wear at the toe, and he doesn't see enough of them.
+My father had already waved her onto the plate. She got on it as if it might go off. Everybody else had lit up at the heels. She was red at the toes and nowhere else, both feet, like somebody about to run. PLEASE HOLD STILL, it said, and she got right off and sat down, on the front three inches of the chair. He took her left boot and turned it over and was pleased. Climbers' boots wear at the toe, and he doesn't get many.
 
 I didn't ask her about her breakfast. I'd been at it for four hours, and I just asked. "Did you walk past him?"
 
-She was looking at the bench. The mended pairs were along it with their tickets on, and the big black ones were still there at the end, because nobody had known what to do about them. My father had polished them.
+She was looking at the bench. The big black ones were still there at the end, with the ticket on, because nobody knew what to do about them. My father had polished them.
 
 "Yeah," she said. "I walked past him."
 
@@ -704,7 +710,7 @@ She was looking at the bench. The mended pairs were along it with their tickets 
 
 "Going up or coming down?"
 
-She had to think, and I noticed that. I noticed it the way you notice a wrong stitch, and turned the page. "Down," she said. "He had his hat on his face. I thought, he's drunk. I kept walking."
+She had to think, and I noticed that. I noticed it, and I turned the page. "Down," she said. "He had his hat on his face. I thought, he's drunk. I kept walking."
 
 It was very clear. It was the clearest one I'd had all day. "And you didn't recognize—" I said, and then I heard what I was asking. She'd worked with him every day.
 
@@ -724,25 +730,23 @@ She had resin all over her hands, black in the creases. She'd gotten hold of the
 
 "I print it. If it's true."
 
-"Right." She tied the knot again. For a moment I thought there was something else coming. She had the look customers get with the bad boot in the bag, when they've only shown you the good one. My father saw it too, because he sat back on his heels and waited, with her boot in his lap.
+"Right." She pulled the knot out. "Is that done?" she said to my father.
 
-"Is that done?" she said.
-
-He gave it to her. She didn't stop to lace it. I said, "Thank you very much," and she said "Yeah," and went, and I heard the laces ticking along the planks.
+He gave her the boot. She didn't stop to lace it. I said, "Thank you very much," in a voice I'd never heard before, like a bank, and she said "Yeah," and went, and I heard the laces ticking along the planks.
 
 "That girl's got no socks on," said my father.
 
-I put a tick. *No. 9. Climber. Passed.* If his own apprentice had done it, then it was real. I hardly slept.
+I put a check mark. *No. 9. Climber. Passed.* If his own apprentice had done it, then it was real. I hardly slept.
 
 ***
 
 On Saturday, Dale Pickett had to be helped to remember.
 
-Dale lives in Nine, on his own, and for five years he's gone home at four and stayed there, he told me, because if he goes anywhere else there's a bar in it. On Tuesday he'd gone to a birthday in Eleven instead and drunk ginger ale until ten o'clock, and been so proud of it that he walked home the long way around to make it last. He thought the 412.06 was for the ginger ale. He'd come in to tell me so. He thought it ought to be printed, for others.
+Dale lives in Nine, on his own, and for five years he's gone home at four and stayed there, he told me, because if he goes anywhere else there's a bar in it. On Tuesday he'd gone to a birthday in Twelve instead, and drunk ginger ale until ten o'clock, and been so proud of himself that he walked home the long way around to make it last. He thought the 412.06 was for the ginger ale. He'd come in to tell me so. He thought we should print it, for other people.
 
 "Did you leave by the bottom of Nine?" I asked.
 
-"I went up. Eleven's up."
+"I went up. Twelve's up."
 
 "But you might have come down first."
 
@@ -758,7 +762,7 @@ He thought. "I did get him a card," he said.
 
 "So you'd have gone past the rail post," I said. "There was a man sitting there. With a hat over his face."
 
-I watched him look for it. His eyes went up to the corner of the ceiling, where my father hangs the lasts. I had a feeling in my stomach like the top step of a stair that isn't there, and I kept my pencil still.
+I watched him look for it. His eyes went up to the corner of the ceiling, where my father hangs the wooden feet. I had a feeling in my stomach like a stair that isn't there, and I kept my pencil still.
 
 "Now you say that," said Dale slowly. "A hat."
 
@@ -766,11 +770,11 @@ I wrote, *D. Pickett. Passed. Time not noted.*
 
 When he had gone my father swept up some leather dust that he'd already swept. "He was very happy about the ginger ale," he said.
 
-"It wouldn't be the ginger ale. No one else had ginger ale."
+"It can't be the ginger ale. Nobody else had ginger ale."
 
 "No," said my father. "Well."
 
-I'd had the same thing the day before with Mrs. Lathrop, from the top of the south stairs in Nine, who is eighty and puts her left shoe on first and has been told. She had been down at the tooth barge having a molar printed, and the first one came out for somebody else, so there'd been a wait. She remembered the man as soon as I mentioned him. She remembered his hat, which was red. Colin's was brown, but it would have been getting dark.
+Mrs. Lathrop had gone the same way the day before. She's eighty, from the top of the south stairs, and she'd been stuck on the tooth barge till after ten that night, because the first molar they printed was somebody else's. She remembered the man as soon as I mentioned him. She remembered his hat, which was red. It was brown.
 
 Dale was ten.
 
@@ -784,37 +788,37 @@ The first was a Mr. Leonard Fisk from Stand Two, in very good shoes. He put a sl
 
 "Some have."
 
-"For walking past that poor man. It's all over the canteen." So it was already, by Saturday; I hadn't told anyone, but the shop has thin walls and Deja Whitlock. "Well, *I* walked past him. I went up to Nine to see a fellow about a stove, and I came down at five with no stove, and there he was, and I walked past him as close as I am to that boot. I went home and had my supper same as ever. And I get thirty-one fifteen." He tapped it again. "Who do I see?"
+"For walking past that poor man. It's all over the canteen." So it was already, by Saturday; I hadn't told anyone, but the shop has thin walls and Deja Whitlock. "Well, *I* walked past him. I went up to Nine to see a fellow about a stove, and I came down at five with no stove, and there he was, and I walked past him as close as I am to that boot. I went home and had my supper same as always. And I get thirty-one fifteen." He tapped it again. "Who do I see?"
 
 "The Charter Office takes complaints," I said. "They can't answer them."
 
 "I didn't do one thing different from those others!"
 
-I asked whether he had perhaps slowed down. He had not. I asked if he had spoken.
+I asked if he'd maybe slowed down. He had not. I asked if he'd said anything.
 
 "I believe I said 'evening.' I'm not an animal."
 
 I felt a lot better. Saying "evening" to a person is a different act from passing him by. It might be worth a lot less. It might be worth 380.91 less. I told Mr. Fisk so and he went away to complain, in his very good shoes, about having been polite.
 
-The second was Heather Osborne. She was in a hurry; she had her little boy's sandal with the buckle off. She lives at the top of Nine. She'd had 412.06, and she wasn't pleased with it or upset by it, she was just tired, and she held out the slip while she was looking for the buckle in her purse. The boy had an ear. She had taken him to the clinic at half past two on Tuesday and sat for five hours on a plastic chair, and then he'd had to be watched, and they hadn't gotten home until past ten.
+The second was Heather Osborne. She was in a hurry; she had her little boy's sandal with the buckle off. She lives at the top of Nine. She'd had 412.06, and she wasn't pleased with it or upset by it, she was just tired, and she held out the slip while she was looking for the buckle in her purse. The boy had an ear infection. She had taken him to the clinic at two thirty on Tuesday and sat for five hours on a plastic chair, and then he'd had to be watched, and they hadn't gotten home until past ten.
 
 "And on your way out of Nine, did you see a man by the—"
 
-"Colin? No. I heard. No, I'd have stopped." She found the buckle. "He did our stairs last winter. I would have known him by his feet."
+"Colin? No. I heard. No, I would've stopped." She found the buckle. "He did our stairs last winter. I would have known him by his feet."
 
 "He had different boots on," I said.
 
-"Well, he wasn't there," said Heather Osborne. "It was half past two. There wasn't anybody there."
+"Well, he wasn't there," said Heather Osborne. "It was two thirty. There wasn't anybody there."
 
 "Could you have come back for anything?"
 
-She looked at me then. She has gray eyes, and there were marks under them like thumbprints. "I had a kid screaming on my shoulder," she said. "I'd remember if I came back."
+She looked at me then. She looked like she hadn't slept since. "I had a kid screaming on my shoulder," she said. "I'd remember if I came back."
 
 My father did the buckle while she waited, and wouldn't take anything for it.
 
-After she left I looked at the page. I had it ruled in columns: name, stand, sum, time, passed. Eleven names, and in the last column ten ticks and a gap. In three years I had never seen one sum go to two people for a cause you could point at. It had never happened to Rohan. It had never happened to anybody at any of the other six sheets, who would, I happen to know, have cut off a foot for it. And there was a gap in it the size of a woman with a sandal.
+After she left I looked at the page. I had it ruled in columns: name, stand, sum, time, passed. Eleven names, and in the last column ten checks and a gap. In three years I had never seen one sum go to two people for a reason you could point at. The closest I ever came was No. 166, a kid who stayed at the Stand Two chess club until they put the lamps out and got 130 for it, three Fridays. We recommended it to three other members. I was one of them. I stayed till they put the lamps out, playing myself, and Preston Keller's brother asked me who was winning, and I got 9. (I put it down to the kid's openings.) There are six other sheets in this town, and any of them would cut off a foot for what I had. And there was a gap in it the size of a woman with a sandal.
 
-Half past two was her guess. A person with a screaming child doesn't look at a clock. She might easily have passed him and not noticed, and not noticing would be passing by in its purest form, if you thought about it. I thought about it. I put a tick, small. Then I drew a line through *2:30, says nobody there*, and a line through Mr. Fisk, all of him, using the ruler.
+Two thirty was her guess. A person with a screaming child doesn't look at a clock. She might easily have passed him and not noticed, and not noticing would be passing by in its purest form, if you thought about it. I thought about it. I put a check, small. Then I drew a line through *2:30, says nobody there*, and a line through Mr. Fisk, all of him, using the ruler.
 
 They're still legible. I left them that way on purpose.
 
@@ -834,13 +838,13 @@ There was a small boy outside on the plank, leaning on the glass. I asked if he 
 
 "He's not with me," she said. "Tyler, get off the glass." Then she put a book on the counter, and kept two fingers on it.
 
-It was about the size of my hand, green oilcloth gone black at the corners, with a loop of red string for a pencil. She told me that it had come off the back of a mule. She told me she'd gotten it from a man at the market who was moving away, and then that actually it had been in a coat. All this took under a minute and she never stopped to choose.
+It was about the size of my hand, green oilcloth gone black at the corners, with a loop of red string for a pencil. She told me it fell off a mule. She told me she got it from a man at the market who was moving away, and then that actually it had been in a coat. All this took under a minute and she never stopped to choose.
 
 "It's Colin Abbott's," I said. I had seen it on that counter on Monday, next to his elbow, while he whistled.
 
 "Is it?" said the girl. "Wow. Okay. That's so sad. Fifty."
 
-I should have said a number of things. What I did was open it. The two fingers let me.
+I should have said a lot of things. What I did was open it. The two fingers let me.
 
 It was dates. Dates down the left, in pencil, tiny and square, and across from them, in columns, figures. *0.4. 0.9. 1.6. 2.2.* Page after page, with letters at the head of each column, going back to before Christmas. I knew what I was looking at, because I had four of them on the shelf over my bed. I'd have known it anywhere. You put down the day, and you put down what you got. All that time, Colin Abbott, who came in for heels and couldn't whistle, had been keeping one too, and had never said a word.
 
@@ -848,7 +852,7 @@ I think I was happy. I'm not proud of when.
 
 "Forty," I said.
 
-"Done," she said, so fast that I knew I could have had it for ten. She pressed her slip to the plate and watched for it to go through. Then she looked up at the boots on the end of the bench and stopped talking. I'd known her four minutes and it was already peculiar, like when the hum cuts out.
+"Done," she said, so fast that I knew I could have had it for ten. She pressed her slip to the plate and watched for it to go through. Then she looked up at the boots on the end of the bench and stopped talking. I'd known her four minutes and it was already weird, like when the hum cuts out.
 
 "Somebody should give those to his wife," she said. "I mean, or not. I don't know them." And she went. I could hear her all the way down the planks, telling the boy he was not cold.
 
@@ -926,7 +930,7 @@ She sits down. She takes her shoes off and puts her feet up on his chair, and th
 
 "Somebody sent me four hundred and twelve dollars on Thursday," she says. "No name. I don't take money from nobody in particular. I sent it back."
 
-I dry the plate.
+I know she did. It took her nine minutes. I dry the plate.
 
 "Is that a lot of ham, or is that a normal amount of ham?"
 
@@ -954,7 +958,7 @@ Lower north. Lower middle, lower south. Three of them down the column. They're n
 
 You know the noise a rope makes when it takes weight? It creaks, a long way off, before you feel anything. My ears are doing that.
 
-"I thought it was a G," she says. "Then I thought, is it a six? Somebody was up there with him Monday. Somebody put their name to that tree, and he believed them. That's how he is. He'd believe anybody he'd trained." She takes her finger away. "I don't want them hanged. I just want to know who I'm talking to."
+"I thought it was a G," she says. "Then I thought, is it a six? Somebody was up there with him Monday. Somebody put their name to that tree, and he believed them. That's how he is. He'd believe anybody he'd trained." She takes her finger away. "I don't want them hanged. I just want to know who I'm talking to. I know it's not yours. You don't have your ticket, he'd never have sent you down there by yourself."
 
 I look at it. I look at it so carefully, with my head over on one side. I actually pick up the clipboard and tilt it to the window.
 
@@ -964,7 +968,7 @@ I look at it. I look at it so carefully, with my head over on one side. I actual
 
 And I hear it, this voice, it's a good voice, it's warm. It says, "Yes, ma'am. Sure I will."
 
-She pats my hand. Hers is damp from the glass.
+She pats my hand. Hers is damp from the dish towel.
 
 "His bag's missing, too," she says. "I'd like the bag. It's only a bag." And then, "Aren't you hot, in that coat?"
 
@@ -990,7 +994,7 @@ This is the part I'd keep.
 
 If they came and said, you can have one of these days, we'll put it up in a jar for you. I'd take this one. I'd take it with everything that's in it.
 
-It's fourteen of us around a table for eight. Your uncle Louis gets the good chair because of his new hip, and he's making everyone listen to it. Click. "Eleven more payments," he says, "and she's mine." Terrence and Keisha are having the fight about the radio. There's a baby, nobody ever tells me whose. Everybody's yelling. Nobody in your family ever heard a sentence all the way to the end in their life, they just come in on top, like people getting on a barge. The window's all steam with the pink from the noodle sign coming through it, and the pans are hanging in a row over the pass, with their names on tape. Gerald. Little Gerald. The Widow. And Denise, down on the floor by herself, because there isn't a hook in Tamsett that'd hold Denise.
+It's fourteen of us around a table for eight. Your uncle Vernon gets the good chair because of his new hip. He's two days late on it, and when he's late it quits doing stairs. It'll sit and it'll stand and that's all, so Terrence and Keisha had to carry him up here like a couch. He's making everybody listen to it. Click. "Fourteen more payments," he says, "and she's mine." Now they're having the fight about the radio. There's a baby, nobody ever tells me whose. Everybody's yelling. Nobody in your family ever heard a sentence all the way to the end in their life, they just come in on top, like people getting on a barge. The window's all steam with the pink from the noodle sign coming through it, and the pans are hanging in a row over the pass, with their names on tape. Gerald. Little Gerald. The Widow. And Denise, down on the floor by herself, because there isn't a hook in Tamsett that'd hold Denise.
 
 And you. You with your hair tied up in that yellow thing, and a dish towel over your shoulder, and a wooden spoon in your back pocket like a gun. You've been cooking since five this morning for other people, and now you're cooking for these ones, and you're singing, and it's the wrong words.
 
@@ -1026,7 +1030,25 @@ I say, "Do it again."
 
 You do. It's a little drum. You put it up to my ear, it's hot, I can feel it on my whole cheek. You knock right by my head and go, real deep, "Who is it?" There's flour on your neck and I'm not telling you.
 
-I eat three bowls. I do eat, tonight. I don't know how that's possible but I do. Your aunt asks how was the wake and I say crowded. She says, and how's his poor wife, and I say she gave me a ham. It gets a laugh. It gets passed down the table, *she gave her a ham*, and by the time it gets to Uncle Louis it's a horse.
+I eat three bowls. I do eat, tonight. I don't know how that's possible but I do. Your aunt asks how was the wake and I say crowded. She says, and how's his poor wife, and I say she gave me a ham. It gets a laugh. It gets passed down the table, *she gave her a ham*, and by the time it gets to Uncle Vernon it's a horse.
+
+"What'd they say about the pie?" you say.
+
+"She sent everybody home."
+
+"Before they cut it?"
+
+"Joelle. She'd had about enough of people."
+
+"I was up till one with that pie."
+
+"Her husband's dead."
+
+"I know he's dead, I put his *name* on it." You take my bowl away and I wasn't done. "She could have cut it. It's manners. You cut the pie, and then you throw people out."
+
+I could tell you what she has under her bread box. I could tell you how her feet looked. "That's not fair," I say.
+
+"I didn't say it was fair," you say, and you're slinging spoons in the sink, and you don't take it back. You never do. You just fill my bowl up again, too full, and bang it down.
 
 Micah found the mallet.
 
@@ -1044,7 +1066,7 @@ He thinks about it. "Yes."
 
 "Then hit it."
 
-And we go all the way around, him and me on our knees, three knocks a leg, and then Uncle Louis's new hip, by request. Everybody's yelling again. Micah says the hip's rotten. Louis says he wants his money back.
+And we go all the way around, him and me on our knees, three knocks a leg, and then Uncle Vernon's new hip, by request. The hip says, in this nice lady's voice, "Your payment is two days overdue." That does it. Everybody's yelling again. Micah says it's rotten. Vernon says he wants his money back.
 
 When I look up you're still watching. It's a different look. You've gone soft all around the mouth, and I can't stand it.
 
@@ -1068,7 +1090,11 @@ You don't let go after. You put your chin on my shoulder.
 
 "Gran."
 
-"Your gran told me last week to take you away and never bring you back. She said there's two rooms for rent in Five, with a sink." You wait a second. "I went and looked at it."
+"Your gran told me last week to take you away and never bring you back. She said there's two rooms for rent in Five, with a sink."
+
+"You have to be eighteen."
+
+"I'm eighteen. You can be my dependent." You wait a second. "I went and looked at it."
 
 "You looked at it?"
 
@@ -1086,11 +1112,23 @@ You lean back. The light from the door makes a line down your face. Your hand's 
 
 "What does that mean?"
 
-And you look at me, and your whole face is lit up with it, and you're about to. I see you get the breath for it. Then I see something come in behind that and slow you down, like you just heard how it was going to sound.
+And you look at me, and your whole face is lit up with it. You have the breath for it and everything. Then you really look at me. I don't know what's on my face. It's been a long day to have a face.
+
+You shut your mouth. You take your hand off the book and put it on my ear.
+
+"No," you say. "I'll tell you when I get to fifty."
+
+"Fifty what?"
+
+"You'll be sorry you asked. It's extremely mushy."
+
+"Joelle. Fifty *what*?"
+
+"I'm getting there," you say.
 
 "JOELLE," your aunt shouts, "IS THIS SUPPOSED TO BE BLACK?"
 
-"*Stir* it!" you yell, right in my ear. "Nobody in this family can stir!" You kiss me on the eye, you were aiming for something else, and then the door's open, and the light and the noise come in on top of us. "Later. I'll tell you later. Bring the onions."
+"*Stir* it!" you yell, right in my ear. "Nobody in this family can stir!" You kiss me on the eye, you were aiming for something else, and then the door's open, and the light and the noise come in on top of us. "Bring the onions!"
 
 I bring the onions.
 
@@ -1098,11 +1136,11 @@ I bring the onions.
 
 *No. 130. Holding a parcel for a neighbor without guessing aloud what is in it: plus 27.*
 
-The mule was called Kevin. They're all called Kevin. This one had stopped dead in the middle of the Six stairs with a bathtub on its back, and there were four more Kevins behind it, and behind them about twenty people who were late for things.
+The mule was called Kevin. They're all called Kevin. It's a machine, if you've never had one stand on you, four legs and a flat back and no head to speak of. This one had stopped dead in the middle of the Six stairs with a bathtub on its back, and there were four more Kevins behind it, and behind them about twenty people who were late for things.
 
 It was the petals. Mules follow the yellow paint, and that week the dogwoods had let go all at once and you couldn't see the paint, so Kevin had one foot in the air and was thinking it over. A man was pushing on the bathtub. You can't push a mule. Somebody'd gone for a broom.
 
-I'd used the broom, that's the thing. Back in the snow I swept off a mark for a mule, just to be nice, and it paid a hundred and forty. So next day I went out and swept eleven, and the next morning I was sixty *short*. That's how I got my rule. Never do a nice thing twice running, or it'll think that's the going rate.
+I'd used the broom, that's the thing. Back in the snow I swept off a mark for a mule, just to be nice, and it paid a hundred and forty. So next day I went out and swept nine, and the next morning I was sixty *short*. That's how I got my rule. Never do a nice thing twice running, or it'll think that's the going rate.
 
 So I don't sweep. What I've got is a piece of canvas, about as long as my arm, that I painted yellow myself. I got down in front of Kevin and laid it on the petals. He looked at it. He put his foot down on it. I pulled it out from behind him and ran around and laid it in front again, and like that we went up the Six stairs, Kevin and the bathtub and all the other Kevins, following a road that was eighteen inches long.
 
@@ -1114,13 +1152,13 @@ That was Monday. I got sixteen dollars for running parcels, nine to Six and Eigh
 
 ***
 
-I was in the general barge about eleven, for gum.
+I was in the general barge that morning, for gum.
 
-I wasn't looking at the shelf. But it's right there, it's eye height, and there's always a line, so you read it. TATE, REEDS, 14. FUENTES, HAMMOCK, 30, because Lupe makes herself wait like everybody else. HUTCHINS, DIAPERS, and somebody'd turned that one a little to the side, to be kind, so then you had to lean over to see it. And up at the end was a long skinny one in brown paper. ABBOTT, C.
+I wasn't looking at the shelf. But it's right there, it's eye height, and there's always a line, so you read it. VANG, SOCKS, 14. FUENTES, HAMMOCK, 30, because Lupe makes herself wait like everybody else. HUTCHINS, DIAPERS, and somebody'd turned that one a little to the side, to be kind, so then you had to lean over to see it. And up at the end was a long skinny one in brown paper. ABBOTT, C.
 
 The lady ahead of me saw it too. "Oh, Lupe," she said. "You can't leave that up."
 
-"You tell me what to do with it," said Lupe. "There's eighteen-fifty still owed. He was paying it off for her. Two dollars, three dollars, since the fall. If I send it up, she's got to see there's eighteen-fifty still owed. If I say it's paid, that's me telling her I paid it, and she'd be down here with her purse in ten minutes, you know Gwen."
+"You tell me what to do with it," said Lupe. "He was paying it off for her, two dollars, three dollars, since the fall, and there's eighteen-fifty to go. I can't send the woman a bill. And if I say it's paid she'll know it was me, and she'd be down here with her purse in ten minutes, you know Gwen."
 
 "What is it?" said the lady.
 
@@ -1130,11 +1168,11 @@ I said that's so sad, and I bought my gum.
 
 Here's what I know about what happened to that parcel. It went up to Eight around one o'clock. I carry parcels, so it's possible I carried it. I carried nine. It had a ticket on it that said PAID, and I couldn't tell you who wrote that. People have handwriting. It was for the third door, the one with the hens, and whoever left it knocked and then went and stood behind the woodpile, which you'd do with any parcel, because of theft.
 
-She's little and square. She came out in a man's cardigan with a dish towel over her shoulder. She looked both ways, and then she looked at the ticket for a long time and turned it over to see if there was more on the back. She didn't open it out there. She held it by one end like you'd hold a hammer, and I guess you can tell through the paper what it is, if you know what it is.
+She came out in a man's cardigan with a dish towel over her shoulder. She looked both ways, and then she looked at the ticket for a long time and turned it over to see if there was more on the back. She didn't open it out there. She held it by one end like you'd hold a hammer, and I guess you can tell through the paper what it is, if you know what it is.
 
 It's a kind of a wrench. It's got a wooden handle and a star-shaped hole. It's for tuning a piano, the one in the hall at Eight went sour in the damp years ago and there's nobody left in town to do it, so she'd been wanting to learn. I don't know how I know that. It must have been on the ticket.
 
-I ate my lunch near there, as it turned out. It was a nice day. After a while somebody in the hall started hitting one key, the same key, over and over, and it was awful, it was like a cat with a cold. And it went up a hair. And up a hair. And too far, and back. It must have been twenty minutes. Every hen in the place had gone quiet. And then it was just a note.
+I ate my lunch near there, as it turned out. It was a nice day. After a while somebody in the hall started hitting one key, the same key, over and over, and it was awful, it was like a cat with a cold. And it went up a hair. And up a hair. And too far, and back. And then it was just a note.
 
 I heard she did go down to Lupe's after, with eighteen-fifty in an envelope, and Lupe told her Colin had cleared it himself the week before. I don't know where Lupe got that. Somebody must have suggested it.
 
@@ -1150,7 +1188,7 @@ There's market Mondays and Fridays, and Mondays it goes on after dark. The barge
 
 You've probably got a file on Skaggs. He's twenty-three and he has a very clean coat. He's an evener. You sign, and whatever you get goes to him, sight unseen, and he gives you the same thing every day. My mom says it's for people who've given up. The ones I've met just seem like they slept.
 
-"Your mother signs, and I'll do you seventy-two a day, sick or well," he said. "You'd never have to look. You could be a completely terrible person."
+"Your mother signs, and I'll give you seventy-two a day, sick or well," he said. "You'd never have to look. You could be a completely terrible person."
 
 "I'm already doing that for free," I said.
 
@@ -1241,15 +1279,13 @@ I'd been in there on Saturday. I'd sold his kid something for forty dollars, tha
 
 How many boot-menders could there be in Tamsett? I thought about that. There's one.
 
-I'd have gone after him, but he'd gone. It was dark and there's hundreds of people. He was down past the noodle barge. He carries his lamp low, down by his knee, and I could see it going along the planks lighting up everybody's feet, all the way to the end, and then it went in at a door.
-
-It doesn't matter. It's a walk. Nobody ever died of having a walk.
+It doesn't matter. I'd have gone after him, but he'd gone. It was dark and there's hundreds of people. He was down past the noodle barge. He carries his lamp low, down by his knee, and I could see it going along the planks lighting up everybody's feet, all the way to the end, and then it went in at a door.
 
 ***
 
-Now the envelope. It had been behind the clock for six days and none of us had said a word about it, and that's how you know. If a thing's no big deal, somebody mentions it.
+Now the envelope. It was Wednesday, it had been behind the clock for six days and none of us had said a word about it, and that's how you know. If a thing's no big deal, somebody mentions it.
 
-Wednesday morning, my mom came in off the late shift. Tyler doesn't go down with her Tuesdays anymore, he'd stopped wanting to, he makes a fuss at the bottom of the steps, so he stays up with me and that's the end of my Tuesdays, but that's fine. She did breakfast. She went to bed. And at eleven she got up again and I came in with a parcel and she was sitting at the table in her good coat.
+That morning my mom came in off the late shift. Tyler doesn't go down with her Tuesdays anymore, he'd stopped wanting to, he makes a fuss at the bottom of the steps, so he stays up with me and that's the end of my Tuesdays, but that's fine. She did breakfast. She went to bed. And at eleven she got up again and I came in with a parcel and she was sitting at the table in her good coat.
 
 It isn't a cold place, our place. You could've grown tomatoes. She had her good coat on buttoned to the neck, and the envelope in front of her, and a bread knife.
 
@@ -1305,47 +1341,47 @@ It was late when they went. I was scraping plates and Mom was drying them, and s
 
 *No. 205. Being asked for advice: plus 9. Giving it: minus 4.*
 
-I tested it, of course. I would have been ashamed not to.
+I tested it, of course. You have to.
 
-On Monday a mule missed its footing on the lake path and shed a load of turnips, and the man with it went down on his hands and knees after them, and I walked by. There's a puck in the sweet gum there, sunk in its dimple. A snail was partway across the glass. I waited for it to get out of the way, and then I walked by again, at an ordinary pace, looking ahead, so that there could be no mistake about it. The man said, "You lose something?" On Tuesday morning I had 58.20. On Tuesday Mrs. Lathrop was having trouble with a crate, and called me by name, and I raised my hand to her as if she'd said hello. 64.75. That one kept me awake.
+On Monday a mule missed its footing on the lake path and shed a load of turnips, and the man with it went down on his hands and knees after them, and I walked by. Then I saw that the mule had been standing between me and the lens. So I went back around the bait shed and walked by again, at a normal speed, looking straight ahead, so there couldn't be any mistake about it. The mule turned its whole front end to watch me. The man said, "You lose something?" On Tuesday morning I had 58.20. On Tuesday Mrs. Lathrop was having trouble with a crate, and called me by name, and I raised my hand to her as if she'd said hello. 64.75. That one kept me awake.
 
-So on Wednesday night I looked at the two results and saw what was wrong with them. A turnip isn't a difficulty. Neither is a crate. If I wanted to repeat the thing fairly I would need a person in serious trouble, on a path, on his own, and I would need to be there and do nothing. You can't arrange that. I was relieved, and then I noticed I had written down *cannot arrange (yet)*, and I erased the second part.
+On Wednesday night I looked at the two results and saw what was wrong with them. A turnip isn't a difficulty. Neither is a crate. To repeat the thing fairly I would need a person in serious trouble, on a path, on his own, and I would need to be there and do nothing. You can't arrange that. I was relieved, and then I noticed I had written down *cannot arrange (yet)*, and I erased the second part.
 
-I had eleven, anyway. Eleven is more than I've ever had for anything.
+I had eleven, anyway. I'd never had more than four for anything.
 
-I also had Colin Abbott's book, and I'd been reading it all week, under the counter, in the shop, inside a catalog of insoles.
+I did go back over them. I'd like some credit for that. I read all my notes through, and put in the parts I'd skipped, and I saw something. Ross and Wayne always stay in. Dale's always home by four. Crystal was only out because of her door, and there was Mrs. Lathrop, and Luis, and Heather Osborne with the ear. I wrote it in the margin: *Would normally have been home. 7.* Seven out of eleven is a lot. I sat there tapping it. But I don't live in Nine, and neither does Marlene, or Shawn, or No. 9, so it didn't fit all of us; and I already had something that fit all of us. I'd had to help it a little. I got the ruler and drew a line through *7*, the same as I had for Heather's two thirty.
 
-It went like this. There were three main columns, headed LN, LM and LS, and some others that came and went. Under LN, starting in November, there was a figure about once a week. *0.4. 0.9. 1.6. 2.2.* And so on, up, always up, in his square little pencil. Colin had been earning something from LN, a few cents, then a few dimes, then dollars. He had somehow gotten it by itself. That's what I couldn't get over. I get one number a day for everything I've done and have to guess what is in it, like soup, and here was a man with a mallet who had found out how to lift the carrot out and weigh it.
+I also had Colin Abbott's book, and I'd been reading it all week, inside a catalog of insoles. There were three main columns, headed LN, LM and LS. Under LN, once a week since November, there was a number, and it only ever went up. *0.4. 0.9. 1.6. 2.2.* They were way too small to be mornings, nobody gets forty cents, so I figured he'd found a way to take one thing out of the total and weigh it by itself. But nothing that pays goes up. You do a thing twice and it pays less, you print it and it's dead by Thursday. I didn't get it, and I wanted it so badly my teeth hurt.
 
-And it grew. Nothing grows. You do a thing once and it pays, you do it again and it pays less, you print it and it's dead by Thursday. Everybody knows that; it's practically all we do know. LN had grown all winter without a single step back.
+I thought LN was a person. I went through my subscribers and found a Lorna Norris, in Stand Six, who keeps ducks. She'd met Colin Abbott once. He had told her that a branch was coming down, and it had.
 
-I thought LN was a person. I went through my subscribers for the initials and found a Lorna Norris, in Stand Six, who keeps ducks. I went to see her on purpose. She'd met Colin Abbott once. He had told her that a branch was coming down, and it had.
+On March 16 LN was at 9.8, and the next number after that was 1.1. I felt that in my chest. All that work, and then it crashes. He didn't seem upset. He'd just written *Rep'd C.O.*, for the second time, which I took for "repeated, carried over," and gone on, *1.3, 1.9*, building it up again from the bottom. The last few pages were stuck together with resin. I tried a fingernail, and quit in case they tore.
 
-There were things I couldn't make out. In February, and again at the end of March, he had written *Rep'd C.O.* and underlined it, and I took that for "repeated, carried over." On March 16 LN stood at 9.8, and the next figure after that was 1.1. I felt that one in my chest. All that work, and then it crashes. He didn't seem upset. He'd just gone on, *1.1, 1.3, 1.9*, building it up again from the bottom.
-
-The last few pages were stuck together at the edges with resin. I tried a fingernail. Then I thought I might tear them, so I left it. I told myself I'd steam them when I had time.
-
-I did my copying on the back of the window notice, to save paper. The parcel girl's boy, the one who wasn't with her, had gotten at the front of it with a pencil: a man against a post with a hat over his face, and somebody sitting right up next to him with her knees up. It was pretty good. He'd pressed too hard, though, and it came through under November.
+I was copying it all out on the back of the window notice, to save paper. The parcel girl's boy, the one who wasn't with her, had gotten at the front of it with a pencil: a man against a post with a hat over his face, and somebody sitting right up next to him with her knees up. It was pretty good. He'd pressed too hard, though, and it came through under November.
 
 ***
 
 On Thursday the mail came over the ridge, and there was a letter from my mother.
 
-She writes once a month. She has a bookkeeper's hand, very upright, and she always puts the full address, although there's only one boot shop. It was thicker than usual. I put it on the counter by the glue.
+She writes once a month. She has bookkeeper's handwriting, very straight, and she always puts the whole address, even though there's only one boot shop. It was thicker than usual. I put it on the counter by the glue.
 
 "'Staying the night at a sister's after a quarrel about a ladder: plus 140,'" said Deja Whitlock. "'Staying again, no quarrel: plus 138.' Ha! So a quarrel's two dollars."
 
 "We got that by subtraction," I said.
 
-She had come in after school to see how the new issue was coming, and she was going through the back issues in the rack, which she isn't supposed to do with jam on her. Then she saw the counter. "Is that *Fernley*? My dad says everybody's getting Fernley letters. He says two of his riggers did."
+"'Being sent to sleep on a cousin's barge, for snoring: plus 155.' My dad snores. Is it the snoring or the barge?"
+
+"The snoring. We think it's for not complaining."
+
+She had come in after school to see how the new issue was coming, and she was going through the back issues, which she isn't supposed to do with jam on her. Then she saw the counter. "Is that *Fernley*? My dad says everybody's getting Fernley letters. He says two of his riggers did."
 
 "Did they go?"
 
 "No! They did one seventy-one." She found the page and read it out in her printing-press voice. "'Turning down work in Fernley, by letter: minus 90. In person: minus 90. By leaving the envelope shut and later saying it must have gone astray: nil. Recommended.' That's my favorite one. That one *works*. Tina at the laundry did it too, and she says she's going to have your picture framed."
 
-I said that a picture wouldn't be necessary. I moved the letter, because the glue was creeping toward it.
+I said I'd rather she didn't; I don't photograph well, it's the ears. I moved the letter, because the glue was creeping toward it.
 
-I'm proud of 171. It isn't clever; three people in Nine told me the same thing in the same month, and I wrote it down. But I had been thinking about what it meant, and I got out the subscription ledger to show Deja, since she appreciates a ledger. The *Early Worm* had lost nineteen readers over the ridge since Christmas. *Tamsett Pays* had lost eleven. People get offered work, and they're frightened of the take, so they go, and there's another empty door. I had forty-three doors in Nine alone. I'd had forty-three the year before.
+I'm proud of 171. It isn't clever; three people in Nine told me the same thing in the same month, and I wrote it down. But I got out the subscription ledger to show Deja, because she's the only person I know who likes a ledger. The *Early Worm* had lost nineteen readers over the ridge since Christmas. *Tamsett Pays* had lost fourteen. People get offered work, and they're frightened of the take, so they go, and there's another empty door. I had forty-three doors in Nine alone. I'd had forty-three the year before.
 
 "You didn't lose *any*?" said Deja.
 
@@ -1353,17 +1389,17 @@ I'm proud of 171. It isn't clever; three people in Nine told me the same thing i
 
 "You should put that on the front!"
 
-"It might be boasting."
+"Isn't that bragging?"
 
-"It's not boasting if it's *arithmetic*," said Deja, and I had to admit that was sound.
+"It's not bragging if it's *arithmetic*," said Deja, and I couldn't find anything wrong with that.
 
-When she'd gone I took the letter behind the curtain. I keep them in a boot box, men's nine. There were twenty-three in there already, in order, all still sealed, and this made twenty-four, which was a tidy number, and I squared up the edges and put the lid back on.
+When she'd gone I took the letter behind the curtain. I keep them in a boot box, men's nine. There were twenty-three in there already, in order, all still sealed, and this made twenty-four, which is a nice number, it goes into things, and I squared up the edges and put the lid back on.
 
-We used to live in Nine, the three of us, on the south stairs. She did the books for half the shops on the lake, and she taught me to rule a column. The year I was fourteen she'd been going over to Fernley two Saturdays a month to do the accounts at their clinic, and I had just finished my first full year of mornings, everybody's in the family, and I'd worked out something nobody knew. It took me a week. I showed it to her at supper. I had drawn a box around it. On the days she wasn't home with us, she made 31.50 more.
+We used to live in Nine, the three of us, on the south stairs. She did the books for half the shops on the lake, and she taught me to rule a column. The winter I turned fourteen, she was going over to Fernley two Saturdays a month to do the accounts at their clinic. I had just finished my first full year of mornings, mine and both of theirs, and I'd found something nobody knew. It took me a week. I showed it to her at supper. I had drawn a box around it. On the days she wasn't home with us, she made 31.50 more.
 
 I thought she'd be pleased. It was the first good number I ever got.
 
-She looked at it for quite a long time. She checked my addition; I saw her lips go. She said, "Is that right," and it wasn't a question, and then she said, "It's beautifully set out, Nikku," and passed my father the rice.
+She looked at it for a long time. She checked my addition; I saw her lips go. She said, "Is that right," and it wasn't a question, and then she said, "It's beautifully laid out, Nikku," and passed my father the rice.
 
 Eight weeks later Fernley offered her the whole job. She asked us to come. My father said what about the shop, and I said what about school, and she said it would be for a few months, then, to see. That was two years ago in March.
 
@@ -1377,7 +1413,7 @@ I've never known if it was the number. She's never said and I have never asked, 
 
 But before the evening there was Mrs. Abbott.
 
-She came in about four, a small, square woman in her husband's rain jacket, with the cuffs turned back. My father came straight around the counter to her and then didn't know what to do with his hands, because they had polish on them. She put a paper bag on the counter.
+She came in about four, in her husband's rain jacket, with the cuffs turned back twice. My father came straight around the counter to her and then didn't know what to do with his hands, because they had polish on them. She put a paper bag on the counter.
 
 "These are yours," she said. "They gave them back to me with his things. I've been over them with a brush."
 
@@ -1385,21 +1421,21 @@ It was the loan pair. She had washed the yellow laces. They were the cleanest th
 
 "You didn't need to do that," said my father.
 
-"I had the brush out," said Gwen Abbott. "I heard you'd been fretting, Dev. So I came to say. He had them on Monday night, walking up and down my kitchen in them, telling me they were the best boots he'd had on his feet in ten years and he had a good mind not to give them back. So you can stop that."
+"I had the brush out," said Gwen Abbott. "I heard you'd been fretting, Dev. So I came to say. He had them on Monday night, walking up and down my kitchen in them, telling me they were the best boots he'd had on his feet in ten years and he had half a mind not to give them back. So you can stop that."
 
 My father said, "Oh." He took out his handkerchief and looked at it, and wiped the counter.
 
-She wanted Colin's own pair, too. She wanted to pay for the heel. My father said absolutely not, and she said that Colin had never in his life left a bill, and it was eleven dollars, it said so on the ticket; and she put her thumb down, and it went through. I don't think I have ever watched anything so closely. She held the boots against her front with both arms, the way my father had held the leather.
+She wanted Colin's own pair, too. She wanted to pay for the heel. My father said absolutely not, and she said that Colin had never in his life left a bill, and it was nine dollars, it said so on the ticket; and she put her thumb down, and it went through. I don't think I have ever watched anything so closely. She held the boots against her front with both arms, the way my father had held the leather.
 
 I was behind the counter. The insole catalog was in front of me, shut, with a loop of red string hanging out of it. I put my hand on it.
 
-"His bag's not turned up," she said. She said it to both of us. "I don't care about the bag. But there was a book he had, a little green thing. He'd sit up in bed with it. If somebody should bring it in, with a bag to be mended or what have you."
+"His bag hasn't turned up," she said. She said it to both of us. "I don't care about the bag. But there was a book he had, a little green thing. He'd sit up in bed with it. If somebody should bring it in, with a bag to be fixed or something."
 
 "What was in it?" I said.
 
 "Work. I never asked him." She thought about it. "I'd say, 'What are you writing, are you writing about me?' and he'd say, 'You're not on the schedule.' And now I think, well, I could have asked."
 
-I had it under my hand. I could feel the string. I want to say that I was going to give it back, and that's true; I'd copied as far as January, and I only needed the weekend. I thought that if I gave it to her now I would have to say where I got it, and since when. I thought she'd be happier to have it once I could tell her what it meant. It was ten or fifteen seconds, all told. I seem to be quite fast at this.
+I had it under my hand. I could feel the string. I want to say that I was going to give it back, and that's true; I'd copied as far as January, and I only needed the weekend. I thought that if I gave it to her now I would have to say where I got it, and since when. I thought she'd be happier to have it once I could tell her what it meant. It took maybe ten seconds. I seem to be fast at this.
 
 "We'll keep a lookout, Mrs. Abbott," I said.
 
@@ -1409,7 +1445,7 @@ I hadn't known it was funny.
 
 ***
 
-We print on Thursday nights. The machine lives behind the glue stove. It's a drum duplicator, older than my father, with a crank, and you type a stencil and wrap it around the drum and pray. It takes two people, one to turn and one to feed, or else you get sheets with the top of one entry and the bottom of another, which has happened, and which one lady said was the best advice she'd ever had. My cousin Rohan feeds. He does it for doughnuts. That Thursday he sent a message at nine to say he'd met someone.
+We print on Thursday nights. The machine lives behind the glue stove. It's a drum duplicator, older than my father, with a crank, and you type a stencil, on a typewriter whose *B* has a broken foot, and wrap it around the drum and pray. It takes two people, one to turn and one to feed, or else you get sheets with the top of one entry and the bottom of another, which has happened, and which one lady said was the best advice she'd ever had. My cousin Rohan feeds. He does it for doughnuts. That Thursday he messaged at nine to say he'd met someone.
 
 I had typed the stencil by then. I had typed it several ways. I tried *Not stopping for* and I tried *Leaving,* and once, to see how it looked, *Leaving Colin Abbott,* and I burned that one in the stove. What I had at the end was this.
 
@@ -1417,9 +1453,7 @@ I had typed the stencil by then. I had typed it several ways. I tried *Not stopp
 
 It looked very plain. (We round, in print. I hadn't rounded this one.) I'd put it at the top, on its own, and across the foot of the page in capitals I'd put NO SUBSCRIBER TO THIS ALMANAC HAS EVER HAD TO MOVE AWAY.
 
-There was a lot to be said for printing it. I thought: they'll find out anyway, half the canteen has already. I thought that if a thing's ugly and it's true, then people ought to have it, since they're living in it; you wouldn't take a stair out of a map because it was rotten. And I thought about the one entry, the one that's always true. I'd been looking for it for three years, and I hadn't said it would be nice.
-
-I believed all of that. I would still defend most of it. But I had also seen it at the top of the page with the period after it, and I'd had to go and walk around the stove.
+I had reasons. If a thing's ugly and it's true, people should have it, since they're living in it; you wouldn't leave a stair off a map because it was rotten. And I'd been looking for three years for the one that's always true, and I had never said it would be nice. I still think the part about the stair is right. But I'd seen it at the top of the page, with the period after it, and I'd had to go and walk around the stove.
 
 My father was reading over my shoulder. He read slowly. He had a sheet of ours folded up in his apron pocket already, last week's, I supposed, and he'd been patting it now and then as if it might get out.
 
@@ -1433,7 +1467,7 @@ He said it so quietly that I answered the machine. "It's correct," I said. "I've
 
 "No, I saw that. That was right." He ran his thumb along the edge of the paper, squaring it. "Only she was in here today. With the laces."
 
-I waited, but that was all of it. If he had said it was wrong, I had an answer. If he'd said I was not to, I would have been angry, and I'd have had several. He just stood there smelling of glue. I thought that he knew. It came to me quite suddenly: forty-three Almanacs, nobody in, the bag under the bench. He must have moved that bag to sweep. I thought, he's going to ask me what I did, and I found that I was holding on to the crank, and that I'd have told him.
+I waited, but that was all of it. If he'd said it was wrong, I had an answer. If he'd said I couldn't, I would have been mad, and had several. He just stood there smelling like glue. And I thought, he knows. Forty-three Almanacs, nobody in, the bag under the bench. He must have moved that bag to sweep. I thought, he's going to ask me what I did, and I held on to the crank, because I would have told him.
 
 "Well," said my father. "It's late." And he went around to the other side of the machine, and took hold of the first sheet by the corner, the way he'd have seen Rohan do it, from the shop, and fed it in for me, a sheet at a time, until ten past one. He had never done it before. He was very careful. There wasn't one crooked.
 
@@ -1441,27 +1475,37 @@ We usually do four hundred. We did nine.
 
 ***
 
-Fridays there's no school, because of the market boats. I set up at seven on the end of the Water Street landing with the box and the tin. By eight there was a line. By nine it had a bend in it, and a man was working along the bend selling doughnuts. The delivery lines were ticking along overhead with the breakfast orders, and I remember thinking that people were getting their feet wet for mine.
+There's no school Mondays and Fridays, because of the market boats. I set up at seven on the end of the Water Street landing with the box and a cocoa can. By eight there was a line. By nine it had a bend in it, and a man was working along the bend selling doughnuts.
 
-I've tried to describe what it's like to be right, and the nearest I can come is that it's like being tall. People I had never met said my name. Mr. Fisk bought six, and told the people behind him that he was mentioned in it, which he wasn't. Ross and Wayne bought one each. A woman read the top line standing in front of me and said, "Oh, that's *horrible*," and then said, "Eleven?" and then asked for another for her sister. Hardly anybody laughed. They read it, and folded it small, and went off along the landing, and I noticed that a number of them were looking at the ground a little ways ahead, on both sides, like people hunting mushrooms.
+It's hard to describe what it's like to be right. The nearest I can come is that it's like being tall, which I'm not. People I had never met said my name. Preston Keller's *mother* said my name. Mr. Fisk bought six, and told the people behind him that he was mentioned in it, which he wasn't. Ross and Wayne bought one each. A woman read the top line standing in front of me and said, "Oh, that's *horrible*," and then said, "Eleven?" and then asked for another for her sister. Hardly anybody laughed. They read it, and folded it small, and went off along the landing.
+
+The delivery line runs right over there, ticking along with everybody's breakfast. About nine thirty a box came off its hook and burst on the planks, somebody's hash browns, and a woman who had just paid me bent down to help pick them up. She got as far as one knee. Then you could see her remember what she was holding. She stood up, and brushed off her knee, and walked around it. So did the man behind her. It was only potatoes. I told myself that; a potato isn't a difficulty.
 
 A man from *The Early Worm* came to look at the line. I gave him a copy, free.
 
 "Is that right, at the bottom?" somebody's grandfather asked me. "Nobody's had to go?"
 
-"Not one," I said. I said it a good many times that morning. I said it louder as I went. "Two years. You can ask anyone in Nine."
+"Not one," I said. I said it a lot of times that morning. I said it louder as I went. "Two years. You can ask anybody in Nine."
 
-Shawn Mabry came by with his fiancée. They'd made up about the lamp. She had his arm. He took a copy and looked at the top of it, and his face went a dull color, and he held it out to give it back to me, and then he seemed to think it would be odd not to pay for it. He put down a quarter and didn't wait for the dime. I called after him about the dime.
+One woman read the whole page, both sides, standing out of the way so other people could get by. She had on a gray coat, very neat, and she looked like she'd been tired for years and had gotten good at it. She had the exact change.
 
-They were gone by ten to twelve, nine hundred, all but the one I keep for the file. I had a hundred and thirty-four dollars and seventy cents in a cocoa tin and, on top of that, Shawn Mabry's dime. I couldn't think how to enter it. I had to carry the tin in both arms.
+"Your eleven," she said. "Did any of them happen to say where they would normally have been?"
+
+I could feel my ears go. "I looked at that," I said. "That turned out not to be it."
+
+"I see," she said. She seemed to be waiting to find out if I was finished. Then she thanked me, and folded the page in thirds, like a letter, and put it in her coat.
+
+Shawn Mabry came by with his fiancée. They'd made up about the lamp. She had his arm. He took a copy and looked at the top of it, and his face went a bad color, and he held it out to give it back to me, and then he seemed to think he couldn't not pay for it. He put down a quarter and didn't wait for the dime. I called after him about the dime.
+
+They were gone by ten to twelve, nine hundred, all but the one I keep for the file. I had a hundred and thirty-four dollars and seventy cents in a cocoa can and, on top of that, Shawn Mabry's dime, which I didn't know how to enter. I had to carry the can in both arms.
 
 My father was serving when I got back. I went through and sat on my bed with my ears ringing, and I took the last copy and three-hole punched it and put it in the file, after 208. Then I heard the bell go, and the customer leave, and my father come through to the back and stop. I had left the file open on the bench.
 
 I heard him take the page out of it. It was a while before anything else happened.
 
-Then there was a rattle, and I looked around the edge of the curtain. He had his change purse out, the leather one with the snap, and he was counting. He put a dime and a nickel in the cocoa tin, like a customer, and he folded the page in half and took it away into the shop.
+Then there was a rattle, and I looked around the edge of the curtain. He had his change purse out, the leather one with the snap, and he was counting. He put a dime and a nickel in the cocoa can, like a customer, and he folded the page in half and took it away into the shop.
 
-He'd never paid for one before. He'd never had to; he lives here. I sat and looked at where the file was open. I would need to print another one, just to have it, and it would mean setting up the whole machine.
+He'd never paid for one before. He'd never had to; he lives here. I sat and looked at where the file was open. I would have to print another one, just to have it, and if you're going to set up the whole machine for one, you might as well run three hundred.
 
 ## 8. Courtney: Step Over
 
@@ -1539,7 +1583,7 @@ He gives me the hose. He's gone gray. He says it's drinking water, it comes off 
 
 "I'm not yelling at you. You came." You put your head down on my shoulder, you're shivering, I can feel tomato soaking into my neck. Your voice goes way up. "I *know* them, Court. I know every one of them. That's pimento cheese. That one there with the umbrella. That's pimento cheese, no crust, and I cut it off for her, every day, I do it with a *knife*..."
 
-They're still coming. They bend out and they bend back in. I count, I can't help it, you have to count something for twenty minutes. I get to eleven, and then I get to twenty. Then an old lady with a cane comes along and I watch her get to the bend, and look, and stop. She stands there. She gets down on one knee, and it takes her about a week. She picks up your yellow scarf, and rinses it in the end of the hose, and wrings it, and gives it to me.
+They're still coming. They bend out and they bend back in. I count, I can't help it, you have to count something for twenty minutes. I get to twenty. Then an old lady with a cane comes along and I watch her get to the bend, and look, and stop. She stands there. She gets down on one knee, and it takes her about a week. She picks up your yellow scarf, and rinses it in the end of the hose, and wrings it, and gives it to me.
 
 "I never read that thing," she says. "I don't have the eyes for it."
 
@@ -1593,9 +1637,11 @@ I'm number nine. He had the line all ruled for me.
 
 "Court?"
 
+It's just us and the curtain. The nurse went for tape. Nobody's going to yell down the hall about a pan. I could say it right now, and I look at it, I look at the whole thing, and I look at your arm.
+
 "I don't know," I say.
 
-"You know everybody, though. Hasn't anybody said?"
+"You know everybody, though. Hasn't anybody told you?"
 
 "I don't guess they would," I say.
 
@@ -1633,11 +1679,11 @@ And you grab the front of my shirt with your good hand, and just hang on to it.
 
 Your aunt comes to take you home. I say I'll catch up. I say I'm going back for Denise.
 
-I do go back for Denise. She's where we left her, except somebody set her right side up. She has a dent in her like a thumbprint. The fish man washed down the boards. He sees me and goes in the back of his stall.
+I do go back for Denise. She's where we left her, except somebody set her right side up. She has a dent in her you could keep an egg in. The fish man washed down the boards. He sees me and goes in the back of his stall.
 
 It's almost six. The signs are on, all pink and green, wobbling in the water. I carry her along Water Street in my arms, she comes up to my chin, and I can hear every one of my steps inside her.
 
-I'm going to tell that boy. I decided. It didn't feel like deciding, it felt like when you're about to throw up. I've sounded every trunk in Two by now, and all of Four, and the winch yard. I did the coat rack at the dentist. I walk all the way around by the goat steps so I don't have to go past the bottom of Nine. Twice now Curtis asked me to do lower middle and south for him, to double-check, and I said I had a cold, and he said okay, next week. Gwen asked me if I'd asked. I said I was asking.
+I'm going to tell that boy. I decided. It didn't feel like deciding, it felt like when you're about to throw up. I've sounded every trunk in Two by now, and all of Four, and the winch yard. I did the coat rack at the dentist. I walk all the way around by the goat steps so I don't have to go past the bottom of Nine. Twice now Curtis asked me to do lower middle and south for him, to double-check, and I said I had a cold, and he said okay, next week. He's got them both strapped off to good oaks in the meantime. He's not worried. Gwen asked me if I'd asked. I said I was asking.
 
 So him first. He's nobody. I'll say, take me off your list, I never walked past anyone. I'll say it to him and it'll be out, it'll be a thing that's been said, and then I'll do Gwen, and then I'll do you.
 
@@ -1647,13 +1693,13 @@ Mr. Barrow's at the bench with his mouth full of tacks. He takes them out. He sa
 
 "Is he in?"
 
-He's in the back. It's a table and a lamp and about a mile of paper. Shelves of it, all tied up with string, all squared off. He's sitting there with his sleeves buttoned. He's not writing. In front of him there's a stack of two hundred and nines, bundled up to go out, except the string's been cut.
+He's in the back. It's a table and a lamp and about a mile of paper. Shelves of it, all tied up with string, all squared off. He's sitting there with his sleeves buttoned. He's not writing. In front of him there's a stack of two hundred and nines. He ran out Friday, so he must have printed more. They're bundled up to go out, except the string's been cut.
 
 He gets up when I come in, and I don't know if that's manners or if he thinks I'm going to hit him. I don't know either. I put Denise down on the floor between us. She goes *bong*.
 
 "Courtney Dunphy," he says, the whole thing, like he's calling the roll.
 
-"I've been told two versions. One says eleven people and one says twenty." There's ink on his lip and his shirt's buttoned wrong by one. "I would like to know how many it was."
+"I've heard two versions," he says. "One says a dozen people and one says twenty." There's ink on his lip and his shirt's buttoned wrong by one. "I'd like to know how many it really was."
 
 "Would you?"
 
@@ -1661,7 +1707,7 @@ He gets up when I come in, and I don't know if that's manners or if he thinks I'
 
 "You want a number."
 
-"I think I ought to have it," he says.
+"I think I should have to hear it," he says.
 
 I could throw the pan. I could, I have the arms. But he's looking right at me, he isn't hiding, his hands are down at his sides. He's sixteen. I think if I gave him a number he'd take it to bed with him, and I don't know if that's a good thing in a person or a horrible one.
 
@@ -1685,11 +1731,13 @@ It's green. It's that oilcloth stuff. It has a loop of red string on it, and I l
 
 "Where'd you get that?"
 
-"I bought it," he says. "I knew it was his. I believe it's a record of what he was paid." He's off, he's talking faster, he's glad of it, or I would be. He turns it around to me with one finger. "It's the only part I can't make work. There's a letter at the top, and dates, and sums, and the sums always rise, which nobody's do. And they're so small. He was a senior inspector and he's put down forty cents. Then ninety cents. Then a dollar sixty, then two dollars twenty..."
+"I bought it," he says. "I knew it was his. I'm pretty sure it's a record of what he got paid." He's off, he's talking faster, he's glad of it, or I would be. He turns it around to me with one finger. "I just can't make it work. There are dates, and then sums, and the sums go up every week, except one time they crash, and nobody's do that. And they're so small. He was a senior inspector, and he's written down forty cents. Then ninety cents. Then a dollar sixty, then two dollars and twenty..."
 
 It's Colin's writing. It's his fours, with the lid off. It's his pencil, he pressed so hard you could read it with your thumb.
 
 *0.4. 0.9. 1.6. 2.2.*
+
+And at the top, underlined, *LN*. That's how it goes on the sheet. Lower north. I've written my mark right next to it.
 
 I turn the page. They go on. I can hear him. I can hear him up a ladder in his own kitchen with his glasses on his head. *One number's gossip.*
 
@@ -1697,9 +1745,13 @@ I turn the page. They go on. I can hear him. I can hear him up a ladder in his o
 
 "Those aren't dollars," I say.
 
-"I beg your pardon?"
+"I'm sorry, they're not what?"
 
 "That's a crack gauge. That's millimeters." My finger's on the line. There's tomato under the nail. "He's measuring a crack. It's the same one, look, he went back every week. It's getting bigger."
+
+He let me do his kitchen ceiling. I did that stupid crack four times, I was so proud of myself, and he stood there holding the ladder with this in his pocket. Every week since November. He sent me down there by myself with a mallet, and he never said there was another one.
+
+I don't say what the letters are.
 
 The pencil stops.
 
@@ -1719,7 +1771,7 @@ So I went down. I had my flashlight that you have to hit. I wasn't worried. He d
 
 By the second platform I'd quit working on it.
 
-People had been funny since Friday, is why. You'll have heard about the soup girl. That was the day before. I wasn't there, but by suppertime I'd been told about it by six different people and every one of them said "I didn't see it myself." And it wasn't only her. On our own stair Mrs. Lyle had dropped a bag of onions, and I'd watched a man from the first platform look at the onions, and look at Mrs. Lyle, and check his shoelace. Tyler told me they had a game of it at school. One kid lies down and the others walk past. You get four hundred points. He told me he was always the one lying down, because he was good at it.
+People had been funny since Friday, is why. You'll have heard about the soup girl. That was the day before. I wasn't there, but by suppertime I'd been told about it by six different people and every one of them said "I didn't see it myself." And it wasn't only her. On our own stair Mrs. Lyle had dropped a bag of onions, and I'd watched a man from the first platform look at the onions, and look at Mrs. Lyle, and check his shoelace. Tyler told me the kids on the landings had a game of it. One kid lies down and the others walk past. You get four hundred points. He told me he was always the one lying down, because he was good at it.
 
 So I was thinking about that. If a kid fell on the steps, say. If he fell and he was lying there.
 
@@ -1739,7 +1791,7 @@ He was kneeling in the leaves in his pajamas and his rain boots with his hands o
 
 You know those holes. The voles. There were hundreds of them now, all down the bank, and there was something coming out of every one. They were brown and about as long as your thumb joint, with big front claws, and they were hauling themselves up out of the dirt like little old men getting out of a pool. They went right over the leaves and right over us. They went up anything that was up. They were on the post, and all up the trees as far as the light went, and on his boots. And where they'd stopped, the backs were splitting. There was one on the rail about an inch from my hand. It opened down the middle like a coat and this white thing leaned out of it, soft, completely white, with red eyes, and it hung there by its tail end, breathing.
 
-You couldn't hear them. I'd always been told how loud they'd be. There was just a kind of a rustling, everywhere, like people trying to be quiet in the next room.
+It was the cicadas. You couldn't hear them. I'd always been told how loud they'd be. There was just a kind of a rustling, everywhere, like people trying to be quiet in the next room.
 
 "It's not May yet," Tyler whispered.
 
@@ -1775,7 +1827,7 @@ I put the light down there. You couldn't see it. You couldn't see anything, it w
 
 "It's roots," I said. "It's something with roots."
 
-"You could hear it going for ages," said Tyler.
+"You could hear it falling for a really long time," said Tyler.
 
 There was writing on the post. It was low down, on the back, where you'd only see it if you were sitting on the ground. It was in pencil. There was a short straight line, and under it dates, going down, *3/2, 3/9, 3/16,* and next to each of them a number. I knew the writing. I'd looked at a hundred and something pages of it on my bed trying to find the word *hens*.
 
@@ -1807,7 +1859,7 @@ He asked my name and I said Ashley. I don't know why. It was the first one that 
 
 And then he talked.
 
-I'd love to tell you it was all wise. It was *gutters*. Tin gutters and copper gutters, and how you pay for copper once and cry once, and that must have been fifteen minutes. Then the price of rope, now and when he was young. Then his knee. He used to work with a man called Teague who brought an onion sandwich every day for nine years, a whole raw onion, and one day Teague brought cheese, and nobody could look at him. He laughed at that till he had to stop. His wife had gotten hens, and he couldn't stand an egg, and he'd never told her, and by now it had gone on too long to say. She wanted to learn to tune the piano, and there was a thing for it he was paying off at Lupe's, eighteen-fifty to go.
+I'd love to tell you it was all wise. It was *gutters*. Tin gutters and copper gutters, and how you pay for copper once and cry once, and that must have been fifteen minutes. Then the price of rope, now and when he was young. Then his knee. He used to work with a man called Teague who brought an onion sandwich every day for nine years, a whole raw onion, and one day Teague brought cheese, and nobody could look at him. He laughed at that till he had to stop. His wife had gotten hens, and he couldn't stand an egg, and he'd never told her, and by now it had gone on too long to say. She wanted to learn to tune the piano, and there was a thing for it he was paying off at Lupe's, eighteen-fifty to go. The trouble with doing it yourself is your ears, he said. He'd done three at Christmas and they'd sounded fine, and he'd gotten so he didn't believe it, because if you want a good note bad enough you'll hear one. So on Monday he'd had somebody young do them over, and he didn't tell them what he was listening for, and they'd said fine too. He could go on about pianos.
 
 A few times, in the middle of something else, he'd say, "It was signed for, though," like he was looking for the rest of it. I run parcels. I thought he meant a parcel.
 
@@ -1815,13 +1867,13 @@ He'd been to see the Charter Office twice, and it was a very polite lady. I said
 
 And he asked me things. Nobody does that, they ask you what you're doing there. He asked what I'd have if I could have anything, and I was going to say a boat, I had the boat all ready. And I said a door that locks. He didn't laugh. He said what was it for, to keep people out? And I said no. I said I just want to be the one that opens it. He thought about that. He said, "I've got a bolt in the shed. A little brass one. It's two screws. You come by the house, Ashley, and say I said."
 
-I looked at my slip at half past six. It was to see the time. I'm saying that so you'll know I had it. It was in my pocket the whole time, it was up against my leg, it was *on*.
+I looked at my slip at half past six. It was to see the time. I'm saying that so you'll know I had it. It was in my pocket the whole time, it was up against my leg, it was *on*. Nobody'd come by, not since a lady with a bunch of bags right at the start. Anybody coming down had come down already, and if you're going up at that hour you take the car.
 
 ***
 
 He was telling me how he proposed.
 
-It was a loud year, not the last one, the one before that, when he was twenty-four. They'd been going around together all spring, and he got her on the ferry, out on the end by the bell. And he'd practiced. And the noise was so bad you had to yell in a person's ear, so he yelled it in her ear, and she looked at him, and she yelled something back, and he couldn't hear it. So he nodded. He figured it was yes. And he went around for a week telling people he was engaged. He bought a hat. It was *that* hat. And on the Sunday he found out that what she thought he'd said—
+It was a loud year, not the last one, the one before that, when he was twenty-four. They'd been going around together all spring, and he got her on the ferry, out on the end by the bell. And he'd practiced. And the noise was so bad you had to yell in a person's ear, so he yelled it in her ear, and she looked at him, and she yelled something back, and he couldn't hear it. So he nodded. He figured it was yes. And he went around for a week telling people he was engaged. He bought a hat. It was *that* hat. And that Sunday he found out that what she thought he'd said—
 
 And he coughed. It got on my sleeve, and he said he was sorry about my sleeve. He looked at what was on it. He didn't make any fuss. He said, "Ashley, I believe you'd better go and get somebody now."
 
@@ -1835,13 +1887,13 @@ So I said, finish that first. I said finish it, and then I'll go.
 
 And he was polite. He was such a polite man. He said, "Well," and he had to go back to find his place, and he went back too far, he went back to getting on the ferry. And he told that part over again. And I didn't say, you told me that. I let him.
 
-It got dark, under there it gets dark early. The stair lights had gone out up above. You could see candles going up and down, and somebody'd started singing, and then a lot of them. He opened his eyes. "That's nice," he said. "Who's that?" and I said it was only some people. He listened to it for a while. So Gary doesn't need to feel like that. I could tell him. I've seen him every day.
+It got dark, it gets dark early under there, the ridge takes the sun. The stair lights had gone out up above. You could see candles going up and down, and somebody'd started singing, and then a lot of them. He opened his eyes. "That's nice," he said. "Who's that?" and I said it was only some people. He listened to it for a while. So Gary didn't need to feel like that. I could've told him. I saw him every day.
 
-He said the book should go to Courtney. He said she was tall and she wouldn't say much, and she'd know what it was. I said okay. Then he said no, don't fetch anyone, they'll all clip on to it. He was looking straight up, and there was nothing up there but a tree. He was kind of raving by then. I said okay. Then he was sensible again, and looking at his feet. He had on these brown boots with bright clean yellow laces. He said they were good boots, they never slipped, and somebody ought to tell Dev Barrow because he'd fuss. I said okay. I said okay to all of it. I sold the book for forty dollars. And I've had the thing about the boots on me this whole time, and Dev Barrow got down on his knee on the planks and sewed up my shoe.
+He said the book should go to Courtney. He said she was tall and she wouldn't say much, and she'd know what it was. I said okay. Then he said no, don't fetch anyone, they'll all clip on to it. He was looking straight up, and there was nothing up there but a tree. He was kind of raving by then. I said okay. Then he was sensible again, and looking at his feet. He had on these brown boots with yellow laces. He said they were good boots, they never slipped, and somebody ought to tell Dev Barrow because he'd fuss. I said okay. I said okay to all of it. I sold the book for forty dollars. And I've had the thing about the boots on me this whole time, and Dev Barrow got down on his knee on the planks and sewed up my shoe.
 
 I had hold of his hand. I told you I never touched him.
 
-Then he said, "So on the Sunday," and he stopped. I thought he was getting his breath. I gave him a minute. I said, "On the Sunday, what?" I kept my voice nice, so he wouldn't feel hurried. They were still singing.
+Then he said, "So that Sunday," and he stopped. I thought he was getting his breath. I gave him a minute. I said, "That Sunday, what?" I kept my voice nice, so he wouldn't feel hurried. They were still singing.
 
 I said it a few times.
 
@@ -1849,11 +1901,11 @@ And then I got out my slip, and it was seven thirty-four, and I had my thumb on 
 
 So I put his hat back. I put it how he'd had it, down over his eyes, and I crossed his feet, and I uncrossed them, because it looked fake. I made him look like he was asleep. I'm good at that. And I took the bag because I'd said I'd take the bag, and I went, and I never told anybody he was there. It was two more hours. Anybody going by would have thought he was sleeping. They'd have been stupid not to.
 
-At the laundry I did my sleeve in the sink, with salt. I got in the hamper with Tyler, and he woke up and said, "Is he better?"
+Mom saw me come in. She looked at me and she looked at my sleeve, and then she switched on the big dryer, so there'd be a reason nobody was talking. I did the sleeve in the sink, with salt. I got in the hamper with Tyler, and he woke up and said, "Is he better?"
 
 ***
 
-I got Tyler up on my back. He was asleep, more or less, he had his face in my neck and his boots were banging on my legs. I went up slow. They were on the steps too, by then, and I had to hold the light down and look for places to put my feet.
+I got Tyler up on my back. He was asleep, more or less, he had his face in my neck and his boots were banging on my legs. I went up slow. The stairs weigh you, and they'd have had us down as one person. The bugs were on the steps too, by then, and I had to hold the light down and look for places to put my feet.
 
 He said, "Did he go home?"
 

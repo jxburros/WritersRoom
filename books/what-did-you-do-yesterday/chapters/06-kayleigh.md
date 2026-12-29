@@ -2,11 +2,11 @@
 
 *No. 130. Holding a parcel for a neighbor without guessing aloud what is in it: plus 27.*
 
-The mule was called Kevin. They're all called Kevin. This one had stopped dead in the middle of the Six stairs with a bathtub on its back, and there were four more Kevins behind it, and behind them about twenty people who were late for things.
+The mule was called Kevin. They're all called Kevin. It's a machine, if you've never had one stand on you, four legs and a flat back and no head to speak of. This one had stopped dead in the middle of the Six stairs with a bathtub on its back, and there were four more Kevins behind it, and behind them about twenty people who were late for things.
 
 It was the petals. Mules follow the yellow paint, and that week the dogwoods had let go all at once and you couldn't see the paint, so Kevin had one foot in the air and was thinking it over. A man was pushing on the bathtub. You can't push a mule. Somebody'd gone for a broom.
 
-I'd used the broom, that's the thing. Back in the snow I swept off a mark for a mule, just to be nice, and it paid a hundred and forty. So next day I went out and swept eleven, and the next morning I was sixty *short*. That's how I got my rule. Never do a nice thing twice running, or it'll think that's the going rate.
+I'd used the broom, that's the thing. Back in the snow I swept off a mark for a mule, just to be nice, and it paid a hundred and forty. So next day I went out and swept nine, and the next morning I was sixty *short*. That's how I got my rule. Never do a nice thing twice running, or it'll think that's the going rate.
 
 So I don't sweep. What I've got is a piece of canvas, about as long as my arm, that I painted yellow myself. I got down in front of Kevin and laid it on the petals. He looked at it. He put his foot down on it. I pulled it out from behind him and ran around and laid it in front again, and like that we went up the Six stairs, Kevin and the bathtub and all the other Kevins, following a road that was eighteen inches long.
 
@@ -18,13 +18,13 @@ That was Monday. I got sixteen dollars for running parcels, nine to Six and Eigh
 
 ***
 
-I was in the general barge about eleven, for gum.
+I was in the general barge that morning, for gum.
 
-I wasn't looking at the shelf. But it's right there, it's eye height, and there's always a line, so you read it. TATE, REEDS, 14. FUENTES, HAMMOCK, 30, because Lupe makes herself wait like everybody else. HUTCHINS, DIAPERS, and somebody'd turned that one a little to the side, to be kind, so then you had to lean over to see it. And up at the end was a long skinny one in brown paper. ABBOTT, C.
+I wasn't looking at the shelf. But it's right there, it's eye height, and there's always a line, so you read it. VANG, SOCKS, 14. FUENTES, HAMMOCK, 30, because Lupe makes herself wait like everybody else. HUTCHINS, DIAPERS, and somebody'd turned that one a little to the side, to be kind, so then you had to lean over to see it. And up at the end was a long skinny one in brown paper. ABBOTT, C.
 
 The lady ahead of me saw it too. "Oh, Lupe," she said. "You can't leave that up."
 
-"You tell me what to do with it," said Lupe. "There's eighteen-fifty still owed. He was paying it off for her. Two dollars, three dollars, since the fall. If I send it up, she's got to see there's eighteen-fifty still owed. If I say it's paid, that's me telling her I paid it, and she'd be down here with her purse in ten minutes, you know Gwen."
+"You tell me what to do with it," said Lupe. "He was paying it off for her, two dollars, three dollars, since the fall, and there's eighteen-fifty to go. I can't send the woman a bill. And if I say it's paid she'll know it was me, and she'd be down here with her purse in ten minutes, you know Gwen."
 
 "What is it?" said the lady.
 
@@ -34,11 +34,11 @@ I said that's so sad, and I bought my gum.
 
 Here's what I know about what happened to that parcel. It went up to Eight around one o'clock. I carry parcels, so it's possible I carried it. I carried nine. It had a ticket on it that said PAID, and I couldn't tell you who wrote that. People have handwriting. It was for the third door, the one with the hens, and whoever left it knocked and then went and stood behind the woodpile, which you'd do with any parcel, because of theft.
 
-She's little and square. She came out in a man's cardigan with a dish towel over her shoulder. She looked both ways, and then she looked at the ticket for a long time and turned it over to see if there was more on the back. She didn't open it out there. She held it by one end like you'd hold a hammer, and I guess you can tell through the paper what it is, if you know what it is.
+She came out in a man's cardigan with a dish towel over her shoulder. She looked both ways, and then she looked at the ticket for a long time and turned it over to see if there was more on the back. She didn't open it out there. She held it by one end like you'd hold a hammer, and I guess you can tell through the paper what it is, if you know what it is.
 
 It's a kind of a wrench. It's got a wooden handle and a star-shaped hole. It's for tuning a piano, the one in the hall at Eight went sour in the damp years ago and there's nobody left in town to do it, so she'd been wanting to learn. I don't know how I know that. It must have been on the ticket.
 
-I ate my lunch near there, as it turned out. It was a nice day. After a while somebody in the hall started hitting one key, the same key, over and over, and it was awful, it was like a cat with a cold. And it went up a hair. And up a hair. And too far, and back. It must have been twenty minutes. Every hen in the place had gone quiet. And then it was just a note.
+I ate my lunch near there, as it turned out. It was a nice day. After a while somebody in the hall started hitting one key, the same key, over and over, and it was awful, it was like a cat with a cold. And it went up a hair. And up a hair. And too far, and back. And then it was just a note.
 
 I heard she did go down to Lupe's after, with eighteen-fifty in an envelope, and Lupe told her Colin had cleared it himself the week before. I don't know where Lupe got that. Somebody must have suggested it.
 
@@ -54,7 +54,7 @@ There's market Mondays and Fridays, and Mondays it goes on after dark. The barge
 
 You've probably got a file on Skaggs. He's twenty-three and he has a very clean coat. He's an evener. You sign, and whatever you get goes to him, sight unseen, and he gives you the same thing every day. My mom says it's for people who've given up. The ones I've met just seem like they slept.
 
-"Your mother signs, and I'll do you seventy-two a day, sick or well," he said. "You'd never have to look. You could be a completely terrible person."
+"Your mother signs, and I'll give you seventy-two a day, sick or well," he said. "You'd never have to look. You could be a completely terrible person."
 
 "I'm already doing that for free," I said.
 
@@ -145,15 +145,13 @@ I'd been in there on Saturday. I'd sold his kid something for forty dollars, tha
 
 How many boot-menders could there be in Tamsett? I thought about that. There's one.
 
-I'd have gone after him, but he'd gone. It was dark and there's hundreds of people. He was down past the noodle barge. He carries his lamp low, down by his knee, and I could see it going along the planks lighting up everybody's feet, all the way to the end, and then it went in at a door.
-
-It doesn't matter. It's a walk. Nobody ever died of having a walk.
+It doesn't matter. I'd have gone after him, but he'd gone. It was dark and there's hundreds of people. He was down past the noodle barge. He carries his lamp low, down by his knee, and I could see it going along the planks lighting up everybody's feet, all the way to the end, and then it went in at a door.
 
 ***
 
-Now the envelope. It had been behind the clock for six days and none of us had said a word about it, and that's how you know. If a thing's no big deal, somebody mentions it.
+Now the envelope. It was Wednesday, it had been behind the clock for six days and none of us had said a word about it, and that's how you know. If a thing's no big deal, somebody mentions it.
 
-Wednesday morning, my mom came in off the late shift. Tyler doesn't go down with her Tuesdays anymore, he'd stopped wanting to, he makes a fuss at the bottom of the steps, so he stays up with me and that's the end of my Tuesdays, but that's fine. She did breakfast. She went to bed. And at eleven she got up again and I came in with a parcel and she was sitting at the table in her good coat.
+That morning my mom came in off the late shift. Tyler doesn't go down with her Tuesdays anymore, he'd stopped wanting to, he makes a fuss at the bottom of the steps, so he stays up with me and that's the end of my Tuesdays, but that's fine. She did breakfast. She went to bed. And at eleven she got up again and I came in with a parcel and she was sitting at the table in her good coat.
 
 It isn't a cold place, our place. You could've grown tomatoes. She had her good coat on buttoned to the neck, and the envelope in front of her, and a bread knife.
 

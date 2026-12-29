@@ -25,7 +25,7 @@ export type BlockKind = typeof BLOCK_KINDS[number];
 /** What a reviewer of each kind of block is asked. */
 export const QUESTIONS: Record<BlockKind, { title: string; ask: string }> = {
   filed: { title: 'Are the facts of the scene on record as the scene has them?', ask: 'Read the scene beside its log. Is every fact that a later page could get wrong filed, under the right person, place or thing, with the value the words give it? Is anything filed that the scene does not say? Does it hold against how things stood before it?' },
-  scene: { title: 'Does the scene do what was planned for it?', ask: 'Read the scene beside its record, its contract and the events planned for it. What was planned and is not there? What happens that the plan does not know, and should?' },
+  scene: { title: 'Does the scene do what was planned for it?', ask: 'Read the scene beside its record, what its chapter is for, its contract and the events planned for it. What was planned and is not there? What happens that the plan does not know, and should?' },
   facts: { title: 'Do the facts about this one agree with each other?', ask: 'Read everything on record about this one, in order. Could all of it be true of the same person, place or thing? Look at ages, dates, hours, places, what is known and when, what is in whose hands. Given what they know, why would they do what they do?' },
   ledger: { title: 'Do the facts of the chapter agree with each other, and with what came before?', ask: 'Read everything the chapter puts on record, about everybody, with what it takes over from earlier. Can all of it happen in this order, in this time, to these people? Look across people: who was where at the same hour, who could have known.' },
   plan: { title: 'Do the facts on record match the plan for this one?', ask: 'Read the plan for this one beside what the prose has put on record. What contradicts? What did the prose add that the plan should know? If the prose is right, the plan has to change.' },
@@ -105,7 +105,7 @@ function entryPieces(model: Model, scene: string, keep: (entry: Entry) => boolea
     const slot = `${scene}|${entry.subject}|${entry.about}`;
     const at = count.get(slot) ?? 0;
     count.set(slot, at + 1);
-    return [`e|${slot}|${at}`, { print: short([entry.does, entry.value, entry.who ?? null, entry.carry ?? false, entry.why ?? null]), what: `${model.name(scene)}: ${said(model, entry)}`, by: () => unique([madeBy]), text: () => `${said(model, entry)}${entry.carry ? ' [to be carried on]' : ''}${entry.quote ? `  — "${entry.quote}"` : ''}` }];
+    return [`e|${slot}|${at}`, { print: short([entry.does, entry.value, entry.who ?? null, entry.carry ?? false, entry.why ?? null]), what: `${model.name(scene)}: ${said(model, entry)}`, by: () => unique([madeBy]), text: () => `[${scene}] ${said(model, entry)}${entry.carry ? ' [to be carried on]' : ''}${entry.quote ? `  — "${entry.quote}"` : ''}` }];
   }).filter((_, index) => keep(log.entries[index]!));
 }
 
@@ -144,7 +144,7 @@ export function blocksOf(model: Model): Map<string, Block> {
         const key = `scene:${scene.id}`;
         const contract = model.get(scene.data.contract);
         add(key, 'scene', scene.id, [
-          ...[model.get(scene.id)!, ...(contract ? [contract] : []), ...events.filter((one) => one.data.scene === scene.id || one.data.during === scene.id), ...facts.filter((one) => one.data.from === scene.id)].map((record): [string, Piece] => [`r|${record.id}`, planPiece(model, record, since(key))]),
+          ...[model.get(scene.id)!, ...(scene.chapter ? [model.get(scene.chapter)!] : []), ...(contract ? [contract] : []), ...events.filter((one) => one.data.scene === scene.id || one.data.during === scene.id), ...facts.filter((one) => one.data.from === scene.id)].map((record): [string, Piece] => [`r|${record.id}`, planPiece(model, record, since(key))]),
           ...textPieces(model, scene.id),
         ]);
       }

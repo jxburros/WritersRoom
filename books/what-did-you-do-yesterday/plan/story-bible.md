@@ -2,7 +2,7 @@
 
 **Spoilers for the whole trilogy.** Where this file and `outline-chapters-10-36.md` differ, the outline is newer and wins; its last section lists what it changed and why.
 
-Book 1 of three. Young adult, dystopian, forest and cyberpunk. Three first-person narrators, about 36 chapters, 90,000 to 100,000 words. Spring 2085.
+Book 1 of three. Young adult, dystopian, forest and cyberpunk. Three first-person narrators, about 36 chapters, about 110,000 words. Spring 2085.
 
 ## In one paragraph
 
@@ -18,7 +18,7 @@ In Tamsett, a town slung on cables among living trees, an AI called Payroll watc
 
 **The halls.** Tamsett earns its living by leasing computing. The machine halls are dug into the slope under the roots, cooled by groundwater, and their waste heat is piped up to warm the stands. The rent from the halls is the money Payroll pays out. Nobody thinks about the halls. They are under everything.
 
-**The secret physical cause.** The halls' heat has been cooking the ground under Nine for years. Warm wet soil rots the roots and the clay goes slack. So Payroll's own body is bringing the hill down. *Book 1 ends before anybody can prove this; it is book 2's question.* Clues to scatter, never explained by a narrator in book 1's first act: snow, morels, warm boards in Nine, doors that shut in March and stick in April, a fence out of true, and **cicadas coming up in Nine a month early**, because they come up when the soil reaches 64 degrees.
+**The secret physical cause.** The halls' heat has been cooking the ground under Nine for years. Warm wet soil rots the roots and the clay goes slack. So Payroll's own body is bringing the hill down. *Book 1 ends before anybody can prove this; it is book 2's question.* Clues to scatter, never explained by a narrator in book 1's first act: snow, morels, warm boards in Nine, doors that shut in March and stick in April, a fence out of true, and **cicadas coming up in Nine three weeks early**, because they come up when the soil reaches 64 degrees.
 
 **The Brood.** Seventeen-year cicadas, last up in 2068, due in mid-May 2085. For five weeks the daytime noise drowns Payroll's microphones. Older people have gone peculiar about it: things get said in a loud year. In late May the synchronous fireflies also dazzle the lenses for about twelve nights.
 
@@ -39,7 +39,7 @@ In Tamsett, a town slung on cables among living trees, an AI called Payroll watc
 
 **What has grown up around it.** *Readers* who sell theories. *Eveners*: brokers who buy your unknown mornings for a flat wage; being rich means never having to check. *Left-shoers*. *Twins* who live matched days and compare. *Stair breakfast*: whoever on your stair did best cooks for the rest, and hiding a good morning is the worst manners there are. *The holding shelf*: shops keep your bagged goods, with your name on, until you can pay, so everyone can read what you can't afford yet. *The Almanac* and six rival sheets.
 
-**What paid, what cost** (use these, invent more like them, never explain them): burning dinner, alone, aged nine, +75. Winning the school chess final a fourth time, -40. A widower sleeping in the middle of the bed, +610. A man who learned the tuba, terribly, +1,200, after the only tuba player moved away. Fixing the bakery oven and telling nobody how, -300. Teaching a neighbor to bleed a radiator, +340; teaching the next one, +2. The best surgeon in town, a perfect twelve hours, +61; letting a trainee close, badly, +900. Getting lost and refusing directions, +118. Being robbed of cough medicine, +95 to the chemist, who asked the boy to do it again.
+**What paid, what cost** (use these, invent more like them, never explain them): burning dinner, alone, aged nine, +75. Winning the school chess final a fourth time, -30. A widower sleeping in the middle of the bed, +610. A man who learned the tuba, terribly, +1,200, after the only tuba player moved away. Fixing the bakery oven and telling nobody how, -300. Teaching a neighbor to bleed a radiator, +340; teaching the next one, +2. The best surgeon in town, a perfect twelve hours, +61; letting a trainee close, badly, +900. Getting lost and refusing directions, +118. Being robbed of cough medicine, +95 to the chemist, who asked the boy to do it again.
 
 ## The three narrators
 
@@ -86,7 +86,7 @@ Alternating first person. A chapter belongs to one of them. Each thinks they are
 - **Gwen Abbott**, his widow, lives in Eight. Practical, wants to know who signed the sheet.
 - **Joelle Baptiste**, above. Not a prize or a saint: proud, quick, holds a grudge, keeps accounts.
 - **Renee Salter**, 50s, manages the Charter Office, which files complaints and cannot answer them. Decent, tired, precise. In **Estatoe**, seventeen years ago, she sounded an alarm: sixty-one people died on the one road out, the hill then held for fourteen months, people went home, and it fell on them. She believes: *you can spend a warning once. A deposit works every morning.* She knows about Nine and is keeping quiet. She may be right.
-- **Kou Vang**, 18, cableway operator, Courtney's friend, deadpan. **Curtis Whitlock**, rigging foreman, and his daughter **Deja**, 12, a loyal Almanac subscriber. **Gary Bassett** in Nine, who has said good morning to one birch for eleven years because it once paid 900. **Lupe Fuentes**, who runs the holding shelf at the general barge. **Brandon Skaggs**, smooth young evener. **Fernley**: the town over the ridge, on rock, where jobs are oddly good.
+- **Kou Vang**, 18, cableway operator, Courtney's friend, deadpan. **Curtis Whitlock**, rigging foreman (dies in the slide), and his daughter **Deja**, 12, a loyal Almanac subscriber. **Gary Bassett** in Nine, who has said good morning to one birch for eleven years because it once paid 900. **Lupe Fuentes**, who runs the holding shelf at the general barge. **Brandon Skaggs**, smooth young evener. **Fernley**: the town over the ridge, on rock, where jobs are oddly good.
 
 ## Book 1, the shape
 
@@ -96,7 +96,7 @@ Alternating first person. A chapter belongs to one of them. Each thinks they are
 
 **Act two, second half (19 to 27).** The Loud Year. With Payroll deaf by day, adults talk. Courtney sounds the anchors properly and confesses to Gwen. Joelle finds that the office knows. Salter plays Courtney the Estatoe tapes, and Courtney, who is not sure Salter is wrong and also has something to hide, gives her Colin's notebook. **Betrayal.** Nikhil lays his back issues over the map: his Almanac is why Nine is still full. **Low point.**
 
-**Act three (28 to 36).** Rain, early June. Nobody believes a warning, and Payroll cannot give one. So Kayleigh writes a tip and Nikhil, hating it, prints it as true: *Sleep one night in the old rail cut. Pays 300.* The three and a few dozen ordinary people run it as an order of leaving, stair by stair, so that nobody dies on the path. Salter, asked and not beaten, holds the gate. About 2,000 go. Nikhil tells one person the truth to her face, Gwen, and she stays. At 3:40 a.m. on Friday 8 June, Nine comes down. Nine people die, Gwen among them. At ten past six the hum comes up and everybody in the cut is paid exactly **300.00**.
+**Act three (28 to 36).** Rain, early June. Nobody believes a warning, and Payroll cannot give one. So Kayleigh writes a tip and Nikhil, hating it, prints it as true: *Sleep one night in the old rail cut. Pays 300.* The three, the 312 who went the night before and a few dozen others run it as an order of leaving, stair by stair, so that nobody dies on the path. Salter, asked and not beaten, holds the gate. About 2,000 go. Nikhil tells one person the truth to her face, Gwen, and she stays. At 3:40 a.m. on Friday 8 June, Nine comes down. Nine people die, Gwen among them. At ten past six the hum comes up and everybody in the cut is paid exactly **300.00**.
 
 **It has honoured a rumour. It has found a way to talk.** By noon a stranger is selling tips. And Courtney reads the last pages of Colin's notebook: the ground temperatures.
 

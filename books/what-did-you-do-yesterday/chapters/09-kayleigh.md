@@ -12,7 +12,7 @@ So I went down. I had my flashlight that you have to hit. I wasn't worried. He d
 
 By the second platform I'd quit working on it.
 
-People had been funny since Friday, is why. You'll have heard about the soup girl. That was the day before. I wasn't there, but by suppertime I'd been told about it by six different people and every one of them said "I didn't see it myself." And it wasn't only her. On our own stair Mrs. Lyle had dropped a bag of onions, and I'd watched a man from the first platform look at the onions, and look at Mrs. Lyle, and check his shoelace. Tyler told me they had a game of it at school. One kid lies down and the others walk past. You get four hundred points. He told me he was always the one lying down, because he was good at it.
+People had been funny since Friday, is why. You'll have heard about the soup girl. That was the day before. I wasn't there, but by suppertime I'd been told about it by six different people and every one of them said "I didn't see it myself." And it wasn't only her. On our own stair Mrs. Lyle had dropped a bag of onions, and I'd watched a man from the first platform look at the onions, and look at Mrs. Lyle, and check his shoelace. Tyler told me the kids on the landings had a game of it. One kid lies down and the others walk past. You get four hundred points. He told me he was always the one lying down, because he was good at it.
 
 So I was thinking about that. If a kid fell on the steps, say. If he fell and he was lying there.
 
@@ -32,7 +32,7 @@ He was kneeling in the leaves in his pajamas and his rain boots with his hands o
 
 You know those holes. The voles. There were hundreds of them now, all down the bank, and there was something coming out of every one. They were brown and about as long as your thumb joint, with big front claws, and they were hauling themselves up out of the dirt like little old men getting out of a pool. They went right over the leaves and right over us. They went up anything that was up. They were on the post, and all up the trees as far as the light went, and on his boots. And where they'd stopped, the backs were splitting. There was one on the rail about an inch from my hand. It opened down the middle like a coat and this white thing leaned out of it, soft, completely white, with red eyes, and it hung there by its tail end, breathing.
 
-You couldn't hear them. I'd always been told how loud they'd be. There was just a kind of a rustling, everywhere, like people trying to be quiet in the next room.
+It was the cicadas. You couldn't hear them. I'd always been told how loud they'd be. There was just a kind of a rustling, everywhere, like people trying to be quiet in the next room.
 
 "It's not May yet," Tyler whispered.
 
@@ -68,7 +68,7 @@ I put the light down there. You couldn't see it. You couldn't see anything, it w
 
 "It's roots," I said. "It's something with roots."
 
-"You could hear it going for ages," said Tyler.
+"You could hear it falling for a really long time," said Tyler.
 
 There was writing on the post. It was low down, on the back, where you'd only see it if you were sitting on the ground. It was in pencil. There was a short straight line, and under it dates, going down, *3/2, 3/9, 3/16,* and next to each of them a number. I knew the writing. I'd looked at a hundred and something pages of it on my bed trying to find the word *hens*.
 
@@ -100,7 +100,7 @@ He asked my name and I said Ashley. I don't know why. It was the first one that 
 
 And then he talked.
 
-I'd love to tell you it was all wise. It was *gutters*. Tin gutters and copper gutters, and how you pay for copper once and cry once, and that must have been fifteen minutes. Then the price of rope, now and when he was young. Then his knee. He used to work with a man called Teague who brought an onion sandwich every day for nine years, a whole raw onion, and one day Teague brought cheese, and nobody could look at him. He laughed at that till he had to stop. His wife had gotten hens, and he couldn't stand an egg, and he'd never told her, and by now it had gone on too long to say. She wanted to learn to tune the piano, and there was a thing for it he was paying off at Lupe's, eighteen-fifty to go.
+I'd love to tell you it was all wise. It was *gutters*. Tin gutters and copper gutters, and how you pay for copper once and cry once, and that must have been fifteen minutes. Then the price of rope, now and when he was young. Then his knee. He used to work with a man called Teague who brought an onion sandwich every day for nine years, a whole raw onion, and one day Teague brought cheese, and nobody could look at him. He laughed at that till he had to stop. His wife had gotten hens, and he couldn't stand an egg, and he'd never told her, and by now it had gone on too long to say. She wanted to learn to tune the piano, and there was a thing for it he was paying off at Lupe's, eighteen-fifty to go. The trouble with doing it yourself is your ears, he said. He'd done three at Christmas and they'd sounded fine, and he'd gotten so he didn't believe it, because if you want a good note bad enough you'll hear one. So on Monday he'd had somebody young do them over, and he didn't tell them what he was listening for, and they'd said fine too. He could go on about pianos.
 
 A few times, in the middle of something else, he'd say, "It was signed for, though," like he was looking for the rest of it. I run parcels. I thought he meant a parcel.
 
@@ -108,13 +108,13 @@ He'd been to see the Charter Office twice, and it was a very polite lady. I said
 
 And he asked me things. Nobody does that, they ask you what you're doing there. He asked what I'd have if I could have anything, and I was going to say a boat, I had the boat all ready. And I said a door that locks. He didn't laugh. He said what was it for, to keep people out? And I said no. I said I just want to be the one that opens it. He thought about that. He said, "I've got a bolt in the shed. A little brass one. It's two screws. You come by the house, Ashley, and say I said."
 
-I looked at my slip at half past six. It was to see the time. I'm saying that so you'll know I had it. It was in my pocket the whole time, it was up against my leg, it was *on*.
+I looked at my slip at half past six. It was to see the time. I'm saying that so you'll know I had it. It was in my pocket the whole time, it was up against my leg, it was *on*. Nobody'd come by, not since a lady with a bunch of bags right at the start. Anybody coming down had come down already, and if you're going up at that hour you take the car.
 
 ***
 
 He was telling me how he proposed.
 
-It was a loud year, not the last one, the one before that, when he was twenty-four. They'd been going around together all spring, and he got her on the ferry, out on the end by the bell. And he'd practiced. And the noise was so bad you had to yell in a person's ear, so he yelled it in her ear, and she looked at him, and she yelled something back, and he couldn't hear it. So he nodded. He figured it was yes. And he went around for a week telling people he was engaged. He bought a hat. It was *that* hat. And on the Sunday he found out that what she thought he'd said—
+It was a loud year, not the last one, the one before that, when he was twenty-four. They'd been going around together all spring, and he got her on the ferry, out on the end by the bell. And he'd practiced. And the noise was so bad you had to yell in a person's ear, so he yelled it in her ear, and she looked at him, and she yelled something back, and he couldn't hear it. So he nodded. He figured it was yes. And he went around for a week telling people he was engaged. He bought a hat. It was *that* hat. And that Sunday he found out that what she thought he'd said—
 
 And he coughed. It got on my sleeve, and he said he was sorry about my sleeve. He looked at what was on it. He didn't make any fuss. He said, "Ashley, I believe you'd better go and get somebody now."
 
@@ -128,13 +128,13 @@ So I said, finish that first. I said finish it, and then I'll go.
 
 And he was polite. He was such a polite man. He said, "Well," and he had to go back to find his place, and he went back too far, he went back to getting on the ferry. And he told that part over again. And I didn't say, you told me that. I let him.
 
-It got dark, under there it gets dark early. The stair lights had gone out up above. You could see candles going up and down, and somebody'd started singing, and then a lot of them. He opened his eyes. "That's nice," he said. "Who's that?" and I said it was only some people. He listened to it for a while. So Gary doesn't need to feel like that. I could tell him. I've seen him every day.
+It got dark, it gets dark early under there, the ridge takes the sun. The stair lights had gone out up above. You could see candles going up and down, and somebody'd started singing, and then a lot of them. He opened his eyes. "That's nice," he said. "Who's that?" and I said it was only some people. He listened to it for a while. So Gary didn't need to feel like that. I could've told him. I saw him every day.
 
-He said the book should go to Courtney. He said she was tall and she wouldn't say much, and she'd know what it was. I said okay. Then he said no, don't fetch anyone, they'll all clip on to it. He was looking straight up, and there was nothing up there but a tree. He was kind of raving by then. I said okay. Then he was sensible again, and looking at his feet. He had on these brown boots with bright clean yellow laces. He said they were good boots, they never slipped, and somebody ought to tell Dev Barrow because he'd fuss. I said okay. I said okay to all of it. I sold the book for forty dollars. And I've had the thing about the boots on me this whole time, and Dev Barrow got down on his knee on the planks and sewed up my shoe.
+He said the book should go to Courtney. He said she was tall and she wouldn't say much, and she'd know what it was. I said okay. Then he said no, don't fetch anyone, they'll all clip on to it. He was looking straight up, and there was nothing up there but a tree. He was kind of raving by then. I said okay. Then he was sensible again, and looking at his feet. He had on these brown boots with yellow laces. He said they were good boots, they never slipped, and somebody ought to tell Dev Barrow because he'd fuss. I said okay. I said okay to all of it. I sold the book for forty dollars. And I've had the thing about the boots on me this whole time, and Dev Barrow got down on his knee on the planks and sewed up my shoe.
 
 I had hold of his hand. I told you I never touched him.
 
-Then he said, "So on the Sunday," and he stopped. I thought he was getting his breath. I gave him a minute. I said, "On the Sunday, what?" I kept my voice nice, so he wouldn't feel hurried. They were still singing.
+Then he said, "So that Sunday," and he stopped. I thought he was getting his breath. I gave him a minute. I said, "That Sunday, what?" I kept my voice nice, so he wouldn't feel hurried. They were still singing.
 
 I said it a few times.
 
@@ -142,11 +142,11 @@ And then I got out my slip, and it was seven thirty-four, and I had my thumb on 
 
 So I put his hat back. I put it how he'd had it, down over his eyes, and I crossed his feet, and I uncrossed them, because it looked fake. I made him look like he was asleep. I'm good at that. And I took the bag because I'd said I'd take the bag, and I went, and I never told anybody he was there. It was two more hours. Anybody going by would have thought he was sleeping. They'd have been stupid not to.
 
-At the laundry I did my sleeve in the sink, with salt. I got in the hamper with Tyler, and he woke up and said, "Is he better?"
+Mom saw me come in. She looked at me and she looked at my sleeve, and then she switched on the big dryer, so there'd be a reason nobody was talking. I did the sleeve in the sink, with salt. I got in the hamper with Tyler, and he woke up and said, "Is he better?"
 
 ***
 
-I got Tyler up on my back. He was asleep, more or less, he had his face in my neck and his boots were banging on my legs. I went up slow. They were on the steps too, by then, and I had to hold the light down and look for places to put my feet.
+I got Tyler up on my back. He was asleep, more or less, he had his face in my neck and his boots were banging on my legs. I went up slow. The stairs weigh you, and they'd have had us down as one person. The bugs were on the steps too, by then, and I had to hold the light down and look for places to put my feet.
 
 He said, "Did he go home?"
 

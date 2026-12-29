@@ -74,7 +74,7 @@ He gives me the hose. He's gone gray. He says it's drinking water, it comes off 
 
 "I'm not yelling at you. You came." You put your head down on my shoulder, you're shivering, I can feel tomato soaking into my neck. Your voice goes way up. "I *know* them, Court. I know every one of them. That's pimento cheese. That one there with the umbrella. That's pimento cheese, no crust, and I cut it off for her, every day, I do it with a *knife*..."
 
-They're still coming. They bend out and they bend back in. I count, I can't help it, you have to count something for twenty minutes. I get to eleven, and then I get to twenty. Then an old lady with a cane comes along and I watch her get to the bend, and look, and stop. She stands there. She gets down on one knee, and it takes her about a week. She picks up your yellow scarf, and rinses it in the end of the hose, and wrings it, and gives it to me.
+They're still coming. They bend out and they bend back in. I count, I can't help it, you have to count something for twenty minutes. I get to twenty. Then an old lady with a cane comes along and I watch her get to the bend, and look, and stop. She stands there. She gets down on one knee, and it takes her about a week. She picks up your yellow scarf, and rinses it in the end of the hose, and wrings it, and gives it to me.
 
 "I never read that thing," she says. "I don't have the eyes for it."
 
@@ -128,9 +128,11 @@ I'm number nine. He had the line all ruled for me.
 
 "Court?"
 
+It's just us and the curtain. The nurse went for tape. Nobody's going to yell down the hall about a pan. I could say it right now, and I look at it, I look at the whole thing, and I look at your arm.
+
 "I don't know," I say.
 
-"You know everybody, though. Hasn't anybody said?"
+"You know everybody, though. Hasn't anybody told you?"
 
 "I don't guess they would," I say.
 
@@ -168,11 +170,11 @@ And you grab the front of my shirt with your good hand, and just hang on to it.
 
 Your aunt comes to take you home. I say I'll catch up. I say I'm going back for Denise.
 
-I do go back for Denise. She's where we left her, except somebody set her right side up. She has a dent in her like a thumbprint. The fish man washed down the boards. He sees me and goes in the back of his stall.
+I do go back for Denise. She's where we left her, except somebody set her right side up. She has a dent in her you could keep an egg in. The fish man washed down the boards. He sees me and goes in the back of his stall.
 
 It's almost six. The signs are on, all pink and green, wobbling in the water. I carry her along Water Street in my arms, she comes up to my chin, and I can hear every one of my steps inside her.
 
-I'm going to tell that boy. I decided. It didn't feel like deciding, it felt like when you're about to throw up. I've sounded every trunk in Two by now, and all of Four, and the winch yard. I did the coat rack at the dentist. I walk all the way around by the goat steps so I don't have to go past the bottom of Nine. Twice now Curtis asked me to do lower middle and south for him, to double-check, and I said I had a cold, and he said okay, next week. Gwen asked me if I'd asked. I said I was asking.
+I'm going to tell that boy. I decided. It didn't feel like deciding, it felt like when you're about to throw up. I've sounded every trunk in Two by now, and all of Four, and the winch yard. I did the coat rack at the dentist. I walk all the way around by the goat steps so I don't have to go past the bottom of Nine. Twice now Curtis asked me to do lower middle and south for him, to double-check, and I said I had a cold, and he said okay, next week. He's got them both strapped off to good oaks in the meantime. He's not worried. Gwen asked me if I'd asked. I said I was asking.
 
 So him first. He's nobody. I'll say, take me off your list, I never walked past anyone. I'll say it to him and it'll be out, it'll be a thing that's been said, and then I'll do Gwen, and then I'll do you.
 
@@ -182,13 +184,13 @@ Mr. Barrow's at the bench with his mouth full of tacks. He takes them out. He sa
 
 "Is he in?"
 
-He's in the back. It's a table and a lamp and about a mile of paper. Shelves of it, all tied up with string, all squared off. He's sitting there with his sleeves buttoned. He's not writing. In front of him there's a stack of two hundred and nines, bundled up to go out, except the string's been cut.
+He's in the back. It's a table and a lamp and about a mile of paper. Shelves of it, all tied up with string, all squared off. He's sitting there with his sleeves buttoned. He's not writing. In front of him there's a stack of two hundred and nines. He ran out Friday, so he must have printed more. They're bundled up to go out, except the string's been cut.
 
 He gets up when I come in, and I don't know if that's manners or if he thinks I'm going to hit him. I don't know either. I put Denise down on the floor between us. She goes *bong*.
 
 "Courtney Dunphy," he says, the whole thing, like he's calling the roll.
 
-"I've been told two versions. One says eleven people and one says twenty." There's ink on his lip and his shirt's buttoned wrong by one. "I would like to know how many it was."
+"I've heard two versions," he says. "One says a dozen people and one says twenty." There's ink on his lip and his shirt's buttoned wrong by one. "I'd like to know how many it really was."
 
 "Would you?"
 
@@ -196,7 +198,7 @@ He gets up when I come in, and I don't know if that's manners or if he thinks I'
 
 "You want a number."
 
-"I think I ought to have it," he says.
+"I think I should have to hear it," he says.
 
 I could throw the pan. I could, I have the arms. But he's looking right at me, he isn't hiding, his hands are down at his sides. He's sixteen. I think if I gave him a number he'd take it to bed with him, and I don't know if that's a good thing in a person or a horrible one.
 
@@ -220,11 +222,13 @@ It's green. It's that oilcloth stuff. It has a loop of red string on it, and I l
 
 "Where'd you get that?"
 
-"I bought it," he says. "I knew it was his. I believe it's a record of what he was paid." He's off, he's talking faster, he's glad of it, or I would be. He turns it around to me with one finger. "It's the only part I can't make work. There's a letter at the top, and dates, and sums, and the sums always rise, which nobody's do. And they're so small. He was a senior inspector and he's put down forty cents. Then ninety cents. Then a dollar sixty, then two dollars twenty..."
+"I bought it," he says. "I knew it was his. I'm pretty sure it's a record of what he got paid." He's off, he's talking faster, he's glad of it, or I would be. He turns it around to me with one finger. "I just can't make it work. There are dates, and then sums, and the sums go up every week, except one time they crash, and nobody's do that. And they're so small. He was a senior inspector, and he's written down forty cents. Then ninety cents. Then a dollar sixty, then two dollars and twenty..."
 
 It's Colin's writing. It's his fours, with the lid off. It's his pencil, he pressed so hard you could read it with your thumb.
 
 *0.4. 0.9. 1.6. 2.2.*
+
+And at the top, underlined, *LN*. That's how it goes on the sheet. Lower north. I've written my mark right next to it.
 
 I turn the page. They go on. I can hear him. I can hear him up a ladder in his own kitchen with his glasses on his head. *One number's gossip.*
 
@@ -232,9 +236,13 @@ I turn the page. They go on. I can hear him. I can hear him up a ladder in his o
 
 "Those aren't dollars," I say.
 
-"I beg your pardon?"
+"I'm sorry, they're not what?"
 
 "That's a crack gauge. That's millimeters." My finger's on the line. There's tomato under the nail. "He's measuring a crack. It's the same one, look, he went back every week. It's getting bigger."
+
+He let me do his kitchen ceiling. I did that stupid crack four times, I was so proud of myself, and he stood there holding the ladder with this in his pocket. Every week since November. He sent me down there by myself with a mallet, and he never said there was another one.
+
+I don't say what the letters are.
 
 The pencil stops.
 

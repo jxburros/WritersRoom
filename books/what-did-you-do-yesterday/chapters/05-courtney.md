@@ -72,7 +72,7 @@ She sits down. She takes her shoes off and puts her feet up on his chair, and th
 
 "Somebody sent me four hundred and twelve dollars on Thursday," she says. "No name. I don't take money from nobody in particular. I sent it back."
 
-I dry the plate.
+I know she did. It took her nine minutes. I dry the plate.
 
 "Is that a lot of ham, or is that a normal amount of ham?"
 
@@ -100,7 +100,7 @@ Lower north. Lower middle, lower south. Three of them down the column. They're n
 
 You know the noise a rope makes when it takes weight? It creaks, a long way off, before you feel anything. My ears are doing that.
 
-"I thought it was a G," she says. "Then I thought, is it a six? Somebody was up there with him Monday. Somebody put their name to that tree, and he believed them. That's how he is. He'd believe anybody he'd trained." She takes her finger away. "I don't want them hanged. I just want to know who I'm talking to."
+"I thought it was a G," she says. "Then I thought, is it a six? Somebody was up there with him Monday. Somebody put their name to that tree, and he believed them. That's how he is. He'd believe anybody he'd trained." She takes her finger away. "I don't want them hanged. I just want to know who I'm talking to. I know it's not yours. You don't have your ticket, he'd never have sent you down there by yourself."
 
 I look at it. I look at it so carefully, with my head over on one side. I actually pick up the clipboard and tilt it to the window.
 
@@ -110,7 +110,7 @@ I look at it. I look at it so carefully, with my head over on one side. I actual
 
 And I hear it, this voice, it's a good voice, it's warm. It says, "Yes, ma'am. Sure I will."
 
-She pats my hand. Hers is damp from the glass.
+She pats my hand. Hers is damp from the dish towel.
 
 "His bag's missing, too," she says. "I'd like the bag. It's only a bag." And then, "Aren't you hot, in that coat?"
 
@@ -136,7 +136,7 @@ This is the part I'd keep.
 
 If they came and said, you can have one of these days, we'll put it up in a jar for you. I'd take this one. I'd take it with everything that's in it.
 
-It's fourteen of us around a table for eight. Your uncle Louis gets the good chair because of his new hip, and he's making everyone listen to it. Click. "Eleven more payments," he says, "and she's mine." Terrence and Keisha are having the fight about the radio. There's a baby, nobody ever tells me whose. Everybody's yelling. Nobody in your family ever heard a sentence all the way to the end in their life, they just come in on top, like people getting on a barge. The window's all steam with the pink from the noodle sign coming through it, and the pans are hanging in a row over the pass, with their names on tape. Gerald. Little Gerald. The Widow. And Denise, down on the floor by herself, because there isn't a hook in Tamsett that'd hold Denise.
+It's fourteen of us around a table for eight. Your uncle Vernon gets the good chair because of his new hip. He's two days late on it, and when he's late it quits doing stairs. It'll sit and it'll stand and that's all, so Terrence and Keisha had to carry him up here like a couch. He's making everybody listen to it. Click. "Fourteen more payments," he says, "and she's mine." Now they're having the fight about the radio. There's a baby, nobody ever tells me whose. Everybody's yelling. Nobody in your family ever heard a sentence all the way to the end in their life, they just come in on top, like people getting on a barge. The window's all steam with the pink from the noodle sign coming through it, and the pans are hanging in a row over the pass, with their names on tape. Gerald. Little Gerald. The Widow. And Denise, down on the floor by herself, because there isn't a hook in Tamsett that'd hold Denise.
 
 And you. You with your hair tied up in that yellow thing, and a dish towel over your shoulder, and a wooden spoon in your back pocket like a gun. You've been cooking since five this morning for other people, and now you're cooking for these ones, and you're singing, and it's the wrong words.
 
@@ -172,7 +172,25 @@ I say, "Do it again."
 
 You do. It's a little drum. You put it up to my ear, it's hot, I can feel it on my whole cheek. You knock right by my head and go, real deep, "Who is it?" There's flour on your neck and I'm not telling you.
 
-I eat three bowls. I do eat, tonight. I don't know how that's possible but I do. Your aunt asks how was the wake and I say crowded. She says, and how's his poor wife, and I say she gave me a ham. It gets a laugh. It gets passed down the table, *she gave her a ham*, and by the time it gets to Uncle Louis it's a horse.
+I eat three bowls. I do eat, tonight. I don't know how that's possible but I do. Your aunt asks how was the wake and I say crowded. She says, and how's his poor wife, and I say she gave me a ham. It gets a laugh. It gets passed down the table, *she gave her a ham*, and by the time it gets to Uncle Vernon it's a horse.
+
+"What'd they say about the pie?" you say.
+
+"She sent everybody home."
+
+"Before they cut it?"
+
+"Joelle. She'd had about enough of people."
+
+"I was up till one with that pie."
+
+"Her husband's dead."
+
+"I know he's dead, I put his *name* on it." You take my bowl away and I wasn't done. "She could have cut it. It's manners. You cut the pie, and then you throw people out."
+
+I could tell you what she has under her bread box. I could tell you how her feet looked. "That's not fair," I say.
+
+"I didn't say it was fair," you say, and you're slinging spoons in the sink, and you don't take it back. You never do. You just fill my bowl up again, too full, and bang it down.
 
 Micah found the mallet.
 
@@ -190,7 +208,7 @@ He thinks about it. "Yes."
 
 "Then hit it."
 
-And we go all the way around, him and me on our knees, three knocks a leg, and then Uncle Louis's new hip, by request. Everybody's yelling again. Micah says the hip's rotten. Louis says he wants his money back.
+And we go all the way around, him and me on our knees, three knocks a leg, and then Uncle Vernon's new hip, by request. The hip says, in this nice lady's voice, "Your payment is two days overdue." That does it. Everybody's yelling again. Micah says it's rotten. Vernon says he wants his money back.
 
 When I look up you're still watching. It's a different look. You've gone soft all around the mouth, and I can't stand it.
 
@@ -214,7 +232,11 @@ You don't let go after. You put your chin on my shoulder.
 
 "Gran."
 
-"Your gran told me last week to take you away and never bring you back. She said there's two rooms for rent in Five, with a sink." You wait a second. "I went and looked at it."
+"Your gran told me last week to take you away and never bring you back. She said there's two rooms for rent in Five, with a sink."
+
+"You have to be eighteen."
+
+"I'm eighteen. You can be my dependent." You wait a second. "I went and looked at it."
 
 "You looked at it?"
 
@@ -232,10 +254,22 @@ You lean back. The light from the door makes a line down your face. Your hand's 
 
 "What does that mean?"
 
-And you look at me, and your whole face is lit up with it, and you're about to. I see you get the breath for it. Then I see something come in behind that and slow you down, like you just heard how it was going to sound.
+And you look at me, and your whole face is lit up with it. You have the breath for it and everything. Then you really look at me. I don't know what's on my face. It's been a long day to have a face.
+
+You shut your mouth. You take your hand off the book and put it on my ear.
+
+"No," you say. "I'll tell you when I get to fifty."
+
+"Fifty what?"
+
+"You'll be sorry you asked. It's extremely mushy."
+
+"Joelle. Fifty *what*?"
+
+"I'm getting there," you say.
 
 "JOELLE," your aunt shouts, "IS THIS SUPPOSED TO BE BLACK?"
 
-"*Stir* it!" you yell, right in my ear. "Nobody in this family can stir!" You kiss me on the eye, you were aiming for something else, and then the door's open, and the light and the noise come in on top of us. "Later. I'll tell you later. Bring the onions."
+"*Stir* it!" you yell, right in my ear. "Nobody in this family can stir!" You kiss me on the eye, you were aiming for something else, and then the door's open, and the light and the noise come in on top of us. "Bring the onions!"
 
 I bring the onions.

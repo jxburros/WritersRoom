@@ -1,10 +1,10 @@
 ## 2. Courtney: Sounding
 
-*No. 112. Saying the haircut is nice: plus 19. Saying so before being asked: minus 3.*
+*No. 143. Locking oneself out until morning: plus 160. For comparison, a locksmith who came at once: minus 22. He has asked for a second opinion, and we are the second opinion.*
 
 You stole my arm. You've had it since about two and I can't feel the hand on the end of it.
 
-It's still dark. The lamp on the winch drum downstairs comes up through the gaps in the floor and puts stripes on you. You sleep like something dropped from a height. One foot's out of the blanket and up against my shin, and it's freezing, it's always freezing, I don't know how you stand over a stove ten hours a day and bring home feet like that.
+It's still dark. The lamp on the winch drum downstairs comes up through the gaps in the floor and puts stripes on you. You're eighteen, you run a kitchen, and you sleep like something dropped from a height. One foot's out of the blanket and up against my shin, and it's freezing, it's always freezing, I don't know how you stand over a stove ten hours a day and bring home feet like that.
 
 "Complaint," I say, into your hair.
 
@@ -38,7 +38,7 @@ I take my slip out on the back stair, in my socks. It's cold and everything's dr
 
 `Wed 11 Apr. +412.06. Thank you.`
 
-The most I ever got was two hundred, one time, and I'd been stung by a hornet.
+I'm seventeen. I've had four years of mornings, and the most I ever got was two hundred, one time, and I'd been stung by a hornet.
 
 So I go through yesterday. It doesn't take long. I sent a message at noon. I put on a clean shirt. I went down to Stand Two and got under your feet, and we cooked, and we ate it, and we danced to that awful song with the canteen shutters down, and we walked home at midnight, and I let you win at walking.
 
@@ -92,7 +92,7 @@ It's five of us. Curtis Whitlock, two riggers from the Stand Six crew, Kou becau
 
 You have to know how a stand's held up or you won't see it.
 
-Everything in Nine hangs from cable, and the cable goes to trunks, and the bottom trunks on the downhill side are the lower anchors. North, middle, south. They're tulip poplars, big ones, three of us couldn't hold hands around the north one. The cable wraps the whole trunk, on wooden blocks so it can't cut. That's what carries the houses. Then beside the cable, about twenty feet up, there's a steel eye, screwed fourteen inches into the wood, and that's for us. That's what you clip your own rope to when you swing out to look at things.
+Everything in Nine hangs from cable, and the cable goes to trunks, and the bottom trunks on the downhill side are the lower anchors. North, middle, south. They're tulip poplars, big ones, three of us couldn't hold hands around the north one. The cable wraps the whole trunk, on wooden blocks so it can't cut. That's what carries the houses. It feels whoever's on it, too, there's something woven in, so Payroll always knows how many are home. Then beside the cable, about twenty feet up, there's a steel eye, screwed fourteen inches into the wood, and that's for us. That's what you clip your own rope to when you swing out to look at things.
 
 Same trunk, same wood. If it'll hold you it'll hold the houses. That's the idea.
 
@@ -112,7 +112,7 @@ He's asking me. He asks because it steadies people.
 
 I need something to go up on. I'm not using his.
 
-I'm going to tell you how I do it, because you've asked me about four times and every time you fall asleep. You throw a little sandbag on a string over a fork you like. You pull the string and it brings your rope over. You tie one end to yourself and leave a long tail hanging off the knot, and the tail does the work. Wind it around the rope four times, going up. Bring it down past itself, across the front, around behind the rope. Then up and out through the bottom two turns. Pull it snug and make it pretty, because ugly knots lie. Tie a stopper in the tail so it can't creep home. Now it slides when you push it and it grips when you sit. You climb by standing up and sitting down.
+I'm going to tell you how I do it, because you've asked me about four times and every time you fall asleep. You throw a little sandbag on a string over a fork you like. You pull the string and it brings your rope over. You tie one end to yourself and leave a long tail hanging off the knot, and the tail does the work. Four turns up the rope, then back down and out through the bottom two. Make it pretty, because ugly knots lie. Now it slides when you push it and it grips when you sit. You climb by standing up and sitting down.
 
 But first you do it a foot off the ground. You sit in it, right there, with your ass over the leaves, and you bounce. You look like a fool. You make it hold you while it doesn't matter.
 
@@ -172,13 +172,13 @@ There's a snail, though, right by my hand. A brown one, big as a thumbnail, goin
 
 It's even true. Colin told me that.
 
-"Yeah," Curtis says. He takes his hands down. "Yeah, I guess they would." And then, not to anybody, "Hell, Colin. You were getting old and you never said," and he goes off up the steps to see about the strap.
+"Yeah," Curtis says. He takes his hands down. "Yeah, I guess they would." And then, not to anybody, "Hell, Colin. You were getting old and you never told anybody," and he goes off up the steps to see about the strap.
 
 ***
 
 Here's Monday.
 
-It's two-twenty. It's sunny. Colin has the three uppers and I have the three lowers, by myself, which I'm not supposed to, because I don't have my ticket and there's supposed to be somebody next to me. He never let me before. He gives me the sheet on its board and says, "I'm not here. You can't see me," and goes off up the steps whistling, flat.
+It's two-twenty. It's sunny. Colin has the three uppers and I have the three lowers, by myself, which I'm not supposed to, because I don't have my ticket and there's supposed to be somebody next to me. He never let me before. He gives me the sheet on its board. "Tell me what you hear," he says. "Don't tell me what you think I'd like." That's a joke, that's from my first week, when I told him every tree in Four was perfect. I say, "They're all beautiful, Colin, and so are you." He says, "I'm not here. You can't see me," and goes off up the steps whistling, flat.
 
 I get as far as the bottom of Nine. I have the mallet in my hand.
 
@@ -186,7 +186,7 @@ And my slip buzzes, and it's you. *Troy went home sick. I have the whole kitchen
 
 I looked at that tree. I did look at it. It had all its new leaves on, the ones like a cat's face. I thought, you're all right. I thought, I'll do you tomorrow.
 
-There's a puck in the white oak, right across from the rail. The bark's grown in around it so far it looks like a belly button. A brown snail was working its way around the glass, cleaning, and it was about half done, so there was plenty left to see out of.
+There's a puck in the white oak, right across from the rail. The bark's grown in around it till there's hardly anything showing but the glass. A brown snail was working its way around the glass, cleaning, and it was about half done, so there was plenty left to see out of.
 
 I signed for north. I signed for middle and south. We don't write our names, we do a mark, it's quicker with cold hands. Mine's a C with the tail brought around through it. I did three of them leaning on the rail, and it took as long as it takes to say it, and I ran. I ran down four hundred steps. You had flour to the elbows. You said, "You came quick," and I said I was in the neighborhood.
 

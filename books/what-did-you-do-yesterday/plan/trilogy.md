@@ -16,7 +16,7 @@
 
 **Turn.** Deja wants her father, who was never found. She writes: *Carry stone from the foot of Nine. Pays 90.* Two hundred people climb onto a slope that is still moving. If Payroll pays, more will come. If it doesn't, nobody will trust a tip again, including the next one that saves lives. It pays each of them **0.00**. Nobody has ever been below the floor. The town goes quiet. So it can say yes, and it can say no.
 
-**Third movement: the question.** Courtney and Bev have been following warm water uphill. Joelle, now in the complaints archive, finds that Colin's temperatures match the halls' own cooling logs. They could ask a person, and the leaseholders say the matter is under review. So the three print the first tip in history that is honestly a question: *If it was the heat from the halls, everyone who lived in Nine will be paid 1.00 tomorrow.* They argue for a week over whether they want to know.
+**Third movement: the question.** Courtney and Bev have been following warm water uphill. Joelle, now in the complaints archive, finds that Colin's temperatures match the halls' own cooling logs. They could ask a person, and the leaseholders say the matter is under review. So the three print the first tip in history that is honestly a question: *If it was the heat from the halls, everyone who lost a home or a person will be paid 1.00 tomorrow.* They argue for a week over whether they want to know.
 
 Meanwhile the Book breaks. Brandon Skaggs bought 180 nights in the cut at 250 and collected 300 on each. The meeting wants that known. Nikhil decides that honesty means reading out the page, with names and sums. That night somebody breaks Skaggs's hand on a stair. It's a man from the latrine crew, liked by everyone, whom Nikhil had praised by name. A machine had never made people hate each other on purpose. Nikhil closes the Book himself.
 
@@ -62,7 +62,7 @@ Meanwhile the Book breaks. Brandon Skaggs bought 180 nights in the cut at 250 an
 6. **Deja** learning the Almanac by heart, losing faith in it (25), and losing her father on the night it lied (32, 35).
 7. **Donna and Ray Castle**, seen at their door (26).
 8. **Skaggs's 180 bought nights** at 250 (30).
-9. **Joelle's pan** and the eleven who stepped over her (8), with the exact spot described.
+9. **Joelle's pan** and the crowd that stepped over her, twenty by Courtney's count (8), with the exact spot described.
 10. **Sundays are free** (5, 10, 22, 34).
 11. **The good-night experiment** (1), for the last page of the trilogy.
 12. **The thin morning** the rest of the town had to pay for 300.00 (36).

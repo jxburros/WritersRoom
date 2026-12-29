@@ -8,10 +8,10 @@ Nikhil's printing style: number, deed, sum, full stop. Notes in parentheses are 
 *No. 3. Changing one thing a day and writing it down: nil.*
 
 **Chapter 2 (Courtney, "Sounding").**
-*No. 112. Saying the haircut is nice: plus 19. Saying so before being asked: minus 3.*
+*No. 143. Locking oneself out until morning: plus 160. For comparison, a locksmith who came at once: minus 22. He has asked for a second opinion, and we are the second opinion.*
 
 **Chapter 3 (Kayleigh, "Not a Confession").**
-*No. 88. Burning dinner, alone, aged nine: plus 75.*
+*No. 97. Covering a night at the Stand Three laundry: plus 205, plus 198, plus 211. The regular girl, who lives over the shop, gets 71 for the same sheets. It may be the folding.*
 
 **Chapter 4 (Nikhil, "Eleven").**
 *No. 71. Remembering a stranger's name: plus 12. Remembering it wrongly, with confidence: plus 40.*
@@ -43,7 +43,7 @@ Nikhil's printing style: number, deed, sum, full stop. Notes in parentheses are 
 
 *No. 19. Forgiving a brother: plus 6. (He owes her forty.)*
 
-*No. 26. Naming a mule: nil. This has not discouraged anyone. There are now four called Kevin, and they are all sent the same way.*
+*No. 26. Naming a mule: nil. This has not discouraged anyone. There are now nine called Kevin, and they are all sent the same way.*
 
 *No. 29. Finding morels in the first week of March: plus 12. The finder declines to say where, and has asked us to print that it was nowhere near where people think.*
 
@@ -71,7 +71,7 @@ Nikhil's printing style: number, deed, sum, full stop. Notes in parentheses are 
 
 *No. 91. Thanking Payroll, aloud: nil. Swearing at Payroll, aloud: nil. (One grandmother, both, inside a minute.)*
 
-*No. 97. Covering a night at the Stand Three laundry: plus 205, plus 198, plus 211. The regular girl, who lives over the shop, gets 71 for the same sheets. It may be the folding.*
+*No. 88. Burning dinner, alone, aged nine: plus 75.*
 
 *No. 101. Holding a grudge: plus 1.10 per year, estimated. Our source has several running and could not separate them.*
 
@@ -89,7 +89,7 @@ Nikhil's printing style: number, deed, sum, full stop. Notes in parentheses are 
 
 *No. 137. Waving back at someone who was waving at someone else: plus 16, all three parties.*
 
-*No. 143. Locking oneself out until morning: plus 160. For comparison, a locksmith who came at once: minus 22. He has asked for a second opinion, and we are the second opinion.*
+*No. 112. Saying the haircut is nice: plus 19. Saying so before being asked: minus 3.*
 
 *No. 148. Ending a friendship by letter: plus 70. Ending it by not writing: about 70, over a year.*
 
@@ -99,7 +99,7 @@ Nikhil's printing style: number, deed, sum, full stop. Notes in parentheses are 
 
 *No. 160. Learning to say good night in a neighbor's language: plus 52. (He has since been told what he was saying. It was still 52.)*
 
-*No. 166. Staying on at the Stand Two chess club until they put the lamps out: plus 130, a boy of fourteen, four Fridays. We recommended this to three other members. They got 12, 9 and 14, and one has given up chess.*
+*No. 166. Staying on at the Stand Two chess club until they put the lamps out: plus 130, a boy of fourteen, three Fridays. We recommended this to three other members. They got 12, 9 and 14, and one has given up chess.*
 
 *No. 171. Turning down work in Fernley, by letter: minus 90. In person: minus 90. By leaving the envelope shut and later saying it must have gone astray: nil. (Recommended.)*
 
