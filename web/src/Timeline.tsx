@@ -64,6 +64,46 @@ function orders(scenes: TimelineScene[]): { readAt: Map<string, number>; storyAt
   return { readAt: new Map(known.map((scene, index) => [scene.id, index + 1])), storyAt: new Map(ranked.map((scene, index) => [scene.id, index + 1])) };
 }
 
+interface TellingAnswer {
+  narrators: Array<{ id: string; name: string; means: string | null; unreliable?: string; how?: string; knows?: string }>; scenes: Array<{ scene: string; title: string | null; narrator: string | null; focus: string | null }>;
+  shares: Array<{ who: string; name: string; scenes: number; words: number; share: number; away: number; want: { min?: number; max?: number; every?: number } | null; off: string[] }>;
+  slips: Array<{ scene: string; quote: string; kind: string; whom?: string }>; claims: Array<{ id: string; teller_name: string; subject_name: string; scene: string | null; about: string; says: string; truth: string; quote: string | null; learned: string | null; wrong: string[] }>;
+}
+/** Who tells it, how much of it is whose, and what an unreliable teller says beside what happened. */
+function Telling() {
+  const plan = usePlan();
+  const { data } = useLoad<TellingAnswer>('narrator', () => call('get_narrator', {}));
+  if (!data || (!data.narrators.length && !data.shares.length)) return null;
+  const percent = (value: number): string => `${Math.round(value * 100)}%`;
+  return (
+    <section>
+      <h2>Who tells it</h2>
+      {data.narrators.map((one) => <p key={one.id}><a href={href(`plan/${one.id}`)}><strong>{one.name}</strong></a>: {one.means}. {one.unreliable ? <Tag kind="proposed">not to be trusted: {words(one.unreliable)}</Tag> : null}{one.knows ? <span className="block small muted">{one.knows}</span> : null}</p>)}
+      {data.shares.length ? (
+        <table className="table">
+          <thead><tr><th scope="col">Seen through</th><th scope="col" className="num">Scenes</th><th scope="col" className="num">Words</th><th scope="col">Share of the book</th><th scope="col">Planned</th><th scope="col">Last</th></tr></thead>
+          <tbody>{data.shares.map((one) => (
+            <tr key={one.who}><th scope="row"><a href={href(`plan/${one.who}`)}>{one.name}</a></th><td className="num">{one.scenes}</td><td className="num">{one.words}</td><td><progress max={1} value={one.share} aria-label={`${one.name}: ${percent(one.share)}`} /> {percent(one.share)}{one.off.map((off) => <Tag key={off} kind="warn">{off === 'little' ? 'too little' : off === 'much' ? 'too much' : 'away too long'}</Tag>)}</td>
+              <td>{one.want ? `${one.want.min !== undefined ? percent(one.want.min) : '0%'} to ${one.want.max !== undefined ? percent(one.want.max) : '100%'}` : ''}</td><td>{one.scenes ? (one.away ? `${plural(one.away, 'scene')} ago` : 'the last scene') : 'never'}</td></tr>
+          ))}</tbody>
+        </table>
+      ) : null}
+      {data.slips.length ? <><h3>Where the telling leaves its place</h3><ul>{data.slips.map((one, index) => <li key={index}><a href={href(`scene/${one.scene}`)}>{plan.sceneLabel(one.scene)}</a>: “{one.quote}”{one.whom ? ` (${plan.name(one.whom)})` : ''}</li>)}</ul></> : null}
+      {data.claims.length ? (
+        <>
+          <h3>What is said, and what happened <span className="count">{data.claims.length}</span></h3>
+          <table className="table">
+            <thead><tr><th scope="col">Scene</th><th scope="col">Of</th><th scope="col">The telling says</th><th scope="col">What happened</th><th scope="col">The reader finds out</th></tr></thead>
+            <tbody>{data.claims.map((one) => (
+              <tr key={one.id}><td className="nowrap">{one.scene ? <a href={href(`scene/${one.scene}`)}>{plan.sceneLabel(one.scene)}</a> : ''}</td><td><a href={href(`plan/${one.id}`)}>{one.subject_name}, {words(one.about)}</a></td><td>{one.says}{one.quote ? <span className="block small serif">“{one.quote}”</span> : null}</td><td>{one.truth}{one.wrong.length ? <Tag kind="warn">{one.wrong.map(words).join(', ')}</Tag> : null}</td><td>{one.learned === 'later' ? 'later' : one.learned === 'never' ? 'never' : one.learned ? plan.sceneLabel(one.learned) : <span className="muted">not said</span>}</td></tr>
+            ))}</tbody>
+          </table>
+        </>
+      ) : null}
+    </section>
+  );
+}
+
 interface Compared { subject: string; name: string; about: string; plan: string | null; prose: string | null; scene: string | null; quote?: string; verdict: 'agrees' | 'expands' | 'contradicts' | 'missing' | 'not_yet' }
 const VERDICTS: Array<[Compared['verdict'], string]> = [['contradicts', 'goes against the plan'], ['missing', 'planned, not on record'], ['agrees', 'agrees'], ['expands', 'adds to the plan'], ['not_yet', 'not in the prose yet']];
 /** The plan on one side, the facts of the prose on the other. */
@@ -193,6 +233,8 @@ export function Timeline() {
           </table><p className="small muted">● on the page. ○ out of sight. “still” where nothing has happened for longer than wanted.</p></div>
         )}
       </section>
+
+      <Telling />
 
       <PlanAndProse />
 

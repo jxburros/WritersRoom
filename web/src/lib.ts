@@ -207,7 +207,7 @@ export const SEVERITY_WORDS: Record<string, string> = { block: 'blocks approval'
 export const BASIS_WORDS: Record<string, string> = { text: 'the words themselves', structured: 'accepted connections and recorded state', editorial: 'a person\u2019s judgement' };
 
 export const KIND_PLURAL: Record<string, string> = {
-  person: 'People', place: 'Places', item: 'Items', group: 'Groups', rule: 'Rules', theme: 'Themes', clue: 'Clues', secret: 'Secrets', promise: 'Promises', arc: 'Arcs', thread: 'Threads', subplot: 'Subplots', system: 'How the world works', motif: 'Motifs', other: 'Other things',
+  person: 'People', place: 'Places', item: 'Items', group: 'Groups', rule: 'Rules', theme: 'Themes', clue: 'Clues', secret: 'Secrets', promise: 'Promises', arc: 'Arcs', thread: 'Threads', subplot: 'Subplots', system: 'How the world works', narrator: 'Narrators', motif: 'Motifs', other: 'Other things',
   fact: 'Facts', event: 'Events', relationship: 'Relationships',
 };
 

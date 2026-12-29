@@ -67,10 +67,11 @@ describe('the characters', () => {
   it('can be told apart by ear, and the test gives nothing away', () => {
     const room = story(1);
     const lines = (name: string, text: string) => Array.from({ length: 4 }, (_, at) => `"${text} ${'one two three four'.split(' ')[at]} times over," said ${name}.`).join('\n\n');
-    write(room, 's1', `${lines('Odile', 'It is minuted')}\n\n${lines('Rollo', 'That is huge')}`);
+    write(room, 's1', `${lines('Odile', 'It is minuted and carried and signed')}\n\n${lines('Rollo', 'That is huge and I mean it')}`);
     const test = room.call(rex, 'get_voice', { blind: true, seed: 'a' });
     expect(test.lines).toHaveLength(8);
-    expect(JSON.stringify(test.lines)).not.toMatch(/odile|rollo|s1/i);
+    expect(test.lines.map((one: any) => Object.keys(one).sort())).toEqual(test.lines.map(() => ['choices', 'line', 'text']));
+    expect(test.lines.every((one: any) => one.choices.join() === 'odile,rollo' && !/odile|rollo/i.test(one.text))).toBe(true);
     expect(test.speakers.map((one: any) => one.id)).toEqual(['odile', 'rollo']);
     // Rex takes everything for Odile.
     const answer = room.call(rex, 'get_voice', { seed: 'a', answers: test.lines.map((one: any) => ({ line: one.line, speaker: 'odile' })) });

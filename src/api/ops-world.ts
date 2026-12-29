@@ -1,3 +1,4 @@
+import { claims, MODE_SAYS, shares, slipsOfView, viewOf } from '../core/narrator.js';
 import { cards, lastTest, mistaken, narration, saidBy, sheetOf, slips, TRAITS, unsheeted } from '../core/voice.js';
 import { trackedItems } from '../core/continuity.js';
 import { plotLine, subplotsOf, whereOf } from '../core/subplots.js';
@@ -228,6 +229,24 @@ export const worldOperations: Operation[] = [
     },
   },
   {
+    name: 'get_narrator',
+    description: 'Who tells the book: each scene with its teller, whose view it has and what that teller can know; how much of the book each character has against what is planned for them; where the telling leaves its place; and for a teller who is not to be trusted, what they say beside what happened.',
+    input: object({ change: str('As it would be after this proposed change.'), book: str('Only this book.'), snapshot: SNAPSHOT }),
+    run: (ctx, input) => {
+      const model = input.change ? ctx.after(input.change) : ctx.model;
+      const { view } = ctx;
+      if (input.book) ctx.need(input.book, 'book');
+      const scenes = model.scenes().filter((scene) => view.text(scene.id) && (!input.book || scene.book === input.book));
+      const tellers = model.all('object').filter((one) => one.data.kind === 'narrator' && view.sees(one.id));
+      return {
+        narrators: tellers.map((one) => ({ id: one.id, name: one.data.name, ...one.data.narrator, never: (one.data.narrator?.never ?? []).filter((id: string) => view.sees(id)), means: MODE_SAYS[one.data.narrator?.mode as keyof typeof MODE_SAYS] ?? null })),
+        scenes: scenes.map((scene) => { const { teller, focus } = viewOf(model, scene); return { scene: scene.id, title: scene.data.title ?? null, narrator: teller?.id ?? null, focus: focus && view.sees(focus) ? focus : null }; }),
+        shares: shares(model, input.book ? String(input.book) : undefined).filter((one) => view.sees(one.who)).map((one) => ({ ...one, name: model.name(one.who) })), slips: slipsOfView(model).filter((one) => view.text(one.scene) && [one.whom, one.record].every((id) => !id || view.sees(id))),
+        claims: claims(model).filter((one) => view.sees(one.id) && view.sees(one.subject) && (!one.scene || view.text(one.scene))).map((one) => ({ ...one, teller_name: model.name(one.who), subject_name: model.name(one.subject) })), snapshot: ctx.snapshot,
+      };
+    },
+  },
+  {
     name: 'get_voice',
     description: 'How the book sounds: the narration of every scene measured (length of sentences, contractions, comparisons and so on) against what is usual for its teller, and each character with their voice sheet, how they have spoken, and lines that are not theirs. With blind: lines without names, to say who speaks. With answers: scores them, and keeps the result.',
     input: object({ change: str('As it would be after this proposed change.'), blind: bool('Give a blind test.'), seed: str('Any word: another one draws other lines.'), each: int('Lines for each speaker. Default 4.'), speakers: strings('Only these.'), answers: list(object({ line: str('The line, by id.'), speaker: str('Who you think speaks: an id.') }, ['line', 'speaker']), 'Your answers to a blind test. Give them all, and do not look anything up.'), snapshot: SNAPSHOT }),
@@ -249,7 +268,7 @@ export const worldOperations: Operation[] = [
       }
       if (input.blind === true) {
         const drawn = cards(model, { speakers, each: Number(input.each) || 4, seed: String(input.seed ?? ''), scenes: open });
-        return { lines: drawn.map(({ line, text }) => ({ line, text })), speakers: [...new Set(drawn.map((card) => card.speaker))].sort(compare).map((id) => ({ id, name: model.name(id) })), note: 'Say who speaks each line, from the sound of it alone, and send the answers with the same seed, each and speakers.', snapshot: ctx.snapshot };
+        return { lines: drawn.map(({ line, text, choices }) => ({ line, text, choices })), speakers: [...new Set(drawn.map((card) => card.speaker))].sort(compare).map((id) => ({ id, name: model.name(id) })), note: 'Each line was said by one of its four choices. Say which, from the sound of it alone, and send the answers with the same seed, each and speakers.', snapshot: ctx.snapshot };
       }
       const { scenes, usual } = narration(model);
       const test = lastTest(model);

@@ -6,8 +6,9 @@ import { beatsOf, boundWords, droughts, expectationsOf, gapsOf, scoringOf, story
 import { HOW_TO_NAME, namesWords, unaskedFor, unaskedIn } from './names.js';
 import { continuity, enforcedFor, guarded, logOf, notShown, planAgainstProse, unfiled } from './continuity.js';
 import { firstHeading, formatOf } from './script.js';
+import { claims, slipsOfView, shares, unproven, viewOf } from './narrator.js';
 import { plotLine, subplotsOf } from './subplots.js';
-import { lastTest, mistaken, narration, slips, TRAITS, unsheeted } from './voice.js';
+import { lastTest, mistaken, narration, slips, TRAITS, unheard, unsheeted } from './voice.js';
 import { tropesOf } from './tropes.js';
 import { normalize, pointLength, wordCount, wordsOf } from './text.js';
 import { compare, groupBy, hashOf } from './util.js';
@@ -35,6 +36,10 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'VOICE-01': { version: 1, title: 'Whether each character sounds like themselves', basis: 'structured' },
   'VOICE-02': { version: 1, title: 'Whether the narration keeps one voice', basis: 'text' },
   'VOICE-03': { version: 1, title: 'Whether a listener can tell the characters apart, and has listened', basis: 'editorial' },
+  'POV-01': { version: 1, title: 'Who tells each scene, and through whom it is seen', basis: 'structured' },
+  'POV-02': { version: 1, title: 'Whether the telling keeps its place: one person, one head, and what the teller can know', basis: 'text' },
+  'POV-03': { version: 1, title: 'How much of the book each character has', basis: 'structured' },
+  'POV-04': { version: 1, title: 'What an unreliable teller says, against what happened', basis: 'structured' },
   'KNOW-01': { version: 1, title: 'Knowledge used before it was gained', basis: 'structured' },
   'READ-01': { version: 1, title: 'What the reader learns, and when', basis: 'structured' },
   'PLOT-01': { version: 1, title: 'Prerequisites, promises and order', basis: 'structured' },
@@ -694,6 +699,36 @@ function agrees(model: Model): Finding[] {
   return found;
 }
 
+/** Who tells it, from where, what they can know, and what they get wrong. */
+function telling(model: Model): Finding[] {
+  const found: Finding[] = [];
+  const enforced = enforcedFor(model);
+  for (const scene of model.scenes()) {
+    const text = model.published(scene.id);
+    if (!text || enforced === 'off' || (enforced === 'agents' && text.version.madeBy.kind !== 'agent') || formatOf(model, scene.id) === 'script') continue;
+    const { teller, focus } = viewOf(model, scene);
+    const missing = !teller ? 'who tells it' : !focus && !['omniscient', 'objective'].includes(teller.mode) ? 'through whom it is seen' : null;
+    found.push(finding(model, { rule: 'POV-01', scene: scene.id, subject: 'teller', outcome: missing ? 'unknown' : 'pass', severity: 'warning', message: missing ? `Nobody has said ${missing}. Make an object of kind narrator, with narrator {mode: first, second, limited, omniscient, objective or document, who}, and name it on the project, the book or the scene (narrator)${missing.startsWith('through') ? ', and give the scene a focus' : ''}.` : `${teller!.name} tells it${focus ? `, through ${model.name(focus)}` : ''}.`, expected: 'narrator and focus', observed: missing ?? teller!.id }));
+  }
+  for (const one of slipsOfView(model)) {
+    const { teller, focus } = viewOf(model, model.scene(one.scene)!);
+    const message = one.kind === 'person' ? `${teller!.name} tells in the third person, and says "I" here.` : one.kind === 'inside' ? `${teller!.name} tells only what can be seen and heard, and goes into somebody's thoughts here.` : one.kind === 'head' ? `This scene is seen through ${model.name(focus) || 'one character'}, and here we are in ${model.name(one.whom)}'s head. If ${model.name(focus) || 'the teller'} only thinks so, let it be heard.`
+      : one.kind === 'never' ? `${teller!.name} never knows of "${model.name(one.record)}", in any scene, and tells of it here.` : `The narration tells of "${model.name(one.record)}", and ${model.name(one.whom)}, through whom this scene is seen, does not know of it.`;
+    found.push(finding(model, { rule: 'POV-02', scene: one.scene, target: one.whom ?? one.record ?? teller!.id, subject: `${one.kind}.${one.block}.${one.whom ?? one.record ?? '-'}`, outcome: one.kind === 'head' || one.kind === 'inside' ? 'unknown' : 'fail', severity: one.kind === 'never' ? 'block' : 'warning', message, expected: 'within the view', observed: one.quote, evidence: [{ scene: one.scene, block: one.block, quote: one.quote }], records: one.record ? [one.record] : [] }));
+  }
+  for (const book of new Set(model.scenes().map((scene) => scene.book))) for (const one of shares(model, book)) for (const off of one.off) {
+    const percent = (value: number) => `${Math.round(value * 100)}%`;
+    found.push(finding(model, { rule: 'POV-03', target: one.who, subject: `${off}.${one.who}.${book ?? '-'}`, outcome: 'fail', severity: 'warning', message: off === 'away' ? `Nothing has been seen through ${model.name(one.who)} for ${one.away} written scenes; at most ${one.want!.every} are wanted.` : `${model.name(one.who)} has ${percent(one.share)} of the book so far, in ${plural(one.scenes, 'scene')}, and is meant to have at ${off === 'little' ? `least ${percent(one.want!.min!)}` : `most ${percent(one.want!.max!)}`}.`, expected: one.want, observed: off === 'away' ? one.away : one.share }));
+  }
+  for (const one of claims(model)) for (const wrong of one.wrong) {
+    const what = `${model.name(one.who)} says of ${model.name(one.subject)}, ${one.about.replace(/_/g, ' ')}: "${one.says}"`;
+    const message = wrong === 'gone' ? `${what}, and the words that say it are not in the text any more.` : wrong === 'against_the_record' ? `${what}. The truth kept beside it is "${one.truth}", and on record it is "${one.against}". There can be a lie, and one truth.` : wrong === 'against_itself' ? `${what}, and said "${one.against}" before. Somebody who is not to be trusted still has one story, unless changing it is the point: then end the first with until.` : wrong === 'trusted' ? `${what}, and what happened is "${one.truth}". The teller is not marked as unreliable. Mark them, or mend the scene.` : `${what}. The reader was to learn the truth of it by ${one.learned}, and no reviewed passage tells it.`;
+    found.push(finding(model, { rule: 'POV-04', ...(one.scene ? { scene: wrong === 'overdue' ? one.learned! : one.scene } : {}), target: one.subject, subject: `${wrong}.${one.id}`, outcome: wrong === 'overdue' || wrong === 'trusted' ? 'unknown' : 'fail', severity: wrong === 'against_the_record' || wrong === 'gone' ? 'block' : 'warning', message, expected: one.truth, observed: one.says, evidence: [{ record: one.id, ...(one.scene ? { scene: one.scene } : {}), ...(one.quote ? { quote: one.quote } : {}) }], records: [one.id] }));
+  }
+  for (const teller of unproven(model)) found.push(finding(model, { rule: 'POV-04', target: teller.id, subject: `unproven.${teller.id}`, outcome: 'unknown', severity: 'warning', message: `${teller.name} is not to be trusted, and nothing they say has been set beside what happened. Put each on record: a fact with perspective, value, truth, from and quote.`, expected: 'claims', observed: 'none' }));
+  return found;
+}
+
 /** Characters against their sheets, the narration against the rest of the book, and what a listener made of both. */
 function voices(model: Model): Finding[] {
   const found: Finding[] = [];
@@ -712,6 +747,7 @@ function voices(model: Model): Finding[] {
   const theirs = (scene: string): boolean => enforced === 'everyone' || model.published(scene)?.version.madeBy.kind === 'agent';
   const written = model.scenes().filter((scene) => model.published(scene.id) && theirs(scene.id));
   if (written.length) for (const one of unsheeted(model)) found.push(finding(model, { rule: 'VOICE-01', target: one.id, subject: `sheet.${one.id}`, outcome: 'unknown', severity: 'warning', message: `${model.name(one.id)} has ${one.lines} lines and no voice to hold them to. Give the record a voice with says, never, own, contractions or words.`, expected: 'a voice sheet', observed: one.lines }));
+  for (const one of unheard(model)) if (theirs(one.scene)) found.push(finding(model, { rule: 'VOICE-01', scene: one.scene, subject: 'unheard', outcome: 'unknown', severity: 'warning', message: `Nobody knows who says ${one.unknown} of the ${one.of} lines here, so they are held to no voice. Connect them with "speaks"; extract_dialogue with unknown lists them.`, expected: 'a speaker for nine lines in ten', observed: one.unknown }));
   for (const scene of written) {
     const signed = assertion(model, scene.id, 'voice_review', MAIN_FRAME, model.published(scene.id)!.id);
     found.push(finding(model, { rule: 'VOICE-03', scene: scene.id, subject: 'heard', outcome: signed ? 'pass' : 'unknown', severity: 'block', message: signed ? `${signed.by} has heard every voice in this scene.` : 'Nobody but its writer has read this text for its voices: whether the narrator is the narrator, and every line its speaker\'s. That is signed with sign_review, kind voice_review.', expected: 'signed', observed: signed ? signed.id : 'not signed' }));
@@ -995,7 +1031,7 @@ function scriptForm(model: Model): Finding[] {
 }
 
 function globalFindings(model: Model): Finding[] {
-  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...voices(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...scriptForm(model), ...hygiene(model)]);
+  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...voices(model), ...telling(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...scriptForm(model), ...hygiene(model)]);
 }
 
 export interface ValidateOptions { scenes?: string[]; rules?: string[]; includePassing?: boolean }

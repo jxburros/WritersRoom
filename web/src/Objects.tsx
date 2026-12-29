@@ -4,7 +4,7 @@ import { KIND_PLURAL, go, href, isTyping, plural, useRoute, when, words } from '
 import type { ObjectCoverage, Passage, RecordBrief, RecordFull } from './types';
 import { Dialog, Empty, ErrorNote, Loading, RecordPicker, ReviewTag, ScenePicker, StateTag, Tag, ValidityTag, linkHref, useAction, usePlan } from './ui';
 
-const OBJECT_KINDS = ['person', 'place', 'item', 'group', 'rule', 'theme', 'clue', 'secret', 'promise', 'arc', 'thread', 'subplot', 'motif', 'system', 'other'];
+const OBJECT_KINDS = ['person', 'place', 'item', 'group', 'rule', 'theme', 'clue', 'secret', 'promise', 'arc', 'thread', 'subplot', 'motif', 'system', 'narrator', 'other'];
 const TRUTH = ['unknown', 'inferred', 'proposed', 'planned', 'accepted', 'superseded'];
 const AUTHORITY = ['fixed', 'protected', 'preferred', 'flexible', 'open'];
 const GROUP_ORDER = [...OBJECT_KINDS, 'event', 'fact', 'relationship'];
@@ -33,6 +33,11 @@ const FIELDS: Record<string, Field[]> = {
     { key: 'plot.state', label: 'Where it stands', kind: 'select', options: ['open', 'fulfilled', 'subverted', 'unresolved', 'retired'], only: PLOT },
     { key: 'plot.next', label: 'What comes next', kind: 'text', only: PLOT },
     { key: 'plot.by', label: 'To be settled by', kind: 'scene', only: PLOT },
+    { key: 'narrator.mode', label: 'How it is told', kind: 'select', options: ['first', 'second', 'limited', 'omniscient', 'objective', 'document'], hint: 'Limited: third person, over one character\u2019s shoulder. Objective: no thoughts at all.', only: (values) => values.kind === 'narrator' },
+    { key: 'narrator.who', label: 'The character who tells it', kind: 'record', kinds: ['person'], types: ['object'], only: (values) => values.kind === 'narrator' },
+    { key: 'narrator.knows', label: 'What they know, and what they cannot', kind: 'area', hint: 'The same in every scene they tell.', only: (values) => values.kind === 'narrator' },
+    { key: 'narrator.unreliable', label: 'Not to be trusted', kind: 'select', options: ['mistaken', 'lies', 'withholds', 'deluded', 'too_young', 'cannot_know'], only: (values) => values.kind === 'narrator' },
+    { key: 'narrator.how', label: 'In what way', kind: 'area', only: (values) => values.kind === 'narrator' },
     { key: 'voice.manner', label: 'How they speak', kind: 'area', only: (values) => values.kind === 'person' },
     { key: 'voice.says', label: 'Words typical of them', kind: 'lines', hint: 'One a line.', only: (values) => values.kind === 'person' },
     { key: 'voice.never', label: 'Words they would never use', kind: 'lines', hint: 'One a line. A line of theirs that has one is not published.', only: (values) => values.kind === 'person' },

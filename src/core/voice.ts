@@ -125,20 +125,25 @@ export function slips(model: Model): Slip[] {
 export const SPEAKS_OFTEN = 10;
 export const unsheeted = (model: Model): Array<{ id: string; lines: number }> => model.all('object').filter((one) => one.data.kind === 'person' && !hasSheet(sheetOf(model, one.id))).map((one) => ({ id: one.id, lines: saidBy(model, one.id).length })).filter((one) => one.lines >= SPEAKS_OFTEN).sort((a, b) => b.lines - a.lines || compare(a.id, b.id));
 
+/** Scenes in which it is not known who says a good part of the lines. Nobody's voice can be held to what nobody is known to say. */
+export const unheard = (model: Model): Array<{ scene: string; unknown: number; of: number }> => model.scenes().filter((scene) => model.published(scene.id)).map((scene) => { const lines = saidBy(model).filter((one) => one.scene === scene.id && wordCount(one.text) >= 3); return { scene: scene.id, unknown: lines.filter((one) => !one.speaker).length, of: lines.length }; }).filter((one) => one.of >= 8 && one.unknown * 10 > one.of);
+
 // ---- the blind test ----
 
-export interface Card { line: string; text: string; scene: string; speaker: string }
+export interface Card { line: string; text: string; scene: string; speaker: string; /** Four who could have said it, one of whom did. */ choices: string[] }
 const cardId = (line: Said): string => `l${hashOf([line.scene, line.block, line.start, line.text]).slice(0, 10)}`;
 
 /** Lines without names, a few for each speaker, in an order that tells nothing. The same seed gives the same cards. */
 export function cards(model: Model, options: { speakers?: string[]; each?: number; seed?: string; scenes?: Set<string> } = {}): Card[] {
   const each = Math.min(10, Math.max(1, options.each ?? 4));
   const lot = (line: Said) => hashOf([options.seed ?? '', cardId(line)]);
-  const usable = saidBy(model).filter((line) => line.speaker && line.how !== 'proposed' && wordCount(line.text) >= 4 && (!options.scenes || options.scenes.has(line.scene)) && (!options.speakers?.length || options.speakers.includes(line.speaker)));
+  const usable = saidBy(model).filter((line) => line.speaker && line.how !== 'proposed' && wordCount(line.text) >= 7 && (!options.scenes || options.scenes.has(line.scene)) && (!options.speakers?.length || options.speakers.includes(line.speaker)));
   const by = new Map<string, Said[]>();
   for (const line of usable) by.set(line.speaker!, [...(by.get(line.speaker!) ?? []), line]);
   // Somebody with two lines cannot be recognized, or missed.
-  return [...by].filter(([, lines]) => lines.length >= 3).flatMap(([speaker, lines]) => [...lines].sort((a, b) => compare(lot(a), lot(b))).slice(0, each).map((line) => ({ line: cardId(line), text: line.text, scene: line.scene, speaker, lot: lot(line) }))).sort((a, b) => compare(a.lot, b.lot)).map(({ lot: _lot, ...card }) => card);
+  const heard = [...by].filter(([, lines]) => lines.length >= 3);
+  const others = (card: string, speaker: string) => [speaker, ...heard.map(([id]) => id).filter((id) => id !== speaker).sort((a, b) => compare(hashOf([card, a]), hashOf([card, b]))).slice(0, 3)].sort(compare);
+  return heard.flatMap(([speaker, lines]) => [...lines].sort((a, b) => compare(lot(a), lot(b))).slice(0, each).map((line) => ({ line: cardId(line), text: line.text, scene: line.scene, speaker, choices: others(cardId(line), speaker), lot: lot(line) }))).sort((a, b) => compare(a.lot, b.lot)).map(({ lot: _lot, ...card }) => card);
 }
 
 export interface Heard { line: string; speaker: string; answer: string }

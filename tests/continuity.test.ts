@@ -14,7 +14,7 @@ const put = (room: Room, ...records: Array<Record<string, unknown>>) => room.cal
 
 function story(): Room {
   const room = openRoom(tempDir());
-  put(room, { type: 'project', title: 'T' }, { type: 'book', id: 'b', title: 'B' }, { type: 'chapter', id: 'c1', book: 'b', title: 'One' }, { type: 'chapter', id: 'c2', book: 'b', title: 'Two' },
+  put(room, { type: 'project', title: 'T' }, { type: 'object', id: 'teller', kind: 'narrator', name: 'From above', narrator: { mode: 'omniscient' } }, { type: 'project', narrator: 'teller' }, { type: 'book', id: 'b', title: 'B' }, { type: 'chapter', id: 'c1', book: 'b', title: 'One' }, { type: 'chapter', id: 'c2', book: 'b', title: 'Two' },
     { type: 'object', id: 'house', kind: 'group', name: 'The Household' }, { type: 'object', id: 'odile', kind: 'person', name: 'Odile', parent: 'house' }, { type: 'object', id: 'hask', kind: 'person', name: 'Hask', parent: 'house' },
     { type: 'scene', id: 's1', chapter: 'c1' }, { type: 'scene', id: 's2', chapter: 'c1' }, { type: 'scene', id: 's3', chapter: 'c2' });
   return room;

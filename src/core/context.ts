@@ -8,6 +8,7 @@ import { lengthOf } from './length.js';
 import { plainText } from './manuscript.js';
 import type { Model } from './model.js';
 import { namesBrief } from './names.js';
+import { narratorBrief } from './narrator.js';
 import { pointsBrief, storyPoints, visionBrief } from './points.js';
 import { contractItems, validate, type Item } from './rules.js';
 import { formatOf, SCRIPT_BRIEF } from './script.js';
@@ -74,6 +75,8 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
 
   const usual = narration(model).usual.get(String(scene.data.pov ?? ''));
   if (usual || project.voice?.manner) add('voice', 'How the narration sounds', true, 0, [project.voice?.manner ?? '', usual && !scene.data.apart ? `So far, for this teller: ${Object.entries(TRAITS).map(([trait, { says }]) => `${usual[trait as Trait]} ${says}`).join('; ')}. Keep to the voice and not to the numbers; a scene that is far off is looked at.` : '', scene.data.apart ? `This scene is meant to sound otherwise: ${scene.data.apart}` : ''].filter(Boolean).join('\n'), ['project']);
+
+  add('narrator', 'Who tells it, and what they can know', true, 0, narratorBrief(model, scene, (id) => view.sees(id)), [scene.id]);
 
   const frames = model.frames(scene.id);
   add('scene', `Scene ${scene.id}${scene.data.title ? `: ${scene.data.title}` : ''}`, true, 0, [

@@ -4,6 +4,7 @@ import type { Model } from './model.js';
 import { RELATIONS } from './links.js';
 import { beatIds, categoriesOf, normalizeBounds, normalizeScoring, normalizeVision, scoringOf, SHAPES, visionOf, WORLD_KINDS } from './points.js';
 import { normalizeLength } from './length.js';
+import { MODES, UNRELIABLE } from './narrator.js';
 import { eventOrderEdges, orderCycle } from './rules.js';
 import { FORMATS } from './script.js';
 import { LEARNED, WHERE } from './subplots.js';
@@ -15,7 +16,7 @@ import { asArray, isId, isObject, RoomError } from './util.js';
  * everything that reads records can rely on it.
  */
 
-export const OBJECT_KINDS = ['person', 'place', 'item', 'group', 'rule', 'theme', 'clue', 'secret', 'promise', 'arc', 'thread', 'subplot', 'motif', 'system', 'other'] as const;
+export const OBJECT_KINDS = ['person', 'place', 'item', 'group', 'rule', 'theme', 'clue', 'secret', 'promise', 'arc', 'thread', 'subplot', 'motif', 'system', 'narrator', 'other'] as const;
 /** What a world runs on. A system of the plan belongs to one of these. */
 export const DOMAINS = ['magic', 'technology', 'power', 'money', 'belief', 'everyday', 'history', 'nature', 'other'] as const;
 export const COVERAGE = ['required', 'optional', 'background', 'hidden', 'retired'] as const;
@@ -63,6 +64,18 @@ function common(input: Record<string, any>): Record<string, unknown> {
 function aliases(value: unknown): Array<Record<string, unknown>> | undefined {
   const list = asArray(value as any).map((alias) => (typeof alias === 'string' ? { text: alias } : alias)).filter((alias) => isObject(alias) && text(alias.text))
     .map((alias) => drop({ text: text(alias.text, 120)!, exact: alias.exact === true || alias.caseSensitive === true ? true : undefined, common: alias.common === true ? true : undefined, retired: alias.retired === true ? true : undefined, note: text(alias.note, 300), from: text(alias.from, 80), until: text(alias.until, 80) }));
+  return list.length ? list : undefined;
+}
+
+function narratorId(model: Model, id: unknown): string | undefined {
+  const found = exists(model, id, 'narrator', 'object');
+  if (found && model.get(found)?.data.kind !== 'narrator') bad(`narrator: ${found} is a ${model.get(found)?.data.kind}. Make an object of kind narrator, with narrator {mode, who}.`);
+  return found;
+}
+/** How much of the book is to be seen through whom. */
+function perspectives(model: Model, value: unknown): Array<Record<string, unknown>> | undefined {
+  const share = (one: unknown): number | undefined => { const found = number(one); if (found !== undefined && (found < 0 || found > 1)) bad('min and max of a perspective are shares of the book, from 0 to 1.'); return found; };
+  const list = asArray(value as any[]).filter(isObject).map((one) => drop({ who: exists(model, one.who, 'perspectives.who', 'object') ?? bad('A perspective is somebody\'s: give who.'), min: share(one.min), max: share(one.max), every: number(one.every), why: text(one.why, 500) }));
   return list.length ? list : undefined;
 }
 
@@ -140,12 +153,13 @@ const NORMALIZERS: Record<string, Normalizer> = {
     policy: isObject(input.policy) ? input.policy : undefined, budget: isObject(input.budget) ? drop({ tokens: number(input.budget.tokens), cost: number(input.budget.cost), rounds: number(input.budget.rounds) }) : undefined,
     format: oneOf(input.format, FORMATS, 'format'), scoring, vision: normalizeVision(input.vision, before?.vision, scoring),
     voice: isObject(input.voice) ? drop({ sample: ids(input.voice.sample)?.map((id) => exists(model, id, 'voice.sample', 'scene')!), manner: text(input.voice.manner, 4000) }) : undefined,
+    narrator: narratorId(model, input.narrator), perspectives: perspectives(model, input.perspectives),
     length: normalizeLength(input.length), continuity: oneOf(input.continuity, ['agents', 'everyone', 'off'] as const, 'continuity'),
     world: isObject(input.world) || typeof input.world === 'string' ? ((world) => drop({ kind: oneOf(world.kind, WORLD_KINDS, 'world.kind'), about: text(world.about, 4000), without: asArray(world.without).map((one) => oneOf(one, DOMAINS, 'world.without')).filter(Boolean) as string[] | undefined }))(isObject(input.world) ? input.world : { kind: input.world }) : undefined,
     repetition: isObject(input.repetition) ? input.repetition : undefined, defaults: isObject(input.defaults) ? input.defaults : undefined,
     });
   },
-  book: (input, model, before) => drop({ length: normalizeLength(input.length), techniques: ((list) => (list?.length ? list : undefined))(plannedTechniques(model, input.techniques, before?.techniques, true)), title: text(input.title, 300) ?? bad('A book needs a title.'), order: number(input.order), brief: text(input.brief), shape: input.shape ? (SHAPES.has(String(input.shape)) ? String(input.shape) : bad(`There is no shape "${String(input.shape).slice(0, 40)}". get_shapes lists them.`)) : undefined, ...common(input) }),
+  book: (input, model, before) => drop({ narrator: narratorId(model, input.narrator), perspectives: perspectives(model, input.perspectives), length: normalizeLength(input.length), techniques: ((list) => (list?.length ? list : undefined))(plannedTechniques(model, input.techniques, before?.techniques, true)), title: text(input.title, 300) ?? bad('A book needs a title.'), order: number(input.order), brief: text(input.brief), shape: input.shape ? (SHAPES.has(String(input.shape)) ? String(input.shape) : bad(`There is no shape "${String(input.shape).slice(0, 40)}". get_shapes lists them.`)) : undefined, ...common(input) }),
   chapter: (input, model, before) => drop({ techniques: ((list) => (list?.length ? list : undefined))(plannedTechniques(model, input.techniques, before?.techniques, true)), title: text(input.title, 300), book: exists(model, input.book, 'book', 'book'), order: number(input.order), summary: text(input.summary), ...common(input) }),
   object: (input, model) => {
     const kind = oneOf(input.kind, OBJECT_KINDS, 'kind') ?? 'other';
@@ -158,7 +172,8 @@ const NORMALIZERS: Record<string, Normalizer> = {
       kind, name: text(input.name, 200) ?? bad('It needs a name.'), aliases: aliases(input.aliases), description: text(input.description), lifecycle: oneOf(input.lifecycle, ['active', 'draft', 'retired'] as const, 'lifecycle'),
       parent: exists(model, input.parent, 'parent', 'object'), coverage: oneOf(input.coverage, COVERAGE, 'coverage'), unique: input.unique === false ? false : undefined,
       exactName: input.exactName === true ? true : undefined, commonName: input.commonName === true ? true : undefined, scanName: input.scanName === false ? false : undefined,
-      revealAfter: exists(model, input.revealAfter, 'revealAfter', 'scene'), tracked: input.tracked === true ? true : undefined,
+      revealAfter: exists(model, input.revealAfter, 'revealAfter', 'scene'), narrator: isObject(input.narrator) ? drop({ mode: oneOf(input.narrator.mode, MODES, 'narrator.mode') ?? bad(`A narrator needs a mode: ${MODES.join(', ')}.`), who: exists(model, input.narrator.who, 'narrator.who', 'object'), tense: text(input.narrator.tense, 40), knows: text(input.narrator.knows, 4000), never: ids(input.narrator.never)?.map((id) => exists(model, id, 'narrator.never')!), unreliable: input.narrator.unreliable === true ? 'mistaken' : input.narrator.unreliable === false ? undefined : oneOf(input.narrator.unreliable, UNRELIABLE, 'narrator.unreliable'), how: text(input.narrator.how, 4000) }) : undefined,
+      tracked: input.tracked === true ? true : undefined,
       power: isObject(input.power) ? drop({ does: text(input.power.does, 4000), cost: text(input.power.cost, 4000), limits: text(input.power.limits, 4000), uses: number(input.power.uses), needs: ((list) => (list.length ? list : undefined))(asArray(input.power.needs).filter(isObject).map((one) => drop({ subject: exists(model, one.subject, 'power.needs.subject', 'object'), about: aboutOf(one.about) || bad('What a power needs is {subject, about, value}: how something has to stand for it to work. Without subject it is the thing itself.'), value: text(one.value, 400) ?? bad('What a power needs has a value.') }))) }) : undefined,
       system: isObject(input.system) ? drop({ domain: oneOf(input.system.domain, DOMAINS, 'system.domain') ?? 'other', works: text(input.system.works, 4000), cost: text(input.system.cost, 4000), limits: text(input.system.limits, 4000), who: text(input.system.who, 4000), everyday: text(input.system.everyday, 4000), strain: text(input.system.strain, 4000), history: text(input.system.history, 4000) }) : undefined, profile: isObject(input.profile) ? input.profile : undefined, voice: isObject(input.voice) ? voiceSheet(input.voice) : undefined, plot, ...common(input),
     });
@@ -167,7 +182,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
     subject: exists(model, input.subject, 'subject') ?? bad('A fact needs a subject.'), predicate: text(input.predicate, 120) ?? bad('A fact needs a predicate, such as "holder", "location" or "is".'),
     object: exists(model, input.object, 'object'), value: input.object ? undefined : input.value, from: text(input.from, 80), until: text(input.until, 80),
     perspective: input.perspective === 'reader' || input.perspective === 'world' || input.perspective === undefined ? input.perspective : exists(model, input.perspective, 'perspective', 'object'),
-    certainty: oneOf(input.certainty, ['learns', 'suspects', 'believes', 'told'] as const, 'certainty'), event: exists(model, input.event, 'event', 'event'), rulesOut: ids(input.rulesOut), carry: input.carry === true ? true : undefined,
+    certainty: oneOf(input.certainty, ['learns', 'suspects', 'believes', 'told'] as const, 'certainty'), event: exists(model, input.event, 'event', 'event'), truth: text(input.truth, 2000), quote: text(input.quote, 600), learned: LEARNED.includes(input.learned) ? input.learned : exists(model, input.learned, 'learned', 'scene'), rulesOut: ids(input.rulesOut), carry: input.carry === true ? true : undefined,
     provenance: isObject(input.provenance) ? input.provenance : text(input.provenance, 500) ? { note: input.provenance } : undefined, ...common(input),
   }),
   event: (input, model, before) => {
@@ -213,7 +228,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
       intent: text(input.intent, 4000), free: input.free === true ? true : undefined, beats,
       format: oneOf(input.format, FORMATS, 'format'), techniques: techniques?.length ? techniques : undefined, points: input.points === before?.points ? input.points : normalizeBounds(input.points, categoriesOf(model.project())),
       title: text(input.title, 300), book: exists(model, input.book, 'book', 'book'), chapter: exists(model, input.chapter, 'chapter', 'chapter'), order: number(input.order), pov: exists(model, input.pov, 'pov'), location: exists(model, input.location, 'location'),
-      apart: text(input.apart, 500), words: number(input.words), time: time(input.time), after: ids(input.after), frames: frames.length ? frames : undefined, summary: text(input.summary), state: oneOf(input.state, ['planned', 'drafting', 'in_review', 'accepted'] as const, 'state') ?? before?.state ?? 'planned',
+      narrator: narratorId(model, input.narrator), focus: exists(model, input.focus, 'focus', 'object'), apart: text(input.apart, 500), words: number(input.words), time: time(input.time), after: ids(input.after), frames: frames.length ? frames : undefined, summary: text(input.summary), state: oneOf(input.state, ['planned', 'drafting', 'in_review', 'accepted'] as const, 'state') ?? before?.state ?? 'planned',
       revision: before?.revision, contract: before?.contract, ...common(input),
     });
   },
