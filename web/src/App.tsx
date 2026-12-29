@@ -2,11 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { call, getBranch, getSession, setBranch, startPolling, useLoad, write, type Session } from './api';
 import { Board } from './Board';
 import { Compare } from './Compare';
+import { Dialogue } from './Dialogue';
 import { HistoryLog } from './HistoryLog';
 import { Inbox } from './Inbox';
 import { go, href, isTyping, useRoute } from './lib';
 import { Objects } from './Objects';
 import { Overview } from './Overview';
+import { Points } from './Points';
 import { SceneWorkspace } from './SceneWorkspace';
 import { Timeline } from './Timeline';
 import type { Project, RecordBrief } from './types';
@@ -17,6 +19,8 @@ const VIEWS: Array<{ path: string; label: string; key: string; asks: string }> =
   { path: 'scene', label: 'Scene', key: 's', asks: 'Which exact lines satisfy this scene\u2019s requirements?' },
   { path: 'plan', label: 'Plan', key: 'p', asks: 'Where was this character named, present, speaking, remembered or expected but missing?' },
   { path: 'timeline', label: 'Timeline', key: 't', asks: 'Which events depend on this decision, and when does the reader find out?' },
+  { path: 'points', label: 'Points', key: 'n', asks: 'Does every part of the story give the reader enough, and where does it go flat?' },
+  { path: 'dialogue', label: 'Dialogue', key: 'd', asks: 'What does everybody say, and what does one character say from beginning to end?' },
   { path: 'compare', label: 'Compare', key: 'c', asks: 'Which links survived, what changed meaning and who needs to revisit their work?' },
   { path: 'inbox', label: 'Inbox', key: 'i', asks: 'What blocks publication, what needs interpretation and what can be waived?' },
   { path: 'board', label: 'Board', key: 'b', asks: 'Which agents are active, waiting, blocked or working from assumptions, and what have they spent?' },
@@ -119,6 +123,8 @@ export function App() {
   else if (view === 'scene') body = route.path[1] ? <SceneWorkspace key={`${getBranch()}/${route.path[1]}`} sceneId={route.path[1]} /> : <SceneChooser />;
   else if (view === 'plan') body = <Objects id={route.path[1]} />;
   else if (view === 'timeline') body = <Timeline />;
+  else if (view === 'points') body = <Points />;
+  else if (view === 'dialogue') body = <Dialogue />;
   else if (view === 'compare') body = <Compare sceneId={route.path[1]} />;
   else if (view === 'inbox') body = <Inbox />;
   else if (view === 'board') body = <Board />;

@@ -78,7 +78,7 @@ Writers Room is a program that speaks MCP over its own input and output, which i
    - Confirm that you trust the program. Togetherness starts it once to see what it offers.
 3. On **New run**, under **What agents get**, give it to everyone or to some.
 
-Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 9,300 tokens with every call for all 37. Untick the ones a run does not need under **What it offers**.
+Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 10,500 tokens with every call for all 40. Untick the ones a run does not need under **What it offers**.
 
 **How it fits the way Togetherness works.** Togetherness gives every agent its own instance of a tool, on its own copy of the working folder, and saves the files a call changed back into the working folder. If two agents change the same file, one change is dropped. A database file would lose work at once. So a project is kept as a journal of small text files, and each instance only ever adds to files of its own. Two instances never touch the same file, and copies are brought together by copying files. Every instance reads all the files in one fixed order and arrives at the same project. See [How it keeps one story from many copies](#how-it-keeps-one-story-from-many-copies).
 
@@ -116,6 +116,8 @@ Add the program twice under different names, for example `Writers Room` for the 
 | Scene workspace | Which exact lines satisfy this scene's requirements? |
 | Plan | Where was this character named, present, speaking, remembered, or expected and missing? |
 | Plot and timeline | Which events depend on this decision, and when does the reader find out? |
+| Points | Does every part of the story give the reader enough, and where does it go flat? |
+| Dialogue | What does everybody say, and what does one character say from beginning to end? |
 | Revision comparison | Which connections survived, which changed meaning, and who has to look at their work again? |
 | Review inbox | What blocks publication, what needs somebody's judgement, and what can be waived? |
 | Production board | Who is active, waiting, blocked or working from an assumption, and what have they spent? |
@@ -157,6 +159,8 @@ Publishing from the scene workspace goes through the same gates as an agent's co
 | learns, suspects, believes, conceals, reveals_to_reader | What somebody, or the reader, comes to know |
 | sets_up, advances, complicates, pays_off, echoes | What the passage does for a promise, thread, clue, motif or arc |
 | supports, contradicts | Evidence for or against a fact or a decision |
+| lands_beat | The passage is where a beat of the story's path happens |
+| uses_technique | The passage does what a trope or technique does. It brings [points](#points-for-interest) |
 
 Names are found by a scanner that reads only manuscript text. It compares whole words, so "Cal" is not found in "Calvin"; it handles possessives, punctuation and accents; and when two people share a name, or a name is also an ordinary word, it reports the hit and leaves open who is meant until somebody says. Other links are recorded by a writer along with the draft (by quote; the offsets are worked out), by a person selecting a passage, or by an agent that proposes them afterwards. A link from a writer is a proposal. It counts as evidence once a reviewer accepts it.
 
@@ -174,13 +178,17 @@ Links are stored apart from the prose, as offsets counted in Unicode code points
 | TXT-01 | Names and phrases that are required or prohibited, with how often |
 | TXT-02 | Length, and lines or phrases repeated by a speaker, with exceptions for repeats that are meant |
 | CAST-01 | Who takes part and how, by frame. A silent character can be present; a name is not a presence |
-| DLG-01 | Turns of dialogue by reviewed speaker |
+| DLG-01 | Turns of dialogue by reviewed speaker, or by the cue of a script |
 | TIME-01 | One person in two places at overlapping times |
 | ITEM-01 | Who holds what: the giver before a handover, the receiver after, two holders at once, somebody using what they do not have |
 | KNOW-01 | Knowledge acted on before it was gained. Guesses, lies and beliefs are told apart |
 | READ-01 | A revelation before the point it is kept for, or a payoff before its setup, in the order of reading |
 | PLOT-01 | Missing prerequisites, events out of order, promises overdue or marked fulfilled with nothing that fulfils them |
 | LINK-01 | Links that point at nothing, no longer hold, or were never resolved |
+| PACE-01 | Points for interest against what is wanted at this stage of the story, if the project asks for any |
+| SHAPE-01 | The beats of a path that is to be followed, and what readers of the genre expect |
+| VISION-01 | Techniques the author rules out, and those that have to be there |
+| SCRIPT-01 | A script without a scene heading, or a cue that names nobody in the plan. For information |
 | EDIT-01 | Intentions such as "make the silence hurt", which wait for a person |
 
 | Outcome | Meaning |
@@ -193,6 +201,56 @@ Links are stored apart from the prose, as offsets counted in Unicode code points
 Missing a required name fails, because every word was read. Missing a presence stays unknown until a reviewer signs that the cast of that frame is complete, for the exact text it has; any edit voids the signature. That nothing is recorded never proves a secret was kept.
 
 Findings that block, and unknowns that block, stop a draft from being approved. A warning needs a recorded decision. A waiver names who gave it, why, and exactly what it was given for. It never turns a finding into a pass, and it lapses when what it rests on changes.
+
+## Points for interest
+
+Tropes and techniques are worth points in eleven categories: tension, mystery, emotion, surprise, momentum, humor, romance, wonder, dread, warmth and insight. A cliffhanger brings tension 3, momentum 3 and mystery 1; a betrayal brings emotion 3, surprise 3 and tension 1. There are 272 to begin with, in twelve groups. The project says how many points a scene should reach at each stage of the story, as a least and a most, in each category and in all.
+
+It is off until you turn it on, in the **Points** view (**Choose a shape**) or on the project record:
+
+```json
+{ "type": "project", "scoring": { "preset": "three_act" } }
+```
+
+**Your vision** comes first, and only the author can change it; an agent cannot, whatever its role. It says in words what the story is and must not turn into, its tone, which techniques you like, which are never used and which have to be there, what there should be more or less of, and which expectations of the genre you break on purpose. Everybody who works on a scene is told it before anything else. What you rule out is never suggested, and a scene that uses it is blocked. A scene can have an `intent` of its own in your words, and be left alone altogether (`free`). None of this changes when you try another shape.
+
+**Shapes and paths.** There are 17 shapes, from three acts to kishōtenketsu, and 104 paths inside them. A shape says how much of what is wanted when. A path also names its beats, each with what happens and about where.
+
+| Kind | Such as |
+|---|---|
+| Structures | Fifteen beats, seven points, story circle, hero's and heroine's journey, five acts, Jo-ha-kyū |
+| Common plots | The quest, overcoming the monster, rags to riches, voyage and return, rebirth, revenge, the six turns of fortune |
+| Out of order | Frame story, then and now, backwards, many witnesses, time loop, mosaic |
+| Genre storylines | Whodunit, cozy, heist, conspiracy, haunted house, enemies to lovers, second chance, first contact, coming of age, farce |
+| Newer forms | Romantasy, progression, a second life, death game, healing fiction, hopepunk, multiverse, web serial, vertical drama |
+| Episodes and short forms | Sitcom, hour of drama, pilot, limited series, audio drama, flash, ten-minute play |
+
+Use a path as it is, or as a template: move, rename, add and remove beats, change any number, and go back to it as it was with one click. As a *guide*, writers are told which beat falls on their scene. Set to *follow*, the manuscript is also checked: every beat has to be landed by a reviewed passage (`lands_beat`), and in order. A beat falls to the scene nearest its place, or to the one you give it to. Each book of a series can have a shape of its own.
+
+**Genres.** Choose any of 25, one or several. Each brings what its readers expect, such as the crime, clues in plain sight and a known fact that turns over, each by about some point in the book.
+
+Besides that you can change what a technique is worth, add techniques and categories of your own, set how many scenes may pass without humor, and say whether a scene outside the range is only noted, is a warning or blocks approval. One scene can have a target of its own (`points` on the scene).
+
+- **Planning.** Give scenes that are not written yet the techniques planned for them (`techniques`). The view and `get_points` count them, so a plot can be balanced before anybody drafts it.
+- **Writing.** `get_context` tells an agent how far through the story the scene is, what it should reach, which beat it is, what was used just before, and what would bring what is needed. Suggestions start from what you favor and from what this story has used least, so that two scenes with the same gap are not sent to the same trick. `submit_draft` answers with where the draft stands.
+- **Counting.** A passage earns points when it is connected with `uses_technique` and a reviewer has accepted that, never on its writer's word. If the text around it changes, it has to be looked at again.
+- **No easy points.** The same technique again within three scenes brings half as much each time, and the same words count once. Only the author or a coordinator sets shapes, targets and values, so an agent cannot lower the bar it has to clear.
+
+A scene's place is counted among the scenes of its book. If the outline does not reach the end yet, say how many scenes the book will have (`scenes`), or the last planned scene is taken for the ending.
+
+The values are a starting guess about craft and were not measured on readers. Points show where a story may be flat. They do not show that it is good. Paths known under somebody's name are described here in our own words and from general knowledge, so check the source if you need one to the letter.
+
+## Dialogue on its own
+
+The **Dialogue** view, `extract_dialogue` and `writers-room dialogue --speaker Cal` give only what is said: all of it, or one character from beginning to end, in one scene or the whole story, to read or to save.
+
+In prose, what stands in double quotation marks is speech. Who says it comes from a reviewed "speaks" connection. Where there is none it is read from the words around it: "said Cal", a speech that runs on, or what Cal does in the same paragraph. Each such line is marked as a guess; confirm or correct it with a click. `--sure` leaves guesses out, and no check ever counts one. A line such as "she said" is left without a speaker. Speech in single quotation marks is not found.
+
+## Scripts
+
+A project, or one scene of it, can be a script (`format: "script"`, or **Written as** in the brief). The text is [Fountain](https://fountain.io), the plain-text form that screenwriting programs read: scene headings, action, a name in capitals with the speech under it. Plan, contracts, connections, review and points work as they do for prose. The cue says who speaks, so nobody has to connect speakers.
+
+`import` takes a `.fountain` file, scene by scene heading, with `# Act One` as an act. `export` gives Fountain back. The app shows a script laid out as one, with its length in pages. For the stage or for audio, start a heading with a full stop: `.The kitchen, night`. Final Draft files and PDF are not read or written; screenwriting programs convert Fountain to both.
 
 ## Working together
 
@@ -258,7 +316,11 @@ Error codes: `invalid`, `not_found`, `forbidden`, `missing_authority`, `conflict
 | `propose_change` | A change, what it would affect and the approvals it needs |
 | `commit_change` | A new snapshot, or a conflict that says what differs |
 
-There are 35 in all; the rest cover records, history, search, import and export, review queues, branches, dialogue, reports and budgets.
+| `get_points` | What each scene brings and should reach in points for interest, the gaps, and what would fill them |
+| `get_shapes` | The library of shapes, paths and genres |
+| `extract_dialogue` | Only what is said, by everybody or by some characters, with how each speaker is known |
+
+There are 38 in all; the rest cover records, history, search, import and export, review queues, branches, earlier lines, reports and budgets.
 
 ## Command line
 
@@ -267,8 +329,9 @@ writers-room serve [folder]      Open the review app on a folder.
 writers-room mcp [folder]        Give the tools to an agent, over this program's input and output.
 writers-room tools               List the tools an agent gets, with what their descriptions cost.
 writers-room demo [folder]       Put the example scene in a folder.
-writers-room import <file>       Bring a Markdown or text manuscript into a folder.
-writers-room export              Print the manuscript as clean Markdown.
+writers-room import <file>       Bring a manuscript (Markdown, text) or a script (.fountain) into a folder.
+writers-room export              Print the manuscript as clean Markdown, or a script as Fountain.
+writers-room dialogue            Print only what is said. --speaker for one character, --sure to leave out guesses.
 writers-room validate            Run the checks and print what is open.
 writers-room measure             Count what went into the project: checks, corrections, revisions, tokens, time.
 writers-room package <file>      Save the whole project, with its history, as one file.
@@ -304,6 +367,7 @@ npm test
 | `tests/acceptance.test.ts` | The 20 cases of the specification's acceptance suite, by number |
 | `tests/milestones.test.ts` | Milestones 2 to 5: a ten-chapter story with planted contradictions; three writers on three sealed copies; branches, alternatives, voice and reader reports; a 100,000-word manuscript through reorder, rename, deletion, merge and round trip |
 | `tests/engine.test.ts` | The journal, the fixed order, rules of who may change what, reservations, branches, the seal |
+| `tests/craft.test.ts` | Points for interest, shapes and genres, the author's vision, dialogue on its own, scripts |
 | `tests/interfaces.test.ts` | The MCP program and the HTTP API from outside |
 | `tests/review.test.ts` | The faults an independent review of the engine found after the rest passed, each as the scenario in which it showed |
 | `tests/togetherness.test.ts` | Runs inside Togetherness, through its own tool code, with scripted agents. Needs a checkout of Togetherness beside this one (or `TOGETHERNESS_DIR`) with `npm ci` done, and `npm run build:server` here. Skipped otherwise |
@@ -318,14 +382,15 @@ On the 100,000-word fixture, on the machine this was written on: the first full 
 - **Who the caller is comes from how the program was started** (`--role`, `--actor`) when it runs as an MCP program, since nothing else is known about the caller there. An agent can give itself a name once; it cannot change what it may do.
 - **The seal is an addition.** The specification's rule that a restricted agent learns nothing through any route cannot be kept by an engine alone when that agent can also read the project's files, as in a Togetherness run.
 - **Reader speculation** has no model of its own. What a reader suspects is a report a reader files, tied to passages.
+- **Points for interest and scripts are additions.** The specification leaves out mandatory story formulas. The points are optional, and every value in them can be changed.
 - **Embeddings** are not used. The specification asks for them only if retrieval tests show a gap; context is put together by rule and rank.
-- **Not built,** as deferred in the specification: publishing, cover art, audio, a full word processor, custom training, story formulas, and simulation of a population.
+- **Not built,** as deferred in the specification: publishing, cover art, audio, a full word processor, custom training, and simulation of a population.
 
 ## What has and has not been tried
 
 - All tests pass on Linux with Node.js 22. Windows runs in CI and has not been tried by hand.
 - Agents in the tests are scripted. No real model has used the tools yet, so the wording of the tool descriptions and of the guide has not been tried on one.
 - The review app has been used in Chromium only, with the example and small projects. Not tried: a screen reader, very long scenes, plans of thousands of records.
-- The review app has no screens yet for comparing and merging branches, for alternatives, for dialogue or for searching the manuscript; those are operations only. A link made in the app covers one passage in one paragraph. An event's participants and effects are edited as JSON. Closing the page with unsaved text asks first; moving to another view inside the app does not.
+- The review app has no screens yet for comparing and merging branches, for alternatives or for searching the manuscript; those are operations only. A link made in the app covers one passage in one paragraph. An event's participants and effects are edited as JSON. Closing the page with unsaved text asks first; moving to another view inside the app does not.
 - Reopening a project reads the whole journal. That is fast at the sizes tested (a 100,000-word book with its plan). A journal is never shortened, so a project that is revised for years keeps growing, and nothing here compacts it yet.
 - Each start of the MCP program is a new writer with files of its own. Many short sessions leave many small files.

@@ -1,11 +1,14 @@
 import { has, type Visibility } from './access.js';
 import { checkAssumption, readOf, type Assumption, type Query, type Read } from './deps.js';
+import { certain, speeches } from './dialogue.js';
 import type { ActorRef } from './journal.js';
-import { passagesFor, sceneLinks } from './links.js';
+import { passagesFor, sceneLinks, type LinkView } from './links.js';
 import { plainText } from './manuscript.js';
 import type { Model } from './model.js';
+import { pointsBrief, storyPoints, visionBrief } from './points.js';
 import { contractItems, validate, type Item } from './rules.js';
-import { spoken, wordsOf } from './text.js';
+import { formatOf, SCRIPT_BRIEF } from './script.js';
+import { wordsOf } from './text.js';
 import { estimateTokens, RoomError } from './util.js';
 import { holderOf, locationOf } from './world.js';
 
@@ -28,7 +31,7 @@ export interface Context {
   assumptions: Array<Assumption & { holds: boolean | null; now: unknown }>;
 }
 
-export interface Sees { sees: (id: string | undefined | null) => boolean; text: (scene: string) => boolean; finding: (finding: any) => boolean }
+export interface Sees { sees: (id: string | undefined | null) => boolean; text: (scene: string) => boolean; finding: (finding: any) => boolean; link: (link: LinkView) => boolean; full: boolean }
 
 const itemLine = (model: Model, item: Item): string => {
   const target = item.target ? `${model.name(item.target) || item.target} [${item.target}]` : '';
@@ -57,6 +60,8 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
     project.freedoms?.length ? `Where you are free:\n${project.freedoms.map((one: string) => `- ${one}`).join('\n')}` : '',
   ].filter(Boolean).join('\n'), ['project']);
 
+  add('vision', 'What the author means', true, 0, visionBrief(model, scene), ['project']);
+
   const frames = model.frames(scene.id);
   add('scene', `Scene ${scene.id}${scene.data.title ? `: ${scene.data.title}` : ''}`, true, 0, [
     scene.data.summary ?? '', scene.data.pov && view.sees(scene.data.pov) ? `Narrated by: ${model.name(scene.data.pov)} [${scene.data.pov}]` : '', scene.data.location && view.sees(scene.data.location) ? `Place: ${model.name(scene.data.location)} [${scene.data.location}]` : '',
@@ -74,6 +79,10 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
     ].filter(Boolean).join('\n'), [contract.id]);
     ask({ q: 'contract', scene: scene.id });
   }
+
+  if (formatOf(model, scene.id) === 'script') add('format', 'How to write it', true, 0, SCRIPT_BRIEF);
+  // The scenes that come later are not written with this one in mind, so nothing of their points is told here.
+  add('points', 'Points to reach', true, 0, pointsBrief(model, storyPoints(model, view.full ? undefined : (link) => view.link(link)), scene));
 
   // How things stand on entry, for whatever the contract is about.
   // Whoever the contract names, and whoever is already in the text.
@@ -158,13 +167,8 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
     const lines: string[] = [];
     for (const earlier of scenes.slice(0, scene.index).reverse()) {
       if (lines.length >= 5 || !view.text(earlier.id)) continue;
-      const revision = model.published(earlier.id);
-      if (!revision) continue;
-      for (const link of sceneLinks(model, earlier.id).links) {
-        if (lines.length >= 5 || link.relation !== 'speaks' || link.target !== id || !link.qualifies) continue;
-        const block = revision.blocks.find((one) => one.id === link.ranges[0]?.block);
-        const said = block ? spoken(block.text).find((span) => span.start < link.ranges[0]!.end && span.end > link.ranges[0]!.start) : undefined;
-        if (said && wordsOf(said.text).length >= 3) lines.push(`- (${earlier.id}) “${said.text}”`);
+      for (const said of speeches(model, earlier.id)) {
+        if (lines.length < 5 && said.speaker === id && certain(said) && wordsOf(said.text).length >= 3) lines.push(`- (${earlier.id}) “${said.text}”`);
       }
     }
     add(`voice.${id}`, `How ${model.name(id)} has spoken`, false, 3, lines.join('\n'), [id]);

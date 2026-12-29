@@ -75,6 +75,8 @@ export function refusal(actor: ActorRef, op: Op, before: Before | undefined, pol
   }
   if (IMMUTABLE.has(type) && op.op !== 'create') return `A ${type} is never changed once made. Make a new one.`;
   if (type === 'project') {
+    // What the author means is not delegated, not even to whoever runs the project for them.
+    if ('vision' in (op.op === 'create' ? op.data : op.op === 'patch' ? op.set : {}) && !has(actor, 'author')) return 'The vision is the author\'s. Only the author can change it.';
     if (has(actor, 'author', 'coordinator')) return null;
     // A team with no author at hand may write down what the project is. Its rules and budget stay the author's.
     if (op.op === 'create' && has(actor, 'planner')) return op.data.policy || op.data.budget ? 'Only the author or a coordinator can set the project\'s rules and budget.' : null;
@@ -90,6 +92,9 @@ export function refusal(actor: ActorRef, op: Op, before: Before | undefined, pol
   const next = op.op === 'create' ? op.data : op.op === 'patch' ? op.set : {};
   if (PLAN_TYPES.has(type)) {
     const planner = has(actor, 'author', 'coordinator', 'planner');
+    // Whoever has to reach a target does not set it.
+    if (((type === 'scene' && ('points' in next || 'free' in next)) || (type === 'book' && 'shape' in next)) && !has(actor, 'author', 'coordinator')) return 'Only the author or a coordinator can set what a scene or a book should reach.';
+    if (type === 'scene' && 'intent' in next && !has(actor, 'author')) return 'What the author means with a scene is the author\'s to say.';
     // How far a scene is, and which revision is its text, is work in progress and not the plan. Approval is checked where a change is committed.
     const progress = type === 'scene' && op.op === 'patch' && Object.keys(op.set).every((key) => key === 'state' || key === 'revision');
     if (!planner && !progress) {

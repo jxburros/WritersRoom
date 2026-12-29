@@ -4,6 +4,7 @@ import { ContractEditor } from './ContractEditor';
 import { EvidencePane, SignDialog } from './Evidence';
 import { BASIS_WORDS, SECTION_WORDS, SEVERITY_WORDS, go, href, isTyping, itemWords, parsePassage, passageParam, plural, rangeFits, useRoute, when, words, type Params } from './lib';
 import { Prose, ProseEditor, focusLink, stepPassage, type Passage } from './Prose';
+import { ScenePointsNote } from './Points';
 import type { CompareAnswer, CoverageItem, Finding, Link, SceneAnswer, SceneCoverageAnswer } from './types';
 import { Empty, ErrorNote, FindingActions, FindingFacts, Loading, Outcome, ReasonForm, StateTag, Tag, useAction, usePlan } from './ui';
 
@@ -30,7 +31,7 @@ export function SceneWorkspace({ sceneId }: { sceneId: string }) {
   const overlays = params.marks !== 'off';
   const setParams = (change: Params, replace = true): void => go(`scene/${sceneId}`, { ...params, ...change }, replace);
 
-  const scene = useLoad<SceneAnswer>(`scene/${sceneId}/${rev ?? ''}`, () => call('read_scene', { scene: sceneId, links: true, ...(rev ? { revision: rev } : {}) }));
+  const scene = useLoad<SceneAnswer>(`scene/${sceneId}/${rev ?? ''}`, () => call('read_scene', { scene: sceneId, links: true, layout: true, ...(rev ? { revision: rev } : {}) }));
   const coverage = useLoad<SceneCoverageAnswer>(`coverage/${sceneId}/${rev ?? ''}`, () => call('get_coverage', { scene: sceneId, ...(rev ? { revision: rev } : {}) }));
   const open = useLoad<{ findings: Finding[] }>(`open/${sceneId}/${rev ?? ''}`, () => call('validate', { scenes: [sceneId], limit: 200, ...(rev ? { revision: rev } : {}) }));
 
@@ -180,7 +181,7 @@ export function SceneWorkspace({ sceneId }: { sceneId: string }) {
         <article className="reading-page">
           {chapter?.title ? <p className="reading-chapter">{chapter.title}</p> : null}
           <h1>{title}</h1>
-          {blocks.length ? <Prose blocks={blocks} links={[]} shown={new Set()} active={new Set()} activeBlocks={new Set()} selection={null} onSelect={() => undefined} frames={frames} plain /> : <p className="muted">This scene has no text yet.</p>}
+          {blocks.length ? <Prose blocks={blocks} links={[]} shown={new Set()} active={new Set()} activeBlocks={new Set()} selection={null} onSelect={() => undefined} frames={frames} plain layout={data.layout} /> : <p className="muted">This scene has no text yet.</p>}
           <nav className="reading-nav" aria-label="Scenes">
             {neighbour(-1) ? <a href={href(`scene/${neighbour(-1)}`, { view: 'read' })}>← {plan.sceneLabel(neighbour(-1))}</a> : <span />}
             {neighbour(1) ? <a href={href(`scene/${neighbour(1)}`, { view: 'read' })}>{plan.sceneLabel(neighbour(1))} →</a> : <span />}
@@ -270,6 +271,7 @@ export function SceneWorkspace({ sceneId }: { sceneId: string }) {
               </section>
             ) : null}
           </div>
+          <ScenePointsNote sceneId={sceneId} revision={rev} />
           {data.contract?.freedoms.length ? <section><h3>Left to the writer</h3><ul>{data.contract.freedoms.map((text, index) => <li key={index}>{text}</li>)}</ul></section> : null}
           {data.contract?.cast ? (
             <section>
@@ -299,7 +301,7 @@ export function SceneWorkspace({ sceneId }: { sceneId: string }) {
           <p className="scene-meta">
             {data.scene.pov ? <>Told by {plan.name(data.scene.pov)} · </> : null}
             {data.scene.location ? <>{plan.name(data.scene.location)} · </> : null}
-            {plural(data.words, 'word')} · <StateTag state={data.scene.state} />
+            {plural(data.words, 'word')} · {data.format === 'script' ? <>script{data.pages ? `, about ${plural(data.pages, 'page')}` : ''} · </> : null}<StateTag state={data.scene.state} />
           </p>
           <div className="scene-tools">
             {revision || drafts.length ? (
@@ -312,6 +314,7 @@ export function SceneWorkspace({ sceneId }: { sceneId: string }) {
             <label className="check small"><input type="checkbox" checked={overlays} onChange={() => setParams({ marks: overlays ? 'off' : undefined })} /> Highlights</label>
             <a className="btn small quiet" href={href(`scene/${sceneId}`, { ...params, view: 'read', sel: undefined, link: undefined })}>Reading mode</a>
             {revision?.parent || drafts.length ? <a className="btn small quiet" href={href(`compare/${sceneId}`, { to: published ? undefined : revision?.id })}>Compare</a> : null}
+            {canPlan && mode !== 'edit' && !blocks.length ? <button className="btn small quiet" disabled={save.busy} onClick={() => void save.run(() => write('put_records', { records: [{ id: sceneId, format: data.format === 'script' ? 'prose' : 'script' }], reason: 'Changed how the scene is written' }))}>{data.format === 'script' ? 'Write as prose instead' : 'Write as a script instead'}</button> : null}
             {canWrite && mode !== 'edit' ? <button className="btn small" onClick={() => setParams({ view: 'edit', sel: undefined, link: undefined })}>{blocks.length ? 'Edit' : 'Write'}</button> : null}
           </div>
         </header>
@@ -331,9 +334,9 @@ export function SceneWorkspace({ sceneId }: { sceneId: string }) {
         <ErrorNote error={save.error} />
 
         {mode === 'edit' ? (
-          <ProseEditor key={revision?.id ?? 'new'} blocks={blocks} frames={frames} busy={save.busy} onSave={(edited, note) => void saveDraft(edited, note)} onCancel={() => setParams({ view: undefined })} />
+          <ProseEditor key={revision?.id ?? 'new'} blocks={blocks} frames={frames} busy={save.busy} script={data.format === 'script'} onSave={(edited, note) => void saveDraft(edited, note)} onCancel={() => setParams({ view: undefined })} />
         ) : blocks.length ? (
-          <Prose blocks={blocks} links={links} shown={shown} active={active} activeBlocks={activeBlocks} selection={selection} onSelect={(passage) => selectPassage(passage)} frames={frames} />
+          <Prose blocks={blocks} links={links} shown={shown} active={active} activeBlocks={activeBlocks} selection={selection} onSelect={(passage) => selectPassage(passage)} frames={frames} layout={data.layout} />
         ) : (
           <Empty title="This scene has no text yet.">
             {drafts.length ? <p>There {drafts.length === 1 ? 'is a draft' : `are ${drafts.length} drafts`} of it. <a href={href(`scene/${sceneId}`, { rev: drafts[0]!.id })}>Open the latest draft</a>.</p> : null}

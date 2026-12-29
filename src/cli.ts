@@ -15,8 +15,9 @@ const HELP = `Writers Room ${VERSION}
   writers-room mcp [folder]        Give the tools to an agent, over this program's input and output (MCP).
   writers-room tools               List the tools an agent gets, with what their descriptions cost.
   writers-room demo [folder]       Put the example scene from the specification in a folder.
-  writers-room import <file>       Bring a Markdown or text manuscript into a folder.
-  writers-room export              Print the manuscript as clean Markdown.
+  writers-room import <file>       Bring a manuscript (Markdown, text) or a script (.fountain) into a folder.
+  writers-room export              Print the manuscript as clean Markdown, or a script as Fountain (--format markdown|text|fountain).
+  writers-room dialogue            Print only what is said. --speaker <id or name> for one character, --sure to leave out guesses.
   writers-room validate            Run the checks and print what is open.
   writers-room measure             Count what went into the project: checks, corrections, revisions, tokens, time.
   writers-room package <file>      Save the whole project, with its history, as one JSON file.
@@ -46,7 +47,7 @@ export interface Args { command: string; rest: string[]; flags: Map<string, stri
 export function parseArgs(argv: string[]): Args {
   const flags = new Map<string, string | true>();
   const rest: string[] = [];
-  const takes = new Set(['folder', 'dir', 'seal', 'seal-file', 'role', 'actor', 'clearance', 'through', 'port', 'name', 'out', 'book', 'segment-kb', 'host', 'tokens']);
+  const takes = new Set(['folder', 'dir', 'seal', 'seal-file', 'role', 'actor', 'clearance', 'through', 'port', 'name', 'out', 'book', 'segment-kb', 'host', 'tokens', 'format', 'speaker', 'scene']);
   for (let at = 0; at < argv.length; at += 1) {
     const arg = argv[at]!;
     if (!arg.startsWith('--')) { rest.push(arg); continue; }
@@ -118,15 +119,34 @@ async function main(): Promise<void> {
     case 'import': {
       const file = args.rest[0];
       if (!file) throw new RoomError('invalid', 'Name the file to bring in.');
-      const result = openRoom(projectDir(args, 1), engineOptions(args)).call(author(args), 'import_text', { text: fs.readFileSync(file, 'utf8'), title: path.basename(file).replace(/\.[^.]+$/, '') });
+      const result = openRoom(projectDir(args, 1), engineOptions(args)).call(author(args), 'import_text', { text: fs.readFileSync(file, 'utf8'), title: path.basename(file).replace(/\.[^.]+$/, ''), ...(/\.(fountain|spmd)$/i.test(file) ? { format: 'fountain' } : {}) });
       console.log(`Brought in ${result.scenes.length} scenes in ${result.chapters} chapters.`);
       return;
     }
     case 'export': {
-      const result = openRoom(projectDir(args), engineOptions(args)).call(author(args), 'export', { to_folder: true, ...(flag(args, 'book') ? { book: flag(args, 'book') } : {}) });
+      const result = openRoom(projectDir(args), engineOptions(args)).call(author(args), 'export', { to_folder: true, ...(flag(args, 'format') ? { format: flag(args, 'format') } : {}), ...(flag(args, 'book') ? { book: flag(args, 'book') } : {}) });
       const out = flag(args, 'out');
       const file = path.join(path.dirname(projectDir(args)), result.file);
+      if (result.skipped) console.error(`Left out, because they are prose and not script: ${result.skipped.join(', ')}.`);
       if (out) { fs.copyFileSync(file, out); console.log(`${result.words} words written to ${out}.`); } else process.stdout.write(fs.readFileSync(file, 'utf8'));
+      return;
+    }
+    case 'dialogue': {
+      const room = openRoom(projectDir(args), engineOptions(args));
+      const named = flag(args, 'speaker');
+      let speakers: string[] | undefined;
+      if (named) {
+        const people = room.call(author(args), 'get_records', { type: 'object', query: named, limit: 200 }).records.filter((one: { kind?: string }) => one.kind === 'person' || one.kind === 'group') as Array<{ id: string; name?: string }>;
+        const exact = people.filter((one) => one.id === named || one.name?.toLowerCase() === named.toLowerCase());
+        const fits = exact.length ? exact : people;
+        if (fits.length !== 1) throw new RoomError('invalid', fits.length ? `${named} could be ${fits.map((one) => `${one.name} (${one.id})`).join(' or ')}. Give the id.` : `There is nobody called ${named} in the plan.`);
+        speakers = [fits[0]!.id];
+      }
+      const result = room.call(author(args), 'extract_dialogue', { to_folder: true, sure: args.flags.has('sure'), ...(speakers ? { speakers } : {}), ...(flag(args, 'scene') ? { scenes: [flag(args, 'scene')] } : {}), ...(flag(args, 'book') ? { book: flag(args, 'book') } : {}) });
+      const file = path.join(path.dirname(projectDir(args)), result.file);
+      const out = flag(args, 'out');
+      if (out) fs.copyFileSync(file, out); else process.stdout.write(fs.readFileSync(file, 'utf8'));
+      console.error(`${result.total} lines, ${result.guessed} with a guessed speaker. ${result.unattributed} lines here have no known speaker.`);
       return;
     }
     case 'validate': {
