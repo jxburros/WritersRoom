@@ -1,5 +1,5 @@
 import { claims, MODE_SAYS, shares, slipsOfView, viewOf } from '../core/narrator.js';
-import { cards, lastTest, mistaken, narration, saidBy, sheetOf, slips, TRAITS, unsheeted } from '../core/voice.js';
+import { cards, lastTest, lineOf, mistaken, narration, saidBy, sheetOf, slips, TRAITS, unsheeted } from '../core/voice.js';
 import { trackedItems } from '../core/continuity.js';
 import { plotLine, subplotsOf, whereOf } from '../core/subplots.js';
 import fs from 'node:fs';
@@ -257,18 +257,18 @@ export const worldOperations: Operation[] = [
       const open = new Set(model.scenes().filter((scene) => view.text(scene.id)).map((scene) => scene.id));
       const speakers = asArray(input.speakers).map((id) => ctx.need(id, 'object').id);
       if (asArray(input.answers).length) {
-        const all = new Map(saidBy(model).length ? cards(model, { each: 10, scenes: open }).map((card) => [card.line, card]) : []);
-        for (const seed of [String(input.seed ?? '')]) for (const card of cards(model, { each: Number(input.each) || 4, seed, speakers, scenes: open })) all.set(card.line, card);
-        const heard = asArray(input.answers).filter(isObject).flatMap((one) => { const card = all.get(String(one.line)); return card ? [{ line: card.line, speaker: card.speaker, answer: model.get(String(one.speaker))?.type === 'object' ? String(one.speaker) : 'unknown' }] : []; });
-        if (!heard.length) throw new RoomError('invalid', 'None of these lines is in the test. Answer with the same seed, each and speakers.');
+        const given = asArray(input.answers).filter(isObject);
+        const lost: string[] = [];
+        const heard = given.flatMap((one) => { const line = lineOf(model, String(one.line)); if (!line?.speaker || !open.has(line.scene)) { lost.push(String(one.line)); return []; } return [{ line: String(one.line), speaker: line.speaker, answer: model.get(String(one.speaker))?.type === 'object' ? String(one.speaker) : 'unknown' }]; });
+        if (!heard.length) throw new RoomError('invalid', 'None of these lines is in the text. Answer with the ids that the blind test gave, and the same change.');
         const right = heard.filter((one) => one.answer === one.speaker).length;
         const id = newId('report');
         const written = ctx.write([{ op: 'create', type: 'report', id, data: { kind: 'voice_test', text: `Knew the speaker of ${right} of ${heard.length} lines.`, heard } }]);
-        return { ok: true, id, tx: written.tx, right, of: heard.length, missed: heard.filter((one) => one.answer !== one.speaker).map((one) => ({ text: all.get(one.line)!.text, scene: all.get(one.line)!.scene, speaker: model.name(one.speaker), heard_as: model.name(one.answer) || one.answer })), too_close: mistaken({ id, by: ctx.actor.name, heard }).map((one) => ({ ...one, name: model.name(one.speaker) })) };
+        return { ok: true, id, tx: written.tx, right, of: heard.length, ...(lost.length ? { not_scored: lost, note: 'These lines are not in the text any more, or nobody is known to say them.' } : {}), missed: heard.filter((one) => one.answer !== one.speaker).map((one) => ({ text: lineOf(model, one.line)!.text, scene: lineOf(model, one.line)!.scene, speaker: model.name(one.speaker), heard_as: model.name(one.answer) || one.answer })), too_close: mistaken({ id, by: ctx.actor.name, heard }).map((one) => ({ ...one, name: model.name(one.speaker) })) };
       }
       if (input.blind === true) {
         const drawn = cards(model, { speakers, each: Number(input.each) || 4, seed: String(input.seed ?? ''), scenes: open });
-        return { lines: drawn.map(({ line, text, choices }) => ({ line, text, choices })), speakers: [...new Set(drawn.map((card) => card.speaker))].sort(compare).map((id) => ({ id, name: model.name(id) })), note: 'Each line was said by one of its four choices. Say which, from the sound of it alone, and send the answers with the same seed, each and speakers.', snapshot: ctx.snapshot };
+        return { lines: drawn.map(({ line, text, choices }) => ({ line, text, choices })), speakers: [...new Set(drawn.map((card) => card.speaker))].sort(compare).map((id) => ({ id, name: model.name(id) })), note: 'Each line was said by one of its four choices. Say which, from the sound of it alone, and send the answers, with the same change if there was one.', snapshot: ctx.snapshot };
       }
       const { scenes, usual } = narration(model);
       const test = lastTest(model);

@@ -133,6 +133,9 @@ export const unheard = (model: Model): Array<{ scene: string; unknown: number; o
 export interface Card { line: string; text: string; scene: string; speaker: string; /** Four who could have said it, one of whom did. */ choices: string[] }
 const cardId = (line: Said): string => `l${hashOf([line.scene, line.block, line.start, line.text]).slice(0, 10)}`;
 
+/** Any line by its card, whether or not it would be drawn today: the plan may change while somebody listens. */
+export const lineOf = (model: Model, id: string): Said | undefined => model.memo('voice.lines', () => new Map(saidBy(model).map((line) => [cardId(line), line]))).get(id);
+
 /** Lines without names, a few for each speaker, in an order that tells nothing. The same seed gives the same cards. */
 export function cards(model: Model, options: { speakers?: string[]; each?: number; seed?: string; scenes?: Set<string> } = {}): Card[] {
   const each = Math.min(10, Math.max(1, options.each ?? 4));
