@@ -37,7 +37,9 @@ Since then, when anybody tells Wystan they love him, he hears something dull ins
 | 3 | 1 | Constance sees what Wystan pawned and cannot tell him. |
 | 4 | 3 | Rehearsal, the truth about Pargeter, and Stott's shave. |
 | 5 | 2 | The raid on Visiting Day, and the search on the way out. |
-| 6 | 1 | The catalogue on the causeway, and the form that Rollo signed. |
+| 6 | 1 | The catalogue on the causeway, the tide, and the form that Rollo signed. |
+
+Loose ends the next chapters have to pick up: Gwenda has the note from Rollo's gauntlet; the Mount has its gallery key back, and Stott has gone; Mr Hask knows that stealing his accident would give it back to him; the free catalogue will be in every kitchen by Monday.
 
 ## Where it is going
 
@@ -67,5 +69,6 @@ Since then, when anybody tells Wystan they love him, he hears something dull ins
 | Checking the second draft against its logs | A Sonnet subagent |
 | Signing every scene for continuity and voice, and approving the draft | Two independent reviewers, Sonnet and Opus, who wrote none of it |
 | Second look at the whole plan (267 records; 33 were sent back and corrected) | Two more reviewers, Opus and Sonnet |
+| Editorial read, and a reading of the whole book with ten set questions | Two more readers, both Opus |
 | Blind voice test: 65 of the 72 lines scored were given to the right speaker | A listener who had seen only one line about each character |
 | Cold read of the first draft, with access to the prose only | A second Haiku subagent |
