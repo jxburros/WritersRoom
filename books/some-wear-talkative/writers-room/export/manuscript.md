@@ -40,7 +40,7 @@ Mine is royal blue, which is another thing altogether. It's hereditary. It came 
 
 People are often nice about it. It's a very good hat.
 
-Sir Rollo Dunmarrow rode last, because once he has ridden people go home. Yellow is a fear, and he'd pawned his at fourteen, the fear of being hurt, to pay his mother's rent, and it had left him with a head of hair the colour of egg yolk and the championship of Hither six years running. There are people who say it isn't fair. They say it to me, since I'm sitting down and can't get away. They used to say it to Rollo, but he agreed with them, and bought them dinner, and asked how their knees were, and it took the heart out of it. He loses three or four times a year, always to somebody nobody had money on, and is delightful about that too.
+Sir Rollo Nethersole rode last, because once he has ridden people go home. Yellow is a fear, and he'd pawned his at fourteen, the fear of being hurt, to pay his mother's rent on the farm he's named for, which is chiefly pond, and it had left him with a head of hair the colour of egg yolk and the championship of Hither six years running. There are people who say it isn't fair. They say it to me, since I'm sitting down and can't get away. They used to say it to Rollo, but he agreed with them, and bought them dinner, and asked how their knees were, and it took the heart out of it. He loses three or four times a year, always to somebody nobody had money on, and is delightful about that too.
 
 He was drawn against Sir Hamo Tull, who is roughly the size of a chapel. On the first pass Hamo broke a lance on him. On the second Rollo took a knock on the shoulder that I heard in my teeth, and laughed; it came booming out of the helmet right across the field, a man having a lovely time inside a bucket.
 
@@ -130,9 +130,9 @@ Underneath, just at the nape, among all that yellow, Rollo has one lock of blue.
 
 "Paint comes off," said Rollo, to the feather. He tugged his collar up.
 
-Then he gave up on the feather and put the hat on my head. He used both hands to do it, and when it was on he left them there, holding the brim at either side. He'd gone serious. His good temper lives so near the front that one forgets how much goes on behind it, and when it steps aside like that and he simply looks at you, it's very hard to know what to do with your arms. He said, "Ambrose," and he never calls me that; and he took a breath, and said:
+Then he gave up on the feather and put the hat on my head. He used both hands to do it, and when it was on he left them there, holding the brim at either side. He'd gone serious. His good temper lives so near the front that one forgets how much goes on behind it, and when it steps aside like that and he simply looks at you, it's very hard to know what to do with your arms. He said, "Wystan," and he never calls me that; and he took a breath, and said:
 
-"I've a horse at home called Biscuit, and he doesn't like the rain."
+"I've a horse at home called Pargeter, and he doesn't like the rain."
 
 I waited, in case there was more. He seemed to be waiting too.
 
@@ -186,7 +186,7 @@ I should explain that my sister was going to marry Prince Teobald of Yon. It had
 
 I'm rather good. The row at Candlemas got us the herring.
 
-This one was meant to bring in the salt, and I had taken trouble over it. There were sixty at table, and Count Bellamy of the Yon treasury had his pencil out. Teobald was in his place by my sister, a big, soft, anxious man with hair like marmalade. Orange is a skill; he'd pawned his singing, to mend a bridge, and three separate villages had written to thank him. He was moving his lips. I slid into my chair, and Ottilie, at the head of the table, laid down her fork with a click.
+This one was meant to bring in the salt, and I had taken trouble over it. There were sixty at table, and Count Zoll of the Yon treasury had his pencil out. Teobald was in his place by my sister, a big, soft, anxious man with hair like marmalade. Orange is a skill; he'd pawned his singing, to mend a bridge, and three separate villages had written to thank him. He was moving his lips. I slid into my chair, and Ottilie, at the head of the table, laid down her fork with a click.
 
 "Is that," she said, "how they hold a knife in Yon?"
 
@@ -198,7 +198,7 @@ Teobald stood up. "Madam," he said. "I have borne your tongue. For a year I have
 
 "In a bed of rice," said Teobald.
 
-Count Bellamy wrote it down.
+Count Zoll wrote it down.
 
 "You are cold," Teobald went on, with sweat on his lip. "You are a cold, proud woman, and I pity the, I'm so sorry, I pity the man who is chained to you."
 
@@ -214,7 +214,7 @@ There was a pause. He looked at the fish, and at sixty people, and at my sister.
 
 "This," he said bravely, "is the last insult," and he walked out by the double doors, taking the turbot with him.
 
-"You see what I am expected to live with," said Ottilie to Count Bellamy, and her voice shook, and she had to press her knuckles against her mouth. He was visibly moved. He closed his notebook. I gave it until Tuesday for the salt.
+"You see what I am expected to live with," said Ottilie to Count Zoll, and her voice shook, and she had to press her knuckles against her mouth. He was visibly moved. He closed his notebook. I gave it until Tuesday for the salt.
 
 She got me by the sleeve on the way out. "Garden," she said. "Bring a candle. Don't bring anyone else."
 
@@ -234,11 +234,11 @@ I looked overleaf. I turned the page the other way up, in case that helped.
 
 "What sort of boat?"
 
-"Ambrose."
+"Wystan."
 
 "I'm nearly finished being myself. It's a shock." I read it again. Beyond the garden you could hear the sea working at the wall, a long way down, as you always can in the evenings when the wind drops. I was four when it went up. There had been water in the streets of the lower town for three days, up to the signs, and people on the roofs; then my father was rowed out to the Mount, and in the morning there was the wall. It's forty feet thick. He never would say what he gave for it. "She means it? She'd put us out?"
 
-"She'd put me out. She's asked if she might come and measure the curtains." Ottilie took the letter back and folded it small. "I've had every lawyer who isn't a cousin of hers. It's sound. In twenty-four days she sells the thing, whatever it is, and she has the crown and the harbour and two thirds of everybody already, and then I should think she raises the rent. They'd have nowhere to go, Brose. The lower town. They owe her the floors they're standing on."
+"She'd put me out. She's asked if she might come and measure the curtains." Ottilie took the letter back and folded it small. "I've had every lawyer who isn't a cousin of hers. It's sound. In twenty-four days she sells the thing, whatever it is, and she has the crown and the harbour and two thirds of everybody already, and then I should think she raises the rent. They'd have nowhere to go, Stan. The lower town. They owe her the floors they're standing on."
 
 "What is the thing?"
 
@@ -284,7 +284,7 @@ She's been telling me that for years. I fell down a flight of them when I was si
 
 Ottilie screamed. I did something similar, lower down.
 
-There was a leg on top of the wall. It was a remarkable leg, in grey hose, and beyond it, out in the lane, were the head and shoulders of Sir Rollo Dunmarrow, bending forward to get hold of his own foot.
+There was a leg on top of the wall. It was a remarkable leg, in grey hose, and beyond it, out in the lane, were the head and shoulders of Sir Rollo Nethersole, bending forward to get hold of his own foot.
 
 "Hamstrings," he explained. "Sorry. It's the right height, this wall. Sound carries, respectfully. My liege," he added to my sister, who is the only person in the kingdom for whom this is correct.
 
@@ -304,7 +304,7 @@ I had not expected him for a week. It had been six hours. In all the years I'd b
 
 "I'm covering my ears." She did. She stayed where she was, and looked from one of us to the other with great attention.
 
-I've tried since then to be honest about my reasons. There was the wall, and Tilly's face, and Jory Tabb standing there with his own courage in his hands and a receipt for it. But I was the third child of a man who had only budgeted for two. My brother Leofric has the navy. I'd reached the age of twenty-seven with a talent for insults that somebody else got to deliver, and all my best work had been spoken by Teobald. I wanted to be of use to someone, once, and I wanted there to be people in the room when it happened. And one of them was looking at me over a wall with his shirt undone.
+I've tried since then to be honest about my reasons. There was the wall, and Tilly's face, and Jory Tabb standing there with his own courage in his hands and a receipt for it. But I was the third child of a man who had only budgeted for two. They'd named me for a great-uncle with money, and he left it to a lighthouse. My brother Leofric has the navy. I'd reached the age of twenty-seven with a talent for insults that somebody else got to deliver, and all my best work had been spoken by Teobald. I wanted to be of use to someone, once, and I wanted there to be people in the room when it happened. And one of them was looking at me over a wall with his shirt undone.
 
 "I'll go," I said.
 
@@ -754,7 +754,7 @@ I looked at the three rows. "Under what law?"
 
 Rollo looked round from the kettle. "Each?"
 
-"Forty-one lunches. Three courses. I did them over eight months at the Cross Keys, one at a time, and the magistrate had the veal."
+"Forty-one lunches. Three courses. I did them over eight months at the Adjournment, one at a time, and the magistrate had the veal."
 
 Rollo began to laugh, and Mr Tunney let him, and seemed to be quite pleased with it, and then he wasn't.
 
@@ -960,7 +960,7 @@ Rollo had put his foot down. He was watching us with nothing between him and it,
 
 Relief. I've seldom seen it so clearly. He'd had me on his hands for years, looking at him like that across every room, and here at last was somebody to take me off them.
 
-He came out from behind the barrels wiping his palm on his shirt. "Dunmarrow," he said.
+He came out from behind the barrels wiping his palm on his shirt. "Nethersole," he said.
 
 "I know. I've appraised two of your saddles."
 
@@ -986,27 +986,27 @@ We broke at dusk. I went up into the yard behind the bar for some air, and becau
 
 I'm not good with squires. I never know what they'd like to hear about. I watched the buckle, and thought I had something.
 
-"I expect Biscuit's glad of his, on a night like this," I said. "His blanket. I hear he doesn't care for the rain."
+"I expect Pargeter's glad of his, on a night like this," I said. "His blanket. I hear he doesn't care for the rain."
 
 Gwenda stopped with the strap in her hand.
 
-"Biscuit?"
+"Pargeter?"
 
 "Sir Rollo's horse. At home."
 
-"Highness, Biscuit's dead." She said it quite gently. "He's been dead four winters. He's under the plum tree at Dunmarrow. There's a tin sign. They spelt it wrong."
+"Highness, Pargeter's dead." She said it quite gently. "He's been dead four winters. He's under the plum tree at Nethersole. There's a tin sign. They spelt it wrong, and it's the landlord's own name. Sir Rollo's mum called him for the landlord. She wanted one Pargeter about the place that did as he was told."
 
 "He told me the other day he doesn't like the rain."
 
 "Did he," said Gwenda. She looked at me for a long moment with her mouth working. Then she said she had to see to a hoof, and turned her back, and saw to nothing.
 
-I stood in the drizzle and it came to me all at once. He couldn't let the animal go. Four winters, and he still spoke of it as if it were standing in its stall feeling the damp. And when did he speak of it? When he was happiest. He would be coming along very cheerfully, with somebody up on his shoulder or somebody's hat in his hands, and it would catch him, the way those things do, that here he was enjoying himself and Biscuit wasn't; and out it came, and then he had to go and walk about. All those times. All those weeks of nobody. He'd been grieving, the poor great oaf, and I'd been standing there taking it personally.
+I stood in the drizzle and it came to me all at once. He couldn't let the animal go. Four winters, and he still spoke of it as if it were standing in its stall feeling the damp. And when did he speak of it? When he was happiest. He would be coming along very cheerfully, with somebody up on his shoulder or somebody's hat in his hands, and it would catch him, the way those things do, that here he was enjoying himself and Pargeter wasn't; and out it came, and then he had to go and walk about. All those times. All those weeks of nobody. He'd been grieving, the poor great oaf, and I'd been standing there taking it personally.
 
 I had asked him if it had a blanket.
 
 That was not a good minute. I went over it and saw what had to be done. He mustn't find out that I knew, since he plainly couldn't bear for it to be true, and the kindest thing was to help him. I would ask after the horse. I'd ask regularly, in a warm voice, and remember what he told me, and never once let him see that there was nothing there.
 
-"Gwenda," I said, "what did he eat? Biscuit. In particular."
+"Gwenda," I said, "what did he eat? Pargeter. In particular."
 
 "Carrots," said Gwenda, into the hoof.
 
@@ -1046,7 +1046,7 @@ Rollo wasn't getting down on the same side as the rest of us. He had taken his b
 
 "No, it's extra."
 
-I let it go. I had been waiting three days to get him by himself, and the others were busy with the bath. I put my hand on his arm. "And how's Biscuit?" I said, as warmly as I knew how. "Is he eating?"
+I let it go. I had been waiting three days to get him by himself, and the others were busy with the bath. I put my hand on his arm. "And how's Pargeter?" I said, as warmly as I knew how. "Is he eating?"
 
 Rollo stopped chalking.
 
@@ -1122,7 +1122,7 @@ All the hurry went out of the hands. They lay on the lock plate. The voice, when
 
 That was when I heard the singing. It was a round, and it was coming up the main stairs, in six deep voices, along with a slopping noise. Wendell had been told to keep the porters in the hall, and he'd been so happy with them down there, and then it had struck him that he had never seen an upstairs. They'd each taken a corner of the bath, with two for the tail. He had one of their caps on. He was conducting.
 
-"Ambrose!" he called, down the whole length of the thing. "I've brought *everybody*!"
+"Wystan!" he called, down the whole length of the thing. "I've brought *everybody*!"
 
 So every guard in the building was now on his way to the brown door. In front of the brown door sat forty people being taught a chorus. At the lock of the brown door a woman was having a quarrel about her marriage with somebody who hadn't been in it. And I had been told not to help.
 
@@ -1350,7 +1350,7 @@ My nose was running. I went into my top pocket for a handkerchief. I found Stott
 
 OUT, ON APPROVAL, it said. *Lot 1. To be returned by Midsummer Night.* And then: *In the care of*. There was a dotted line; and along it, and over the end of it, and down the margin, where he'd found there wasn't room, somebody had written in large round careful letters, with a blot at the place where he had stopped to think about the spelling:
 
-*R. Dunmarrow. I will look after him.*
+*R. Nethersole. I will look after him.*
 
 I read it down to the end. He's a slow reader, Rollo. He puts his finger under the words. He'd been through *Drains of the Lower Fen* twice, and never in his life has he put his name to a thing without reading it.
 
