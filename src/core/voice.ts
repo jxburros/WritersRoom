@@ -150,13 +150,14 @@ export function cards(model: Model, options: { speakers?: string[]; each?: numbe
 }
 
 export interface Heard { line: string; speaker: string; answer: string }
-export interface Tested { id: string; by: string; heard: Heard[] }
+export interface Tested { id: string; by: string; heard: Heard[]; /** As it came out on the day. Lines that were misheard are often the ones rewritten since, so what still stands looks better than it was. */ taken: { right: number; of: number } }
 /** What the last blind test found, for lines that still stand. */
 export function lastTest(model: Model): Tested | null {
   const report = model.all('report').filter((one) => one.data.kind === 'voice_test').sort((a, b) => compare(a.ts, b.ts) || compare(a.id, b.id)).pop();
   if (!report) return null;
   const now = new Map(saidBy(model).filter((line) => line.speaker).map((line) => [cardId(line), line.speaker!]));
-  return { id: report.id, by: report.actor.name, heard: asArray(report.data.heard as Heard[]).filter((one) => now.get(one.line) === one.speaker) };
+  const all = asArray(report.data.heard as Heard[]);
+  return { id: report.id, by: report.actor.name, taken: { right: all.filter((one) => one.answer === one.speaker).length, of: all.length }, heard: all.filter((one) => now.get(one.line) === one.speaker) };
 }
 /** Speakers a blind listener took for somebody else more often than not. */
 export function mistaken(test: Tested): Array<{ speaker: string; right: number; of: number; for: string[] }> {

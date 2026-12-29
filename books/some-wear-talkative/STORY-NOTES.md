@@ -23,9 +23,25 @@ Since then, when anybody tells Wystan they love him, he hears something dull ins
 5. Collateral cannot pledge itself. Wystan was already the Crown's pledge, so his own ticket is illegal.
 6. A true gift, with nothing wanted back, cannot be entered. It voids the page it lands on, and the Ledger is all one page (chapter two's boring tax joke).
 
+## How it is told
+
+- Wystan tells it in the first person, some while afterwards. He is an unreliable narrator of one particular kind: honest about everything he understands, and wrong about everything that touches the thing he pawned. The room keeps 17 of his claims beside what really happened.
+- The Management's minutes are told by Odile. They are the only scene that isn't his.
+
+## What is written
+
+| Chapter | Scenes | What happens |
+|---|---|---|
+| 1 | 4 | The tournament, the beer tent, the Queen's dinner, the green at night. The Mount will take the crown unless Lot 1 is redeemed. |
+| 2 | 3 | The crew signs up, a man in grey walks in on the plan, and the Management holds a meeting. |
+| 3 | 1 | Constance sees what Wystan pawned and cannot tell him. |
+| 4 | 3 | Rehearsal, the truth about Pargeter, and Stott's shave. |
+| 5 | 2 | The raid on Visiting Day, and the search on the way out. |
+| 6 | 1 | The catalogue on the causeway, and the form that Rollo signed. |
+
 ## Where it is going
 
-- **Chapter five on:** what Rollo knew. He has been throwing bouts and reporting to Thrale to buy extensions on Wystan's ticket. He steered Wystan into the job knowing that stealing that ticket back would kill him, and told nobody.
+- **Chapter seven on:** what Rollo knew. He has been throwing bouts and reporting to Thrale to buy extensions on Wystan's ticket. He steered Wystan into the job knowing that stealing that ticket back would kill him, and told nobody.
 - **The new plan:** a heist in reverse. Everyone is searched going out and nobody going in, so they must put a true gift into the Ledger. Every practice gift fails, because each giver wants something back.
 - **Stott** wrote Wystan's ticket as a junior clerk and holds the one paper that could kill Rollo. He sells them out on time and as agreed, then does something nobody paid him for.
 - **Thrale** wants Lot 1 for herself. The hair is the man, so whoever wears the heir's hair is the heir. Constance can use the same law.
@@ -44,9 +60,11 @@ Since then, when anybody tells Wystan they love him, he hears something dull ins
 
 | Part | By |
 |---|---|
-| Central idea; chapters one and four | Opus subagent |
-| Chapter three; several of the grafted ideas | Sonnet subagent |
+| Central idea; first drafts of chapters one, five and six, and of Stott's shave | Opus subagent |
+| First drafts of Constance's chapter, the rehearsal and the scene in the yard; several of the grafted ideas | Sonnet subagent |
 | Epigraph drafts and odd details | Haiku subagent |
-| Choosing and combining the pitches, chapter two, final epigraphs, editing | The main session |
-| Independent review and approval | A second Sonnet subagent |
-| Cold read, with access to the prose only | A second Haiku subagent |
+| Choosing and combining the pitches, first drafts of chapter two, final epigraphs, revising and editing throughout | The main session |
+| Checking the second draft against its logs | A Sonnet subagent |
+| Signing every scene for continuity and voice, and approving the draft | Two independent reviewers, Sonnet and Opus, who wrote none of it |
+| Blind voice test: 65 of the 72 lines scored were given to the right speaker | A listener who had seen only one line about each character |
+| Cold read of the first draft, with access to the prose only | A second Haiku subagent |

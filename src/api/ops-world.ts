@@ -264,7 +264,7 @@ export const worldOperations: Operation[] = [
         const right = heard.filter((one) => one.answer === one.speaker).length;
         const id = newId('report');
         const written = ctx.write([{ op: 'create', type: 'report', id, data: { kind: 'voice_test', text: `Knew the speaker of ${right} of ${heard.length} lines.`, heard } }]);
-        return { ok: true, id, tx: written.tx, right, of: heard.length, ...(lost.length ? { not_scored: lost, note: 'These lines are not in the text any more, or nobody is known to say them.' } : {}), missed: heard.filter((one) => one.answer !== one.speaker).map((one) => ({ text: lineOf(model, one.line)!.text, scene: lineOf(model, one.line)!.scene, speaker: model.name(one.speaker), heard_as: model.name(one.answer) || one.answer })), too_close: mistaken({ id, by: ctx.actor.name, heard }).map((one) => ({ ...one, name: model.name(one.speaker) })) };
+        return { ok: true, id, tx: written.tx, right, of: heard.length, ...(lost.length ? { not_scored: lost, note: 'These lines are not in the text any more, or nobody is known to say them.' } : {}), missed: heard.filter((one) => one.answer !== one.speaker).map((one) => ({ text: lineOf(model, one.line)!.text, scene: lineOf(model, one.line)!.scene, speaker: model.name(one.speaker), heard_as: model.name(one.answer) || one.answer })), too_close: mistaken({ id, by: ctx.actor.name, heard, taken: { right, of: heard.length } }).map((one) => ({ ...one, name: model.name(one.speaker) })) };
       }
       if (input.blind === true) {
         const drawn = cards(model, { speakers, each: Number(input.each) || 4, seed: String(input.seed ?? ''), scenes: open });
@@ -277,7 +277,7 @@ export const worldOperations: Operation[] = [
         traits: Object.fromEntries(Object.entries(TRAITS).map(([id, trait]) => [id, trait.says])), narrators: [...usual].map(([id, measure]) => ({ id: id || null, name: model.name(id) || null, usual: measure })),
         narration: scenes.filter((one) => open.has(one.scene)).map((one) => ({ ...one, title: model.scene(one.scene)?.data.title ?? null })),
         characters: people.map((one) => ({ id: one.id, name: one.name, lines: one.lines.length, words_a_line: Math.round((one.lines.reduce((sum, line) => sum + wordCount(line.text), 0) / one.lines.length) * 10) / 10, sheet: sheetOf(model, one.id), ...(unsheeted(model).some((other) => other.id === one.id) ? { needs_a_sheet: true } : {}) })),
-        slips: slips(model).filter((one) => open.has(one.scene) && view.sees(one.speaker)).map((one) => ({ ...one, name: model.name(one.speaker) })), last_test: test ? { by: test.by, right: test.heard.filter((one) => one.answer === one.speaker).length, of: test.heard.length, too_close: mistaken(test).map((one) => ({ ...one, name: model.name(one.speaker) })) } : null, snapshot: ctx.snapshot,
+        slips: slips(model).filter((one) => open.has(one.scene) && view.sees(one.speaker)).map((one) => ({ ...one, name: model.name(one.speaker) })), last_test: test ? { by: test.by, ...test.taken, changed_since: test.taken.of - test.heard.length, too_close: mistaken(test).map((one) => ({ ...one, name: model.name(one.speaker) })) } : null, snapshot: ctx.snapshot,
       };
     },
   },

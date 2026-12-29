@@ -80,6 +80,10 @@ describe('the characters', () => {
     room.call(rex, 'get_voice', { seed: 'a', answers: test.lines.map((one: any) => ({ line: one.line, speaker: one.text.startsWith('It is') ? 'odile' : 'rollo' })) });
     expect(found(room, 'VOICE-03')).toEqual([]);
     expect(room.call(author, 'get_voice', {}).last_test).toMatchObject({ right: 8, of: 8 });
+    // Rewriting what was misheard does not make the listener right.
+    write(room, 's1', `${lines('Odile', 'It is minuted and carried and signed')}\n\n${lines('Rollo', 'That is enormous and I mean it')}`);
+    expect(room.call(author, 'get_voice', {}).last_test).toMatchObject({ right: 8, of: 8, changed_since: 4 });
+    write(room, 's1', `${lines('Odile', 'It is minuted and carried and signed')}\n\n${lines('Rollo', 'That is huge and I mean it')}`);
     // A line is scored by what it is, whatever else is drawn by then; and one that is gone is named, not dropped.
     expect(room.call(rex, 'get_voice', { answers: [{ line: test.lines[0].line, speaker: test.lines[0].text.startsWith('It is') ? 'odile' : 'rollo' }, { line: 'lgone', speaker: 'odile' }] })).toMatchObject({ right: 1, of: 1, not_scored: ['lgone'] });
   });

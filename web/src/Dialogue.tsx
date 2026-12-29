@@ -17,7 +17,7 @@ interface VoiceAnswer {
   traits: Record<string, string>; narrators: Array<{ id: string | null; name: string | null; usual: Record<string, number> }>;
   narration: Array<{ scene: string; title: string | null; words: number; measure: Record<string, number>; apart: string | null; drifts: Array<{ trait: string; here: number; usual: number }> }>;
   characters: Array<{ id: string; name: string; lines: number; words_a_line: number; sheet: { manner?: string; never?: string[]; own?: string[]; contractions?: string }; needs_a_sheet?: boolean }>;
-  slips: Array<{ scene: string; speaker: string; name: string; line: string; what: string; kind: string; sure: boolean }>; last_test: { by: string; right: number; of: number; too_close: Array<{ name: string; right: number; of: number }> } | null;
+  slips: Array<{ scene: string; speaker: string; name: string; line: string; what: string; kind: string; sure: boolean }>; last_test: { by: string; right: number; of: number; changed_since: number; too_close: Array<{ name: string; right: number; of: number }> } | null;
 }
 /** Whether everybody still sounds like themselves: the narrator from scene to scene, and each character. */
 function Voices() {
@@ -29,7 +29,7 @@ function Voices() {
   return (
     <section>
       <h2>Voices</h2>
-      {data.last_test ? <p>In the last blind test, {data.last_test.by} knew the speaker of {data.last_test.right} of {data.last_test.of} lines.{data.last_test.too_close.length ? ` Too close to somebody else: ${data.last_test.too_close.map((one) => one.name).join(', ')}.` : ''}</p> : null}
+      {data.last_test ? <p>In the last blind test, {data.last_test.by} knew the speaker of {data.last_test.right} of {data.last_test.of} lines.{data.last_test.changed_since ? ` ${plural(data.last_test.changed_since, 'line')} of those changed since, and nobody has listened to the new ones.` : ''}{data.last_test.too_close.length ? ` Too close to somebody else: ${data.last_test.too_close.map((one) => one.name).join(', ')}.` : ''}</p> : null}
       {data.narration.length ? (
         <details>
           <summary><strong>The narration, scene by scene</strong> <span className="small muted">{plural(data.narration.filter((one) => one.drifts.length).length, 'scene')} far from the rest</span></summary>
