@@ -66,5 +66,6 @@ Since then, when anybody tells Wystan they love him, he hears something dull ins
 | Choosing and combining the pitches, first drafts of chapter two, final epigraphs, revising and editing throughout | The main session |
 | Checking the second draft against its logs | A Sonnet subagent |
 | Signing every scene for continuity and voice, and approving the draft | Two independent reviewers, Sonnet and Opus, who wrote none of it |
+| Second look at the whole plan (267 records; 33 were sent back and corrected) | Two more reviewers, Opus and Sonnet |
 | Blind voice test: 65 of the 72 lines scored were given to the right speaker | A listener who had seen only one line about each character |
 | Cold read of the first draft, with access to the prose only | A second Haiku subagent |
