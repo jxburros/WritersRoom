@@ -40,7 +40,7 @@ export class McpServer {
     this.room.add(
       {
         name: 'guide',
-        description: 'How Writers Room works, by topic: work (the usual order of work on a scene), contracts (what a scene\'s contract can ask and how each item is checked), relations (the kinds of connection between a passage and the plan), rules (the checks and their outcomes), records (what the plan holds).',
+        description: 'How Writers Room works, by topic: work (the usual order of work on a scene), contracts (what a scene\'s contract can ask and how each item is checked), relations (the kinds of connection between a passage and the plan), rules (the checks and their outcomes), records (what the plan holds), points (tropes and techniques, what they are worth and what a scene should reach), script (writing a script).',
         input: object({ topic: str('The topic.', { enum: Object.keys(GUIDE) }) }),
         reader: true,
         run: (_ctx, input) => {

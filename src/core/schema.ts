@@ -1,7 +1,9 @@
 import { AUTHORITY, TRUTH } from './access.js';
 import type { Model } from './model.js';
 import { RELATIONS } from './links.js';
+import { categoriesOf, normalizeBounds, normalizeScoring, scoringOf } from './points.js';
 import { eventOrderEdges, orderCycle } from './rules.js';
+import { FORMATS } from './script.js';
 import { asArray, isId, isObject, RoomError } from './util.js';
 
 /**
@@ -103,11 +105,12 @@ const exists = (model: Model, id: unknown, what: string, type?: string): string 
 };
 
 const NORMALIZERS: Record<string, Normalizer> = {
-  project: (input) => drop({
+  project: (input, _model, before) => drop({
     title: text(input.title, 300), brief: text(input.brief), audience: text(input.audience, 2000), genre: text(input.genre, 500), pov: text(input.pov, 2000),
     style: asArray(input.style).map((one) => text(one, 4000)).filter(Boolean), protected: asArray(input.protected).map((one) => text(one, 2000)).filter(Boolean), questions: asArray(input.questions).map((one) => text(one, 2000)).filter(Boolean),
     freedoms: asArray(input.freedoms).map((one) => text(one, 2000)).filter(Boolean),
     policy: isObject(input.policy) ? input.policy : undefined, budget: isObject(input.budget) ? drop({ tokens: number(input.budget.tokens), cost: number(input.budget.cost), rounds: number(input.budget.rounds) }) : undefined,
+    format: oneOf(input.format, FORMATS, 'format'), scoring: normalizeScoring(input.scoring, before?.scoring),
     repetition: isObject(input.repetition) ? input.repetition : undefined, defaults: isObject(input.defaults) ? input.defaults : undefined,
   }),
   book: (input) => drop({ title: text(input.title, 300) ?? bad('A book needs a title.'), order: number(input.order), brief: text(input.brief), ...common(input) }),
@@ -161,7 +164,14 @@ const NORMALIZERS: Record<string, Normalizer> = {
     const frames = asArray(input.frames).filter(isObject).map((frame) => drop({
       id: isId(frame.id) ? frame.id : bad('A frame needs an id, such as "memory-1".'), label: text(frame.label, 200), mode: oneOf(frame.mode, FRAME_MODES, 'The mode of a frame') ?? 'present', location: exists(model, frame.location, 'frame.location'), time: time(frame.time),
     }));
+    // A list as it stands is kept, also where a technique in it was taken out of the catalogue since.
+    const techniques = input.techniques === before?.techniques ? input.techniques as unknown[] | undefined : asArray(input.techniques).map((one) => {
+      const id = String(isObject(one) ? one.technique : one).trim().toLowerCase().replace(/[\s-]+/g, '_');
+      if (!scoringOf(model).techniques.has(id)) bad(`There is no technique "${id.slice(0, 40)}". get_points with catalog: true lists them.`);
+      return drop({ technique: id, note: isObject(one) ? text(one.note, 500) : undefined });
+    });
     return drop({
+      format: oneOf(input.format, FORMATS, 'format'), techniques: techniques?.length ? techniques : undefined, points: input.points === before?.points ? input.points : normalizeBounds(input.points, categoriesOf(model.project())),
       title: text(input.title, 300), book: exists(model, input.book, 'book', 'book'), chapter: exists(model, input.chapter, 'chapter', 'chapter'), order: number(input.order), pov: exists(model, input.pov, 'pov'), location: exists(model, input.location, 'location'),
       time: time(input.time), after: ids(input.after), frames: frames.length ? frames : undefined, summary: text(input.summary), state: oneOf(input.state, ['planned', 'drafting', 'in_review', 'accepted'] as const, 'state') ?? before?.state ?? 'planned',
       revision: before?.revision, contract: before?.contract, ...common(input),

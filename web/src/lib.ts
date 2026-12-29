@@ -118,6 +118,7 @@ export const RELATION_GROUPS: Array<{ label: string; relations: Array<{ id: stri
   { label: 'How the prose shows it', relations: [{ id: 'depicts', says: 'shows the event' }, { id: 'reports', says: 'someone claims it' }, { id: 'denies', says: 'someone denies it' }, { id: 'imagines', says: 'it is only imagined' }] },
   { label: 'Who knows what', relations: [{ id: 'learns', says: 'someone comes to know it' }, { id: 'suspects', says: 'someone suspects it' }, { id: 'believes', says: 'someone believes it' }, { id: 'conceals', says: 'someone hides it' }, { id: 'reveals_to_reader', says: 'the reader is told' }] },
   { label: 'What it does for the story', relations: [{ id: 'sets_up', says: 'sets it up' }, { id: 'advances', says: 'moves it on' }, { id: 'complicates', says: 'makes it harder' }, { id: 'pays_off', says: 'pays it off' }, { id: 'echoes', says: 'echoes it' }] },
+  { label: 'Craft', relations: [{ id: 'uses_technique', says: 'uses a trope or technique, for points' }] },
   { label: 'Evidence', relations: [{ id: 'supports', says: 'supports the fact' }, { id: 'contradicts', says: 'speaks against the fact' }] },
 ];
 

@@ -372,6 +372,61 @@ mark.hl:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .orders-moved line { stroke: var(--unknown); stroke-width: 2; }
 .orders-moved .orders-dot { fill: var(--unknown); }
 
+/* ---- points ---- */
+
+.strips { display: grid; gap: 0.9rem 2rem; }
+.strips-short { grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr)); }
+.strip { margin: 0; min-width: 0; }
+.strip-scroll { display: flex; gap: 0.4rem; overflow-x: auto; }
+.strip-scroll svg { flex: none; display: block; }
+.strip-axis { display: flex; flex-direction: column; justify-content: space-between; height: 80px; width: 1.4rem; text-align: right; line-height: 1; position: sticky; left: 0; background: var(--paper); font-variant-numeric: tabular-nums; }
+.strip text { font-size: 10px; fill: var(--muted); font-family: var(--sans); }
+.strip-base { stroke: var(--line-strong); }
+.strip-hit { fill: transparent; }
+.strip a:hover .strip-hit, .strip-selected { fill: var(--picked); }
+.strip-band { fill: var(--line); opacity: 0.6; }
+.strip-bar { fill: var(--accent); }
+.strip-waits { fill: var(--accent-soft); }
+.strip-legend { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; }
+.key { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 2px; vertical-align: -0.08rem; }
+.key-bar { background: var(--accent); }
+.key-waits { background: var(--accent-soft); }
+.key-band { background: var(--line); }
+.points-grid { overflow-x: auto; }
+.points-grid input { width: 3.6rem; padding: 0.15rem 0.3rem; }
+.points-grid input[aria-invalid='true'] { border-color: var(--fail); }
+.points-grid .table th, .points-grid .table td { padding-right: 0.35rem; }
+.points-worth { margin-top: 0.6rem; }
+.points-worth input { width: 5rem !important; }
+
+/* ---- dialogue ---- */
+
+.dialogue-pick { gap: 0.5rem 1.4rem; }
+.dialogue-pick select { max-width: 18rem; }
+.dialogue-line { display: grid; grid-template-columns: 8rem minmax(0, 1fr) auto; gap: 0.2rem 1rem; padding: 0.3rem 0; align-items: baseline; }
+.dialogue-line > .dialogue-text:first-child { grid-column: 1 / 3; }
+.dialogue-who { font-weight: 500; overflow-wrap: anywhere; }
+.dialogue-text { color: inherit; text-decoration: none; font-size: 1.06rem; max-width: 40rem; }
+.dialogue-text:hover { text-decoration: underline; }
+.dialogue-how { display: flex; flex-wrap: wrap; gap: 0.2rem 0.4rem; justify-content: flex-end; align-items: center; }
+
+/* ---- scripts ---- */
+
+.prose-script { font-family: 'Courier Prime', 'Courier New', Courier, monospace; font-size: 0.98rem; line-height: 1.35; }
+.reading-page .prose.prose-script { font-size: 1.05rem; line-height: 1.35; }
+.prose-script .para p { white-space: pre-wrap; margin-bottom: 1.35em; }
+.prose-script [class^='script-'] { display: block; }
+.prose-script .script-heading { font-weight: 700; text-transform: uppercase; }
+.prose-script .script-cue { margin-left: 36%; }
+.prose-script .script-parenthetical { margin-left: 26%; margin-right: 24%; }
+.prose-script .script-dialogue, .prose-script .script-lyric { margin-left: 17%; margin-right: 17%; }
+.prose-script .script-lyric { font-style: italic; }
+.prose-script .script-transition { text-align: right; }
+.prose-script .script-centered { text-align: center; }
+.prose-script .script-note, .prose-script .script-synopsis, .prose-script .script-section { color: var(--muted); font-style: italic; }
+.editing-script .para-edit { font-family: 'Courier New', Courier, monospace; font-size: 0.98rem; line-height: 1.35; }
+.compare-text td.serif { white-space: pre-line; }
+
 /* ---- compare ---- */
 
 .compare-pick { margin: 0.6rem 0 1rem; gap: 0.5rem 1.4rem; }
@@ -451,6 +506,9 @@ ins { background: var(--pass-bg); color: var(--pass); text-decoration: none; }
   .inbox-actions { max-width: none; justify-content: flex-start; flex-basis: 100%; }
   .form .grid, .contract-edit .grid { grid-template-columns: 1fr; }
   .page-head { flex-direction: column; gap: 0.5rem; }
+  .dialogue-line { grid-template-columns: 1fr; }
+  .dialogue-line > .dialogue-text:first-child { grid-column: auto; }
+  .dialogue-how { justify-content: flex-start; }
   .reading-page { margin-top: 1.5rem; }
 }
 

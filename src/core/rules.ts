@@ -1,8 +1,11 @@
 import { policyOf } from './access.js';
 import { allLinks, linksByTarget, sceneLinks, SCAN_SOURCE, type LinkView } from './links.js';
 import { END, interval, MAIN_FRAME, type Model, type SceneInfo } from './model.js';
-import { normalize, pointLength, spoken, wordCount, wordsOf } from './text.js';
-import { compare, hashOf } from './util.js';
+import { certain, speeches } from './dialogue.js';
+import { boundWords, droughts, gapsOf, scoringOf, storyPoints, TOTAL } from './points.js';
+import { firstHeading, formatOf } from './script.js';
+import { normalize, pointLength, wordCount, wordsOf } from './text.js';
+import { compare, groupBy, hashOf } from './util.js';
 import { assertion, effects, exposures, holderOf, knowledge, locationOf, momentPlace, presence, type Effect } from './world.js';
 
 /**
@@ -23,6 +26,8 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'READ-01': { version: 1, title: 'What the reader learns, and when', basis: 'structured' },
   'PLOT-01': { version: 1, title: 'Prerequisites, promises and order', basis: 'structured' },
   'LINK-01': { version: 1, title: 'Connections that no longer hold', basis: 'structured' },
+  'PACE-01': { version: 1, title: 'Points for interest, against what is wanted here', basis: 'structured' },
+  'SCRIPT-01': { version: 1, title: 'The form of a script', basis: 'text' },
   'EDIT-01': { version: 1, title: 'Editorial intentions', basis: 'editorial' },
 };
 
@@ -214,15 +219,18 @@ function checkItem(model: Model, scene: SceneInfo, contract: string, item: Item)
   }
 
   if (predicate === 'dialogue_turns') {
-    const turns = scoped.filter((link) => link.relation === 'speaks' && link.target === target && link.qualifies && (!item.channel || (link.detail.channel ?? 'physical') === item.channel));
+    const said = speeches(model, scene.id);
+    const linked = scoped.filter((link) => link.relation === 'speaks' && link.target === target && link.qualifies && (!item.channel || (link.detail.channel ?? 'physical') === item.channel));
+    // In a script the cue says who speaks. It is read from the text and needs no review.
+    const cued = said.filter((one) => one.how === 'cue' && one.speaker === target && inScope(model, scene.id, item, one.frame) && (!item.channel || (item.channel === 'physical' && !one.extension)));
+    const turns: Evidence[] = [...linked.map(evidenceOf), ...cued.map((one) => ({ scene: scene.id, block: one.block, quote: one.text.slice(0, 160) }))];
     const min = item.min ?? 1;
     const max = item.max ?? Infinity;
-    if (turns.length > max) return make('DLG-01', 'fail', `${who} speaks ${turns.length} times; at most ${max} ${max === 1 ? 'is' : 'are'} wanted.`, { expected: { max }, observed: turns.length, evidence: turns.map(evidenceOf) });
-    if (turns.length >= min) return make('DLG-01', 'pass', `${who} speaks ${turns.length} time${turns.length === 1 ? '' : 's'}.`, { expected: { min }, observed: turns.length, evidence: turns.map(evidenceOf) });
-    const said = revision.blocks.flatMap((block) => spoken(block.text).map((span) => ({ block: block.id, ...span })));
-    const open = said.filter((span) => !links.some((link) => link.relation === 'speaks' && link.qualifies && link.ranges.some((range) => range.block === span.block && range.start < span.end && range.end > span.start)));
-    if (!open.length) return make('DLG-01', 'fail', `${who} speaks ${turns.length} time${turns.length === 1 ? '' : 's'}, and every line in the scene has a reviewed speaker. ${min} ${min === 1 ? 'is' : 'are'} wanted.`, { expected: { min }, observed: turns.length, evidence: turns.map(evidenceOf), searched });
-    return make('DLG-01', 'unknown', `${who} has ${turns.length} reviewed turn${turns.length === 1 ? '' : 's'} of the ${min} wanted. ${open.length} spoken passage${open.length === 1 ? ' has' : 's have'} no reviewed speaker. A name inside somebody's speech is not a turn.`, { expected: { min }, observed: turns.length, evidence: [...turns.map(evidenceOf), ...open.slice(0, 5).map((span) => ({ scene: scene.id, block: span.block, quote: span.text.slice(0, 80) }))] });
+    if (turns.length > max) return make('DLG-01', 'fail', `${who} speaks ${turns.length} times; at most ${max} ${max === 1 ? 'is' : 'are'} wanted.`, { expected: { max }, observed: turns.length, evidence: turns });
+    if (turns.length >= min) return make('DLG-01', 'pass', `${who} speaks ${turns.length} time${turns.length === 1 ? '' : 's'}.`, { expected: { min }, observed: turns.length, evidence: turns });
+    const open = said.filter((span) => !certain(span));
+    if (!open.length) return make('DLG-01', 'fail', `${who} speaks ${turns.length} time${turns.length === 1 ? '' : 's'}, and every line in the scene has a reviewed speaker. ${min} ${min === 1 ? 'is' : 'are'} wanted.`, { expected: { min }, observed: turns.length, evidence: turns, searched });
+    return make('DLG-01', 'unknown', `${who} has ${turns.length} reviewed turn${turns.length === 1 ? '' : 's'} of the ${min} wanted. ${open.length} spoken passage${open.length === 1 ? ' has' : 's have'} no reviewed speaker. A name inside somebody's speech is not a turn.`, { expected: { min }, observed: turns.length, evidence: [...turns, ...open.slice(0, 5).map((span) => ({ scene: scene.id, block: span.block, quote: span.text.slice(0, 80) }))] });
   }
 
   if (predicate === 'holder_at_exit' || predicate === 'holder_at_entry') {
@@ -330,12 +338,12 @@ function repetition(model: Model): Finding[] {
   for (const scene of model.scenes()) {
     const revision = model.published(scene.id);
     if (!revision) continue;
-    const speakers = sceneLinks(model, scene.id).links.filter((link) => link.relation === 'speaks' && link.qualifies);
+    const spokenIn = groupBy(speeches(model, scene.id), (one) => one.block);
     for (const block of revision.blocks) {
-      for (const span of spoken(block.text)) {
+      for (const span of spokenIn.get(block.id) ?? []) {
         const said = wordsOf(span.text);
         const line = said.join(' ');
-        const speaker = speakers.find((link) => link.ranges.some((range) => range.block === block.id && range.start < span.end && range.end > span.start))?.target ?? null;
+        const speaker = certain(span) ? span.speaker : null;
         if (said.length >= minWords) {
           const before = lines.get(line);
           if (before && scene.index - before.scene.index <= window && !(before.scene.id === scene.id && before.block === block.id)) {
@@ -669,8 +677,54 @@ function hygiene(model: Model): Finding[] {
   return found;
 }
 
+/** Points against what the project wants at each stage of the story. Nothing here unless the project has turned it on. */
+function pace(model: Model): Finding[] {
+  const scoring = scoringOf(model);
+  if (!scoring.on) return [];
+  const found: Finding[] = [];
+  const all = storyPoints(model);
+  for (const scene of model.scenes()) {
+    const points = all.get(scene.id)!;
+    if (!points.written) continue;
+    const gaps = new Map(gapsOf(points).map((gap) => [gap.category, gap]));
+    for (const [category, bound] of Object.entries(points.want)) {
+      const gap = gaps.get(category);
+      const have = points.earned[category] ?? 0;
+      const possible = points.possible[category] ?? 0;
+      const uses = points.uses.filter((use) => use.link && (category === TOTAL || use.points[category]));
+      const what = category === TOTAL ? 'points in all' : category;
+      found.push(finding(model, {
+        rule: 'PACE-01', scene: scene.id, subject: `points.${category}`, outcome: !gap ? 'pass' : gap.state === 'waiting' ? 'unknown' : 'fail', severity: scoring.severity,
+        message: `${label(scene)} has ${have} ${what}, where ${boundWords(bound)} is wanted at ${Math.round(points.position * 100)}% of the story.${gap && possible !== have ? ` With what waits for a reviewer it would have ${possible}.` : ''}`,
+        expected: bound, observed: have, evidence: uses.map((use) => ({ ...evidenceOf(use.link!), note: `${use.name}${use.review === 'proposed' ? ', not reviewed' : ''}` })), records: uses.map((use) => use.link!.target),
+      }));
+    }
+  }
+  for (const drought of droughts(model, all)) {
+    found.push(finding(model, {
+      rule: 'PACE-01', scene: drought.scene, subject: `every.${drought.category}`, outcome: drought.waiting ? 'unknown' : 'fail', severity: scoring.severity,
+      message: `No ${drought.category} in ${drought.since} written scenes in a row; at most ${drought.most} are wanted without any.${drought.waiting ? ' A technique that would bring some waits for a reviewer.' : ''}`, expected: { every: drought.most }, observed: drought.since,
+    }));
+  }
+  return found;
+}
+
+/** What a script program, or an actor looking for their lines, would trip over. For information only. */
+function scriptForm(model: Model): Finding[] {
+  const found: Finding[] = [];
+  for (const scene of model.scenes()) {
+    const revision = model.published(scene.id);
+    if (!revision || formatOf(model, scene.id) !== 'script') continue;
+    if (firstHeading(revision.blocks) === null) found.push(finding(model, { rule: 'SCRIPT-01', scene: scene.id, subject: 'heading', outcome: 'fail', severity: 'info', message: `${label(scene)} is a script and has no scene heading, such as INT. KITCHEN - NIGHT.`, expected: 'a scene heading', observed: 'none' }));
+    const unknown = new Map<string, Evidence>();
+    for (const one of speeches(model, scene.id)) if (!one.speaker && one.cue && !unknown.has(one.cue)) unknown.set(one.cue, { scene: scene.id, block: one.block, quote: one.text.slice(0, 80) });
+    for (const [cue, evidence] of unknown) found.push(finding(model, { rule: 'SCRIPT-01', scene: scene.id, subject: `cue.${cue}`, outcome: 'unknown', severity: 'info', message: `${cue} speaks, and that is not the name of exactly one person in the plan. Correct the cue, or add the person or an alias.`, expected: 'a name from the plan', observed: cue, evidence: [evidence] }));
+  }
+  return found;
+}
+
 function globalFindings(model: Model): Finding[] {
-  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...plot(model), ...hygiene(model)]);
+  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...plot(model), ...pace(model), ...scriptForm(model), ...hygiene(model)]);
 }
 
 export interface ValidateOptions { scenes?: string[]; rules?: string[]; includePassing?: boolean }

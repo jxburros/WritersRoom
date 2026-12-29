@@ -1,10 +1,13 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { policyOf } from '../core/access.js';
 import { moment } from '../core/deps.js';
-import { linksByTarget, sceneLinks } from '../core/links.js';
+import { certain, speeches, type Speech } from '../core/dialogue.js';
+import { linksByTarget } from '../core/links.js';
 import { interval, type Model } from '../core/model.js';
 import { RULES, validate, type Finding } from '../core/rules.js';
-import { pointSlice, spoken, wordsOf } from '../core/text.js';
-import { asArray, compare, newId, page, RoomError } from '../core/util.js';
+import { pointSlice, spoken, wordCount, wordsOf } from '../core/text.js';
+import { asArray, compare, groupBy, newId, page, RoomError } from '../core/util.js';
 import { effects, exposures, factsAbout, holderOf, locationOf, type Effect } from '../core/world.js';
 import { summary } from './ops-text.js';
 import { brief } from './present.js';
@@ -32,20 +35,7 @@ export function findingsFor(ctx: Ctx, model: Model, options: Parameters<typeof v
 export interface Line { scene: string; reading: number; block: string; start: number; end: number; text: string; speaker: string | null; listeners: string[]; frame: string }
 
 export function dialogueLines(model: Model, upTo?: number): Line[] {
-  const lines: Line[] = [];
-  for (const scene of model.scenes()) {
-    if (upTo !== undefined && scene.index >= upTo) break;
-    const revision = model.published(scene.id);
-    if (!revision) continue;
-    const links = sceneLinks(model, scene.id).links.filter((link) => link.qualifies && (link.relation === 'speaks' || link.relation === 'addressed'));
-    for (const block of revision.blocks) {
-      for (const span of spoken(block.text)) {
-        const over = links.filter((link) => link.ranges.some((range) => range.block === block.id && range.start < span.end && range.end > span.start));
-        lines.push({ scene: scene.id, reading: scene.index, block: block.id, start: span.start, end: span.end, text: span.text, speaker: over.find((link) => link.relation === 'speaks')?.target ?? null, listeners: over.filter((link) => link.relation === 'addressed').map((link) => link.target), frame: block.frame ?? 'main' });
-      }
-    }
-  }
-  return lines;
+  return model.scenes().filter((scene) => upTo === undefined || scene.index < upTo).flatMap((scene) => speeches(model, scene.id).map((one) => ({ scene: scene.id, reading: scene.index, block: one.block, start: one.start, end: one.end, text: one.text, speaker: certain(one) ? one.speaker : null, listeners: one.listeners, frame: one.frame })));
 }
 
 export const worldOperations: Operation[] = [
@@ -182,7 +172,7 @@ export const worldOperations: Operation[] = [
   },
   {
     name: 'dialogue',
-    description: 'Lines a character has said, with scene and listener, from accepted speaker connections. With before, only lines from earlier in reading order than that scene, so that nothing from later leaks into a draft. With compare, the lines of the given text that repeat or nearly repeat something said before, each beside the earlier passage.',
+    description: 'Lines a character has said, with scene and listener, from accepted speaker connections and the cues of a script. To take the dialogue out of the story, use extract_dialogue. With before, only lines from earlier in reading order than that scene, so that nothing from later leaks into a draft. With compare, the lines of the given text that repeat or nearly repeat something said before, each beside the earlier passage.',
     input: object({ speaker: str('The character.'), listener: str('Only lines said to this character.'), before: str('Only lines from before this scene.'), compare: str('New dialogue to set against what was said before.'), limit: int('How many lines at most.') }),
     run: (ctx, input) => {
       const { model, view } = ctx;
@@ -219,6 +209,51 @@ export const worldOperations: Operation[] = [
       }
       if (!speaker && !input.compare) out.speakers = [...new Set(lines.map((line) => line.speaker).filter(Boolean))].map((id) => ({ id, name: model.name(id), lines: lines.filter((line) => line.speaker === id).length }));
       return { ...out, snapshot: ctx.snapshot };
+    },
+  },
+  {
+    name: 'extract_dialogue',
+    description: 'Only what is said, taken out of the story in reading order: all of it, or the lines of some characters. Works on prose and scripts. Each line says how its speaker is known: reviewed (an accepted connection), cue (a script), proposed, or a guess from the words around it: tag ("said Cal") or beat (Cal does something in the same paragraph). A line nobody can be given to has no speaker. To settle one, add a "speaks" connection.',
+    input: object({
+      speakers: strings('Only these characters. Default: everybody, with lines of unknown speakers.'), scenes: strings('Only these scenes.'), book: str('Only this book.'), revision: str('With one scene: this revision of it, such as a draft.'), sure: bool('Leave out guesses and proposals: only reviewed speakers and script cues.'),
+      unknown: bool('Only the lines whose speaker is not known.'), format: str('lines (default), or text to read or save.', { enum: ['lines', 'text'] }), to_folder: bool('Save the text in the project folder under export/.'), ...PAGING, snapshot: SNAPSHOT,
+    }),
+    run: (ctx, input) => {
+      const { model, view } = ctx;
+      const wanted = asArray(input.speakers).map((id) => ctx.need(id).id);
+      const only = asArray(input.scenes).map((id) => ctx.need(id, 'scene').id);
+      if (input.book) ctx.need(input.book, 'book');
+      if (input.revision && (only.length !== 1 || model.revision(input.revision)?.scene !== only[0])) throw new RoomError(only.length === 1 ? 'not_found' : 'invalid', only.length === 1 ? `Scene ${only[0]} has no revision ${input.revision}.` : 'To read a draft, name the one scene it is of.');
+      const all = model.scenes().filter((scene) => view.text(scene.id) && (!only.length || only.includes(scene.id)) && (!input.book || scene.book === input.book)).flatMap((scene) => {
+        const revision = input.revision ? String(input.revision) : undefined;
+        const open = new Set(model.blocks(scene.id, revision).slice(0, view.blocksUpTo(scene.id)).map((block) => block.id));
+        return speeches(model, scene.id, revision).filter((one) => open.has(one.block)).map((one): Speech & { scene: string } => {
+          // A speaker the asker may not know of is not known to them. A guess is no answer where only certain ones are asked for.
+          const known = one.speaker && view.sees(one.speaker) && (input.sure !== true || certain(one));
+          return { ...one, scene: scene.id, ...(known ? {} : { speaker: null, how: null }), listeners: one.listeners.filter((id) => view.sees(id)) };
+        });
+      });
+      const found = all.filter((one) => (input.unknown === true ? !one.speaker : !wanted.length || (one.speaker !== null && wanted.includes(one.speaker))));
+      const speakers = [...groupBy(all.filter((one) => one.speaker), (one) => one.speaker!)].map(([id, lines]) => ({ id, name: model.name(id), lines: lines.length, words: lines.reduce((sum, one) => sum + wordCount(one.text), 0), guessed: lines.filter((one) => !certain(one)).length })).sort((a, b) => compare(b.lines, a.lines) || compare(a.name, b.name));
+      const totals = { total: found.length, words: found.reduce((sum, one) => sum + wordCount(one.text), 0), guessed: found.filter((one) => one.speaker && !certain(one)).length, unattributed: all.filter((one) => !one.speaker).length, speakers };
+      if (input.format === 'text' || input.to_folder === true) {
+        const scenes = [...groupBy(found, (one) => one.scene)].map(([id, lines]) => `## ${model.scene(id)!.index + 1}. ${model.scene(id)!.data.title ?? id}\n\n${lines.map((one) => (wanted.length === 1 ? one.text : `${one.speaker ? model.name(one.speaker) : one.cue ?? '(not known)'}: ${one.text}`)).join('\n\n')}`);
+        const text = `# ${wanted.length ? `${wanted.map((id) => model.name(id)).join(' and ')}: dialogue` : 'Dialogue'}\n\n${scenes.join('\n\n')}\n`;
+        if (input.to_folder === true) {
+          const name = `dialogue${wanted.map((id) => `-${id.replace(/[^A-Za-z0-9_-]/g, '')}`).join('').slice(0, 80)}.md`;
+          const dir = path.join(ctx.room.dir, 'export');
+          fs.mkdirSync(dir, { recursive: true });
+          fs.writeFileSync(path.join(dir, name), text);
+          return { ok: true, file: path.posix.join(path.basename(ctx.room.dir), 'export', name), ...totals };
+        }
+        const cut = text.length > 30_000;
+        return { ...totals, text: cut ? text.slice(0, 30_000) : text, ...(cut ? { cut: true, note: 'Only the beginning fits here. Ask for fewer scenes, or use to_folder to get all of it as a file.' } : {}), snapshot: ctx.snapshot };
+      }
+      const paged = page(found, input.cursor, input.limit, 200);
+      return {
+        ...totals, lines: paged.items.map((one) => ({ scene: one.scene, scene_title: model.scene(one.scene)?.data.title ?? null, block: one.block, start: one.start, end: one.end, text: one.text, speaker: one.speaker, speaker_name: model.name(one.speaker) || one.cue || null, how: one.how, ...(one.extension ? { extension: one.extension } : {}), ...(one.listeners.length ? { listeners: one.listeners } : {}), ...(one.frame !== 'main' ? { frame: one.frame } : {}) })),
+        ...(paged.next_cursor ? { next_cursor: paged.next_cursor } : {}), snapshot: ctx.snapshot,
+      };
     },
   },
 ];

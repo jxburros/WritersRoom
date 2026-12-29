@@ -95,6 +95,10 @@ export interface SceneAnswer {
   revision: { id: string; number: number; label: string; parent: string | null; by: string; at: number; published: boolean } | null;
   blocks: Block[];
   words: number;
+  format: 'prose' | 'script';
+  /** For a script: its length, and what each line of each paragraph is. */
+  pages?: number;
+  layout?: Record<string, Array<{ kind: string; start: number }>>;
   links?: Link[];
   contract?: { id: string; revision: number; rev: string; items: ContractItem[]; freedoms: string[]; cast: { expected?: string[]; forbidden?: string[]; closed?: boolean } | null };
   drafts?: DraftRef[];

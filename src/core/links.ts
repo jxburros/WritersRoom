@@ -12,7 +12,7 @@ import { hashOf } from './util.js';
  * link can be current in one revision and stale in the next.
  */
 
-export const RELATIONS: Record<string, 'surface' | 'participation' | 'physical' | 'representation' | 'knowledge' | 'narrative' | 'evidence'> = {
+export const RELATIONS: Record<string, 'surface' | 'participation' | 'physical' | 'representation' | 'knowledge' | 'narrative' | 'evidence' | 'craft'> = {
   named: 'surface', referred_to: 'surface',
   present: 'participation', enters: 'participation', exits: 'participation', acts: 'participation', speaks: 'participation', addressed: 'participation',
   located_at: 'physical', holds: 'physical', transfers: 'physical', uses: 'physical',
@@ -20,6 +20,7 @@ export const RELATIONS: Record<string, 'surface' | 'participation' | 'physical' 
   learns: 'knowledge', suspects: 'knowledge', believes: 'knowledge', conceals: 'knowledge', reveals_to_reader: 'knowledge',
   sets_up: 'narrative', advances: 'narrative', complicates: 'narrative', pays_off: 'narrative', echoes: 'narrative',
   supports: 'evidence', contradicts: 'evidence',
+  uses_technique: 'craft',
 };
 
 export const SCAN_SOURCE = 'alias-scan-v1';

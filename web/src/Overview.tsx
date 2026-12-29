@@ -66,9 +66,10 @@ function ProjectForm({ onClose, creating }: { onClose: () => void; creating?: bo
   const [pov, setPov] = useState<string>(now.pov ?? '');
   const [kept, setKept] = useState<string>((now.protected ?? []).join('\n'));
   const [questions, setQuestions] = useState<string>((now.questions ?? []).join('\n'));
+  const [format, setFormat] = useState<string>(now.format ?? 'prose');
   const [tokens, setTokens] = useState<string>(now.budget?.tokens ? String(now.budget.tokens) : '');
   const save = () => action.run(async () => {
-    await write('put_records', { reason: creating ? 'Started the project' : 'Changed the brief', records: [{ type: 'project', title, brief, genre, audience, pov, protected: lines(kept), questions: lines(questions), ...(tokens.trim() ? { budget: { ...(now.budget ?? {}), tokens: Number(tokens) } } : {}) }] });
+    await write('put_records', { reason: creating ? 'Started the project' : 'Changed the brief', records: [{ type: 'project', title, brief, genre, audience, pov, format, protected: lines(kept), questions: lines(questions), ...(tokens.trim() ? { budget: { ...(now.budget ?? {}), tokens: Number(tokens) } } : {}) }] });
     onClose();
   });
   return (
@@ -81,6 +82,13 @@ function ProjectForm({ onClose, creating }: { onClose: () => void; creating?: bo
           <label>Who it is for<input value={audience} onChange={(event) => setAudience(event.target.value)} /></label>
         </div>
         <label>Point of view and tense<input value={pov} onChange={(event) => setPov(event.target.value)} placeholder="First person, past tense." /></label>
+        <label>Written as
+          <select value={format} onChange={(event) => setFormat(event.target.value)}>
+            <option value="prose">Prose</option>
+            <option value="script">A script, for film, television, stage or audio</option>
+          </select>
+          <span className="small muted">A single scene can differ from this. Text that is already there is not changed.</span>
+        </label>
         <Lines label="Outcomes that must not change" hint="One a line. Only the author changes these." value={kept} onChange={setKept} />
         <Lines label="Open questions" hint="One a line." value={questions} onChange={setQuestions} />
         <label>A cap on tokens for the whole project<input type="number" min={0} value={tokens} onChange={(event) => setTokens(event.target.value)} placeholder="None" /></label>
@@ -98,22 +106,28 @@ function ImportForm({ onClose }: { onClose: () => void }) {
   const action = useAction();
   const [text, setText] = useState('');
   const [title, setTitle] = useState('');
+  const plan = usePlan();
+  const [format, setFormat] = useState<string>(plan.project?.project?.format === 'script' ? 'fountain' : 'markdown');
   const readFile = async (file: File | undefined): Promise<void> => {
     if (!file) return;
     setText(await file.text());
+    if (/\.(fountain|spmd)$/i.test(file.name)) setFormat('fountain');
     if (!title) setTitle(file.name.replace(/\.[^.]+$/, ''));
   };
   const run = () => action.run(async () => {
-    const answer = await write<{ chapters: number; scenes: Array<{ id: string }> }>('import_text', { text, ...(title.trim() ? { title: title.trim() } : {}), reason: 'Imported a manuscript' });
+    const answer = await write<{ chapters: number; scenes: Array<{ id: string }> }>('import_text', { text, format, ...(title.trim() ? { title: title.trim() } : {}), reason: 'Imported a manuscript' });
     say(`Brought in ${plural(answer.scenes.length, 'scene')} in ${plural(answer.chapters, 'chapter')}, as published text.`, 'done');
     onClose();
   });
   return (
     <Dialog title="Import a manuscript" onClose={onClose} wide>
-      <p>Markdown or plain text. A first- or second-level heading starts a chapter. A third-level heading, or a line of <code>***</code> or <code>---</code>, starts a scene. The prose comes in as published scenes; names from the plan are found in it at once.</p>
+      <p>Markdown or plain text. A first- or second-level heading starts a chapter. A third-level heading, or a line of <code>***</code> or <code>---</code>, starts a scene. A script comes in as Fountain: each scene heading starts a scene, and a line such as <code># Act One</code> starts an act. The text comes in as published scenes; names from the plan are found in it at once.</p>
       <form className="form" onSubmit={(event) => { event.preventDefault(); void run(); }}>
-        <label>A file<input type="file" accept=".md,.markdown,.txt,text/plain,text/markdown" onChange={(event) => void readFile(event.target.files?.[0])} /></label>
+        <label>A file<input type="file" accept=".md,.markdown,.txt,.fountain,.spmd,text/plain,text/markdown" onChange={(event) => void readFile(event.target.files?.[0])} /></label>
         <label>Or paste it here<textarea rows={12} value={text} onChange={(event) => setText(event.target.value)} className="mono" /></label>
+        <label>What it is
+          <select value={format} onChange={(event) => setFormat(event.target.value)}><option value="markdown">Prose, as Markdown or plain text</option><option value="fountain">A script, as Fountain</option></select>
+        </label>
         <label>Title of the book, if it has no heading of its own<input value={title} onChange={(event) => setTitle(event.target.value)} /></label>
         <ErrorNote error={action.error} />
         <div className="row">
@@ -219,14 +233,15 @@ export function Overview() {
   ];
   const canPlan = plan.can('author', 'coordinator', 'planner');
   const canImport = plan.can('author', 'coordinator');
-  const exportText = (format: 'markdown' | 'text') => action.run(async () => {
-    const answer = await call<{ text: string; cut?: boolean }>('export', { format });
+  const exportText = (format: 'markdown' | 'text' | 'fountain') => action.run(async () => {
+    const answer = await call<{ text: string; cut?: boolean; skipped?: string[] }>('export', { format });
+    if (answer.skipped?.length) say(`${plural(answer.skipped.length, 'scene')} in prose ${answer.skipped.length === 1 ? 'is' : 'are'} not in the script.`);
     if (answer.cut) {
       const saved = await write<{ file: string }>('export', { format, to_folder: true });
       say(`The manuscript is long, so it was saved as a file in the project folder: ${saved.file}`, 'done');
       return;
     }
-    saveFile(`${String(data.title ?? 'manuscript').replace(/[^\w -]+/g, '').trim() || 'manuscript'}.${format === 'text' ? 'txt' : 'md'}`, answer.text, format === 'text' ? 'text/plain' : 'text/markdown');
+    saveFile(`${String(data.title ?? 'manuscript').replace(/[^\w -]+/g, '').trim() || 'manuscript'}.${format === 'text' ? 'txt' : format === 'fountain' ? 'fountain' : 'md'}`, answer.text, format === 'markdown' ? 'text/markdown' : 'text/plain');
   });
   const takePackage = () => action.run(async () => { saveFile('writers-room-package.json', await downloadPackage()); });
 
@@ -318,6 +333,8 @@ export function Overview() {
             <h2>In and out</h2>
             <div className="stack">
               {canImport ? <button className="btn small" onClick={() => setDialog('import')}>Import a manuscript…</button> : null}
+              <button className="btn small" disabled={action.busy} onClick={() => void exportText('fountain')}>Export the script as Fountain</button>
+              <a className="btn small" href={href('dialogue')}>Take out only the dialogue</a>
               <button className="btn small" disabled={action.busy} onClick={() => void exportText('markdown')}>Export as Markdown</button>
               <button className="btn small" disabled={action.busy} onClick={() => void exportText('text')}>Export as plain text</button>
               {plan.can('author') ? <button className="btn small" disabled={action.busy} onClick={() => void takePackage()}>Download the whole project</button> : null}

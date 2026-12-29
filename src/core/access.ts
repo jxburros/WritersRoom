@@ -90,6 +90,8 @@ export function refusal(actor: ActorRef, op: Op, before: Before | undefined, pol
   const next = op.op === 'create' ? op.data : op.op === 'patch' ? op.set : {};
   if (PLAN_TYPES.has(type)) {
     const planner = has(actor, 'author', 'coordinator', 'planner');
+    // Whoever has to reach a target does not set it.
+    if (type === 'scene' && 'points' in next && !has(actor, 'author', 'coordinator')) return 'Only the author or a coordinator can set how many points a scene should reach.';
     // How far a scene is, and which revision is its text, is work in progress and not the plan. Approval is checked where a change is committed.
     const progress = type === 'scene' && op.op === 'patch' && Object.keys(op.set).every((key) => key === 'state' || key === 'revision');
     if (!planner && !progress) {

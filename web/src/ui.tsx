@@ -313,7 +313,7 @@ export function FindingActions({ finding, change, onChanged }: { finding: Findin
 export function ShortcutHelp({ onClose }: { onClose: () => void }) {
   const rows: Array<[string, string]> = [
     ['?', 'Show or hide this list'],
-    ['g then o, s, p, t, c, i, b, h', 'Go to Overview, Scene, Plan, Timeline, Compare, Inbox, Board, History'],
+    ['g then o, s, p, t, n, d, c, i, b, h', 'Go to Overview, Scene, Plan, Timeline, Points, Dialogue, Compare, Inbox, Board, History'],
     ['j or \u2193, k or \u2191', 'Next or previous requirement, finding or row'],
     ['Enter', 'Jump to the passage that goes with it'],
     ['n, p', 'Next or previous highlighted passage in the text'],
