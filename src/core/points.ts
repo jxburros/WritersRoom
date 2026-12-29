@@ -207,7 +207,7 @@ export interface Vision {
 export function normalizeVision(input: unknown, before: unknown, scoring: Record<string, any> | undefined): Record<string, unknown> | undefined {
   if (input === undefined || input === null) return undefined;
   if (input === before) return before as Record<string, unknown>;
-  const given: Record<string, any> = isObject(input) ? input : bad('The vision is an object: statement, tone, favor, avoid, must, subverts, emphasis.');
+  const given: Record<string, any> = isObject(input) ? input : bad('The vision is an object: statement, tone, names, favor, avoid, must, subverts, emphasis.');
   const merged = { ...(isObject(before) ? before : {}), ...given };
   const known = techniquesIn(scoring);
   const list = (name: string): string[] => [...new Set(asArray(merged[name]).map((one) => {
@@ -230,7 +230,8 @@ export function normalizeVision(input: unknown, before: unknown, scoring: Record
   }
   const statement = typeof merged.statement === 'string' && merged.statement.trim() ? merged.statement.trim().slice(0, 4000) : undefined;
   const tone = asArray(merged.tone).map((one) => String(one).trim().slice(0, 200)).filter(Boolean);
-  const out = { ...(statement ? { statement } : {}), ...(tone.length ? { tone } : {}), ...(favor.length ? { favor } : {}), ...(avoid.length ? { avoid } : {}), ...(must.length ? { must } : {}), ...(subverts.length ? { subverts } : {}), ...(Object.keys(emphasis).length ? { emphasis } : {}) };
+  const names = [...new Set(asArray(merged.names).map((one) => String(one).trim().slice(0, 200)).filter(Boolean))].slice(0, 1000);
+  const out = { ...(names.length ? { names } : {}), ...(statement ? { statement } : {}), ...(tone.length ? { tone } : {}), ...(favor.length ? { favor } : {}), ...(avoid.length ? { avoid } : {}), ...(must.length ? { must } : {}), ...(subverts.length ? { subverts } : {}), ...(Object.keys(emphasis).length ? { emphasis } : {}) };
   return Object.keys(out).length ? out : undefined;
 }
 
