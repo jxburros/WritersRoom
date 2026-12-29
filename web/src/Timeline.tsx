@@ -8,7 +8,9 @@ interface Shown { scene: string; relation: string; link: string }
 interface TimelineEvent { id: string; title: string; status: string; authority: string | null; scene: string | null; participants: Array<{ id: string; role?: string }>; after: string[]; before: string[]; causes: string[]; effects: Array<Record<string, string>>; shown_in: Shown[]; description?: string; where: 'page' | 'offstage' | 'backstory'; during: string | null; when: string | null; threads: string[]; known_by: string[]; learned: string | null; reader: string }
 interface Subplot { id: string; name: string; kind: string; state: string; question: string | null; next: string | null; steps: string[]; moves: Array<{ scene: string; where: string }>; at_most_quiet: number; quiet: Array<{ scene: string; since: number }> }
 interface Thread { id: string; name: string; kind: string; state: string; question: string | null; stakes: string | null; by: string | null; reveal_after: string | null; moves: Shown[]; last: string | null }
-interface TimelineAnswer { scenes: TimelineScene[]; events: TimelineEvent[]; order: string[]; subplots: Subplot[]; threads: Thread[] }
+interface Turn { scene: string | null; event?: string; event_title?: string; when?: string | null; about: string; value: string; quote?: string; who?: string }
+interface Kept { id: string; name: string; description: string | null; power: { does?: string; cost?: string; limits?: string } | null; with: string | null; place: string | null; state: string | null; used: number; left: number | null; turns: Turn[] }
+interface TimelineAnswer { items: Kept[]; scenes: TimelineScene[]; events: TimelineEvent[]; order: string[]; subplots: Subplot[]; threads: Thread[] }
 interface Exposure { subject: string; name: string; kind: string; scene: string; links: string[] }
 
 const EXPOSURE_WORDS: Record<string, string> = { named: 'first named', clue: 'set up as a clue', revealed: 'told outright', reveal: 'told outright', setup: 'set up', payoff: 'paid off' };
@@ -74,7 +76,8 @@ export function Timeline() {
 
   if (timeline.error && !timeline.data) return <main className="page"><ErrorNote error={timeline.error} onRetry={timeline.reload} /></main>;
   if (!timeline.data) return <main className="page"><Loading /></main>;
-  const { scenes, events, threads, order, subplots } = timeline.data;
+  const { scenes, events, threads, order, subplots, items } = timeline.data;
+  const named = (id: string | null): string => (id ? plan.name(id) || id : '');
   const eventById = new Map(events.map((event) => [event.id, event]));
   const readingOf = new Map(scenes.map((scene) => [scene.id, scene.reading]));
   const depends = selected ? dependents(events, selected) : new Set<string>();
@@ -160,6 +163,25 @@ export function Timeline() {
           </table><p className="small muted">● on the page. ○ out of sight. “still” where nothing has happened for longer than wanted.</p></div>
         )}
       </section>
+
+      {items.length ? (
+        <section>
+          <h2>Things that matter <span className="count">{items.length}</span></h2>
+          {items.map((item) => (
+            <details key={item.id} className="kept">
+              <summary><strong>{item.name}</strong> <span className="small muted">{[item.with ? `with ${named(item.with)}` : '', item.place ? `at ${named(item.place)}` : '', item.state ?? '', item.left !== null ? `${plural(item.left, 'use')} left` : ''].filter(Boolean).join(' · ') || 'nobody has said where it is'}</span></summary>
+              {item.description ? <p>{item.description}</p> : null}
+              {item.power ? <dl className="facts">{item.power.does ? <><dt>Can</dt><dd>{item.power.does}</dd></> : null}{item.power.cost ? <><dt>Costs</dt><dd>{item.power.cost}</dd></> : null}{item.power.limits ? <><dt>Cannot</dt><dd>{item.power.limits}</dd></> : null}</dl> : null}
+              <ol className="plotline">{item.turns.map((turn, index) => (
+                <li key={index} className={turn.scene && !turn.event ? 'plotline-page' : turn.scene ? 'plotline-offstage' : 'plotline-backstory'}>
+                  <span className="small muted plotline-when">{turn.scene ? <a href={href(`scene/${turn.scene}`)}>{plan.sceneLabel(turn.scene)}</a> : turn.when ?? 'before the story'}</span>
+                  <span>{turn.about === 'use' ? `${named(turn.who ?? null)} uses it: ${turn.value}` : turn.about === 'with' ? `With ${named(turn.value)}` : turn.about === 'place' ? `At ${named(turn.value)}` : `${words(turn.about)}: ${turn.value}`}{turn.event_title ? <span className="small muted"> · {turn.event_title}</span> : null}{turn.quote ? <span className="block small serif">“{turn.quote}”</span> : null}</span>
+                </li>
+              ))}</ol>
+            </details>
+          ))}
+        </section>
+      ) : null}
 
       <section>
         <h2>Events <span className="count">{events.length}</span></h2>

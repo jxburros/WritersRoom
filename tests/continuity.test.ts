@@ -117,6 +117,37 @@ describe('continuity', () => {
   });
 });
 
+describe('things that are kept track of', () => {
+  it('cannot be used by somebody who does not have them, where they are not, without what they need, or once too often', () => {
+    const room = story();
+    put(room, { type: 'object', id: 'vault', kind: 'place', name: 'The Vault' }, { type: 'object', id: 'bar', kind: 'place', name: 'The Bar' }, { type: 'object', id: 'wig', kind: 'item', name: 'Peg\'s wig', tracked: true, power: { does: 'lets the wearer dance as Peg did', cost: 'eighteen hairs', uses: 1, needs: [{ about: 'state', value: 'dry' }] } },
+      { type: 'event', title: 'Peg dies', where: 'backstory', when: 'long ago', learned: 'never', status: 'accepted', leaves: [{ subject: 'wig', about: 'with', value: 'odile' }, { subject: 'wig', about: 'state', value: 'dry' }] }, { id: 's1', location: 'bar' });
+    const uses = (who: string, quote: string) => ({ does: 'uses', subject: 'wig', who, value: 'dances', quote });
+    const log = (scene: string, revision: string, ...entries: unknown[]) => room.call(wendy, 'log_continuity', { scene, revision, entries });
+    const at = (key: string, value: string, quote: string) => entry('changes', 'wig', key, value, quote);
+    const one = draft(room, wendy, 's1', 'She danced in the wig. She danced again. It got wet.', [uses('odile', 'danced in the wig')]);
+    const why = () => clashes(room, change(room, ['s1', one]), 'ITEM-02').map((found) => found.message.split('cannot: ')[1]);
+    expect(why()).toEqual([]);
+    log('s1', one, uses('odile', 'danced in the wig'), uses('odile', 'danced again'));
+    expect(why()).toEqual(['it can be used once, and has been.']);
+    log('s1', one, uses('hask', 'danced in the wig'));
+    expect(why()).toEqual(['Odile has it, and not Hask.']);
+    log('s1', one, at('with', 'nobody', 'She danced'), at('place', 'vault', 'in the wig'), uses('odile', 'danced again'));
+    expect(why()).toEqual(['it is at The Vault, and the scene is not.']);
+    log('s1', one, at('state', 'wet', 'She danced in'), uses('odile', 'danced again'));
+    expect(why()[0]).toContain('it only works when state is "dry"');
+    expect(() => log('s1', one, at('with', 'her aunt', 'It got wet'))).toThrow('is the id of whoever has it');
+    log('s1', one, uses('odile', 'danced in the wig'), at('state', 'wet', 'It got wet'));
+    sign(room, 's1', one);
+    room.call(author, 'commit_change', { change: change(room, ['s1', one]) });
+    expect(room.call(author, 'get_timeline', {}).items).toMatchObject([{ id: 'wig', with: 'odile', state: 'wet', used: 1, left: 0, turns: [{ about: 'with', event_title: 'Peg dies' }, { about: 'state' }, { about: 'use', who: 'odile', scene: 's1' }, { about: 'state', value: 'wet' }] }]);
+    // To name it is to have to say where it is.
+    const two = draft(room, wendy, 's2', 'Hask looked at Peg\'s wig.', [entry('sets', 'hask', 'mood', 'sad', 'Hask looked')]);
+    expect(clashes(room, change(room, ['s2', two]), 'CONT-03')).toMatchObject([{ observed: ['wig'] }]);
+    expect(room.call(will, 'get_context', { scene: 's2' }).sections.find((found: any) => found.id === 'items').text).toContain('Uses left: 0');
+  });
+});
+
 describe('planned tropes', () => {
   const use = (technique: string, quote: string, stage?: string) => ({ relation: 'uses_technique', technique, quote, ...(stage ? { stage } : {}) });
   const log = [entry('sets', 'odile', 'place', 'here', 'Odile')];

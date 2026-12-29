@@ -1,6 +1,6 @@
 import { has, type Visibility } from './access.js';
 import { checkAssumption, readOf, type Assumption, type Query, type Read } from './deps.js';
-import { continuity } from './continuity.js';
+import { continuity, trackedItems } from './continuity.js';
 import { certain, speeches } from './dialogue.js';
 import type { ActorRef } from './journal.js';
 import { passagesFor, sceneLinks, type LinkView } from './links.js';
@@ -156,6 +156,12 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
     ...never.map((fact) => `- Never said of ${model.name(fact.data.subject)}: ${fact.data.rulesOut.join(', ')} (${fact.data.predicate}: ${String(fact.data.value ?? model.name(fact.data.object))})`),
     standing.length || never.length ? 'Send with the draft what it sets, changes and relies on (continuity). What contradicts this list is not published.' : '',
   ].filter(Boolean).join('\n'), []);
+
+  const things = trackedItems(model).filter((one) => view.sees(one.id));
+  if (things.length) {
+    const entry = new Map((continuity(model).entry.get(scene.id) ?? []).map((one) => [`${one.subject} ${one.about}`, one.value]));
+    add('items', 'Things that are kept track of', true, 0, `${things.map((one) => { const { power } = model.get(one.id)!.data; const [holder, place, state] = ['with', 'place', 'state'].map((about) => entry.get(`${one.id} ${about}`)); return `- ${model.name(one.id)} [${one.id}]: ${[holder && `with ${model.name(holder) || holder}`, place && `at ${model.name(place) || place}`, state].filter(Boolean).join(', ') || 'nobody has said where it is'}.${power?.does ? ` It ${power.does}` : ''}${power?.cost ? ` Costs: ${power.cost}` : ''}${power?.limits ? ` Cannot: ${power.limits}` : ''}${one.left !== null ? ` Uses left: ${one.left}.` : ''}`; }).join('\n')}\nIf one is in the scene, the log says where it is afterwards (with, place, state). If somebody uses it, "uses" with who.`, things.map((one) => one.id));
+  }
 
   // The rest of what the scenes have put on record, by whom or what it is about, as far as there is room.
   const other = new Map<string, string[]>();

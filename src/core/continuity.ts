@@ -12,9 +12,12 @@ import { asArray, compare, hashOf, isObject, RoomError } from './util.js';
  * takes for granted what is not so is reported and stands in the way.
  */
 
-export const DOES = ['sets', 'changes', 'relies_on', 'leaves'] as const;
+export const DOES = ['sets', 'changes', 'relies_on', 'uses', 'leaves'] as const;
+/** Where a thing that is kept track of is: with somebody, or at a place. Both are ids, so that they can be reckoned with. */
+export const WHERE_ITEMS = new Set(['with', 'place']);
+const NOWHERE = new Set(['nobody', 'unknown', 'lost']);
 export interface Entry {
-  /** sets: this is how it is, said for the first time or again. changes: it was otherwise, and now it is this. relies_on: the scene only works if it is so. leaves: it stays as it was, and why the scene says nothing of it. */
+  /** sets: this is how it is, said for the first time or again. changes: it was otherwise, and now it is this. relies_on: the scene only works if it is so. leaves: it stays as it was, and why the scene says nothing of it. uses: somebody (who) makes the thing do what it does. */
   does: typeof DOES[number];
   subject: string;
   about: string;
@@ -23,10 +26,11 @@ export interface Entry {
   /** Whoever writes the next scene with this subject in it has to deal with it. */
   carry?: boolean;
   why?: string;
+  who?: string;
 }
 export interface Log { id: string; entries: Entry[]; nothing?: string; by: string; /** Entries whose words are not in the text any more. */ gone: Entry[] }
 export interface Standing { subject: string; about: string; value: string; scene: string | null; source: string; carry: boolean }
-export interface Clash { kind: 'contradicts' | 'unfounded' | 'gone' | 'dropped'; scene: string; entry: Entry; stands?: Standing; block?: string }
+export interface Clash { kind: 'contradicts' | 'unfounded' | 'gone' | 'dropped' | 'cannot_use'; /** For a use that is not possible: why. */ because?: string; scene: string; entry: Entry; stands?: Standing; block?: string }
 
 export const aboutOf = (value: unknown): string => String(value ?? '').normalize('NFKC').trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 60);
 /** Two values are the same if their words are. */
@@ -46,14 +50,18 @@ export function normalizeEntries(input: unknown, model: Model): Entry[] {
     const does = DOES.find((name) => name === one.does) ?? bad(`does is one of ${DOES.join(', ')}.`);
     const subject = String(one.subject ?? '');
     if (model.get(subject)?.type !== 'object') bad(`there is nobody and nothing in the plan with the id "${subject.slice(0, 60)}". Give subject the id of a record.`);
-    const about = aboutOf(one.about) || (does === 'leaves' ? 'anything' : '') || bad('about says which side of the subject is meant, such as left_hand, whereabouts, knows_of_the_letter.');
+    const about = aboutOf(one.about) || (does === 'leaves' ? 'anything' : does === 'uses' ? 'use' : '') || bad('about says which side of the subject is meant, such as left_hand, whereabouts, knows_of_the_letter.');
     const value = String(one.value ?? '').trim().slice(0, 400);
+    const tracked = model.get(subject)?.data.tracked === true;
+    if (tracked && WHERE_ITEMS.has(about) && value && !NOWHERE.has(value) && model.get(value)?.type !== 'object') bad(`${subject} is kept track of, so "${about}" is the id of ${about === 'with' ? 'whoever has it' : 'a place'}, or nobody, unknown or lost. Got "${value.slice(0, 60)}".`);
+    const who = typeof one.who === 'string' && one.who ? one.who : undefined;
+    if (does === 'uses' && (!who || model.get(who)?.type !== 'object')) bad('"uses" needs who: the id of whoever uses it.');
     if (!value && does !== 'leaves') bad('it needs a value.');
     const quote = typeof one.quote === 'string' && one.quote.trim() ? one.quote.trim().slice(0, 600) : undefined;
     if (!quote && does !== 'leaves') bad('it needs the words of the scene that do it, as quote.');
     const why = typeof one.why === 'string' && one.why.trim() ? one.why.trim().slice(0, 600) : undefined;
     if (does === 'leaves' && !why) bad('"leaves" needs why.');
-    return { does, subject, about, value, ...(quote ? { quote } : {}), ...(one.carry === true ? { carry: true } : {}), ...(why ? { why } : {}) };
+    return { does, subject, about, value, ...(quote ? { quote } : {}), ...(one.carry === true ? { carry: true } : {}), ...(why ? { why } : {}), ...(does === 'uses' ? { who } : {}) };
   });
 }
 
@@ -87,7 +95,9 @@ function given(model: Model): Standing[] {
 }
 const leftBy = (event: { id: string; data: Record<string, any> }): Standing[] => asArray(event.data.leaves as any[]).map((one) => ({ subject: one.subject, about: one.about, value: one.value, scene: event.data.during ?? event.data.scene ?? null, source: event.id, carry: one.carry === true }));
 
-export interface Continuity { clashes: Clash[]; /** How things stand when a scene begins. */ entry: Map<string, Standing[]> }
+/** One thing that befell something that is kept track of. */
+export interface Turn { item: string; scene: string | null; event?: string; about: string; value: string; quote?: string; who?: string }
+export interface Continuity { clashes: Clash[]; /** How things stand when a scene begins. */ entry: Map<string, Standing[]>; /** And after the last. */ now: Map<string, Standing>; turns: Turn[] }
 
 /** Whether somebody takes part in a scene: a reviewed connection, or an entry in its log. */
 function takesPart(model: Model, scene: string, subject: string, entries: Entry[]): boolean {
@@ -100,7 +110,11 @@ export function continuity(model: Model): Continuity {
     const clashes: Clash[] = [];
     const entry = new Map<string, Standing[]>();
     const now = new Map<string, Standing>();
-    for (const one of given(model)) now.set(slot(one), one);
+    const turns: Turn[] = [];
+    const spent = new Map<string, number>();
+    const kept = (id: string): boolean => model.get(id)?.data.tracked === true;
+    const turn = (one: Standing) => { if (kept(one.subject)) turns.push({ item: one.subject, scene: one.scene, about: one.about, value: one.value, ...(model.get(one.source)?.type === 'event' ? { event: one.source } : {}) }); };
+    for (const one of given(model)) { now.set(slot(one), one); turn(one); }
     /** What has to be dealt with the next time somebody is there. */
     const owed = new Map<string, Standing>();
     for (const one of now.values()) if (one.carry) owed.set(slot(one), one);
@@ -111,9 +125,25 @@ export function continuity(model: Model): Continuity {
       entry.set(scene.id, [...now.values()]);
       const log = model.published(scene.id) ? logOf(model, scene.id) : null;
       if (log) read(scene, log);
-      for (const event of meanwhile) if (event.data.during === scene.id) for (const one of leftBy(event)) { now.set(slot(one), one); if (one.carry) owed.set(slot(one), one); else owed.delete(slot(one)); }
+      for (const event of meanwhile) if (event.data.during === scene.id) for (const one of leftBy(event)) { now.set(slot(one), one); turn(one); if (one.carry) owed.set(slot(one), one); else owed.delete(slot(one)); }
     }
-    return { clashes, entry };
+    return { clashes, entry, now, turns };
+
+    /** Why somebody cannot do with a thing what the scene has them do. */
+    function hindered(scene: SceneInfo, item: string, who: string): string | null {
+      const record = model.get(item)!;
+      const power = record.data.power ?? {};
+      const at = (subject: string, about: string) => now.get(`${subject}\n${about}`)?.value;
+      const family = (id: string | undefined) => [id, model.get(id)?.data.parent].filter(Boolean);
+      const [holder, place, state] = [at(item, 'with'), at(item, 'place'), at(item, 'state')];
+      if (state && /\b(destroyed|gone|burned|burnt|broken|eaten|spent|dissolved)\b/.test(state.toLowerCase())) return `it is ${state}`;
+      if (holder && !NOWHERE.has(holder) && !family(who).includes(holder) && model.get(holder)?.data.parent !== who) return `${model.name(holder) || holder} has it, and not ${model.name(who)}`;
+      if ((!holder || NOWHERE.has(holder)) && place && !NOWHERE.has(place) && scene.data.location && place !== scene.data.location && model.get(scene.data.location)?.data.parent !== place) return `it is at ${model.name(place) || place}, and the scene is not`;
+      if (!holder && !place) return 'nobody has put on record where it is';
+      for (const need of asArray(power.needs as any[])) { const stands = at(need.subject ?? item, need.about); if (stands === undefined || said(stands) !== said(need.value)) return `it only works when ${need.subject ? `${model.name(need.subject)}, ` : ''}${need.about.replace(/_/g, ' ')} is "${need.value}", and that is ${stands === undefined ? 'not on record' : `"${stands}"`}`; }
+      if (typeof power.uses === 'number' && (spent.get(item) ?? 0) >= power.uses) return `it can be used ${power.uses === 1 ? 'once' : `${power.uses} times`}, and has been`;
+      return null;
+    }
 
     function read(scene: SceneInfo, log: Log): void {
       const blocks = model.blocks(scene.id);
@@ -128,6 +158,13 @@ export function continuity(model: Model): Continuity {
         if (one.quote && at < 0) { clashes.push({ kind: 'gone', scene: scene.id, entry: one }); continue; }
         // A memory or a dream does not change how things are.
         if (aside) continue;
+        if (one.does === 'uses') {
+          const because = hindered(scene, one.subject, one.who!);
+          if (because) clashes.push({ kind: 'cannot_use', scene: scene.id, entry: one, block, because });
+          spent.set(one.subject, (spent.get(one.subject) ?? 0) + 1);
+          turns.push({ item: one.subject, scene: scene.id, about: 'use', value: one.value, ...(one.quote ? { quote: one.quote } : {}), who: one.who });
+          continue;
+        }
         const stands = now.get(slot(one));
         const same = stands !== undefined && said(stands.value) === said(one.value);
         if (one.does === 'leaves') continue;
@@ -136,6 +173,7 @@ export function continuity(model: Model): Continuity {
         const next: Standing = { subject: one.subject, about: one.about, value: one.value, scene: scene.id, source: log.id, carry: one.carry === true };
         now.set(slot(one), next);
         fresh.set(slot(one), next);
+        if (kept(one.subject) && !same) turns.push({ item: one.subject, scene: scene.id, about: one.about, value: one.value, ...(one.quote ? { quote: one.quote } : {}) });
       }
       const dealt = new Set(log.entries.map(slot));
       for (const [key, one] of owed) {
@@ -178,13 +216,16 @@ export function guarded(model: Model): Guarded[] {
 const TAKES_PART = new Set(['present', 'enters', 'exits', 'acts', 'speaks']);
 const MOVES = new Set(['sets_up', 'advances', 'complicates', 'pays_off']);
 
+type As = 'person' | 'place' | 'world' | 'plot' | 'item';
 /** Everybody and everything a scene has to do with: who is there, where it is, what of the world it shows, which lines of the plot it moves. */
-export function concerns(model: Model, scene: string): Array<{ id: string; as: 'person' | 'place' | 'world' | 'plot' }> {
-  const out = new Map<string, 'person' | 'place' | 'world' | 'plot'>();
+export function concerns(model: Model, scene: string): Array<{ id: string; as: As }> {
+  const out = new Map<string, As>();
   const kind = (id: string | undefined): string | undefined => { const record = model.get(id); return record?.type === 'object' ? record.data.kind : undefined; };
-  const put = (id: string | undefined, as: 'person' | 'place' | 'world' | 'plot') => { if (id && kind(id) && !out.has(id)) out.set(id, as); };
+  const put = (id: string | undefined, as: As) => { if (id && kind(id) && !out.has(id)) out.set(id, as); };
   put(model.get(scene)?.data.location, 'place');
   for (const link of sceneLinks(model, scene).links) {
+    // A thing that is kept track of cannot be so much as named without saying where it is.
+    if (model.get(link.target)?.data.tracked === true && link.review !== 'rejected' && link.review !== 'proposed' && link.validity === 'current') put(link.target, 'item');
     if (!link.qualifies) continue;
     const what = kind(link.target);
     if (what === 'person' && TAKES_PART.has(link.relation)) put(link.target, 'person');
@@ -208,4 +249,16 @@ export function filedUnder(model: Model, id: string): Filed[] {
   const all = model.scenes().filter((scene) => model.published(scene.id)).flatMap((scene) => (logOf(model, scene.id)?.entries ?? []).filter((entry) => entry.subject === id && entry.does !== 'leaves').map((entry) => ({ ...entry, scene: scene.id })));
   const last = new Map(all.map((entry) => [entry.about, said(entry.value)]));
   return all.map((entry) => ({ ...entry, now: last.get(entry.about) === said(entry.value) }));
+}
+
+export interface Tracked { id: string; with: string | null; place: string | null; state: string | null; used: number; left: number | null; turns: Turn[] }
+/** Every thing that is kept track of: where it is after the last scene, what is left of it, and all that befell it from before the story on. */
+export function trackedItems(model: Model): Tracked[] {
+  const { now, turns } = continuity(model);
+  return model.all('object').filter((one) => one.data.tracked === true).map((one) => {
+    const at = (about: string) => now.get(`${one.id}\n${about}`)?.value ?? null;
+    const mine = turns.filter((turn) => turn.item === one.id);
+    const used = mine.filter((turn) => turn.about === 'use').length;
+    return { id: one.id, with: at('with'), place: at('place'), state: at('state'), used, left: typeof one.data.power?.uses === 'number' ? Math.max(0, one.data.power.uses - used) : null, turns: mine };
+  });
 }

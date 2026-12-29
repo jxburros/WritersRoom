@@ -28,6 +28,7 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'ITEM-01': { version: 1, title: 'Who holds what', basis: 'structured' },
   'CONT-01': { version: 1, title: 'What a scene takes for granted, against how things stand', basis: 'structured' },
   'CONT-02': { version: 1, title: 'A continuity log for every scene, and a second reader for it', basis: 'structured' },
+  'ITEM-02': { version: 1, title: 'Things that are kept track of: whether they are there, and can do what they do', basis: 'structured' },
   'CONT-03': { version: 1, title: 'The facts of a scene, filed under everybody and everything in it', basis: 'structured' },
   'KNOW-01': { version: 1, title: 'Knowledge used before it was gained', basis: 'structured' },
   'READ-01': { version: 1, title: 'What the reader learns, and when', basis: 'structured' },
@@ -652,8 +653,9 @@ function agrees(model: Model): Finding[] {
     const message = clash.kind === 'contradicts' ? `${of(entry)} is "${stands!.value}" ${since(stands!.scene, stands!.source)}, and here ${entry.does === 'relies_on' ? 'the scene takes for granted' : 'it is set as'} "${entry.value}".${entry.does === 'sets' ? ' If it changes here, say "changes" and let the reader see it.' : ' Mend the prose, or show the change before this.'}`
       : clash.kind === 'unfounded' ? `The scene takes for granted that ${of(entry)} is "${entry.value}", and nothing before it says so. If it is said here for the first time, the entry is "sets".`
         : clash.kind === 'gone' ? `The log says that "${entry.quote!.slice(0, 80)}" ${entry.does.replace('_', ' ')} ${of(entry)}, and those words are not in the text any more. Send a new log.`
+          : clash.kind === 'cannot_use' ? `${model.name(entry.who)} uses ${model.name(entry.subject)} here (${entry.value}), and cannot: ${clash.because}.`
           : `${of(entry)} is "${stands!.value}" ${since(stands!.scene, stands!.source)}, and was to be carried on. ${model.name(entry.subject)} is in this scene, and its log does not deal with it: relies_on, changes, or leaves with why.`;
-    found.push(finding(model, { rule: 'CONT-01', scene: clash.scene, target: entry.subject, subject: which, outcome: clash.kind === 'unfounded' ? 'unknown' : 'fail', severity: 'block', message, ...(stands ? { expected: stands.value } : {}), observed: clash.kind === 'dropped' ? 'not dealt with' : entry.value, evidence: [{ scene: clash.scene, ...(clash.block ? { block: clash.block } : {}), ...(entry.quote ? { quote: entry.quote } : {}) }], records: [...(stands?.scene ? [stands.scene] : []), ...(stands && model.get(stands.source)?.type !== 'continuity' ? [stands.source] : [])] }));
+    found.push(finding(model, { rule: clash.kind === 'cannot_use' ? 'ITEM-02' : 'CONT-01', scene: clash.scene, target: entry.subject, subject: which, outcome: clash.kind === 'unfounded' ? 'unknown' : 'fail', severity: 'block', message, ...(stands ? { expected: stands.value } : {}), observed: clash.kind === 'dropped' ? 'not dealt with' : entry.value, evidence: [{ scene: clash.scene, ...(clash.block ? { block: clash.block } : {}), ...(entry.quote ? { quote: entry.quote } : {}) }], records: [...(stands?.scene ? [stands.scene] : []), ...(stands && model.get(stands.source)?.type !== 'continuity' ? [stands.source] : [])] }));
   });
   for (const one of guarded(model)) {
     const fact = model.get(one.fact)!;

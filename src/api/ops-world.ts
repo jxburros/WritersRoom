@@ -1,3 +1,4 @@
+import { trackedItems } from '../core/continuity.js';
 import { plotLine, subplotsOf, whereOf } from '../core/subplots.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -148,7 +149,7 @@ export const worldOperations: Operation[] = [
   },
   {
     name: 'get_timeline',
-    description: 'The story in both of its orders: scenes as they are read and where each falls in story time, events with what must come before them and where the manuscript shows them, also those nobody reads: what happens out of sight while the story runs, and what happened before it began, with when the reader is to learn of each. Subplots step by step, with every scene at which they move, seen or unseen, and where they stood still too long. Threads with where they last moved and when the reader learns what.',
+    description: 'The story in both of its orders: scenes as they are read and where each falls in story time, events with what must come before them and where the manuscript shows them, also those nobody reads: what happens out of sight while the story runs, and what happened before it began, with when the reader is to learn of each. Things that are kept track of (tracked: true on an object): where each is, who has it, what it can do and what is left of it, and all that befell it. Subplots step by step, with every scene at which they move, seen or unseen, and where they stood still too long. Threads with where they last moved.',
     input: object({ snapshot: SNAPSHOT }),
     run: (ctx) => {
       const { model, view } = ctx;
@@ -170,6 +171,8 @@ export const worldOperations: Operation[] = [
         })).sort((a, b) => compare(model.scene(a.shown_in[0]?.scene ?? a.scene)?.index ?? 1e9, model.scene(b.shown_in[0]?.scene ?? b.scene)?.index ?? 1e9) || compare(a.id, b.id)),
         /** Every event in the order it happens: before the story, then scene by scene, seen and unseen. */
         order: line.map((step) => step.id),
+        /** Things that are kept track of, with where they have been and what they can do. */
+        items: trackedItems(model).filter((one) => view.sees(one.id)).map((one) => ({ ...one, name: model.name(one.id), description: model.get(one.id)!.data.description ?? null, power: model.get(one.id)!.data.power ?? null, turns: one.turns.filter((turn) => (!turn.scene || view.text(turn.scene)) && (!turn.event || view.sees(turn.event))).map((turn) => ({ ...turn, ...(turn.event ? { event_title: model.name(turn.event), when: model.get(turn.event)!.data.when ?? null } : {}) })) })),
         subplots: subplotsOf(model, view.full ? undefined : (link) => view.link(link)).filter((one) => view.sees(one.id)).map((one) => ({
           id: one.id, name: one.record.data.name, kind: one.record.data.kind, state: one.record.data.plot?.state ?? 'open', question: one.record.data.plot?.question ?? null, stakes: one.record.data.plot?.stakes ?? null, next: one.record.data.plot?.next ?? null, steps: one.steps.map((step) => step.id).filter((id) => view.sees(id)),
           moves: [...one.moves].map(([scene, where]) => ({ scene, where })), at_most_quiet: one.most, quiet: one.quiet,
