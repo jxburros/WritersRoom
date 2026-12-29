@@ -188,6 +188,7 @@ Links are stored apart from the prose, as offsets counted in Unicode code points
 | PACE-01 | Points for interest against what is wanted at this stage of the story, if the project asks for any |
 | SHAPE-01 | The beats of a path that is to be followed, and what readers of the genre expect |
 | VISION-01 | Techniques the author rules out, and those that have to be there |
+| NAME-01 | Names that AI models fall back on, in records and in the prose, unless the author asked for them |
 | SCRIPT-01 | A script without a scene heading, or a cue that names nobody in the plan. For information |
 | EDIT-01 | Intentions such as "make the silence hurt", which wait for a person |
 
@@ -239,6 +240,15 @@ Besides that you can change what a technique is worth, add techniques and catego
 A scene's place is counted among the scenes of its book. If the outline does not reach the end yet, say how many scenes the book will have (`scenes`), or the last planned scene is taken for the ending.
 
 The values are a starting guess about craft and were not measured on readers. Points show where a story may be flat. They do not show that it is good. Paths known under somebody's name are described here in our own words and from general knowledge, so check the source if you need one to the letter.
+
+## Banned names
+
+Left to itself, a language model calls everybody the same few things. Nearly 2,600 names of people, places, things and concepts are banned in every project, old ones included. They come from four models, each asked for the first two hundred that came to mind of every kind, and from papers, counts and articles about the names AI overuses. The lists and their sources are in `src/core/craft/names.ts`.
+
+- An agent cannot give a person, place, item or group a name from the list. Any banned part of a person's name counts.
+- NAME-01 blocks a scene whose prose uses one. Only names with their capitals count, so a veil is not the Veil. Where a name is also an ordinary word or something real (Stone, Phoenix, Main Street), it is a warning for a person to look at.
+- **You decide.** Add a name under **Your vision**, one a line, and it is free. What you name yourself in the plan, or write into a scene, is free as well. Correcting an agent's draft does not free the names already in it.
+- Studies found that a model whose favorite names are forbidden settles on the next few. So writers are not shown the list, which would put it in their heads. They are told where a good name comes from, and to try it with `check_names`.
 
 ## Dialogue on its own
 
@@ -319,8 +329,9 @@ Error codes: `invalid`, `not_found`, `forbidden`, `missing_authority`, `conflict
 | `get_points` | What each scene brings and should reach in points for interest, the gaps, and what would fill them |
 | `get_shapes` | The library of shapes, paths and genres |
 | `extract_dialogue` | Only what is said, by everybody or by some characters, with how each speaker is known |
+| `check_names` | Which of some names are banned, or the whole list |
 
-There are 38 in all; the rest cover records, history, search, import and export, review queues, branches, earlier lines, reports and budgets.
+There are 39 in all; the rest cover records, history, search, import and export, review queues, branches, earlier lines, reports and budgets.
 
 ## Command line
 
@@ -367,6 +378,7 @@ npm test
 | `tests/acceptance.test.ts` | The 20 cases of the specification's acceptance suite, by number |
 | `tests/milestones.test.ts` | Milestones 2 to 5: a ten-chapter story with planted contradictions; three writers on three sealed copies; branches, alternatives, voice and reader reports; a 100,000-word manuscript through reorder, rename, deletion, merge and round trip |
 | `tests/engine.test.ts` | The journal, the fixed order, rules of who may change what, reservations, branches, the seal |
+| `tests/names.test.ts` | Banned names, and what the author asks for |
 | `tests/craft.test.ts` | Points for interest, shapes and genres, the author's vision, dialogue on its own, scripts |
 | `tests/interfaces.test.ts` | The MCP program and the HTTP API from outside |
 | `tests/review.test.ts` | The faults an independent review of the engine found after the rest passed, each as the scenario in which it showed |
