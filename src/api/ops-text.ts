@@ -473,8 +473,8 @@ const operations: Operation[] = [
   },
   {
     name: 'sign_review',
-    description: 'Signs that a review of a scene is complete, for the exact text it has now. complete_cast: the people named as present are everyone who is physically there in that frame, and those named as remote take part only from afar. reader_review: read as a reader would, the scene gives away nothing it should not. complete_review: every passage that matters is connected, so what is not recorded is not there. continuity_review: read against get_continuity, the scene agrees with how things stand and with itself, and its log leaves out nothing that a later scene could get wrong. Any later change to that text makes the signature void.',
-    input: object({ scene: str('The scene.'), kind: str('What is signed.', { enum: ['complete_cast', 'reader_review', 'complete_review', 'continuity_review'] }), revision: str('The revision that was read. Default: the published one.'), frame: str('For complete_cast: the frame. Default: the main one.'), present: strings('For complete_cast: everyone physically present.'), remote: strings('For complete_cast: those who take part only from afar.'), note: str('A note.'), withdraw: str('Instead: the id of a signature to take back.') }, ['scene', 'kind']),
+    description: 'Signs that a review of a scene is complete, for the exact text it has now. complete_cast: the people named as present are everyone who is physically there in that frame, and those named as remote take part only from afar. reader_review: read as a reader would, the scene gives away nothing it should not. complete_review: every passage that matters is connected, so what is not recorded is not there. continuity_review: read against get_continuity, the scene agrees with how things stand and with itself, and its log leaves out nothing that a later scene could get wrong. voice_review: whoever narrates sounds like themselves throughout, and no line could be given to somebody else. Any later change to that text makes the signature void.',
+    input: object({ scene: str('The scene.'), kind: str('What is signed.', { enum: ['complete_cast', 'reader_review', 'complete_review', 'continuity_review', 'voice_review'] }), revision: str('The revision that was read. Default: the published one.'), frame: str('For complete_cast: the frame. Default: the main one.'), present: strings('For complete_cast: everyone physically present.'), remote: strings('For complete_cast: those who take part only from afar.'), note: str('A note.'), withdraw: str('Instead: the id of a signature to take back.') }, ['scene', 'kind']),
     writes: true,
     run: (ctx, input) => {
       const scene = ctx.need(input.scene, 'scene');
@@ -484,7 +484,7 @@ const operations: Operation[] = [
         return { ok: true, tx: written.tx, snapshot: written.snapshot };
       }
       const kind = String(input.kind);
-      if (!['complete_cast', 'reader_review', 'complete_review', 'continuity_review'].includes(kind)) throw new RoomError('invalid', 'The kind is complete_cast, reader_review, complete_review or continuity_review.');
+      if (!['complete_cast', 'reader_review', 'complete_review', 'continuity_review', 'voice_review'].includes(kind)) throw new RoomError('invalid', 'The kind is complete_cast, reader_review, complete_review, continuity_review or voice_review.');
       const revision = typeof input.revision === 'string' && input.revision ? ctx.model.revision(input.revision) : ctx.model.published(scene.id);
       if (!revision || revision.scene !== scene.id) throw new RoomError(input.revision ? 'not_found' : 'invalid', input.revision ? `Scene ${scene.id} has no revision ${input.revision}.` : `${scene.id} has no published text to sign for. Name the draft that was read.`);
       // A review of one's own text is no review.

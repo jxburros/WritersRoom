@@ -21,7 +21,7 @@ function story(): Room {
 }
 const entry = (does: string, subject: string, about: string, value: string, quote?: string, more = {}) => ({ does, subject, about, value, ...(quote ? { quote } : {}), ...more });
 const draft = (room: Room, who: any, scene: string, text: string, continuity?: unknown[], more = {}) => room.call(who, 'submit_draft', { scene, text, ...(continuity ? { continuity } : {}), ...more }).revision as string;
-const sign = (room: Room, scene: string, revision: string) => room.call(rex, 'sign_review', { scene, revision, kind: 'continuity_review' });
+const sign = (room: Room, scene: string, revision: string) => { room.call(rex, 'sign_review', { scene, revision, kind: 'voice_review' }); return room.call(rex, 'sign_review', { scene, revision, kind: 'continuity_review' }); };
 const change = (room: Room, ...publish: Array<[string, string]>) => room.call(author, 'propose_change', { title: 'x', publish: publish.map(([scene, revision]) => ({ scene, revision })) }).change as string;
 const clashes = (room: Room, id: string, rule = 'CONT-01') => room.call(author, 'validate', { change: id, rules: [rule] }).findings as any[];
 

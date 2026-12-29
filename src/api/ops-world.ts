@@ -1,3 +1,4 @@
+import { cards, lastTest, mistaken, narration, saidBy, sheetOf, slips, TRAITS, unsheeted } from '../core/voice.js';
 import { trackedItems } from '../core/continuity.js';
 import { plotLine, subplotsOf, whereOf } from '../core/subplots.js';
 import fs from 'node:fs';
@@ -9,11 +10,11 @@ import { linksByTarget } from '../core/links.js';
 import { interval, type Model } from '../core/model.js';
 import { RULES, validate, type Finding } from '../core/rules.js';
 import { pointSlice, spoken, wordCount, wordsOf } from '../core/text.js';
-import { asArray, compare, groupBy, newId, page, RoomError } from '../core/util.js';
+import { asArray, compare, groupBy, isObject, newId, page, RoomError } from '../core/util.js';
 import { effects, exposures, factsAbout, holderOf, locationOf, type Effect } from '../core/world.js';
 import { summary } from './ops-text.js';
 import { brief } from './present.js';
-import { bool, int, object, PAGING, SNAPSHOT, str, strings, type Ctx, type Operation } from './room.js';
+import { bool, int, list, object, PAGING, SNAPSHOT, str, strings, type Ctx, type Operation } from './room.js';
 
 /** The state of the story, the checks, and what is said in it. */
 
@@ -224,6 +225,41 @@ export const worldOperations: Operation[] = [
       }
       if (!speaker && !input.compare) out.speakers = [...new Set(lines.map((line) => line.speaker).filter(Boolean))].map((id) => ({ id, name: model.name(id), lines: lines.filter((line) => line.speaker === id).length }));
       return { ...out, snapshot: ctx.snapshot };
+    },
+  },
+  {
+    name: 'get_voice',
+    description: 'How the book sounds: the narration of every scene measured (length of sentences, contractions, comparisons and so on) against what is usual for its teller, and each character with their voice sheet, how they have spoken, and lines that are not theirs. With blind: lines without names, to say who speaks. With answers: scores them, and keeps the result.',
+    input: object({ change: str('As it would be after this proposed change.'), blind: bool('Give a blind test.'), seed: str('Any word: another one draws other lines.'), each: int('Lines for each speaker. Default 4.'), speakers: strings('Only these.'), answers: list(object({ line: str('The line, by id.'), speaker: str('Who you think speaks: an id.') }, ['line', 'speaker']), 'Your answers to a blind test. Give them all, and do not look anything up.'), snapshot: SNAPSHOT }),
+    writes: true,
+    run: (ctx, input) => {
+      const model = input.change ? ctx.after(input.change) : ctx.model;
+      const { view } = ctx;
+      const open = new Set(model.scenes().filter((scene) => view.text(scene.id)).map((scene) => scene.id));
+      const speakers = asArray(input.speakers).map((id) => ctx.need(id, 'object').id);
+      if (asArray(input.answers).length) {
+        const all = new Map(saidBy(model).length ? cards(model, { each: 10, scenes: open }).map((card) => [card.line, card]) : []);
+        for (const seed of [String(input.seed ?? '')]) for (const card of cards(model, { each: Number(input.each) || 4, seed, speakers, scenes: open })) all.set(card.line, card);
+        const heard = asArray(input.answers).filter(isObject).flatMap((one) => { const card = all.get(String(one.line)); return card ? [{ line: card.line, speaker: card.speaker, answer: model.get(String(one.speaker))?.type === 'object' ? String(one.speaker) : 'unknown' }] : []; });
+        if (!heard.length) throw new RoomError('invalid', 'None of these lines is in the test. Answer with the same seed, each and speakers.');
+        const right = heard.filter((one) => one.answer === one.speaker).length;
+        const id = newId('report');
+        const written = ctx.write([{ op: 'create', type: 'report', id, data: { kind: 'voice_test', text: `Knew the speaker of ${right} of ${heard.length} lines.`, heard } }]);
+        return { ok: true, id, tx: written.tx, right, of: heard.length, missed: heard.filter((one) => one.answer !== one.speaker).map((one) => ({ text: all.get(one.line)!.text, scene: all.get(one.line)!.scene, speaker: model.name(one.speaker), heard_as: model.name(one.answer) || one.answer })), too_close: mistaken({ id, by: ctx.actor.name, heard }).map((one) => ({ ...one, name: model.name(one.speaker) })) };
+      }
+      if (input.blind === true) {
+        const drawn = cards(model, { speakers, each: Number(input.each) || 4, seed: String(input.seed ?? ''), scenes: open });
+        return { lines: drawn.map(({ line, text }) => ({ line, text })), speakers: [...new Set(drawn.map((card) => card.speaker))].sort(compare).map((id) => ({ id, name: model.name(id) })), note: 'Say who speaks each line, from the sound of it alone, and send the answers with the same seed, each and speakers.', snapshot: ctx.snapshot };
+      }
+      const { scenes, usual } = narration(model);
+      const test = lastTest(model);
+      const people = model.all('object').filter((one) => one.data.kind === 'person' && view.sees(one.id) && (!speakers.length || speakers.includes(one.id))).map((one) => ({ id: one.id, name: model.name(one.id), lines: saidBy(model, one.id).filter((line) => open.has(line.scene)) })).filter((one) => one.lines.length).sort((a, b) => b.lines.length - a.lines.length);
+      return {
+        traits: Object.fromEntries(Object.entries(TRAITS).map(([id, trait]) => [id, trait.says])), narrators: [...usual].map(([id, measure]) => ({ id: id || null, name: model.name(id) || null, usual: measure })),
+        narration: scenes.filter((one) => open.has(one.scene)).map((one) => ({ ...one, title: model.scene(one.scene)?.data.title ?? null })),
+        characters: people.map((one) => ({ id: one.id, name: one.name, lines: one.lines.length, words_a_line: Math.round((one.lines.reduce((sum, line) => sum + wordCount(line.text), 0) / one.lines.length) * 10) / 10, sheet: sheetOf(model, one.id), ...(unsheeted(model).some((other) => other.id === one.id) ? { needs_a_sheet: true } : {}) })),
+        slips: slips(model).filter((one) => open.has(one.scene) && view.sees(one.speaker)).map((one) => ({ ...one, name: model.name(one.speaker) })), last_test: test ? { by: test.by, right: test.heard.filter((one) => one.answer === one.speaker).length, of: test.heard.length, too_close: mistaken(test).map((one) => ({ ...one, name: model.name(one.speaker) })) } : null, snapshot: ctx.snapshot,
+      };
     },
   },
   {

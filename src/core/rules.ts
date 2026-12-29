@@ -7,6 +7,7 @@ import { HOW_TO_NAME, namesWords, unaskedFor, unaskedIn } from './names.js';
 import { continuity, enforcedFor, guarded, logOf, notShown, planAgainstProse, unfiled } from './continuity.js';
 import { firstHeading, formatOf } from './script.js';
 import { plotLine, subplotsOf } from './subplots.js';
+import { lastTest, mistaken, narration, slips, TRAITS, unsheeted } from './voice.js';
 import { tropesOf } from './tropes.js';
 import { normalize, pointLength, wordCount, wordsOf } from './text.js';
 import { compare, groupBy, hashOf } from './util.js';
@@ -31,6 +32,9 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'ITEM-02': { version: 1, title: 'Things that are kept track of: whether they are there, and can do what they do', basis: 'structured' },
   'CONT-03': { version: 1, title: 'The facts of a scene, filed under everybody and everything in it', basis: 'structured' },
   'CONT-04': { version: 1, title: 'The facts of the prose against the plan: they may add to it, and not go against it', basis: 'structured' },
+  'VOICE-01': { version: 1, title: 'Whether each character sounds like themselves', basis: 'structured' },
+  'VOICE-02': { version: 1, title: 'Whether the narration keeps one voice', basis: 'text' },
+  'VOICE-03': { version: 1, title: 'Whether a listener can tell the characters apart, and has listened', basis: 'editorial' },
   'KNOW-01': { version: 1, title: 'Knowledge used before it was gained', basis: 'structured' },
   'READ-01': { version: 1, title: 'What the reader learns, and when', basis: 'structured' },
   'PLOT-01': { version: 1, title: 'Prerequisites, promises and order', basis: 'structured' },
@@ -690,6 +694,33 @@ function agrees(model: Model): Finding[] {
   return found;
 }
 
+/** Characters against their sheets, the narration against the rest of the book, and what a listener made of both. */
+function voices(model: Model): Finding[] {
+  const found: Finding[] = [];
+  for (const one of slips(model)) {
+    const who = model.name(one.speaker);
+    const says = one.kind === 'never' ? `${who} would never say "${one.what}"` : one.kind === 'borrowed' ? `"${one.what}" is ${model.name(one.whose)}'s and nobody else's, and ${who} says it` : one.kind === 'contractions' ? `${who} speaks without contractions, and says "${one.what}"` : `${who} speaks here at another length: ${one.what}`;
+    found.push(finding(model, { rule: 'VOICE-01', scene: one.scene, target: one.speaker, subject: `${one.kind}.${one.speaker}.${one.block}.${one.kind === 'length' ? '-' : one.what.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_')}`, outcome: one.sure ? 'fail' : 'unknown', severity: one.sure && one.kind === 'never' ? 'block' : 'warning', message: `${says}.${one.sure ? '' : ' Who speaks is read from the words around it: if it is somebody else, connect the line with "speaks".'}${one.kind === 'length' ? '' : ' Mend the line, or record an exception of kind "voice" with the reason.'}`, expected: 'in their voice', observed: one.what, evidence: [{ scene: one.scene, block: one.block, quote: one.line.slice(0, 160) }], records: one.whose ? [one.whose] : [] }));
+  }
+  const told = narration(model);
+  for (const one of told.scenes) for (const drift of one.drifts) {
+    const { says } = TRAITS[drift.trait];
+    found.push(finding(model, { rule: 'VOICE-02', scene: one.scene, subject: `drift.${drift.trait}`, outcome: 'unknown', severity: 'warning', message: `The narration sounds otherwise here: ${drift.here} ${says}, where this book usually has ${drift.usual}. If it is another hand, bring it back. If the scene is meant to sound so, say why in apart on the scene.`, expected: drift.usual, observed: drift.here, searched: 'the narration, without what is said' }));
+  }
+  const enforced = enforcedFor(model);
+  if (enforced === 'off') return found;
+  const theirs = (scene: string): boolean => enforced === 'everyone' || model.published(scene)?.version.madeBy.kind === 'agent';
+  const written = model.scenes().filter((scene) => model.published(scene.id) && theirs(scene.id));
+  if (written.length) for (const one of unsheeted(model)) found.push(finding(model, { rule: 'VOICE-01', target: one.id, subject: `sheet.${one.id}`, outcome: 'unknown', severity: 'warning', message: `${model.name(one.id)} has ${one.lines} lines and no voice to hold them to. Give the record a voice with says, never, own, contractions or words.`, expected: 'a voice sheet', observed: one.lines }));
+  for (const scene of written) {
+    const signed = assertion(model, scene.id, 'voice_review', MAIN_FRAME, model.published(scene.id)!.id);
+    found.push(finding(model, { rule: 'VOICE-03', scene: scene.id, subject: 'heard', outcome: signed ? 'pass' : 'unknown', severity: 'block', message: signed ? `${signed.by} has heard every voice in this scene.` : 'Nobody but its writer has read this text for its voices: whether the narrator is the narrator, and every line its speaker\'s. That is signed with sign_review, kind voice_review.', expected: 'signed', observed: signed ? signed.id : 'not signed' }));
+  }
+  const test = lastTest(model);
+  if (test) for (const one of mistaken(test)) found.push(finding(model, { rule: 'VOICE-03', target: one.speaker, subject: `test.${one.speaker}`, outcome: 'fail', severity: 'warning', message: `In a blind test ${test.by} knew ${model.name(one.speaker)} by ${one.right} of ${one.of} lines, and heard ${names(model, one.for)} instead. The voices are too close.`, expected: 'known by most lines', observed: `${one.right} of ${one.of}`, records: one.for }));
+  return found;
+}
+
 /** Lines of the plot that stand still, and things the reader was to learn by now, or not yet. */
 function unseen(model: Model): Finding[] {
   const found: Finding[] = [];
@@ -964,7 +995,7 @@ function scriptForm(model: Model): Finding[] {
 }
 
 function globalFindings(model: Model): Finding[] {
-  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...scriptForm(model), ...hygiene(model)]);
+  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...voices(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...scriptForm(model), ...hygiene(model)]);
 }
 
 export interface ValidateOptions { scenes?: string[]; rules?: string[]; includePassing?: boolean }

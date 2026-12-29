@@ -236,7 +236,7 @@ export function frameFingerprint(model: Model, scene: string, frame: string, rev
 export interface Assertion { id: string; kind: string; present: string[]; remote: string[]; by: string; frame: string }
 
 /** A reviewer's signed statement about a frame that still holds: its text has not changed since. */
-export type AssertionKind = 'complete_cast' | 'reader_review' | 'complete_review' | 'continuity_review';
+export type AssertionKind = 'complete_cast' | 'reader_review' | 'complete_review' | 'continuity_review' | 'voice_review';
 
 export function assertion(model: Model, scene: string, kind: AssertionKind, frame: string, revision?: string): Assertion | null {
   const print = kind === 'continuity_review' ? continuityPrint(model, scene, revision) : kind === 'complete_cast' ? frameFingerprint(model, scene, frame, revision) : hashOf(model.blocks(scene, revision).map((block) => [block.id, block.text]));

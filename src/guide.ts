@@ -189,4 +189,12 @@ const tropeGuide = `Tropes and techniques can be planned for a scene, for a chap
 - Connect the passage with uses_technique, technique and stage: setup, build or payoff. A use without a stage is the whole thing. Preparing is not landing.
 - Rule PLAN-01: when its place is written, a planned trope has a passage that a reviewer accepted as landing it, or the scene is not published. What is not wanted any more is dropped by a planner, with a reason: dropped: "...". A mention is not a use. A reviewer who is not sure does not accept.`;
 
-export const GUIDE: Record<string, string> = { continuity: continuityGuide, tropes: tropeGuide, subplots, work: lifecycle, contracts, relations, rules, records, points: pointsGuide, script };
+const voiceGuide = `A book has as many voices as it has speakers, and one more: whoever tells it. They stay who they are, however many hands write.
+
+The narration is measured scene by scene, without what is said, and set against what is usual for the same teller: length of sentences, contractions, comparisons, words in -ly, semicolons, dashes, questions. Far off is looked at (VOICE-02). It may be another hand; then bring it back. A scene that is meant to sound otherwise, such as a letter or minutes, says why in apart. The author can name scenes that have the voice right: voice {sample: [scenes], manner} on the project.
+
+Each character has a voice on their record: {manner, says: [typical words], never: [words they would not use], own: [phrases that are theirs alone], contractions: always, some or never, words: {min, max} a line on average}. Whoever speaks ten lines or more needs one. VOICE-01 reports a word they would never say, a phrase that is somebody else's, a contraction from someone who uses none. Where the speaker is only read from the words around the line, it is put as a question: connect "speaks" to settle it. A line that breaks the voice on purpose gets an exception of kind "voice" with the reason.
+
+A listener does the rest (VOICE-03). get_voice with blind gives lines without names: say who speaks each, from the sound alone, and send answers. Characters who are taken for somebody else more often than not are too close. And every scene an agent wrote is read for its voices by somebody who did not write it, and signed: sign_review, kind voice_review. Counting finds drift. It does not know whether a line is right.`;
+
+export const GUIDE: Record<string, string> = { voice: voiceGuide, continuity: continuityGuide, tropes: tropeGuide, subplots, work: lifecycle, contracts, relations, rules, records, points: pointsGuide, script };

@@ -78,7 +78,7 @@ Writers Room is a program that speaks MCP over its own input and output, which i
    - Confirm that you trust the program. Togetherness starts it once to see what it offers.
 3. On **New run**, under **What agents get**, give it to everyone or to some.
 
-Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 11,900 tokens with every call for all 43. Untick the ones a run does not need under **What it offers**.
+Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 12,600 tokens with every call for all 44. Untick the ones a run does not need under **What it offers**.
 
 **How it fits the way Togetherness works.** Togetherness gives every agent its own instance of a tool, on its own copy of the working folder, and saves the files a call changed back into the working folder. If two agents change the same file, one change is dropped. A database file would lose work at once. So a project is kept as a journal of small text files, and each instance only ever adds to files of its own. Two instances never touch the same file, and copies are brought together by copying files. Every instance reads all the files in one fixed order and arrives at the same project. See [How it keeps one story from many copies](#how-it-keeps-one-story-from-many-copies).
 
@@ -186,6 +186,9 @@ Links are stored apart from the prose, as offsets counted in Unicode code points
 | CONT-02 | A continuity log for every scene an agent writes, and a second reader who signed it |
 | ITEM-02 | Something that is kept track of, used where it is not, by whom it is not with, or as its power does not allow |
 | CONT-03 | A scene that filed no facts under somebody or something in it |
+| VOICE-01 | Words a character would never say, somebody else's phrases in their mouth, and frequent speakers without a voice on record |
+| VOICE-02 | Narration that drifts from how its teller usually sounds |
+| VOICE-03 | Scenes nobody but the writer has read for voice, and characters a blind listener could not tell apart |
 | PLAN-01 | Tropes planned for a scene, a chapter or the book, and beats given to a scene, that no accepted passage lands |
 | KNOW-01 | Knowledge acted on before it was gained. Guesses, lies and beliefs are told apart |
 | READ-01 | A revelation before the point it is kept for, or a payoff before its setup, in the order of reading |
@@ -302,6 +305,14 @@ The logs are read in the order things happen, together with the plan's facts and
 
 Drafts written side by side are checked together: `validate` and `get_points` take a proposed `change`. Writers get how things stand in `get_context`; `get_continuity` gives it for one scene, or everything on record about one person, place, system or subplot, with quotes; the app shows the same on each record. The project's `continuity` is `agents` (the default), `everyone` or `off`. The checks know what is on record; a slip that nobody logged is still for the second reader to see.
 
+## Everybody sounds like themselves
+
+**The narration** is measured scene by scene, without the dialogue, and set against what is usual for the same teller: sentence length, contractions, comparisons, adverbs, semicolons, dashes, questions. A scene that is far off is pointed out (VOICE-02), which is how a second writer's hand shows. A scene meant to sound otherwise says why (`apart`). The author can name scenes that have it right (`voice.sample` on the project).
+
+**Each character** has a voice on their record: words they would never use, phrases that are theirs alone, whether they use contractions, how long their lines run. VOICE-01 holds their lines to it, and asks for a sheet once somebody has ten lines.
+
+**A listener** does what counting cannot. `get_voice` with `blind` gives lines without names; whoever takes the test says who speaks. Characters who are mistaken for somebody else more often than not are too close. Every scene an agent wrote also needs somebody else's signature that its voices are right (`voice_review`), or it is not published. The **Dialogue** view shows all of it.
+
 ## Tropes at their own size
 
 `techniques` can stand on a scene, a chapter or a book. A trope of a chapter lands by the end of its last scene, one of a book by the end of the book, or `by` a scene or a place you give. Uses carry a `stage`: setup, build or payoff, and only a payoff lands it. Writers are told of the larger tropes around their scene. PLAN-01 blocks a scene at which a planned trope is due and has not landed, unless a planner dropped it with a reason. Whether a passage really does it is for a reviewer to judge.
@@ -387,7 +398,7 @@ Error codes: `invalid`, `not_found`, `forbidden`, `missing_authority`, `conflict
 | `extract_dialogue` | Only what is said, by everybody or by some characters, with how each speaker is known |
 | `check_names` | Which of some names are banned, or the whole list |
 
-There are 42 in all; the rest cover records, history, search, import and export, review queues, branches, earlier lines, reports and budgets.
+There are 43 in all; the rest cover records, history, search, import and export, review queues, branches, earlier lines, reports and budgets.
 
 ## Command line
 
@@ -436,6 +447,7 @@ npm test
 | `tests/engine.test.ts` | The journal, the fixed order, rules of who may change what, reservations, branches, the seal |
 | `tests/names.test.ts` | Banned names, and what the author asks for |
 | `tests/continuity.test.ts` | Contradictions, carried facts, ruled-out words, logs and signatures; tropes of scenes, chapters and books |
+| `tests/voice.test.ts` | The narration's voice, character sheets, the blind test and its signature |
 | `tests/story-world.test.ts` | How much is asked, worlds and their systems, subplots and what happens out of sight, chapter rhythm |
 | `tests/craft.test.ts` | Points for interest, shapes and genres, the author's vision, dialogue on its own, scripts |
 | `tests/interfaces.test.ts` | The MCP program and the HTTP API from outside |

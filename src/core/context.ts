@@ -15,6 +15,7 @@ import { wordsOf } from './text.js';
 import { estimateTokens, RoomError } from './util.js';
 import { subplotsOf, plotLine } from './subplots.js';
 import { tropesBrief } from './tropes.js';
+import { narration, TRAITS, type Trait } from './voice.js';
 import { holderOf, locationOf } from './world.js';
 
 /**
@@ -70,6 +71,9 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
 
   const length = lengthOf(model, scene.book);
   if (length) add('length', 'Length', true, 0, `${length.says} ${length.written.toLocaleString('en')} are written. That is for the book. This scene is as long or as short as it needs to be, and its chapter has as many scenes as it needs.`, ['project']);
+
+  const usual = narration(model).usual.get(String(scene.data.pov ?? ''));
+  if (usual || project.voice?.manner) add('voice', 'How the narration sounds', true, 0, [project.voice?.manner ?? '', usual && !scene.data.apart ? `So far, for this teller: ${Object.entries(TRAITS).map(([trait, { says }]) => `${usual[trait as Trait]} ${says}`).join('; ')}. Keep to the voice and not to the numbers; a scene that is far off is looked at.` : '', scene.data.apart ? `This scene is meant to sound otherwise: ${scene.data.apart}` : ''].filter(Boolean).join('\n'), ['project']);
 
   const frames = model.frames(scene.id);
   add('scene', `Scene ${scene.id}${scene.data.title ? `: ${scene.data.title}` : ''}`, true, 0, [

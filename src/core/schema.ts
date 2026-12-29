@@ -66,6 +66,13 @@ function aliases(value: unknown): Array<Record<string, unknown>> | undefined {
   return list.length ? list : undefined;
 }
 
+/** How somebody speaks. Whatever else is written here is kept; these are what the checks read. */
+function voiceSheet(input: Record<string, any>): Record<string, unknown> {
+  const phrases = (value: unknown): string[] | undefined => { const list = asArray(value as string[]).map((one) => text(one, 200)).filter((one): one is string => Boolean(one)); return list.length ? [...new Set(list)] : undefined; };
+  const words = isObject(input.words) ? drop({ min: number(input.words.min), max: number(input.words.max) }) : undefined;
+  return drop({ ...input, says: phrases(input.says), never: phrases(input.never), own: phrases(input.own), contractions: oneOf(input.contractions, ['always', 'some', 'never'] as const, 'voice.contractions'), words: words && Object.keys(words).length ? words : undefined });
+}
+
 const PREFIX: Record<string, string> = { Entry: 'in', Requirement: 'r', Exit: 'out', Prohibited: 'no' };
 
 function items(value: unknown, where: string): Array<Record<string, unknown>> | undefined {
@@ -124,7 +131,7 @@ const exists = (model: Model, id: unknown, what: string, type?: string): string 
 };
 
 const NORMALIZERS: Record<string, Normalizer> = {
-  project: (input, _model, before) => {
+  project: (input, model, before) => {
     const scoring = normalizeScoring(input.scoring, before?.scoring);
     return drop({
     title: text(input.title, 300), brief: text(input.brief), audience: text(input.audience, 2000), genre: text(input.genre, 500), pov: text(input.pov, 2000),
@@ -132,6 +139,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
     freedoms: asArray(input.freedoms).map((one) => text(one, 2000)).filter(Boolean),
     policy: isObject(input.policy) ? input.policy : undefined, budget: isObject(input.budget) ? drop({ tokens: number(input.budget.tokens), cost: number(input.budget.cost), rounds: number(input.budget.rounds) }) : undefined,
     format: oneOf(input.format, FORMATS, 'format'), scoring, vision: normalizeVision(input.vision, before?.vision, scoring),
+    voice: isObject(input.voice) ? drop({ sample: ids(input.voice.sample)?.map((id) => exists(model, id, 'voice.sample', 'scene')!), manner: text(input.voice.manner, 4000) }) : undefined,
     length: normalizeLength(input.length), continuity: oneOf(input.continuity, ['agents', 'everyone', 'off'] as const, 'continuity'),
     world: isObject(input.world) || typeof input.world === 'string' ? ((world) => drop({ kind: oneOf(world.kind, WORLD_KINDS, 'world.kind'), about: text(world.about, 4000), without: asArray(world.without).map((one) => oneOf(one, DOMAINS, 'world.without')).filter(Boolean) as string[] | undefined }))(isObject(input.world) ? input.world : { kind: input.world }) : undefined,
     repetition: isObject(input.repetition) ? input.repetition : undefined, defaults: isObject(input.defaults) ? input.defaults : undefined,
@@ -152,7 +160,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
       exactName: input.exactName === true ? true : undefined, commonName: input.commonName === true ? true : undefined, scanName: input.scanName === false ? false : undefined,
       revealAfter: exists(model, input.revealAfter, 'revealAfter', 'scene'), tracked: input.tracked === true ? true : undefined,
       power: isObject(input.power) ? drop({ does: text(input.power.does, 4000), cost: text(input.power.cost, 4000), limits: text(input.power.limits, 4000), uses: number(input.power.uses), needs: ((list) => (list.length ? list : undefined))(asArray(input.power.needs).filter(isObject).map((one) => drop({ subject: exists(model, one.subject, 'power.needs.subject', 'object'), about: aboutOf(one.about) || bad('What a power needs is {subject, about, value}: how something has to stand for it to work. Without subject it is the thing itself.'), value: text(one.value, 400) ?? bad('What a power needs has a value.') }))) }) : undefined,
-      system: isObject(input.system) ? drop({ domain: oneOf(input.system.domain, DOMAINS, 'system.domain') ?? 'other', works: text(input.system.works, 4000), cost: text(input.system.cost, 4000), limits: text(input.system.limits, 4000), who: text(input.system.who, 4000), everyday: text(input.system.everyday, 4000), strain: text(input.system.strain, 4000), history: text(input.system.history, 4000) }) : undefined, profile: isObject(input.profile) ? input.profile : undefined, voice: isObject(input.voice) ? input.voice : undefined, plot, ...common(input),
+      system: isObject(input.system) ? drop({ domain: oneOf(input.system.domain, DOMAINS, 'system.domain') ?? 'other', works: text(input.system.works, 4000), cost: text(input.system.cost, 4000), limits: text(input.system.limits, 4000), who: text(input.system.who, 4000), everyday: text(input.system.everyday, 4000), strain: text(input.system.strain, 4000), history: text(input.system.history, 4000) }) : undefined, profile: isObject(input.profile) ? input.profile : undefined, voice: isObject(input.voice) ? voiceSheet(input.voice) : undefined, plot, ...common(input),
     });
   },
   fact: (input, model) => drop({
@@ -205,7 +213,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
       intent: text(input.intent, 4000), free: input.free === true ? true : undefined, beats,
       format: oneOf(input.format, FORMATS, 'format'), techniques: techniques?.length ? techniques : undefined, points: input.points === before?.points ? input.points : normalizeBounds(input.points, categoriesOf(model.project())),
       title: text(input.title, 300), book: exists(model, input.book, 'book', 'book'), chapter: exists(model, input.chapter, 'chapter', 'chapter'), order: number(input.order), pov: exists(model, input.pov, 'pov'), location: exists(model, input.location, 'location'),
-      words: number(input.words), time: time(input.time), after: ids(input.after), frames: frames.length ? frames : undefined, summary: text(input.summary), state: oneOf(input.state, ['planned', 'drafting', 'in_review', 'accepted'] as const, 'state') ?? before?.state ?? 'planned',
+      apart: text(input.apart, 500), words: number(input.words), time: time(input.time), after: ids(input.after), frames: frames.length ? frames : undefined, summary: text(input.summary), state: oneOf(input.state, ['planned', 'drafting', 'in_review', 'accepted'] as const, 'state') ?? before?.state ?? 'planned',
       revision: before?.revision, contract: before?.contract, ...common(input),
     });
   },
@@ -219,7 +227,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
     }
     return data;
   },
-  exception: (input, model) => drop({ kind: oneOf(input.kind, ['callback', 'refrain', 'trait'] as const, 'kind') ?? 'callback', scene: exists(model, input.scene, 'scene', 'scene') ?? bad('An exception is for a passage in a scene.'), block: text(input.block, 40), text: text(input.text, 2000), reason: text(input.reason, 2000) ?? bad('Say why this repeat is meant.'), withdrawn: input.withdrawn === true ? true : undefined }),
+  exception: (input, model) => drop({ kind: oneOf(input.kind, ['callback', 'refrain', 'trait', 'voice'] as const, 'kind') ?? 'callback', scene: exists(model, input.scene, 'scene', 'scene') ?? bad('An exception is for a passage in a scene.'), block: text(input.block, 40), text: text(input.text, 2000), reason: text(input.reason, 2000) ?? bad('Say why this repeat is meant.'), withdrawn: input.withdrawn === true ? true : undefined }),
   proposal: (input) => drop({ question: text(input.question, 4000) ?? bad('What is the question?'), state: oneOf(input.state, ['collecting', 'comparing', 'decided'] as const, 'state') ?? 'collecting', chosen: text(input.chosen, 80), reasons: isObject(input.reasons) ? input.reasons : undefined, protects: asArray(input.protects).map((one) => text(one, 2000)).filter(Boolean), ...common(input) }),
   alternative: (input, model) => drop({
     round: exists(model, input.round, 'round', 'proposal') ?? bad('An alternative answers a question that was opened.'), title: text(input.title, 300) ?? bad('Give it a title.'), summary: text(input.summary), motivation: text(input.motivation, 4000), support: text(input.support, 4000),
