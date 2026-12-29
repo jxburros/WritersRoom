@@ -38,9 +38,9 @@ export const pointsOperations: Operation[] = [
   {
     name: 'get_points',
     description: 'Points for interest: tropes and techniques bring points in categories (tension, mystery, emotion, surprise, momentum, humor, romance, wonder, character, setting, world), and each stage of the story has an amount to reach. For a scene: what it should reach, what it has from accepted "uses_technique" connections, what waits for review, the gaps and what would fill them. Without a scene: every scene. For scenes not written yet, their planned techniques are counted, so a plot can be balanced before it is drafted. It also tells where the beats of the path and the expectations of the genre stand. With catalog: what techniques are worth here; narrow it with find.',
-    input: object({ scene: str('A scene.'), revision: str('With a scene: as if this draft were its published text.'), book: str('Only this book.'), catalog: bool('Also give the techniques and what is set.'), find: str('With catalog: only techniques with these words in the name, the group or what they are, or that bring this category.'), ...PAGING, snapshot: SNAPSHOT }),
+    input: object({ scene: str('A scene.'), revision: str('With a scene: as if this draft were its published text.'), change: str('As it would be after this proposed change. A technique used again soon brings less, so drafts that reach their target one by one may not do so together.'), book: str('Only this book.'), catalog: bool('Also give the techniques and what is set.'), find: str('With catalog: only techniques with these words in the name, the group or what they are, or that bring this category.'), ...PAGING, snapshot: SNAPSHOT }),
     run: (ctx, input) => {
-      let { model } = ctx;
+      let model = input.change ? ctx.after(input.change) : ctx.model;
       const scoring = scoringOf(model);
       const wanted = String(input.find ?? '').toLowerCase().trim();
       const vision = visionOf(model);

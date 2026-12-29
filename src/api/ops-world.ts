@@ -95,10 +95,11 @@ export const worldOperations: Operation[] = [
   {
     name: 'validate',
     description: 'Runs the checks on scenes, a book or everything, and gives each finding with its rule, what was expected and found, the evidence, the basis (text: the words; structured: accepted annotations and state; editorial: a person\'s judgement) and the outcome: pass, fail, unknown or not applicable. No model is called. The same snapshot gives the same findings in the same order.',
-    input: object({ scenes: strings('Only these scenes.'), revision: str('With exactly one scene: check it as if this revision, such as a draft, were its published text.'), book: str('Only this book.'), rules: strings(`Only these rules: ${Object.keys(RULES).join(', ')}.`), include_passing: bool('Also give checks that pass or do not apply. Default: only what is open.'), ...PAGING, snapshot: SNAPSHOT }),
+    input: object({ scenes: strings('Only these scenes.'), revision: str('With exactly one scene: check it as if this revision, such as a draft, were its published text.'), change: str('Check everything as it would be after this proposed change.'), book: str('Only this book.'), rules: strings(`Only these rules: ${Object.keys(RULES).join(', ')}.`), include_passing: bool('Also give checks that pass or do not apply. Default: only what is open.'), ...PAGING, snapshot: SNAPSHOT }),
     run: (ctx, input) => {
       let { model } = ctx;
       let scenes: string[] | undefined = asArray(input.scenes).map(String);
+      if (input.change) model = ctx.after(input.change);
       if (typeof input.revision === 'string' && input.revision) {
         if (scenes.length !== 1) throw new RoomError('invalid', 'To check a draft, name the one scene it is of.');
         const revision = model.revision(input.revision);

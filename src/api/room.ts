@@ -138,6 +138,13 @@ export class Ctx {
   }
 
   /** A model of the branch as it would be after a change. */
+  /** The story as it would be after a proposed change. */
+  after(id: unknown): Model {
+    const change = this.need(id, 'change');
+    if (change.data.status !== 'proposed') throw new RoomError('invalid', `That change is ${String(change.data.status)}, and no longer a proposal.`);
+    return this.preview(change.data.ops);
+  }
+
   preview(ops: Op[]): Model {
     return new Model(this.engine.state, this.engine.preview(this.actor, ops, { branch: this.branch }));
   }

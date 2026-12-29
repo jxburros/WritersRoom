@@ -138,3 +138,19 @@ describe('a misspelled field', () => {
     expect(() => room.call(author, 'get_points', { scene: 'nope', limt: 3 })).toThrow('limt');
   });
 });
+
+describe('a change that publishes several scenes', () => {
+  it('is measured whole, since a technique used again soon brings less', () => {
+    const room = story({ scoring: { curve: [{ at: 0, want: { tension: { min: 4 } } }], every: {} } });
+    const drafts = ['s1', 's2'].map((scene) => {
+      const draft = room.call(wendy, 'submit_draft', { scene, text: `Ten minutes left in ${scene}.`, links: [{ relation: 'uses_technique', technique: 'ticking_clock', quote: 'Ten minutes left' }] });
+      room.call(actor('Rex', ['reviewer']), 'review_link', { links: [draft.links[0].id], disposition: 'accept' });
+      return { scene, revision: draft.revision };
+    });
+    for (const draft of drafts) expect(room.call(author, 'get_points', draft).earned.tension).toBe(4);
+    const { change } = room.call(author, 'propose_change', { title: 'Both', publish: drafts });
+    expect(room.call(author, 'get_points', { change }).scenes.slice(0, 2).map((one: any) => one.earned.tension)).toEqual([4, 2]);
+    expect(room.call(author, 'validate', { change, rules: ['PACE-01'] }).findings).toMatchObject([{ scene: 's2', outcome: 'fail', observed: 2 }]);
+    expect(room.call(author, 'get_points', {}).scenes[0].earned.tension ?? 0).toBe(0);
+  });
+});
