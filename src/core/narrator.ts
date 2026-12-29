@@ -3,7 +3,7 @@ import { continuity } from './continuity.js';
 import { wordsIn } from './length.js';
 import type { Model, SceneInfo } from './model.js';
 import { formatOf } from './script.js';
-import { spoken, wordsOf } from './text.js';
+import { spoken, wordCount, wordsOf } from './text.js';
 import { asArray, compare } from './util.js';
 
 /**
@@ -79,8 +79,12 @@ export function slipsOfView(model: Model): Slipped[] {
         }
       }
     }
-    // What is told by the narration itself, and not by somebody who speaks.
-    const aloud = (scene: string, block: string | undefined, start: number, end: number): boolean => spoken(model.blocks(scene).find((one) => one.id === block)?.text ?? '').some((span) => span.start <= start && end <= span.end + 1);
+    // What is told by the narration itself, and not by somebody who speaks: a "said Mira" beside the words does not make it the narrator's.
+    const aloud = (scene: string, block: string | undefined, start: number, end: number): boolean => {
+      const text = model.blocks(scene).find((one) => one.id === block)?.text ?? '';
+      const cut = (part: string): number => wordCount(Array.from(part).slice(start, end).join('').replace(/\u0001/g, ' '));
+      return cut(narrated(text)) * 2 < cut(text);
+    };
     for (const record of [...model.all('event'), ...model.all('object'), ...model.all('fact')]) {
       const known = record.type === 'event' && Array.isArray(record.data.knownBy) ? new Set<string>([...record.data.knownBy, ...asArray(record.data.participants as any[]).map((one) => one.id)]) : null;
       const barred = [...views.values()].some((view) => view.teller?.never.includes(record.id));

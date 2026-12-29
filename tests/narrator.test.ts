@@ -66,7 +66,7 @@ describe('the telling', () => {
     const other = story({ mode: 'limited' });
     put(other, { type: 'event', id: 'theft', title: 'Noah takes the ring', where: 'offstage', during: 's1', learned: 's2', knownBy: ['noah'], status: 'accepted' });
     write(other, 's2', '"Noah took it," said Mira.');
-    other.call(author, 'add_links', { scene: 's2', links: [{ target: 'theft', relation: 'reports', quote: 'Noah took it' }] });
+    other.call(author, 'add_links', { scene: 's2', links: [{ target: 'theft', relation: 'reports', quote: '"Noah took it," said Mira.' }] });
     expect(found(other, 'POV-02')).toEqual([]);
   });
 
