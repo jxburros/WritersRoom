@@ -5,12 +5,15 @@ import { Empty, ErrorNote, Loading, ScenePicker, StateTag, Tag, usePlan } from '
 
 interface TimelineScene { id: string; title: string | null; chapter: string | null; reading: number; story_rank: number | null; time: unknown; location: string | null; pov: string | null; written: boolean; frames: Array<{ id: string; mode: string }> }
 interface Shown { scene: string; relation: string; link: string }
-interface TimelineEvent { id: string; title: string; status: string; authority: string | null; scene: string | null; participants: Array<{ id: string; role?: string }>; after: string[]; before: string[]; causes: string[]; effects: Array<Record<string, string>>; shown_in: Shown[] }
+interface TimelineEvent { id: string; title: string; status: string; authority: string | null; scene: string | null; participants: Array<{ id: string; role?: string }>; after: string[]; before: string[]; causes: string[]; effects: Array<Record<string, string>>; shown_in: Shown[]; description?: string; where: 'page' | 'offstage' | 'backstory'; during: string | null; when: string | null; threads: string[]; known_by: string[]; learned: string | null; reader: string }
+interface Subplot { id: string; name: string; kind: string; state: string; question: string | null; next: string | null; steps: string[]; moves: Array<{ scene: string; where: string }>; at_most_quiet: number; quiet: Array<{ scene: string; since: number }> }
 interface Thread { id: string; name: string; kind: string; state: string; question: string | null; stakes: string | null; by: string | null; reveal_after: string | null; moves: Shown[]; last: string | null }
-interface TimelineAnswer { scenes: TimelineScene[]; events: TimelineEvent[]; threads: Thread[] }
+interface TimelineAnswer { scenes: TimelineScene[]; events: TimelineEvent[]; order: string[]; subplots: Subplot[]; threads: Thread[] }
 interface Exposure { subject: string; name: string; kind: string; scene: string; links: string[] }
 
 const EXPOSURE_WORDS: Record<string, string> = { named: 'first named', clue: 'set up as a clue', revealed: 'told outright', reveal: 'told outright', setup: 'set up', payoff: 'paid off' };
+
+const READER_WORDS: Record<string, string> = { known: 'the reader knows', waiting: 'the reader learns', overdue: 'the reader should know by now', early: 'told too soon', never: 'the reader never learns' };
 
 /** Everything that cannot happen unless this event has: the events that name it as coming before them, and theirs in turn. */
 function dependents(events: TimelineEvent[], id: string): Set<string> {
@@ -71,7 +74,7 @@ export function Timeline() {
 
   if (timeline.error && !timeline.data) return <main className="page"><ErrorNote error={timeline.error} onRetry={timeline.reload} /></main>;
   if (!timeline.data) return <main className="page"><Loading /></main>;
-  const { scenes, events, threads } = timeline.data;
+  const { scenes, events, threads, order, subplots } = timeline.data;
   const eventById = new Map(events.map((event) => [event.id, event]));
   const readingOf = new Map(scenes.map((scene) => [scene.id, scene.reading]));
   const depends = selected ? dependents(events, selected) : new Set<string>();
@@ -117,6 +120,44 @@ export function Timeline() {
               </figure>
             ) : null}
           </div>
+        )}
+      </section>
+
+      <section>
+        <h2>Everything that happens <span className="count">{order.length}</span></h2>
+        <p className="small muted">In the order it happens, whether or not a scene shows it. {plural(events.filter((event) => event.where !== 'page').length, 'event')} out of sight.</p>
+        {order.length ? (
+          <ol className="plotline">
+            {order.map((id) => {
+              const event = eventById.get(id);
+              if (!event) return null;
+              const at = event.scene ?? event.during;
+              return (
+                <li key={id} className={`plotline-${event.where}`}>
+                  <span className="small muted plotline-when">{event.where === 'backstory' ? event.when ?? 'before the story' : at ? <a href={href(`scene/${at}`)}>{plan.sceneLabel(at)}</a> : 'some time'}</span>
+                  <span><a href={href(`plan/${id}`)}>{event.title}</a> {event.where === 'page' ? null : <Tag kind="plain">{event.where === 'offstage' ? 'out of sight' : 'before the story'}</Tag>} {READER_WORDS[event.reader] ? <Tag kind={event.reader === 'overdue' || event.reader === 'early' ? 'warn' : event.reader === 'known' ? 'plain' : 'proposed'}>{READER_WORDS[event.reader]}{event.reader === 'waiting' && event.learned && event.learned !== 'later' ? ` ${plan.sceneLabel(event.learned)}` : ''}</Tag> : null}
+                    {event.description ? <span className="block small">{event.description}</span> : null}
+                    {event.threads.length ? <span className="block small muted">Moves {event.threads.map((one) => plan.name(one)).join(', ')}{event.known_by.length ? `. Known to ${event.known_by.map((one) => plan.name(one)).join(', ')}` : ''}</span> : null}</span>
+                </li>
+              );
+            })}
+          </ol>
+        ) : <p className="muted">Nothing yet.</p>}
+      </section>
+
+      <section>
+        <h2>Subplots, scene by scene <span className="count">{subplots.length}</span></h2>
+        {!subplots.length ? <p className="muted">None yet. Add a record of the kind subplot, and name it in the events that move it.</p> : (
+          <div className="scroll-x"><table className="table subplot-grid">
+            <thead><tr><th scope="col">Subplot</th>{scenes.map((scene) => <th key={scene.id} scope="col" className="num"><a href={href(`scene/${scene.id}`)} title={plan.sceneLabel(scene.id)}>{scene.reading}</a></th>)}<th scope="col">Steps</th></tr></thead>
+            <tbody>{subplots.map((one) => (
+              <tr key={one.id}>
+                <th scope="row"><a href={href(`plan/${one.id}`)}>{one.name}</a>{one.next ? <span className="block small muted">Next: {one.next}</span> : null}</th>
+                {scenes.map((scene) => { const move = one.moves.find((other) => other.scene === scene.id); const still = one.quiet.find((other) => other.scene === scene.id); return <td key={scene.id} className="num" title={move ? (move.where === 'page' ? 'Moves on the page' : 'Moves out of sight') : still ? `Nothing for ${still.since} scenes` : undefined}>{move ? (move.where === 'page' ? '●' : '○') : still ? <Tag kind="warn">still</Tag> : <span className="muted">·</span>}</td>; })}
+                <td className="num">{one.steps.length}</td>
+              </tr>
+            ))}</tbody>
+          </table><p className="small muted">● on the page. ○ out of sight. “still” where nothing has happened for longer than wanted.</p></div>
         )}
       </section>
 

@@ -11,6 +11,7 @@ import { contractItems, validate, type Item } from './rules.js';
 import { formatOf, SCRIPT_BRIEF } from './script.js';
 import { wordsOf } from './text.js';
 import { estimateTokens, RoomError } from './util.js';
+import { subplotsOf, plotLine } from './subplots.js';
 import { holderOf, locationOf } from './world.js';
 
 /**
@@ -136,6 +137,18 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
     if (until && (model.scene(until)?.index ?? -1) > scene.index) future.push(`- ${thread.data.name} [${thread.id}] must not be revealed to the reader before ${until}.`);
     if (thread.data.plot?.by && (thread.data.plot.state ?? 'open') === 'open' && (model.scene(thread.data.plot.by)?.index ?? -1) >= scene.index) future.push(`- ${thread.data.name} [${thread.id}] is open and is to be resolved by ${thread.data.plot.by}.`);
   }
+  // What goes on around the scene without being in it. The writer knows it, so that people act on it; the reader may not.
+  const seesLink = view.full ? undefined : (link: LinkView) => view.link(link);
+  const line = plotLine(model, seesLink).filter((step) => view.sees(step.id));
+  const told = (step: (typeof line)[number]) => (step.learned === scene.id ? 'THE READER LEARNS OF IT HERE' : step.learned === 'never' ? 'the reader never learns of it' : step.learned === 'later' || (model.scene(step.learned)?.index ?? -1) > scene.index ? 'the reader must not learn of it yet' : step.state === 'known' ? 'the reader knows' : 'nobody has said when the reader learns of it');
+  const near = line.filter((step) => step.where !== 'page' && (step.learned === scene.id || (step.where === 'offstage' && step.scene !== null && (model.scene(step.scene)?.index ?? 1e9) <= scene.index && (model.scene(step.scene)?.index ?? -1e9) >= scene.index - 2) || (step.where === 'backstory' && (model.get(step.id)!.data.participants ?? []).some((one: any) => subjects.includes(one.id)))));
+  const subplots = subplotsOf(model, seesLink).filter((one) => view.sees(one.id) && ['open', undefined].includes(one.record.data.plot?.state));
+  add('unseen', 'What goes on out of sight', true, 0, [
+    ...near.slice(0, 24).map((step) => { const event = model.get(step.id)!.data; return `- ${step.where === 'backstory' ? `Before the story${event.when ? ` (${event.when})` : ''}` : step.scene === scene.id ? 'Meanwhile' : `During ${step.scene}`}: ${event.title}.${event.description ? ` ${event.description}` : ''} [${step.id}; ${told(step)}]`; }),
+    ...subplots.map((one) => { const last = [...one.moves.keys()].map((id) => model.scene(id)!).filter((other) => other && other.index < scene.index).sort((a, b) => b.index - a.index)[0]; const still = last ? scene.index - last.index - 1 : null; return `- Subplot ${one.record.data.name} [${one.id}]: ${last ? `last moved in ${last.id}` : 'has not moved yet'}${still !== null && still >= one.most ? '; it has to move here, on the page or out of sight' : ''}.${one.record.data.plot?.next ? ` Next: ${one.record.data.plot.next}` : ''}`; }),
+  ].join('\n'), near.map((step) => step.id));
+  const systems = model.all('object').filter((one) => one.data.kind === 'system' && view.sees(one.id));
+  add('world', 'How this world works', false, 1, systems.map((one) => `- ${one.data.name} [${one.id}] (${one.data.system?.domain ?? 'other'}): ${[one.data.system?.works, one.data.system?.cost ? `Costs: ${one.data.system.cost}` : '', one.data.system?.limits ? `Cannot: ${one.data.system.limits}` : '', one.data.system?.everyday ? `Day to day: ${one.data.system.everyday}` : ''].filter(Boolean).join(' ') || one.data.description || ''}`).join('\n'), systems.map((one) => one.id));
   add('future', 'What has to stay possible later', true, 0, future.join('\n'), []);
 
   const current = model.revision(options.draft) ?? model.published(scene.id);

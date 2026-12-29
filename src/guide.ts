@@ -90,9 +90,10 @@ Basis: text (the words themselves), structured (accepted connections and recorde
 Every finding has a key. resolve_finding records a decision on it; a waiver lets approval go ahead and never turns the finding into a pass, and it lapses when what it was made on changes.`;
 
 const records = `Records of the plan (put_records):
-- object: kind (person, place, item, group, rule, theme, clue, secret, promise, arc, thread, motif), name, aliases (text, exact for case-sensitive, common for a name that is also an ordinary word), description, coverage (required, optional, background, hidden, retired), visibility (open, restricted, secret), revealAfter (a scene before which the reader must not be told), profile and voice for a person, plot {question, stakes, state, by, maxGap} for a promise or thread.
+- object: kind (person, place, item, group, rule, theme, clue, secret, promise, arc, thread, subplot, motif, system), name, aliases (text, exact for case-sensitive, common for a name that is also an ordinary word), description, coverage (required, optional, background, hidden, retired), visibility (open, restricted, secret), revealAfter (a scene before which the reader must not be told), profile and voice for a person, plot {question, stakes, state, from, by, next, maxGap} for a promise, thread or subplot; system {domain (magic, technology, power, money, belief, everyday, history, nature), works, cost, limits, who, everyday, strain, history} for a part of how the world works.
 - fact: subject, predicate ("holder", "location" and "knows" are understood by the checks; anything else is kept as given), object (a record) or value, from and until (scenes), perspective (world, reader, or a character for what they believe).
-- event: title, participants [{id, role}], scene (where it is planned), time, prerequisites / after / before (other events), effects [{kind: "transfer", item, from, to} | {kind: "move", who, to} | {kind: "learn", who, what}].
+- event: title, participants [{id, role}], scene (where it is planned), time, prerequisites / after / before (other events), effects [{kind: "transfer", item, from, to} | {kind: "move", who, to} | {kind: "learn", who, what}], where (page, offstage, backstory), during (for offstage: the scene it happens alongside), when (in words, such as "five years before"; time {start: a number} puts backstory in order), threads [subplots it moves], knownBy [ids], learned (the scene in which the reader finds out, "later" or "never").
+- project world {kind (modern, historical, future, altered, invented), about, without [domains it has none of]}: a world that is not the reader's own owes them how it works, and rule WORLD-01 asks for it.
 - relationship: from, to, dimension, state in words, reason, scene. Each direction is its own record.
 - scene: title, chapter, order, format (prose or script), techniques planned for it [{technique, note}], pov, location, time {start, end}, after (scenes it follows in story time), frames [{id, mode, location, time}] where mode is present, memory, flashback, dream, letter, vision, imagined or report.
 - contract: see the contracts topic.
@@ -109,6 +110,7 @@ How points are earned:
 - If the words around the passage change, it has to be looked at again, like any connection.
 
 What to reach:
+- Every scene owes something of its people (character), its place (setting) and, where the world is not the reader's own, how that world works (world), at every stage. scoring.ground says how much. scoring.demand says how much of what a shape asks for is wanted: 1.5 unless it was changed. A scene of under 700 words owes half.
 - The project's curve gives, for each category and for the total, a least and a most at each stage of the story. A scene's place in its book decides what applies. A most is a limit as well: a scene can be too much. "every" is how many scenes may go by without a category.
 - get_context tells it before drafting, submit_draft answers with where the draft stands, and rule PACE-01 checks it. get_points shows the whole story and what would help.
 - Balance the plot before it is written: give planned scenes techniques, [{technique, note}], with put_records. get_points counts them for scenes without text.
@@ -139,4 +141,16 @@ ${SCRIPT_BRIEF}
 Each group of lines without a blank line between them is one paragraph with an id, so a speech with its cue is one. The cue says who speaks, so dialogue_turns and the voice of each character work without "speaks" connections. A cue does not say that somebody is in the room: (V.O.) is not. Connect "present" as in prose.
 import_text with format "fountain" brings in a script, scene by scene heading; a line "# Act One" starts an act. export gives Fountain back, which screenwriting programs open. read_scene gives the length in pages, about a minute each. extract_dialogue gives only what is said, or one character's lines.`;
 
-export const GUIDE: Record<string, string> = { work: lifecycle, contracts, relations, rules, records, points: pointsGuide, script };
+const subplots = `A story is larger than its scenes. Follow what everybody does, also when nobody is reading about it.
+
+- Make an object of kind subplot for each line of the plot that is not the main one, with plot {question, stakes, next, maxGap}. maxGap is how many written scenes it may stand still, 2 if you do not say.
+- Its steps are events that name it in threads. Be granular: one step for each thing somebody does, decides, finds out or fails at. One event can move several subplots.
+- where says how a step stands to the page. page: it happens in a scene. offstage: it happens while the story runs and nobody shows it; give during, the scene it happens alongside. backstory: it happened before the story began; give when in words and time {start: a number} (days or years before, as a negative number), so that backstory has an order.
+- learned says when the reader finds out: a scene, "later" (not outlined yet) or "never". Rule PLOT-02 reports what they should have been told by now, and what they were told too soon.
+- knownBy says who in the story knows. That is what they act on.
+- Before drafting, get_context gives what happens out of sight around the scene. Let people come in from it: tired, late, pleased about something they do not explain.
+- get_timeline gives everything in the order it happens, and each subplot step by step.
+
+Chapters: there is no right number of scenes for one. End a chapter where something ends or turns. Rule RHYTHM-01 speaks up when all chapters are alike.`;
+
+export const GUIDE: Record<string, string> = { subplots, work: lifecycle, contracts, relations, rules, records, points: pointsGuide, script };

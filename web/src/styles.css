@@ -540,3 +540,11 @@ ins { background: var(--pass-bg); color: var(--pass); text-decoration: none; }
   .workspace { display: block; height: auto; }
   mark.hl { text-decoration: none; background: none; }
 }
+
+/* Everything that happens, seen and unseen. */
+.plotline { list-style: none; margin: 0; padding: 0; }
+.plotline li { display: grid; grid-template-columns: minmax(90px, 200px) minmax(0, 1fr); gap: 4px 16px; padding: 8px 0 8px 12px; border-left: 3px solid currentColor; }
+.plotline .plotline-offstage { border-left-style: dashed; }
+.plotline .plotline-backstory { border-left-style: dotted; }
+.scroll-x { overflow-x: auto; }
+@media (max-width: 640px) { .plotline li { grid-template-columns: minmax(0, 1fr); } }

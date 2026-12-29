@@ -1,3 +1,4 @@
+import { plotLine, subplotsOf, whereOf } from '../core/subplots.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { policyOf } from '../core/access.js';
@@ -146,12 +147,14 @@ export const worldOperations: Operation[] = [
   },
   {
     name: 'get_timeline',
-    description: 'The story in both of its orders: scenes as they are read and where each falls in story time, events with what must come before them and where the manuscript shows them, and threads with where they last moved and when the reader learns what.',
+    description: 'The story in both of its orders: scenes as they are read and where each falls in story time, events with what must come before them and where the manuscript shows them, also those nobody reads: what happens out of sight while the story runs, and what happened before it began, with when the reader is to learn of each. Subplots step by step, with every scene at which they move, seen or unseen, and where they stood still too long. Threads with where they last moved and when the reader learns what.',
     input: object({ snapshot: SNAPSHOT }),
     run: (ctx) => {
       const { model, view } = ctx;
       const ranks = model.storyRanks();
       const byTarget = linksByTarget(model);
+      const line = plotLine(model, view.full ? undefined : (link) => view.link(link)).filter((step) => view.sees(step.id));
+      const stepOf = new Map(line.map((step) => [step.id, step]));
       const depicted = (id: string) => (byTarget.get(id) ?? []).filter((link) => link.qualifies && view.link(link)).map((link) => ({ scene: link.scene, relation: link.relation, link: link.id }));
       return {
         scenes: model.scenes().filter((scene) => view.text(scene.id)).map((scene) => ({
@@ -161,7 +164,15 @@ export const worldOperations: Operation[] = [
         events: model.all('event').filter((event) => view.sees(event.id)).map((event) => ({
           id: event.id, title: event.data.title, status: event.data.status ?? 'proposed', authority: event.data.authority ?? null, scene: event.data.scene ?? null, time: event.data.time ?? null, participants: event.data.participants ?? [],
           after: [...(event.data.prerequisites ?? []), ...(event.data.after ?? [])], before: event.data.before ?? [], causes: event.data.causes ?? [], effects: event.data.effects ?? [], shown_in: depicted(event.id),
+          ...(event.data.description ? { description: event.data.description } : {}), where: whereOf(event.data), during: event.data.during ?? null, when: event.data.when ?? null, threads: (event.data.threads ?? []).filter((id: string) => view.sees(id)), known_by: (event.data.knownBy ?? []).filter((id: string) => view.sees(id)),
+          learned: stepOf.get(event.id)?.learned ?? null, reader: stepOf.get(event.id)?.state ?? 'open',
         })).sort((a, b) => compare(model.scene(a.shown_in[0]?.scene ?? a.scene)?.index ?? 1e9, model.scene(b.shown_in[0]?.scene ?? b.scene)?.index ?? 1e9) || compare(a.id, b.id)),
+        /** Every event in the order it happens: before the story, then scene by scene, seen and unseen. */
+        order: line.map((step) => step.id),
+        subplots: subplotsOf(model, view.full ? undefined : (link) => view.link(link)).filter((one) => view.sees(one.id)).map((one) => ({
+          id: one.id, name: one.record.data.name, kind: one.record.data.kind, state: one.record.data.plot?.state ?? 'open', question: one.record.data.plot?.question ?? null, stakes: one.record.data.plot?.stakes ?? null, next: one.record.data.plot?.next ?? null, steps: one.steps.map((step) => step.id).filter((id) => view.sees(id)),
+          moves: [...one.moves].map(([scene, where]) => ({ scene, where })), at_most_quiet: one.most, quiet: one.quiet,
+        })),
         threads: model.all('object').filter((thread) => ['promise', 'thread', 'arc', 'clue', 'secret'].includes(thread.data.kind) && view.sees(thread.id)).map((thread) => {
           const moves = depicted(thread.id).filter((move) => move.relation !== 'named');
           return { id: thread.id, name: thread.data.name, kind: thread.data.kind, state: thread.data.plot?.state ?? 'open', question: thread.data.plot?.question ?? null, stakes: thread.data.plot?.stakes ?? null, by: thread.data.plot?.by ?? null, reveal_after: thread.data.revealAfter ?? null, moves, last: moves.map((move) => move.scene).sort((a, b) => compare(model.scene(a)?.index ?? 0, model.scene(b)?.index ?? 0)).pop() ?? null };

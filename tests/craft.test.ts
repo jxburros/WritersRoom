@@ -113,7 +113,7 @@ describe('points for interest', () => {
     expect((room.call(author, 'get_points', { catalog: true, limit: 1000 }).techniques as any[]).find((one) => one.id === 'ticking_clock').points).toEqual({ tension: 4, momentum: 2 });
     for (const scoring of [{ preset: 'nope' }, { curve: [{ at: 2, want: {} }] }, { curve: [{ at: 0, want: { vibes: 2 } }] }, { techniques: { x: { points: { tension: 99 } } } }, { curve: [{ at: 0, want: { tension: [5, 2] } }] }]) expect(() => put(room, { type: 'project', scoring })).toThrow();
     put(room, { type: 'project', scoring: { preset: 'mystery' } });
-    expect(room.call(author, 'get_points', {}).scenes[0].want.mystery).toEqual({ min: 3 });
+    expect(room.call(author, 'get_points', {}).scenes[0].want.mystery).toEqual({ min: 5 }); // 3 in the shape, and half as much again
     // Sent back as it is, in whatever order, a shape stays what it was.
     const { curve } = room.call(author, 'get_points', { catalog: true }).settings;
     put(room, { type: 'project', scoring: { curve: curve.map((one: any) => ({ want: Object.fromEntries(Object.entries(one.want).reverse()), at: one.at })) } });

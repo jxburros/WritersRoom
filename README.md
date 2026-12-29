@@ -185,6 +185,9 @@ Links are stored apart from the prose, as offsets counted in Unicode code points
 | READ-01 | A revelation before the point it is kept for, or a payoff before its setup, in the order of reading |
 | PLOT-01 | Missing prerequisites, events out of order, promises overdue or marked fulfilled with nothing that fulfils them |
 | LINK-01 | Links that point at nothing, no longer hold, or were never resolved |
+| PLOT-02 | Subplots that stand still, and what the reader learns too soon or too late of things that happen out of sight |
+| WORLD-01 | How a world that is not ours works, what it costs, and whether it is on the page |
+| RHYTHM-01 | Chapters that all have the same number of scenes |
 | PACE-01 | Points for interest against what is wanted at this stage of the story, if the project asks for any |
 | SHAPE-01 | The beats of a path that is to be followed, and what readers of the genre expect |
 | VISION-01 | Techniques the author rules out, and those that have to be there |
@@ -205,7 +208,7 @@ Findings that block, and unknowns that block, stop a draft from being approved. 
 
 ## Points for interest
 
-Tropes and techniques are worth points in eleven categories: tension, mystery, emotion, surprise, momentum, humor, romance, wonder, dread, warmth and insight. A cliffhanger brings tension 3, momentum 3 and mystery 1; a betrayal brings emotion 3, surprise 3 and tension 1. There are 272 to begin with, in twelve groups. The project says how many points a scene should reach at each stage of the story, as a least and a most, in each category and in all.
+Tropes and techniques are worth points in fourteen categories: tension, mystery, emotion, surprise, momentum, humor, romance, wonder, dread, warmth, insight, character, setting and world. A cliffhanger brings tension 3, momentum 3 and mystery 1; a betrayal brings emotion 3, surprise 3 and tension 1. There are 310 to begin with, in fifteen groups. The project says how many points a scene should reach at each stage of the story, as a least and a most, in each category and in all.
 
 It is off until you turn it on, in the **Points** view (**Choose a shape**) or on the project record:
 
@@ -249,6 +252,26 @@ Left to itself, a language model calls everybody the same few things. Nearly 2,6
 - NAME-01 blocks a scene whose prose uses one. Only names with their capitals count, so a veil is not the Veil. Where a name is also an ordinary word or something real (Stone, Phoenix, Main Street), it is a warning for a person to look at.
 - **You decide.** Add a name under **Your vision**, one a line, and it is free. What you name yourself in the plan, or write into a scene, is free as well. Correcting an agent's draft does not free the names already in it.
 - Studies found that a model whose favorite names are forbidden settles on the next few. So writers are not shown the list, which would put it in their heads. They are told where a good name comes from, and to try it with `check_names`.
+
+**How much is asked.** A shape is a sketch of the least, and a project is held to one and a half times that (`demand`, 1.5 unless you change it). On top of the shape, every scene owes something of its people, its place and, where the world is not the reader's own, how that world works (`ground`). A scene of under 700 words owes half. A curve you write yourself is taken as you wrote it.
+
+## A world that is not ours
+
+Say what kind of world the story has: `world: {kind}` on the project, one of modern, historical, future, altered (ours, with something added) or invented. Without it the genres decide. For every kind but modern, WORLD-01 asks for objects of the kind **system**: how power, money, belief, daily life, history and magic (or technology) work, each with what it costs and what it cannot do, and each on the page by the time four scenes are written. A world that has none of one says so in `world.without`.
+
+## Subplots, and what nobody reads
+
+A subplot is an object of kind **subplot**, and its steps are events. An event says where it stands to the page:
+
+| `where` | It happens |
+|---|---|
+| `page` | in a scene |
+| `offstage` | while the story runs, and no scene shows it (`during` says alongside which) |
+| `backstory` | before the story began (`when` in words, `time.start` as a number to put it in order) |
+
+`threads` names the subplots a step moves, `knownBy` who knows of it, and `learned` the scene in which the reader finds out, or `later`, or `never`. **Plot and timeline** shows everything in the order it happens, and each subplot against the scenes. PLOT-02 reports a subplot that has stood still, seen and unseen, for more than two written scenes (`plot.maxGap`), and a thing the reader was told too soon or should know by now. Writers get what goes on around their scene in `get_context`.
+
+Chapters have no right number of scenes. RHYTHM-01 speaks up when all of them have the same.
 
 ## Dialogue on its own
 
@@ -379,6 +402,7 @@ npm test
 | `tests/milestones.test.ts` | Milestones 2 to 5: a ten-chapter story with planted contradictions; three writers on three sealed copies; branches, alternatives, voice and reader reports; a 100,000-word manuscript through reorder, rename, deletion, merge and round trip |
 | `tests/engine.test.ts` | The journal, the fixed order, rules of who may change what, reservations, branches, the seal |
 | `tests/names.test.ts` | Banned names, and what the author asks for |
+| `tests/story-world.test.ts` | How much is asked, worlds and their systems, subplots and what happens out of sight, chapter rhythm |
 | `tests/craft.test.ts` | Points for interest, shapes and genres, the author's vision, dialogue on its own, scripts |
 | `tests/interfaces.test.ts` | The MCP program and the HTTP API from outside |
 | `tests/review.test.ts` | The faults an independent review of the engine found after the rest passed, each as the scenario in which it showed |

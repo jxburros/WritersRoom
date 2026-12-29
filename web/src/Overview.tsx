@@ -63,13 +63,14 @@ function ProjectForm({ onClose, creating }: { onClose: () => void; creating?: bo
   const [brief, setBrief] = useState<string>(now.brief ?? '');
   const [genre, setGenre] = useState<string>(now.genre ?? '');
   const [audience, setAudience] = useState<string>(now.audience ?? '');
+  const [world, setWorld] = useState<string>(now.world?.kind ?? '');
   const [pov, setPov] = useState<string>(now.pov ?? '');
   const [kept, setKept] = useState<string>((now.protected ?? []).join('\n'));
   const [questions, setQuestions] = useState<string>((now.questions ?? []).join('\n'));
   const [format, setFormat] = useState<string>(now.format ?? 'prose');
   const [tokens, setTokens] = useState<string>(now.budget?.tokens ? String(now.budget.tokens) : '');
   const save = () => action.run(async () => {
-    await write('put_records', { reason: creating ? 'Started the project' : 'Changed the brief', records: [{ type: 'project', title, brief, genre, audience, pov, format, protected: lines(kept), questions: lines(questions), ...(tokens.trim() ? { budget: { ...(now.budget ?? {}), tokens: Number(tokens) } } : {}) }] });
+    await write('put_records', { reason: creating ? 'Started the project' : 'Changed the brief', records: [{ type: 'project', title, brief, genre, audience, pov, format, ...(world || now.world ? { world: world ? { ...(now.world ?? {}), kind: world } : null } : {}), protected: lines(kept), questions: lines(questions), ...(tokens.trim() ? { budget: { ...(now.budget ?? {}), tokens: Number(tokens) } } : {}) }] });
     onClose();
   });
   return (
@@ -81,6 +82,12 @@ function ProjectForm({ onClose, creating }: { onClose: () => void; creating?: bo
           <label>Genre<input value={genre} onChange={(event) => setGenre(event.target.value)} /></label>
           <label>Who it is for<input value={audience} onChange={(event) => setAudience(event.target.value)} /></label>
         </div>
+        <label>The world it is set in
+          <select value={world} onChange={(event) => setWorld(event.target.value)}>
+            <option value="">Not said: the genres decide</option><option value="modern">Ours, now</option><option value="historical">Ours, long ago</option><option value="altered">Ours, with something added</option><option value="future">To come</option><option value="invented">Invented</option>
+          </select>
+          <span className="small muted">In any world but ours and now, scenes also have to show how it works.</span>
+        </label>
         <label>Point of view and tense<input value={pov} onChange={(event) => setPov(event.target.value)} placeholder="First person, past tense." /></label>
         <label>Written as
           <select value={format} onChange={(event) => setFormat(event.target.value)}>

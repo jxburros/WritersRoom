@@ -2,9 +2,10 @@ import { policyOf } from './access.js';
 import { allLinks, linksByTarget, sceneLinks, SCAN_SOURCE, type LinkView } from './links.js';
 import { END, interval, MAIN_FRAME, type Model, type SceneInfo } from './model.js';
 import { certain, speeches } from './dialogue.js';
-import { beatsOf, boundWords, droughts, expectationsOf, gapsOf, scoringOf, storyPoints, TOTAL, visionOf } from './points.js';
+import { beatsOf, boundWords, droughts, expectationsOf, gapsOf, scoringOf, storyPoints, TOTAL, visionOf, worldKind, worldOwed } from './points.js';
 import { HOW_TO_NAME, namesWords, unaskedFor, unaskedIn } from './names.js';
 import { firstHeading, formatOf } from './script.js';
+import { plotLine, subplotsOf } from './subplots.js';
 import { normalize, pointLength, wordCount, wordsOf } from './text.js';
 import { compare, groupBy, hashOf } from './util.js';
 import { assertion, effects, exposures, holderOf, knowledge, locationOf, momentPlace, presence, type Effect } from './world.js';
@@ -26,9 +27,12 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'KNOW-01': { version: 1, title: 'Knowledge used before it was gained', basis: 'structured' },
   'READ-01': { version: 1, title: 'What the reader learns, and when', basis: 'structured' },
   'PLOT-01': { version: 1, title: 'Prerequisites, promises and order', basis: 'structured' },
+  'PLOT-02': { version: 1, title: 'Subplots step by step, and what happens out of sight', basis: 'structured' },
   'LINK-01': { version: 1, title: 'Connections that no longer hold', basis: 'structured' },
   'PACE-01': { version: 1, title: 'Points for interest, against what is wanted here', basis: 'structured' },
   'SHAPE-01': { version: 1, title: 'The beats of the path, and what readers of the genre expect', basis: 'structured' },
+  'WORLD-01': { version: 1, title: 'A world that is not ours: how it works, and what of it is on the page', basis: 'structured' },
+  'RHYTHM-01': { version: 1, title: 'Chapters that all have the same number of scenes', basis: 'structured' },
   'VISION-01': { version: 1, title: 'What the author rules out, and what has to be there', basis: 'structured' },
   'NAME-01': { version: 1, title: 'Names that AI models fall back on, and the author did not ask for', basis: 'text' },
   'SCRIPT-01': { version: 1, title: 'The form of a script', basis: 'text' },
@@ -630,6 +634,72 @@ function plot(model: Model): Finding[] {
   return found;
 }
 
+/** Lines of the plot that stand still, and things the reader was to learn by now, or not yet. */
+function unseen(model: Model): Finding[] {
+  const found: Finding[] = [];
+  for (const subplot of subplotsOf(model)) {
+    const { name, plot: plan, kind } = subplot.record.data;
+    if (kind === 'subplot' && !subplot.steps.length) {
+      found.push(finding(model, { rule: 'PLOT-02', target: subplot.id, subject: `steps.${subplot.id}`, outcome: 'unknown', severity: 'warning', message: `The subplot ${name} has no steps. Say what happens in it with events that name it in threads, also those the reader does not see.`, expected: 'events', observed: 'none' }));
+      continue;
+    }
+    for (const run of subplot.quiet) {
+      found.push(finding(model, {
+        rule: 'PLOT-02', scene: run.scene, target: subplot.id, subject: `quiet.${subplot.id}.${run.scene}`, outcome: 'fail', severity: plan?.severity ?? 'warning',
+        message: `Nothing has happened in ${name} for ${run.since} written scenes, seen or unseen; at most ${subplot.most} are wanted. What were these people doing? An event with where "offstage" says so without a word on the page.`, expected: { maxGap: subplot.most }, observed: run.since, evidence: subplot.steps.slice(-1).map((step) => ({ record: step.id })),
+      }));
+    }
+  }
+  for (const step of plotLine(model)) {
+    const event = model.get(step.id)!;
+    const title = model.name(step.id);
+    const base = { rule: 'PLOT-02', target: step.id, evidence: [{ record: step.id }], records: [step.id, ...step.threads] };
+    if (step.where !== 'page' && step.state === 'overdue') found.push(finding(model, { ...base, scene: step.learned!, subject: `learned.${step.id}`, outcome: 'unknown', severity: 'warning', message: `The reader is to learn of "${title}" in this scene, and no reviewed passage tells it. Connect the passage with reports, depicts or reveals_to_reader.`, expected: step.learned, observed: 'not told' }));
+    if (step.state === 'early') found.push(finding(model, { ...base, scene: step.told!.scene, subject: `early.${step.id}`, outcome: 'fail', severity: 'warning', message: `The reader is told of "${title}" here, and ${step.learned === 'never' ? 'was never to learn of it' : `was not to learn of it ${step.learned === 'later' ? 'in this part of the story' : `before ${step.learned}`}`}.`, expected: step.learned, observed: step.told!.scene, evidence: [{ record: step.id, link: step.told!.link, scene: step.told!.scene }] }));
+    if (step.where !== 'page' && step.state === 'open') found.push(finding(model, { ...base, subject: `open.${step.id}`, outcome: 'unknown', severity: 'info', message: `"${title}" happens out of sight, and nobody has said whether the reader learns of it. Give learned: a scene, "later" or "never".`, expected: 'learned', observed: 'not said' }));
+    if (step.where === 'offstage' && !event.data.during) found.push(finding(model, { ...base, subject: `during.${step.id}`, outcome: 'unknown', severity: 'info', message: `"${title}" happens out of sight, and nobody has said when. Give during: the scene it happens alongside.`, expected: 'during', observed: 'not said' }));
+  }
+  return found;
+}
+
+const OWED: Record<string, string> = { magic: 'what magic can do and what it takes', technology: 'what the machines can do and who has them', power: 'who rules, and by what law', money: 'what things cost and who owns what', belief: 'what people hold true or holy', everyday: 'how an ordinary day goes', history: 'what happened that is still felt' };
+
+/** A world that is not the reader's own has to be worked out, and to show. */
+function worldBuilt(model: Model): Finding[] {
+  if (!worldOwed(model) || (!scoringOf(model).on && !model.project().world?.kind)) return [];
+  const found: Finding[] = [];
+  const kind = worldKind(model)!;
+  const systems = model.all('object').filter((one) => one.data.kind === 'system');
+  const owed = ['power', 'money', 'belief', 'everyday', 'history', ...(kind === 'invented' || kind === 'altered' ? ['magic'] : kind === 'future' ? ['technology'] : [])].filter((one) => !(model.project().world?.without ?? []).includes(one));
+  for (const domain of owed) {
+    if (systems.some((one) => one.data.system?.domain === domain)) continue;
+    found.push(finding(model, { rule: 'WORLD-01', subject: `domain.${domain}`, outcome: 'fail', severity: 'warning', message: `The world of this story is ${kind}, and the plan does not say ${OWED[domain]}. Add an object of kind system with system {domain: "${domain}", works, cost, limits}. If this world has none, name it in world.without.`, expected: domain, observed: 'none' }));
+  }
+  const written = model.scenes().filter((scene) => model.published(scene.id));
+  const seen = linksByTarget(model);
+  for (const one of systems) {
+    const missing = ['works', 'cost', 'limits'].filter((field) => !one.data.system?.[field]);
+    if (missing.length) found.push(finding(model, { rule: 'WORLD-01', target: one.id, subject: `system.${one.id}`, outcome: 'unknown', severity: 'warning', message: `${one.data.name}: not said yet: ${missing.map((field) => ({ works: 'how it works', cost: 'what it costs', limits: 'what it cannot do' })[field]).join(', ')}. A system without a price or a limit solves everything.`, expected: ['works', 'cost', 'limits'], observed: missing }));
+    const links = (seen.get(one.id) ?? []).filter((link) => link.qualifies && link.stored);
+    if (written.length >= 4) found.push(finding(model, { rule: 'WORLD-01', target: one.id, subject: `shown.${one.id}`, outcome: links.length ? 'pass' : 'fail', severity: 'warning', message: links.length ? `${one.data.name} is on the page in ${plural(new Set(links.map((link) => link.scene)).size, 'scene')}.` : `${one.data.name} is worked out in the plan, and in ${written.length} written scenes no reviewed passage shows it. Connect one that does, such as uses_technique with it as the target.`, expected: 'on the page', observed: links.length, evidence: links.slice(0, 5).map(evidenceOf) }));
+  }
+  return found;
+}
+
+const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+/** A chapter is as long as what happens in it. When all have the same number of scenes, somebody was filling a form. */
+function rhythm(model: Model): Finding[] {
+  const found: Finding[] = [];
+  for (const [book, scenes] of groupBy(model.scenes().filter((scene) => scene.chapter), (scene) => scene.book ?? '')) {
+    const counts = [...groupBy(scenes, (scene) => scene.chapter!).values()].map((one) => one.length);
+    // One scene to a chapter is a form of its own, and an old one.
+    if (counts.length < 4 || counts[0] === 1 || counts.some((count) => count !== counts[0])) continue;
+    found.push(finding(model, { rule: 'RHYTHM-01', ...(book ? { target: book } : {}), subject: `even.${book || 'story'}`, outcome: 'fail', severity: 'warning', message: `All ${counts.length} chapters have ${counts[0]} scenes. There is no such rule. Let a chapter end where something ends: one long scene, or five short ones.`, expected: 'chapters of different length', observed: counts }));
+  }
+  return found;
+}
+
 function hygiene(model: Model): Finding[] {
   const found: Finding[] = [];
   for (const scene of model.scenes()) {
@@ -811,7 +881,7 @@ function scriptForm(model: Model): Finding[] {
 }
 
 function globalFindings(model: Model): Finding[] {
-  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...plot(model), ...pace(model), ...shapeOf(model), ...vision(model), ...bannedNames(model), ...scriptForm(model), ...hygiene(model)]);
+  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...vision(model), ...bannedNames(model), ...scriptForm(model), ...hygiene(model)]);
 }
 
 export interface ValidateOptions { scenes?: string[]; rules?: string[]; includePassing?: boolean }

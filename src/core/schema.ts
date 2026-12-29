@@ -1,9 +1,10 @@
 import { AUTHORITY, TRUTH } from './access.js';
 import type { Model } from './model.js';
 import { RELATIONS } from './links.js';
-import { beatIds, categoriesOf, normalizeBounds, normalizeScoring, normalizeVision, scoringOf, SHAPES, visionOf } from './points.js';
+import { beatIds, categoriesOf, normalizeBounds, normalizeScoring, normalizeVision, scoringOf, SHAPES, visionOf, WORLD_KINDS } from './points.js';
 import { eventOrderEdges, orderCycle } from './rules.js';
 import { FORMATS } from './script.js';
+import { LEARNED, WHERE } from './subplots.js';
 import { asArray, isId, isObject, RoomError } from './util.js';
 
 /**
@@ -12,7 +13,9 @@ import { asArray, isId, isObject, RoomError } from './util.js';
  * everything that reads records can rely on it.
  */
 
-export const OBJECT_KINDS = ['person', 'place', 'item', 'group', 'rule', 'theme', 'clue', 'secret', 'promise', 'arc', 'thread', 'motif', 'other'] as const;
+export const OBJECT_KINDS = ['person', 'place', 'item', 'group', 'rule', 'theme', 'clue', 'secret', 'promise', 'arc', 'thread', 'subplot', 'motif', 'system', 'other'] as const;
+/** What a world runs on. A system of the plan belongs to one of these. */
+export const DOMAINS = ['magic', 'technology', 'power', 'money', 'belief', 'everyday', 'history', 'nature', 'other'] as const;
 export const COVERAGE = ['required', 'optional', 'background', 'hidden', 'retired'] as const;
 export const FRAME_MODES = ['present', 'memory', 'flashback', 'dream', 'letter', 'vision', 'imagined', 'report'] as const;
 export const PREDICATES = [
@@ -113,6 +116,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
     freedoms: asArray(input.freedoms).map((one) => text(one, 2000)).filter(Boolean),
     policy: isObject(input.policy) ? input.policy : undefined, budget: isObject(input.budget) ? drop({ tokens: number(input.budget.tokens), cost: number(input.budget.cost), rounds: number(input.budget.rounds) }) : undefined,
     format: oneOf(input.format, FORMATS, 'format'), scoring, vision: normalizeVision(input.vision, before?.vision, scoring),
+    world: isObject(input.world) || typeof input.world === 'string' ? ((world) => drop({ kind: oneOf(world.kind, WORLD_KINDS, 'world.kind'), about: text(world.about, 4000), without: asArray(world.without).map((one) => oneOf(one, DOMAINS, 'world.without')).filter(Boolean) as string[] | undefined }))(isObject(input.world) ? input.world : { kind: input.world }) : undefined,
     repetition: isObject(input.repetition) ? input.repetition : undefined, defaults: isObject(input.defaults) ? input.defaults : undefined,
     });
   },
@@ -129,7 +133,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
       kind, name: text(input.name, 200) ?? bad('It needs a name.'), aliases: aliases(input.aliases), description: text(input.description), lifecycle: oneOf(input.lifecycle, ['active', 'draft', 'retired'] as const, 'lifecycle'),
       parent: exists(model, input.parent, 'parent', 'object'), coverage: oneOf(input.coverage, COVERAGE, 'coverage'), unique: input.unique === false ? false : undefined,
       exactName: input.exactName === true ? true : undefined, commonName: input.commonName === true ? true : undefined, scanName: input.scanName === false ? false : undefined,
-      revealAfter: exists(model, input.revealAfter, 'revealAfter', 'scene'), profile: isObject(input.profile) ? input.profile : undefined, voice: isObject(input.voice) ? input.voice : undefined, plot, ...common(input),
+      revealAfter: exists(model, input.revealAfter, 'revealAfter', 'scene'), system: isObject(input.system) ? drop({ domain: oneOf(input.system.domain, DOMAINS, 'system.domain') ?? 'other', works: text(input.system.works, 4000), cost: text(input.system.cost, 4000), limits: text(input.system.limits, 4000), who: text(input.system.who, 4000), everyday: text(input.system.everyday, 4000), strain: text(input.system.strain, 4000), history: text(input.system.history, 4000) }) : undefined, profile: isObject(input.profile) ? input.profile : undefined, voice: isObject(input.voice) ? input.voice : undefined, plot, ...common(input),
     });
   },
   fact: (input, model) => drop({
@@ -147,10 +151,15 @@ const NORMALIZERS: Record<string, Normalizer> = {
       if (kind === 'move') return drop({ kind, who: exists(model, effect.who, 'effect.who') ?? bad('A move needs who.'), to: exists(model, effect.to, 'effect.to') });
       return drop({ kind, who: effect.who === 'reader' ? 'reader' : exists(model, effect.who, 'effect.who') ?? bad('Learning needs who.'), what: exists(model, effect.what, 'effect.what') ?? bad('Learning needs what.'), certainty: oneOf(effect.certainty, ['learns', 'suspects', 'believes', 'told'] as const, 'certainty') });
     });
+    const where = oneOf(input.where, WHERE, 'where');
+    if (where === 'backstory' && input.scene) bad('What happened before the story began is not planned in a scene. Say with learned in which scene the reader finds out.');
+    if (where === 'offstage' && input.scene) bad('What happens out of sight is not in a scene. Say with during while which scene it happens.');
     const data = drop({
       title: text(input.title ?? input.name, 300) ?? bad('An event needs a title.'), description: text(input.description), participants: participants.length ? participants : undefined, location: exists(model, input.location, 'location'),
       time: time(input.time), after: ids(input.after), before: ids(input.before), prerequisites: ids(input.prerequisites), causes: ids(input.causes), effects: effects.length ? effects : undefined,
-      scene: exists(model, input.scene, 'scene', 'scene'), coverage: oneOf(input.coverage, COVERAGE, 'coverage'), onPage: input.onPage === false ? false : undefined, ...common(input),
+      scene: exists(model, input.scene, 'scene', 'scene'), coverage: oneOf(input.coverage, COVERAGE, 'coverage'), onPage: (where ?? 'page') !== 'page' || (where === undefined && input.onPage === false) ? false : undefined,
+      where, during: where === 'offstage' ? exists(model, input.during, 'during', 'scene') : undefined, when: text(input.when, 200), learned: LEARNED.includes(input.learned) ? input.learned : exists(model, input.learned, 'learned', 'scene'),
+      threads: ids(input.threads)?.map((id) => exists(model, id, 'threads', 'object')!), knownBy: ids(input.knownBy)?.map((id) => exists(model, id, 'knownBy', 'object')!), ...common(input),
     });
     // Strict order must not go in a circle.
     const others = model.all('event').filter((event) => event.id !== input.id).map((event) => ({ id: event.id, data: event.data }));
