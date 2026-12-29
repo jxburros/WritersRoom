@@ -6,7 +6,7 @@ import { aliasTable, linkById, meaningOf, passagesFor, RELATIONS, SCAN_SOURCE, s
 import { alignBlocks, paragraphs, plainText, resolveAnchor, type Block, type Incoming, type Range, type RevisionData } from '../core/manuscript.js';
 import { interval, MAIN_FRAME, type Model } from '../core/model.js';
 import { contractItems, validate, type Finding } from '../core/rules.js';
-import { scoringOf } from '../core/points.js';
+import { beatIds, scoringOf } from '../core/points.js';
 import { checkRelation } from '../core/schema.js';
 import { formatOf, pageCount, scriptElements, scriptParagraphs, scriptText, splitScript, type Format } from '../core/script.js';
 import { normalize, normalizeWords, wordCount } from '../core/text.js';
@@ -22,9 +22,9 @@ import type { Version } from '../core/state.js';
 
 /** The manuscript and what is connected to it. */
 
-const DETAIL = ['who', 'from', 'to', 'item', 'place', 'audience', 'channel', 'mode', 'technique'] as const;
+const DETAIL = ['who', 'from', 'to', 'item', 'place', 'audience', 'channel', 'mode', 'technique', 'beat'] as const;
 
-const LINK_INPUT = any('A connection: target (a record id), relation, and the passage as quote with optionally block, before, after or occurrence to say which of several. Depending on the relation also who, from, to, place, audience, channel (physical, phone, letter, memory...), only (true: takes part in no other way), item (the contract item it is evidence for), technique (for uses_technique; the target is then the scene, if none is given), confidence (0 to 1), note.');
+const LINK_INPUT = any('A connection: target (a record id), relation, and the passage as quote with optionally block, before, after or occurrence to say which of several. Depending on the relation also who, from, to, place, audience, channel (physical, phone, letter, memory...), only (true: takes part in no other way), item (the contract item it is evidence for), technique (for uses_technique) or beat (for lands_beat), with the scene as target if none is given, confidence (0 to 1), note.');
 
 export interface LinkDraft { ops: Op[]; made: Array<{ index: number; id: string; review: string }>; unresolved: Array<{ index: number; error: string; detail?: unknown }>; skipped: Array<{ index: number; why: string; id?: string }> }
 
@@ -44,7 +44,7 @@ export function linkOps(ctx: Ctx, model: Model, scene: string, revision: string,
     try {
       if (!isObject(input)) throw new RoomError('invalid', 'A connection is an object.');
       const relation = checkRelation(input.relation);
-      const wanted = String(input.target ?? (relation === 'uses_technique' ? scene : ''));
+      const wanted = String(input.target ?? (RELATIONS[relation] === 'craft' ? scene : ''));
       const [targetId, item] = wanted.split('#');
       const target = need(targetId);
       const anchors = Array.isArray(input.ranges) && input.ranges.length ? input.ranges : [input];
@@ -52,7 +52,7 @@ export function linkOps(ctx: Ctx, model: Model, scene: string, revision: string,
       const detail: Record<string, unknown> = {};
       for (const key of DETAIL) {
         if (typeof input[key] !== 'string' || !input[key]) continue;
-        if (key !== 'channel' && key !== 'mode' && key !== 'technique' && input[key] !== 'reader') need(input[key]);
+        if (key !== 'channel' && key !== 'mode' && key !== 'technique' && key !== 'beat' && input[key] !== 'reader') need(input[key]);
         detail[key] = input[key];
       }
       if (input.only === true) detail.only = true;
@@ -63,6 +63,10 @@ export function linkOps(ctx: Ctx, model: Model, scene: string, revision: string,
         if (!scoringOf(model).techniques.has(technique)) throw new RoomError('invalid', technique ? `There is no technique "${technique.slice(0, 40)}". get_points with catalog: true lists them.` : '"uses_technique" needs technique: which one.');
         detail.technique = technique;
       } else delete detail.technique;
+      if (relation === 'lands_beat') {
+        const known = beatIds(model, model.scene(scene)?.book ?? null);
+        if (!known.includes(String(input.beat))) throw new RoomError('invalid', known.length ? `"lands_beat" needs beat, one of: ${known.join(', ')}.` : 'This book has no path with beats.');
+      } else delete detail.beat;
       if (relation === 'transfers' && target.type !== 'event' && !detail.to) throw new RoomError('invalid', '"transfers" needs to (and from, if known), or an event as its target.');
       if (relation === 'named') {
         // A name is found by the scanner. Recording it again is only needed to say which of several it is.
@@ -71,7 +75,7 @@ export function linkOps(ctx: Ctx, model: Model, scene: string, revision: string,
         if (!known.some((entry) => entry.object === target.id)) throw new RoomError('invalid_anchor', `"${ranges[0]!.quote}" is not a name or approved alias of ${model.name(target.id)}. Add the alias to the record, or use referred_to for a pronoun or description.`);
         if (known.length === 1 && !known[0]!.common) { out.skipped.push({ index, why: 'The scanner finds this name by itself.' }); continue; }
       }
-      const same = existing.find((one) => one.data.target === wanted && one.data.relation === relation && one.data.detail?.technique === detail.technique && JSON.stringify(one.data.ranges.map((range: Range) => [range.block, range.start, range.end])) === JSON.stringify(ranges.map((range) => [range.block, range.start, range.end])));
+      const same = existing.find((one) => one.data.target === wanted && one.data.relation === relation && one.data.detail?.technique === detail.technique && one.data.detail?.beat === detail.beat && JSON.stringify(one.data.ranges.map((range: Range) => [range.block, range.start, range.end])) === JSON.stringify(ranges.map((range) => [range.block, range.start, range.end])));
       if (same) { out.skipped.push({ index, why: 'The same connection is already recorded.', id: same.id }); continue; }
       const human = ctx.actor.kind === 'human' && has(ctx.actor, 'author', 'coordinator', 'reviewer');
       const review = relation === 'named' || human ? 'accepted' : 'proposed';

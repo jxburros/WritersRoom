@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { openRoom, type Room } from '../src/api/index.js';
+import { CATEGORIES, GENRES, SHAPES, TECHNIQUES } from '../src/core/points.js';
+import { GUIDE } from '../src/guide.js';
 import { scriptElements, scriptParagraphs, splitScript } from '../src/core/script.js';
 import { actor, cleanUp, share, tempDir } from './helpers.js';
 
@@ -100,22 +102,22 @@ describe('points for interest', () => {
 
   it('takes a project\'s own values, techniques and categories', () => {
     const room = story(2);
-    put(room, { type: 'project', scoring: { categories: ['dread'], techniques: { ticking_clock: { points: { dread: 2 } }, empty_house: { name: 'the empty house', points: { dread: 5 } }, fight: false } } });
-    const catalog = room.call(author, 'get_points', { catalog: true }).techniques as any[];
-    expect(catalog.find((one) => one.id === 'ticking_clock').points).toEqual({ dread: 2 });
+    put(room, { type: 'project', scoring: { categories: ['nostalgia'], techniques: { ticking_clock: { points: { nostalgia: 2 } }, empty_house: { name: 'the empty house', points: { nostalgia: 5 } }, fight: false } } });
+    const catalog = room.call(author, 'get_points', { catalog: true, limit: 1000 }).techniques as any[];
+    expect(catalog.find((one) => one.id === 'ticking_clock').points).toEqual({ nostalgia: 2 });
     expect(catalog.find((one) => one.id === 'empty_house')).toMatchObject({ name: 'the empty house', custom: true });
     expect(catalog.some((one) => one.id === 'fight')).toBe(false);
     // What was there before stays, and null puts a technique back.
     expect(room.call(author, 'get_points', {}).scenes[1].want).toEqual({ tension: { min: 7, max: 9 } });
     put(room, { type: 'project', scoring: { techniques: { ticking_clock: null } } });
-    expect((room.call(author, 'get_points', { catalog: true }).techniques as any[]).find((one) => one.id === 'ticking_clock').points).toEqual({ tension: 4, momentum: 2 });
+    expect((room.call(author, 'get_points', { catalog: true, limit: 1000 }).techniques as any[]).find((one) => one.id === 'ticking_clock').points).toEqual({ tension: 4, momentum: 2 });
     for (const scoring of [{ preset: 'nope' }, { curve: [{ at: 2, want: {} }] }, { curve: [{ at: 0, want: { vibes: 2 } }] }, { techniques: { x: { points: { tension: 99 } } } }, { curve: [{ at: 0, want: { tension: [5, 2] } }] }]) expect(() => put(room, { type: 'project', scoring })).toThrow();
     put(room, { type: 'project', scoring: { preset: 'mystery' } });
     expect(room.call(author, 'get_points', {}).scenes[0].want.mystery).toEqual({ min: 3 });
     // Sent back as it is, in whatever order, a shape stays what it was.
-    const { curve } = room.call(author, 'get_points', { catalog: true });
+    const { curve } = room.call(author, 'get_points', { catalog: true }).settings;
     put(room, { type: 'project', scoring: { curve: curve.map((one: any) => ({ want: Object.fromEntries(Object.entries(one.want).reverse()), at: one.at })) } });
-    expect(room.call(author, 'get_points', { catalog: true }).preset).toBe('mystery');
+    expect(room.call(author, 'get_points', { catalog: true }).settings).toMatchObject({ preset: 'mystery', adjusted: false });
   });
 
   it('keeps from a limited agent what a technique is done with, and comes out the same on every copy', () => {
@@ -135,6 +137,164 @@ describe('points for interest', () => {
     const room = story(1);
     room.call(author, 'import_text', { scene: 's1', text: 'Cal ran.' });
     expect(room.call(author, 'add_links', { scene: 's1', links: [uses('nonsense', 'Cal ran'), { relation: 'uses_technique', quote: 'Cal ran' }] }).unresolved).toHaveLength(2);
+  });
+});
+
+describe('shapes, paths and genres', () => {
+  const settings = (room: Room) => room.call(author, 'get_points', { catalog: true }).settings;
+
+  it('has a library in which everything that is named exists and every target can be reached', () => {
+    const known = new Set(TECHNIQUES.map((one) => one.id));
+    expect(known.size).toBe(TECHNIQUES.length);
+    for (const one of TECHNIQUES) { expect(one.about, one.id).toBeTruthy(); expect(Object.keys(one.points).every((category) => CATEGORIES[category]), one.id).toBe(true); }
+    for (const genre of GENRES) for (const expected of genre.expects) for (const id of expected.any) expect(known.has(id), `${genre.id}: ${id}`).toBe(true);
+    for (const shape of SHAPES.values()) {
+      if (shape.of) expect(SHAPES.get(shape.of)?.of, shape.id).toBeUndefined();
+      expect(new Set(shape.beats.map((one) => one.id)).size, shape.id).toBe(shape.beats.length);
+      expect(shape.beats.map((one) => one.at), shape.id).toEqual(shape.beats.map((one) => one.at).sort((a, b) => a - b));
+      for (const { want } of shape.curve) expect(Object.entries(want).reduce((sum, [category, bound]) => sum + (category === 'total' ? 0 : bound.min ?? 0), 0), shape.id).toBeLessThan(want.total!.max!);
+    }
+    for (const category of Object.keys(CATEGORIES)) expect(TECHNIQUES.filter((one) => (one.points[category] ?? 0) > 0).length, category).toBeGreaterThan(10);
+  });
+
+  it('takes every shape there is, and gives the library in answers that fit an agent', () => {
+    const room = story(3);
+    for (const id of SHAPES.keys()) { put(room, { type: 'project', scoring: { preset: id } }); expect(settings(room), id).toMatchObject({ preset: id, adjusted: false }); }
+    for (const [name, input] of [['get_shapes', {}], ['get_shapes', { shape: 'fifteen_beats' }], ['get_points', { catalog: true }]] as const) expect(JSON.stringify(room.call(author, name, input)).length, name).toBeLessThan(36_000);
+    for (const text of Object.values(GUIDE)) expect(text.length).toBeLessThan(35_000);
+    expect(room.call(author, 'get_shapes', { of: 'romance' }).shapes.length).toBeGreaterThan(5);
+    expect(room.call(author, 'get_points', { catalog: true, find: 'dread' }).techniques.every((one: any) => one.points.dread || /dread/.test(one.about))).toBe(true);
+  });
+
+  it('leans a path its own way without asking for the same thing in every scene', () => {
+    const [parent, heist] = [SHAPES.get('page_turner')!, SHAPES.get('heist')!];
+    expect(heist.curve).toEqual(parent.curve);
+    expect(heist.every).toEqual({ ...parent.every, humor: 3 });
+    expect(SHAPES.get('sitcom_episode')!.curve.every((one) => one.want.humor!.min === 2)).toBe(true);
+  });
+
+  it('uses a path as it is or as a template, and can go back to it', () => {
+    const room = story(3);
+    put(room, { type: 'project', scoring: { preset: 'fifteen_beats' } });
+    expect(settings(room).beats).toHaveLength(15);
+    put(room, { type: 'project', scoring: { beats: { midpoint: { at: 0.45, about: 'The letter is opened.' }, debate: false, the_storm: { name: 'The storm', at: 0.6 } } } });
+    const now = settings(room);
+    expect(now).toMatchObject({ preset: 'fifteen_beats', adjusted: true });
+    expect(now.beats).toHaveLength(15);
+    expect(now.beats.find((one: any) => one.id === 'midpoint')).toEqual({ id: 'midpoint', name: 'Midpoint', at: 0.45, about: 'The letter is opened.' });
+    expect(now.beats.some((one: any) => one.id === 'debate')).toBe(false);
+    // Naming the shape again undoes nothing. A reset does.
+    put(room, { type: 'project', scoring: { preset: 'fifteen_beats' } });
+    expect(settings(room).adjusted).toBe(true);
+    put(room, { type: 'project', scoring: { preset: 'fifteen_beats', reset: true } });
+    expect(settings(room).adjusted).toBe(false);
+    expect(() => put(room, { type: 'project', scoring: { beats: [{ name: 'No place' }] } })).toThrow('needs at');
+  });
+
+  const path = (mode: string) => {
+    const room = story(3, { curve: [{ at: 0, want: {} }], every: {}, path: mode, beats: [{ name: 'The call', at: 0, about: 'a letter comes' }, { name: 'The fall', at: 0.5, about: 'she loses it' }, { name: 'The end', at: 1, about: 'it is over' }] });
+    return { room, shape: () => room.call(author, 'validate', { rules: ['SHAPE-01'], include_passing: true }).findings as any[], lands: (scene: string, beat: string) => room.call(author, 'add_links', { scene, links: [{ relation: 'lands_beat', beat, quote: 'It happened' }] }) };
+  };
+
+  it('tells a writer which beat a scene is, and checks for it only if the path is to be followed', () => {
+    const { room, shape, lands } = path('follow');
+    const told = room.call(wendy, 'get_context', { scene: 's2' }).sections.find((one: any) => one.id === 'points').text;
+    expect(told).toContain('"The fall" [the_fall]: she loses it');
+    expect(told).toContain('After it: "The end"');
+    for (const id of ['s1', 's2']) room.call(author, 'import_text', { scene: id, text: 'It happened here.' });
+    expect(shape()).toMatchObject([{ scene: 's1', outcome: 'fail', expected: 'the_call' }, { scene: 's2', outcome: 'fail', expected: 'the_fall' }]);
+    lands('s2', 'the_call'); lands('s1', 'the_fall');
+    expect(shape().map((one) => [one.scene, one.outcome, one.observed])).toEqual(expect.arrayContaining([['s2', 'pass', 'landed'], ['s1', 'pass', 'landed'], ['s1', 'fail', 'the_fall first']]));
+    expect(lands('s1', 'no_such').unresolved).toHaveLength(1);
+    const guide = path('guide');
+    guide.room.call(author, 'import_text', { scene: 's1', text: 'It happened here.' });
+    expect(guide.shape()).toEqual([]);
+    expect(guide.room.call(author, 'get_points', {}).beats.map((one: any) => one.state)).toEqual(['missing', 'ahead', 'ahead']);
+  });
+
+  it('lets a planner move a beat to another scene, and a book have a shape of its own', () => {
+    const { room } = path('guide');
+    room.call(wendy, 'put_records', { records: [{ id: 's3', beats: ['the_fall'] }] });
+    expect(room.call(author, 'get_points', {}).beats.find((one: any) => one.id === 'the_fall')).toMatchObject({ scene: 's3', planned: true });
+    expect(() => room.call(wendy, 'put_records', { records: [{ id: 's3', beats: ['nope'] }] })).toThrow('no beat');
+    put(room, { type: 'book', id: 'b2', title: 'Two', shape: 'kishotenketsu' }, { type: 'scene', id: 't1', book: 'b2' });
+    expect(room.call(author, 'get_points', { book: 'b2' })).toMatchObject({ shapes: [{ name: 'Kish\u014dtenketsu' }], beats: [{ id: 'ki', book: 'b2' }, {}, {}, {}] });
+    expect(() => room.call(wendy, 'put_records', { records: [{ id: 'b2', shape: 'heist' }] })).toThrow('Only the author');
+  });
+
+  it('says what readers of a genre still wait for, unless the author breaks it on purpose', () => {
+    const room = story(2, { curve: [{ at: 0, want: {} }], every: {}, genres: ['romance'], path: 'follow' });
+    put(room, { type: 'book', id: 'b', title: 'B' }, { id: 's1', book: 'b' }, { id: 's2', book: 'b' });
+    for (const id of ['s1', 's2']) room.call(author, 'import_text', { scene: id, text: 'They spilled the wine.' });
+    room.call(author, 'add_links', { scene: 's1', links: [uses('meet_cute', 'spilled the wine')] });
+    const open = () => room.call(author, 'validate', { rules: ['SHAPE-01'] }).findings.filter((one: any) => one.key.includes('genre')).map((one: any) => one.key);
+    expect(open()).toHaveLength(5);
+    expect(open()).not.toContain('SHAPE-01:s1:genre.romance.the_meeting');
+    // What belongs to the end is not met at the beginning.
+    room.call(author, 'add_links', { scene: 's1', links: [uses('happily_ever_after', 'spilled')] });
+    expect(open()).toHaveLength(5);
+    put(room, { type: 'project', vision: { subverts: ['romance.together_at_the_end'] } });
+    expect(open()).toHaveLength(4);
+    expect(room.call(wendy, 'get_context', { scene: 's2' }).sections.find((one: any) => one.id === 'vision').text).toContain('Together at the end (romance)');
+    // Romance may not stay away for more than two scenes, whatever the shape says.
+    expect(room.call(author, 'get_points', {}).shapes[0].every.romance).toBe(2);
+  });
+});
+
+describe('what the author means', () => {
+  it('is the author\'s alone, and stays when the shape is changed', () => {
+    const room = story(3);
+    const boss = actor('Cora', ['coordinator']);
+    put(room, { type: 'project', vision: { statement: 'Nobody is saved by love.', tone: ['dry'], avoid: ['happily_ever_after'], emphasis: { humor: 0, tension: 2 } } });
+    for (const who of [wendy, boss]) expect(() => room.call(who, 'put_records', { records: [{ type: 'project', vision: { statement: 'Love wins.' } }] })).toThrow(/author/);
+    for (const who of [wendy, boss]) expect(() => room.call(who, 'put_records', { records: [{ id: 's1', intent: 'Make it nice.' }] })).toThrow(/author/);
+    room.call(boss, 'put_records', { records: [{ type: 'project', scoring: { preset: 'romcom_path' } }] });
+    expect(room.call(author, 'get_project', {}).project.vision).toMatchObject({ statement: 'Nobody is saved by love.', emphasis: { humor: 0, tension: 2 } });
+    // One part is changed without touching the others.
+    put(room, { type: 'project', vision: { tone: ['dry', 'tender'] } });
+    expect(room.call(author, 'get_project', {}).project.vision.statement).toBe('Nobody is saved by love.');
+    const row = room.call(author, 'get_points', {});
+    expect(row.scenes.some((one: any) => one.want.humor)).toBe(false);
+    expect(row.shapes[0].every.humor).toBeUndefined();
+    // What is turned up still fits under the ceiling.
+    for (const { want } of row.scenes) expect(want.total.max).toBeGreaterThanOrEqual(Object.entries(want).reduce((sum: number, [category, bound]: any) => sum + (category === 'total' ? 0 : bound.min ?? 0), 0));
+    const text = room.call(wendy, 'get_context', { scene: 's1' }).sections.find((one: any) => one.id === 'vision').text;
+    expect(text).toContain('Nobody is saved by love.');
+    expect(text).toContain('None at all of: humor');
+  });
+
+  it('blocks what is ruled out, never suggests it, and suggests what is favored first', () => {
+    const room = story(2, { curve: [{ at: 0, want: { emotion: { min: 9 } } }], every: {} });
+    put(room, { type: 'project', vision: { avoid: ['sacrifice'], favor: ['silent_scene'], must: ['mercy'] } });
+    const help = room.call(author, 'get_points', { scene: 's1' }).would_help.emotion;
+    expect(help[0]).toBe('silent_scene');
+    expect(help).not.toContain('sacrifice');
+    expect(() => put(room, { id: 's1', techniques: ['sacrifice'] })).toThrow('wants none');
+    expect(() => put(room, { type: 'project', vision: { favor: ['sacrifice'] } })).toThrow('both');
+    room.call(author, 'import_text', { scene: 's1', text: 'She gave it up.' });
+    room.call(author, 'add_links', { scene: 's1', links: [uses('sacrifice', 'gave it up')] });
+    const found = () => room.call(author, 'validate', { rules: ['VISION-01'] }).findings;
+    expect(found()).toMatchObject([{ scene: 's1', outcome: 'fail', severity: 'block', blocks: true }]);
+    // What has to be there may still come until every scene is written.
+    room.call(author, 'import_text', { scene: 's2', text: 'He let him go.' });
+    expect(found()).toHaveLength(2);
+    room.call(author, 'add_links', { scene: 's2', links: [uses('mercy', 'let him go')] });
+    expect(found()).toHaveLength(1);
+  });
+
+  it('leaves a scene alone that the author wants as it is', () => {
+    const room = story(2);
+    put(room, { id: 's1', free: true, intent: 'Only rain.' });
+    room.call(author, 'import_text', { scene: 's1', text: 'Rain.' });
+    expect(pace(room, ['s1'])).toEqual([]);
+    expect(room.call(wendy, 'get_context', { scene: 's1' }).sections.find((one: any) => one.id === 'vision').text).toContain('Only rain.');
+    expect(() => room.call(wendy, 'put_records', { records: [{ id: 's2', free: true }] })).toThrow('Only the author');
+  });
+
+  it('does not send every scene with the same gap to the same trick', () => {
+    const room = story(6, { curve: [{ at: 0, want: { tension: { min: 5 } } }], every: {} });
+    const first = Array.from({ length: 6 }, (_, at) => room.call(author, 'get_points', { scene: `s${at + 1}` }).would_help.tension[0]);
+    expect(new Set(first).size).toBeGreaterThan(2);
   });
 });
 

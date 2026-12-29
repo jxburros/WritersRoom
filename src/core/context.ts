@@ -5,7 +5,7 @@ import type { ActorRef } from './journal.js';
 import { passagesFor, sceneLinks, type LinkView } from './links.js';
 import { plainText } from './manuscript.js';
 import type { Model } from './model.js';
-import { pointsBrief, storyPoints } from './points.js';
+import { pointsBrief, storyPoints, visionBrief } from './points.js';
 import { contractItems, validate, type Item } from './rules.js';
 import { formatOf, SCRIPT_BRIEF } from './script.js';
 import { wordsOf } from './text.js';
@@ -59,6 +59,8 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
     project.protected?.length ? `Protected outcomes (these must stay possible):\n${project.protected.map((one: string) => `- ${one}`).join('\n')}` : '',
     project.freedoms?.length ? `Where you are free:\n${project.freedoms.map((one: string) => `- ${one}`).join('\n')}` : '',
   ].filter(Boolean).join('\n'), ['project']);
+
+  add('vision', 'What the author means', true, 0, visionBrief(model, scene), ['project']);
 
   const frames = model.frames(scene.id);
   add('scene', `Scene ${scene.id}${scene.data.title ? `: ${scene.data.title}` : ''}`, true, 0, [

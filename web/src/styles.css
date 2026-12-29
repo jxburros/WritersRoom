@@ -393,10 +393,26 @@ mark.hl:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .key-waits { background: var(--accent-soft); }
 .key-band { background: var(--line); }
 .points-grid { overflow-x: auto; }
-.points-grid input { width: 3.6rem; padding: 0.15rem 0.3rem; }
+.points-grid input { width: 3.3rem; padding: 0.15rem 0.3rem; }
 .points-grid input[aria-invalid='true'] { border-color: var(--fail); }
 .points-grid .table th, .points-grid .table td { padding-right: 0.35rem; }
 .points-worth { margin-top: 0.6rem; }
+.head-actions { justify-content: flex-end; flex: none; max-width: 28rem; }
+.shapes { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 1.4rem; height: min(34rem, calc(100vh - 11rem)); }
+.shapes-list { display: flex; flex-direction: column; gap: 0.4rem; min-height: 0; }
+.shapes-scroll, .shapes-look { overflow-y: auto; min-height: 0; }
+.shapes-scroll { flex: 1; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+.shape-row { font: inherit; font-weight: 700; background: none; border-width: 0 0 0 3px; width: 100%; text-align: left; cursor: pointer; padding: 0.25rem 0.6rem; }
+.shape-row.shape-path { font-weight: 400; padding-left: 1.5rem; }
+.beats { list-style: none; padding: 0; margin: 0.8rem 0; }
+.beats li { display: grid; grid-template-columns: 3rem 1fr; gap: 0.6rem; padding: 0.3rem 0; border-top: 1px solid var(--line); }
+.beat-at { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.beat-edit { display: grid; grid-template-columns: 5rem 12rem minmax(0, 1fr) auto; gap: 0.4rem; margin-bottom: 0.3rem; align-items: center; }
+.beat-edit span input { width: 3.3rem; }
+.beat-edit input[aria-invalid='true'] { border-color: var(--fail); }
+.emphasis { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0 1rem; }
+.scene-intent { max-width: 44rem; }
+.form fieldset select { max-width: 22rem; }
 .points-worth input { width: 5rem !important; }
 
 /* ---- dialogue ---- */
@@ -507,6 +523,11 @@ ins { background: var(--pass-bg); color: var(--pass); text-decoration: none; }
   .form .grid, .contract-edit .grid { grid-template-columns: 1fr; }
   .page-head { flex-direction: column; gap: 0.5rem; }
   .dialogue-line { grid-template-columns: 1fr; }
+  .shapes { grid-template-columns: 1fr; height: auto; }
+  .shapes-scroll { max-height: 14rem; }
+  .beat-edit { grid-template-columns: 5rem 1fr auto; }
+  .beat-edit input:nth-of-type(2) { grid-column: 1 / -1; grid-row: 2; }
+  .head-actions { justify-content: flex-start; }
   .dialogue-line > .dialogue-text:first-child { grid-column: auto; }
   .dialogue-how { justify-content: flex-start; }
   .reading-page { margin-top: 1.5rem; }

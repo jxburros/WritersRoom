@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { call, say, useLoad, write } from './api';
+import { TechniqueSelect } from './Craft';
 import type { PointsAnswer } from './Points';
 import { RELATION_GROUPS, href, itemWords, passageParam, plural, pointSlice, relationFields, when, words } from './lib';
 import type { Passage } from './Prose';
@@ -39,13 +40,17 @@ export function ConnectForm({ sceneId, revisionId, passage, quote, onDone, onCan
   const [note, setNote] = useState('');
   const [result, setResult] = useState<string>();
   const fields = relationFields(relation);
-  const craft = relation === 'uses_technique';
+  const craft = relation === 'uses_technique' || relation === 'lands_beat';
+  const [beat, setBeat] = useState('');
+  const lands = relation === 'lands_beat';
   const [technique, setTechnique] = useState('');
-  const catalog = useLoad<PointsAnswer>(craft ? 'points/catalog' : null, () => call('get_points', { catalog: true }));
+  const catalog = useLoad<PointsAnswer>(craft ? 'points/catalog' : null, () => call('get_points', { catalog: true, limit: 1000 }));
+  const book = plan.scenes.find((one) => one.id === sceneId)?.book ?? null;
+  const beats = (catalog.data?.beats ?? []).filter((one) => one.book === book);
   const chosen = catalog.data?.techniques?.find((one) => one.id === technique);
   const human = plan.project?.you.kind === 'human' && plan.can('author', 'coordinator', 'reviewer');
   const submit = () => action.run(async () => {
-    const link: Record<string, unknown> = { ...(target ? { target } : {}), relation, ...(craft ? { technique } : {}), block: passage.block, start: passage.start, end: passage.end, quote, ...(note.trim() ? { note: note.trim() } : {}) };
+    const link: Record<string, unknown> = { ...(target ? { target } : {}), relation, ...(lands ? { beat } : craft ? { technique } : {}), block: passage.block, start: passage.start, end: passage.end, quote, ...(note.trim() ? { note: note.trim() } : {}) };
     for (const field of fields) if (field !== 'only' && detail[field]) link[field] = detail[field];
     if (fields.includes('only') && only) link.only = true;
     const answer = await write<{ links: Array<{ id: string; review: string }>; unresolved: Array<{ error: string }>; skipped: Array<{ why: string }> }>('add_links', { scene: sceneId, revision: revisionId, links: [link] });
@@ -65,13 +70,18 @@ export function ConnectForm({ sceneId, revisionId, passage, quote, onDone, onCan
           </optgroup>
         ))}
       </select>
-      {craft ? (
-        <label>Which one
-          <select value={technique} onChange={(event) => { setTechnique(event.target.value); setResult(undefined); }}>
-            <option value="">Choose…</option>
-            {(catalog.data?.techniques ?? []).map((one) => <option key={one.id} value={one.id}>{one.name}</option>)}
+      {lands ? (
+        <label>Which beat
+          <select value={beat} onChange={(event) => { setBeat(event.target.value); setResult(undefined); }}>
+            <option value="">{catalog.data && !beats.length ? 'This book has no path' : 'Choose…'}</option>
+            {beats.map((one) => <option key={one.id} value={one.id}>{Math.round(one.at * 100)}% {one.name}</option>)}
           </select>
-          {chosen ? <span className="small muted">{chosen.about ? `${chosen.about}: ` : ''}{Object.entries(chosen.points).map(([category, value]) => `${words(category)} ${value}`).join(', ')}</span> : null}
+          {beat ? <span className="small muted">{beats.find((one) => one.id === beat)?.about}</span> : null}
+        </label>
+      ) : craft ? (
+        <label>Which one
+          <TechniqueSelect techniques={catalog.data?.techniques ?? []} value={technique} first="Choose…" onChange={(value) => { setTechnique(value); setResult(undefined); }} />
+          {chosen ? <span className="small muted">{chosen.about}</span> : null}
         </label>
       ) : null}
       <label htmlFor={`${id}-target`}>{craft ? 'What it is done with (may stay empty)' : 'What it is about'}</label>
@@ -100,7 +110,7 @@ export function ConnectForm({ sceneId, revisionId, passage, quote, onDone, onCan
       {result ? <p className="note note-warn" role="alert">{result}</p> : null}
       <ErrorNote error={action.error} />
       <div className="row">
-        <button className="btn primary small" disabled={(craft ? !technique : !target) || action.busy}>Connect</button>
+        <button className="btn primary small" disabled={(lands ? !beat : craft ? !technique : !target) || action.busy}>Connect</button>
         <button type="button" className="btn quiet small" onClick={onCancel}>Cancel</button>
       </div>
     </form>

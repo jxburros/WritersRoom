@@ -78,7 +78,7 @@ Writers Room is a program that speaks MCP over its own input and output, which i
    - Confirm that you trust the program. Togetherness starts it once to see what it offers.
 3. On **New run**, under **What agents get**, give it to everyone or to some.
 
-Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 10,200 tokens with every call for all 39. Untick the ones a run does not need under **What it offers**.
+Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 10,500 tokens with every call for all 40. Untick the ones a run does not need under **What it offers**.
 
 **How it fits the way Togetherness works.** Togetherness gives every agent its own instance of a tool, on its own copy of the working folder, and saves the files a call changed back into the working folder. If two agents change the same file, one change is dropped. A database file would lose work at once. So a project is kept as a journal of small text files, and each instance only ever adds to files of its own. Two instances never touch the same file, and copies are brought together by copying files. Every instance reads all the files in one fixed order and arrives at the same project. See [How it keeps one story from many copies](#how-it-keeps-one-story-from-many-copies).
 
@@ -159,6 +159,7 @@ Publishing from the scene workspace goes through the same gates as an agent's co
 | learns, suspects, believes, conceals, reveals_to_reader | What somebody, or the reader, comes to know |
 | sets_up, advances, complicates, pays_off, echoes | What the passage does for a promise, thread, clue, motif or arc |
 | supports, contradicts | Evidence for or against a fact or a decision |
+| lands_beat | The passage is where a beat of the story's path happens |
 | uses_technique | The passage does what a trope or technique does. It brings [points](#points-for-interest) |
 
 Names are found by a scanner that reads only manuscript text. It compares whole words, so "Cal" is not found in "Calvin"; it handles possessives, punctuation and accents; and when two people share a name, or a name is also an ordinary word, it reports the hit and leaves open who is meant until somebody says. Other links are recorded by a writer along with the draft (by quote; the offsets are worked out), by a person selecting a passage, or by an agent that proposes them afterwards. A link from a writer is a proposal. It counts as evidence once a reviewer accepts it.
@@ -185,6 +186,8 @@ Links are stored apart from the prose, as offsets counted in Unicode code points
 | PLOT-01 | Missing prerequisites, events out of order, promises overdue or marked fulfilled with nothing that fulfils them |
 | LINK-01 | Links that point at nothing, no longer hold, or were never resolved |
 | PACE-01 | Points for interest against what is wanted at this stage of the story, if the project asks for any |
+| SHAPE-01 | The beats of a path that is to be followed, and what readers of the genre expect |
+| VISION-01 | Techniques the author rules out, and those that have to be there |
 | SCRIPT-01 | A script without a scene heading, or a cue that names nobody in the plan. For information |
 | EDIT-01 | Intentions such as "make the silence hurt", which wait for a person |
 
@@ -201,24 +204,41 @@ Findings that block, and unknowns that block, stop a draft from being approved. 
 
 ## Points for interest
 
-Tropes and techniques are worth points in eight categories: tension, mystery, emotion, surprise, momentum, humor, romance and wonder. A cliffhanger brings tension 3, momentum 3 and mystery 1; a betrayal brings emotion 3, surprise 3 and tension 1. There are 46 to begin with. The project says how many points a scene should reach at each stage of the story, as a least and a most, in each category and in all.
+Tropes and techniques are worth points in eleven categories: tension, mystery, emotion, surprise, momentum, humor, romance, wonder, dread, warmth and insight. A cliffhanger brings tension 3, momentum 3 and mystery 1; a betrayal brings emotion 3, surprise 3 and tension 1. There are 272 to begin with, in twelve groups. The project says how many points a scene should reach at each stage of the story, as a least and a most, in each category and in all.
 
-It is off until you turn it on, in the **Points** view or on the project record:
+It is off until you turn it on, in the **Points** view (**Choose a shape**) or on the project record:
 
 ```json
 { "type": "project", "scoring": { "preset": "three_act" } }
 ```
 
-The shapes to start from are `three_act`, `page_turner`, `slow_burn`, `mystery`, `romance` and `steady`. Every number can be changed: the stages of the curve, what a technique is worth, techniques and categories of your own, how many scenes may pass without humor, and whether a scene outside the range is only noted, is a warning or blocks approval. One scene can have a target of its own (`points` on the scene).
+**Your vision** comes first, and only the author can change it; an agent cannot, whatever its role. It says in words what the story is and must not turn into, its tone, which techniques you like, which are never used and which have to be there, what there should be more or less of, and which expectations of the genre you break on purpose. Everybody who works on a scene is told it before anything else. What you rule out is never suggested, and a scene that uses it is blocked. A scene can have an `intent` of its own in your words, and be left alone altogether (`free`). None of this changes when you try another shape.
+
+**Shapes and paths.** There are 17 shapes, from three acts to kishōtenketsu, and 104 paths inside them. A shape says how much of what is wanted when. A path also names its beats, each with what happens and about where.
+
+| Kind | Such as |
+|---|---|
+| Structures | Fifteen beats, seven points, story circle, hero's and heroine's journey, five acts, Jo-ha-kyū |
+| Common plots | The quest, overcoming the monster, rags to riches, voyage and return, rebirth, revenge, the six turns of fortune |
+| Out of order | Frame story, then and now, backwards, many witnesses, time loop, mosaic |
+| Genre storylines | Whodunit, cozy, heist, conspiracy, haunted house, enemies to lovers, second chance, first contact, coming of age, farce |
+| Newer forms | Romantasy, progression, a second life, death game, healing fiction, hopepunk, multiverse, web serial, vertical drama |
+| Episodes and short forms | Sitcom, hour of drama, pilot, limited series, audio drama, flash, ten-minute play |
+
+Use a path as it is, or as a template: move, rename, add and remove beats, change any number, and go back to it as it was with one click. As a *guide*, writers are told which beat falls on their scene. Set to *follow*, the manuscript is also checked: every beat has to be landed by a reviewed passage (`lands_beat`), and in order. A beat falls to the scene nearest its place, or to the one you give it to. Each book of a series can have a shape of its own.
+
+**Genres.** Choose any of 25, one or several. Each brings what its readers expect, such as the crime, clues in plain sight and a known fact that turns over, each by about some point in the book.
+
+Besides that you can change what a technique is worth, add techniques and categories of your own, set how many scenes may pass without humor, and say whether a scene outside the range is only noted, is a warning or blocks approval. One scene can have a target of its own (`points` on the scene).
 
 - **Planning.** Give scenes that are not written yet the techniques planned for them (`techniques`). The view and `get_points` count them, so a plot can be balanced before anybody drafts it.
-- **Writing.** `get_context` tells an agent how far through the story the scene is, what it should reach, what was used just before, and what would bring what is needed. `submit_draft` answers with where the draft stands.
+- **Writing.** `get_context` tells an agent how far through the story the scene is, what it should reach, which beat it is, what was used just before, and what would bring what is needed. Suggestions start from what you favor and from what this story has used least, so that two scenes with the same gap are not sent to the same trick. `submit_draft` answers with where the draft stands.
 - **Counting.** A passage earns points when it is connected with `uses_technique` and a reviewer has accepted that, never on its writer's word. If the text around it changes, it has to be looked at again.
-- **No easy points.** The same technique again within three scenes brings half as much each time, and the same words count once. Only the author or a coordinator sets targets and values, so an agent cannot lower the bar it has to clear.
+- **No easy points.** The same technique again within three scenes brings half as much each time, and the same words count once. Only the author or a coordinator sets shapes, targets and values, so an agent cannot lower the bar it has to clear.
 
 A scene's place is counted among the scenes of its book. If the outline does not reach the end yet, say how many scenes the book will have (`scenes`), or the last planned scene is taken for the ending.
 
-The values are a starting guess about craft and were not measured on readers. Points show where a story may be flat. They do not show that it is good.
+The values are a starting guess about craft and were not measured on readers. Points show where a story may be flat. They do not show that it is good. Paths known under somebody's name are described here in our own words and from general knowledge, so check the source if you need one to the letter.
 
 ## Dialogue on its own
 
@@ -297,9 +317,10 @@ Error codes: `invalid`, `not_found`, `forbidden`, `missing_authority`, `conflict
 | `commit_change` | A new snapshot, or a conflict that says what differs |
 
 | `get_points` | What each scene brings and should reach in points for interest, the gaps, and what would fill them |
+| `get_shapes` | The library of shapes, paths and genres |
 | `extract_dialogue` | Only what is said, by everybody or by some characters, with how each speaker is known |
 
-There are 37 in all; the rest cover records, history, search, import and export, review queues, branches, earlier lines, reports and budgets.
+There are 38 in all; the rest cover records, history, search, import and export, review queues, branches, earlier lines, reports and budgets.
 
 ## Command line
 
@@ -346,7 +367,7 @@ npm test
 | `tests/acceptance.test.ts` | The 20 cases of the specification's acceptance suite, by number |
 | `tests/milestones.test.ts` | Milestones 2 to 5: a ten-chapter story with planted contradictions; three writers on three sealed copies; branches, alternatives, voice and reader reports; a 100,000-word manuscript through reorder, rename, deletion, merge and round trip |
 | `tests/engine.test.ts` | The journal, the fixed order, rules of who may change what, reservations, branches, the seal |
-| `tests/craft.test.ts` | Points for interest, dialogue on its own, scripts |
+| `tests/craft.test.ts` | Points for interest, shapes and genres, the author's vision, dialogue on its own, scripts |
 | `tests/interfaces.test.ts` | The MCP program and the HTTP API from outside |
 | `tests/review.test.ts` | The faults an independent review of the engine found after the rest passed, each as the scenario in which it showed |
 | `tests/togetherness.test.ts` | Runs inside Togetherness, through its own tool code, with scripted agents. Needs a checkout of Togetherness beside this one (or `TOGETHERNESS_DIR`) with `npm ci` done, and `npm run build:server` here. Skipped otherwise |

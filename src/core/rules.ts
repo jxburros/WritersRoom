@@ -2,7 +2,7 @@ import { policyOf } from './access.js';
 import { allLinks, linksByTarget, sceneLinks, SCAN_SOURCE, type LinkView } from './links.js';
 import { END, interval, MAIN_FRAME, type Model, type SceneInfo } from './model.js';
 import { certain, speeches } from './dialogue.js';
-import { boundWords, droughts, gapsOf, scoringOf, storyPoints, TOTAL } from './points.js';
+import { beatsOf, boundWords, droughts, expectationsOf, gapsOf, scoringOf, storyPoints, TOTAL, visionOf } from './points.js';
 import { firstHeading, formatOf } from './script.js';
 import { normalize, pointLength, wordCount, wordsOf } from './text.js';
 import { compare, groupBy, hashOf } from './util.js';
@@ -27,6 +27,8 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'PLOT-01': { version: 1, title: 'Prerequisites, promises and order', basis: 'structured' },
   'LINK-01': { version: 1, title: 'Connections that no longer hold', basis: 'structured' },
   'PACE-01': { version: 1, title: 'Points for interest, against what is wanted here', basis: 'structured' },
+  'SHAPE-01': { version: 1, title: 'The beats of the path, and what readers of the genre expect', basis: 'structured' },
+  'VISION-01': { version: 1, title: 'What the author rules out, and what has to be there', basis: 'structured' },
   'SCRIPT-01': { version: 1, title: 'The form of a script', basis: 'text' },
   'EDIT-01': { version: 1, title: 'Editorial intentions', basis: 'editorial' },
 };
@@ -709,6 +711,68 @@ function pace(model: Model): Finding[] {
   return found;
 }
 
+/** The beats of a path the author wants followed, and what readers of the genre come for. */
+function shapeOf(model: Model): Finding[] {
+  const scoring = scoringOf(model);
+  if (!scoring.on) return [];
+  const found: Finding[] = [];
+  const cited = (links: Array<{ link: LinkView }>) => ({ evidence: links.map((one) => evidenceOf(one.link)), records: links.map((one) => one.link.target) });
+  if (scoring.path === 'follow') {
+    let before: ReturnType<typeof beatsOf>[number] | null = null;
+    for (const beat of beatsOf(model)) {
+      if (before && before.book !== beat.book) before = null;
+      const first = beat.landings.find((one) => one.accepted);
+      if (beat.scene && beat.state !== 'ahead' && !(beat.optional && !first)) {
+        found.push(finding(model, {
+          rule: 'SHAPE-01', scene: first?.scene ?? beat.scene, subject: `beat.${beat.id}`, outcome: beat.state === 'landed' ? 'pass' : beat.state === 'waiting' ? 'unknown' : 'fail', severity: scoring.severity,
+          message: beat.state === 'landed' ? `"${beat.name}" lands here.` : beat.state === 'waiting' ? `A passage said to land "${beat.name}" waits for a reviewer.` : `"${beat.name}" (${beat.about}) belongs ${beat.planned ? 'in this scene' : `at about ${Math.round(beat.at * 100)}% of the story, which is here`}, and no passage of the book lands it.`,
+          expected: beat.id, observed: beat.state, ...cited(beat.landings),
+        }));
+      }
+      if (!first) continue;
+      const earlier = before?.landings.find((one) => one.accepted);
+      if (before && earlier && (first.reading < earlier.reading || (first.reading === earlier.reading && first.block < earlier.block))) {
+        found.push(finding(model, { rule: 'SHAPE-01', scene: first.scene, subject: `order.${beat.id}`, outcome: 'fail', severity: scoring.severity, message: `"${beat.name}" lands here, before "${before.name}" in ${earlier.scene}. On the path it comes after.`, expected: `${before.id} first`, observed: `${beat.id} first`, ...cited([first, earlier]) }));
+      }
+      before = beat;
+    }
+  }
+  for (const one of expectationsOf(model, storyPoints(model))) {
+    if (one.subverted || !one.due || one.met || !one.scene) continue;
+    found.push(finding(model, {
+      rule: 'SHAPE-01', scene: one.scene, subject: `genre.${one.key}`, outcome: one.waiting ? 'unknown' : 'fail', severity: scoring.path === 'follow' ? scoring.severity : 'info',
+      message: one.waiting ? `"${one.name}", which readers of ${one.genre.replace(/_/g, ' ')} expect, waits for a reviewer.` : `Readers of ${one.genre.replace(/_/g, ' ')} expect "${one.name}" by about here, and no reviewed passage brings it: one of ${one.any.map((id) => id.replace(/_/g, ' ')).join(', ')}. If the story breaks it on purpose, the author can say so.`, expected: one.any, observed: one.waiting ? 'not reviewed' : 'none',
+    }));
+  }
+  return found;
+}
+
+/** The author's word on what this story never does and has to do. It holds whether or not points are asked for. */
+function vision(model: Model): Finding[] {
+  const { avoid, must } = visionOf(model);
+  if (!avoid.length && !must.length) return [];
+  const found: Finding[] = [];
+  const all = storyPoints(model);
+  const name = (id: string) => scoringOf(model).techniques.get(id)?.name ?? id.replace(/_/g, ' ');
+  const scenes = model.scenes();
+  for (const scene of scenes) {
+    if (!model.published(scene.id)) continue;
+    for (const id of avoid) {
+      const uses = all.get(scene.id)!.uses.filter((use) => use.link && use.technique === id);
+      if (uses.length) found.push(finding(model, { rule: 'VISION-01', scene: scene.id, subject: `avoid.${id}`, outcome: uses.some((use) => use.review === 'accepted') ? 'fail' : 'unknown', severity: 'block', message: `This scene uses ${name(id)}, and the author wants none of it in this story.`, expected: 'none', observed: uses.length, evidence: uses.map((use) => evidenceOf(use.link!)), records: uses.map((use) => use.link!.target) }));
+    }
+  }
+  // What has to be there can still come as long as a scene is unwritten.
+  const last = scenes[scenes.length - 1];
+  if (last && scenes.every((scene) => model.published(scene.id))) {
+    for (const id of must) {
+      const uses = scenes.flatMap((scene) => all.get(scene.id)!.uses.filter((use) => use.link && use.technique === id));
+      if (!uses.some((use) => use.review === 'accepted')) found.push(finding(model, { rule: 'VISION-01', scene: last.id, subject: `must.${id}`, outcome: uses.length ? 'unknown' : 'fail', severity: 'warning', message: uses.length ? `${name(id)}, which the author wants in this story, waits for a reviewer.` : `The author wants ${name(id)} somewhere in this story. Every scene is written, and no reviewed passage does it.`, expected: 'at least once', observed: uses.length, evidence: uses.map((use) => evidenceOf(use.link!)), records: uses.map((use) => use.link!.target) }));
+    }
+  }
+  return found;
+}
+
 /** What a script program, or an actor looking for their lines, would trip over. For information only. */
 function scriptForm(model: Model): Finding[] {
   const found: Finding[] = [];
@@ -724,7 +788,7 @@ function scriptForm(model: Model): Finding[] {
 }
 
 function globalFindings(model: Model): Finding[] {
-  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...plot(model), ...pace(model), ...scriptForm(model), ...hygiene(model)]);
+  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...plot(model), ...pace(model), ...shapeOf(model), ...vision(model), ...scriptForm(model), ...hygiene(model)]);
 }
 
 export interface ValidateOptions { scenes?: string[]; rules?: string[]; includePassing?: boolean }

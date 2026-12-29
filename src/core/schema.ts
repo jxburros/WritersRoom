@@ -1,7 +1,7 @@
 import { AUTHORITY, TRUTH } from './access.js';
 import type { Model } from './model.js';
 import { RELATIONS } from './links.js';
-import { categoriesOf, normalizeBounds, normalizeScoring, scoringOf } from './points.js';
+import { beatIds, categoriesOf, normalizeBounds, normalizeScoring, normalizeVision, scoringOf, SHAPES, visionOf } from './points.js';
 import { eventOrderEdges, orderCycle } from './rules.js';
 import { FORMATS } from './script.js';
 import { asArray, isId, isObject, RoomError } from './util.js';
@@ -105,15 +105,18 @@ const exists = (model: Model, id: unknown, what: string, type?: string): string 
 };
 
 const NORMALIZERS: Record<string, Normalizer> = {
-  project: (input, _model, before) => drop({
+  project: (input, _model, before) => {
+    const scoring = normalizeScoring(input.scoring, before?.scoring);
+    return drop({
     title: text(input.title, 300), brief: text(input.brief), audience: text(input.audience, 2000), genre: text(input.genre, 500), pov: text(input.pov, 2000),
     style: asArray(input.style).map((one) => text(one, 4000)).filter(Boolean), protected: asArray(input.protected).map((one) => text(one, 2000)).filter(Boolean), questions: asArray(input.questions).map((one) => text(one, 2000)).filter(Boolean),
     freedoms: asArray(input.freedoms).map((one) => text(one, 2000)).filter(Boolean),
     policy: isObject(input.policy) ? input.policy : undefined, budget: isObject(input.budget) ? drop({ tokens: number(input.budget.tokens), cost: number(input.budget.cost), rounds: number(input.budget.rounds) }) : undefined,
-    format: oneOf(input.format, FORMATS, 'format'), scoring: normalizeScoring(input.scoring, before?.scoring),
+    format: oneOf(input.format, FORMATS, 'format'), scoring, vision: normalizeVision(input.vision, before?.vision, scoring),
     repetition: isObject(input.repetition) ? input.repetition : undefined, defaults: isObject(input.defaults) ? input.defaults : undefined,
-  }),
-  book: (input) => drop({ title: text(input.title, 300) ?? bad('A book needs a title.'), order: number(input.order), brief: text(input.brief), ...common(input) }),
+    });
+  },
+  book: (input) => drop({ title: text(input.title, 300) ?? bad('A book needs a title.'), order: number(input.order), brief: text(input.brief), shape: input.shape ? (SHAPES.has(String(input.shape)) ? String(input.shape) : bad(`There is no shape "${String(input.shape).slice(0, 40)}". get_shapes lists them.`)) : undefined, ...common(input) }),
   chapter: (input, model) => drop({ title: text(input.title, 300), book: exists(model, input.book, 'book', 'book'), order: number(input.order), summary: text(input.summary), ...common(input) }),
   object: (input, model) => {
     const kind = oneOf(input.kind, OBJECT_KINDS, 'kind') ?? 'other';
@@ -168,9 +171,14 @@ const NORMALIZERS: Record<string, Normalizer> = {
     const techniques = input.techniques === before?.techniques ? input.techniques as unknown[] | undefined : asArray(input.techniques).map((one) => {
       const id = String(isObject(one) ? one.technique : one).trim().toLowerCase().replace(/[\s-]+/g, '_');
       if (!scoringOf(model).techniques.has(id)) bad(`There is no technique "${id.slice(0, 40)}". get_points with catalog: true lists them.`);
+      if (visionOf(model).avoid.includes(id)) bad(`${id} is among what the author wants none of in this story.`);
       return drop({ technique: id, note: isObject(one) ? text(one.note, 500) : undefined });
     });
+    const book = exists(model, input.book, 'book', 'book') ?? model.get(exists(model, input.chapter, 'chapter', 'chapter'))?.data.book ?? null;
+    const beats = input.beats === before?.beats ? input.beats as string[] | undefined : ids(input.beats);
+    if (beats && input.beats !== before?.beats) for (const id of beats) if (!beatIds(model, book).includes(id)) bad(`There is no beat "${id.slice(0, 40)}" on the path of this book.${beatIds(model, book).length ? ` These are: ${beatIds(model, book).join(', ')}.` : ' It has no path.'}`);
     return drop({
+      intent: text(input.intent, 4000), free: input.free === true ? true : undefined, beats,
       format: oneOf(input.format, FORMATS, 'format'), techniques: techniques?.length ? techniques : undefined, points: input.points === before?.points ? input.points : normalizeBounds(input.points, categoriesOf(model.project())),
       title: text(input.title, 300), book: exists(model, input.book, 'book', 'book'), chapter: exists(model, input.chapter, 'chapter', 'chapter'), order: number(input.order), pov: exists(model, input.pov, 'pov'), location: exists(model, input.location, 'location'),
       time: time(input.time), after: ids(input.after), frames: frames.length ? frames : undefined, summary: text(input.summary), state: oneOf(input.state, ['planned', 'drafting', 'in_review', 'accepted'] as const, 'state') ?? before?.state ?? 'planned',

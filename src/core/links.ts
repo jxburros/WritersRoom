@@ -20,7 +20,7 @@ export const RELATIONS: Record<string, 'surface' | 'participation' | 'physical' 
   learns: 'knowledge', suspects: 'knowledge', believes: 'knowledge', conceals: 'knowledge', reveals_to_reader: 'knowledge',
   sets_up: 'narrative', advances: 'narrative', complicates: 'narrative', pays_off: 'narrative', echoes: 'narrative',
   supports: 'evidence', contradicts: 'evidence',
-  uses_technique: 'craft',
+  uses_technique: 'craft', lands_beat: 'craft',
 };
 
 export const SCAN_SOURCE = 'alias-scan-v1';
