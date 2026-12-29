@@ -17,7 +17,7 @@ export interface Sheet { manner?: string; /** Words and phrases that are typical
 export const sheetOf = (model: Model, id: string): Sheet => (isObject(model.get(id)?.data.voice) ? model.get(id)!.data.voice as Sheet : {});
 const hasSheet = (sheet: Sheet): boolean => Boolean(sheet.never?.length || sheet.says?.length || sheet.own?.length || sheet.contractions || sheet.words);
 
-const CONTRACTION = /(?:\p{L}n't|\p{L}'(?:d|ll|ve|re|m)|\b(?:it|that|he|she|there|what|who|here|where|let|how)'s)(?!\p{L})/giu;
+const CONTRACTION = /(?:\p{L}+n't|\p{L}+'(?:d|ll|ve|re|m)|\b(?:it|that|he|she|there|what|who|here|where|let|how)'s)(?!\p{L})/giu;
 const straight = (text: string): string => text.replace(/[\u2018\u2019]/g, "'");
 const within = (text: string, phrase: string): boolean => { const words = wordsOf(phrase).join(' '); return Boolean(words) && ` ${wordsOf(text).join(' ')} `.includes(` ${words} `); };
 
