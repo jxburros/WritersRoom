@@ -182,6 +182,7 @@ Links are stored apart from the prose, as offsets counted in Unicode code points
 | TIME-01 | One person in two places at overlapping times |
 | ITEM-01 | Who holds what: the giver before a handover, the receiver after, two holders at once, somebody using what they do not have |
 | CONT-01 | Contradictions inside a scene and between scenes: what a scene takes for granted, against how things stand by then; and words that cannot be said of somebody |
+| CONT-04 | Facts of the prose that go against the plan, and what the plan has happen that the prose does not show |
 | CONT-02 | A continuity log for every scene an agent writes, and a second reader who signed it |
 | ITEM-02 | Something that is kept track of, used where it is not, by whom it is not with, or as its power does not allow |
 | CONT-03 | A scene that filed no facts under somebody or something in it |
@@ -285,6 +286,8 @@ A checker that knows only words cannot see that a hand unscrewed on one page pic
 ```json
 { "does": "changes", "subject": "odile", "about": "blotter", "value": "in her safe", "quote": "Odile has put the blotter in the safe", "carry": true }
 ```
+
+**Two ledgers are compared: the plan, and the facts of the prose.** A fact of the plan binds every scene, or those it names with `from` and `until`. What the plan has happen in a scene has to be shown there, and leave behind what it says (`leaves` on the event). Where the plan is silent the prose is free to add, and is held to what it added. If a scene is right and the plan is not, a planner changes the plan; the prose never quietly wins. **Plot and timeline** shows both side by side.
 
 The logs are read in the order things happen, together with the plan's facts and what offstage events leave behind. These block publication:
 

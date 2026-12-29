@@ -262,3 +262,61 @@ export function trackedItems(model: Model): Tracked[] {
     return { id: one.id, with: at('with'), place: at('place'), state: at('state'), used, left: typeof one.data.power?.uses === 'number' ? Math.max(0, one.data.power.uses - used) : null, turns: mine };
   });
 }
+
+// ---- the plan against the prose ----
+
+export type Verdict = 'agrees' | 'expands' | 'contradicts' | 'missing' | 'not_yet';
+export interface Compared { subject: string; about: string; /** What the plan says, and where it says so. */ plan: string | null; source: string | null; /** What the prose says, and in which scene. */ prose: string | null; scene: string | null; quote?: string; block?: string; verdict: Verdict }
+
+/**
+ * Two ledgers side by side. A fact of the plan stands for good, or from and
+ * until the scenes it names: the prose may add to it, and never go against it,
+ * also not by "changes" unless the plan changes too. What an event leaves
+ * behind is how things are at that moment, and life goes on from there. Where
+ * the plan says nothing, the prose is free, and binds itself: that it agrees
+ * with itself is for continuity to see.
+ */
+export function planAgainstProse(model: Model): Compared[] {
+  return model.memo('continuity.compared', () => {
+    const out: Compared[] = [];
+    const facts = model.all('fact').filter((fact) => !['superseded', 'proposed', 'unknown', 'inferred'].includes(fact.data.status) && (fact.data.perspective ?? 'world') === 'world' && fact.data.value !== undefined)
+      .map((fact) => ({ id: fact.id, subject: String(fact.data.subject), about: aboutOf(fact.data.predicate), value: String(fact.data.value), from: model.scene(fact.data.from)?.index ?? -1, until: fact.data.until ? model.scene(fact.data.until)?.index ?? 1e9 : 1e9 }));
+    const met = new Set<string>();
+    const planned = (subject: string, about: string, index: number) => facts.filter((fact) => fact.subject === subject && fact.about === about && fact.from <= index && index <= fact.until).sort((a, b) => compare(b.from, a.from) || compare(a.id, b.id))[0];
+    for (const scene of model.scenes()) {
+      if (!model.published(scene.id)) continue;
+      const log = logOf(model, scene.id);
+      const blocks = model.blocks(scene.id);
+      const filed = (log?.entries ?? []).filter((entry) => entry.does !== 'leaves' && entry.does !== 'uses' && !(entry.quote && !blocks.some((block) => block.text.includes(entry.quote!))));
+      const last = new Map<string, Entry>();
+      for (const entry of filed) {
+        const block = blocks.find((one) => entry.quote && one.text.includes(entry.quote))?.id;
+        const frame = blocks.find((one) => one.id === block)?.frame ?? MAIN_FRAME;
+        if (model.frame(scene.id, frame).mode !== 'present') continue;
+        last.set(slot(entry), entry);
+        const plan = planned(entry.subject, entry.about, scene.index);
+        if (plan) met.add(plan.id);
+        out.push({ subject: entry.subject, about: entry.about, plan: plan?.value ?? null, source: plan?.id ?? null, prose: entry.value, scene: scene.id, ...(entry.quote ? { quote: entry.quote } : {}), ...(block ? { block } : {}), verdict: !plan ? 'expands' : said(plan.value) === said(entry.value) ? 'agrees' : 'contradicts' });
+      }
+      // What a planned scene is to leave behind.
+      for (const event of model.all('event')) {
+        if ((event.data.where ?? 'page') !== 'page' || event.data.scene !== scene.id || ['superseded', 'proposed'].includes(event.data.status)) continue;
+        for (const one of leftBy(event)) {
+          const mine = last.get(slot(one));
+          out.push({ subject: one.subject, about: one.about, plan: one.value, source: event.id, prose: mine?.value ?? null, scene: scene.id, ...(mine?.quote ? { quote: mine.quote } : {}), verdict: !mine ? 'missing' : said(mine.value) === said(one.value) ? 'agrees' : 'contradicts' });
+        }
+      }
+    }
+    for (const fact of facts) if (!met.has(fact.id)) out.push({ subject: fact.subject, about: fact.about, plan: fact.value, source: fact.id, prose: null, scene: null, verdict: 'not_yet' });
+    return out;
+  });
+}
+
+/** What the plan has happen in a scene that is written, and no accepted passage shows. */
+export function notShown(model: Model): Array<{ event: string; scene: string; waiting: boolean }> {
+  const links = linksByTarget(model);
+  return model.all('event').filter((event) => (event.data.where ?? 'page') === 'page' && event.data.onPage !== false && event.data.scene && model.published(event.data.scene) && !['superseded', 'proposed', 'unknown', 'inferred'].includes(event.data.status) && !['optional', 'background', 'hidden', 'retired'].includes(event.data.coverage)).flatMap((event) => {
+    const mine = (links.get(event.id) ?? []).filter((link) => link.scene === event.data.scene && ['depicts', 'transfers', 'reports', 'reveals_to_reader'].includes(link.relation) && link.validity === 'current');
+    return mine.some((link) => link.qualifies) ? [] : [{ event: event.id, scene: String(event.data.scene), waiting: mine.some((link) => link.review === 'proposed') }];
+  });
+}

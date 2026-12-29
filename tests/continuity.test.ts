@@ -117,6 +117,36 @@ describe('continuity', () => {
   });
 });
 
+describe('the plan against the facts of the prose', () => {
+  it('lets the prose add to the plan and never go against it, and holds it to what it added', () => {
+    const room = story();
+    put(room, { type: 'fact', id: 'job', subject: 'odile', predicate: 'work', value: 'keeps the books', status: 'accepted' }, { type: 'fact', subject: 'hask', predicate: 'work', value: 'none', status: 'accepted' });
+    const one = draft(room, wendy, 's1', 'Odile kept the books. She was forty-six.', [entry('sets', 'odile', 'work', 'keeps the books', 'kept the books'), entry('sets', 'odile', 'age', 'forty-six', 'She was forty-six')]);
+    const two = draft(room, wendy, 's2', 'Odile had left the books and sang now. She was fifty.', [entry('changes', 'odile', 'work', 'sings', 'sang now'), entry('sets', 'odile', 'age', 'fifty', 'She was fifty')]);
+    const id = change(room, ['s1', one], ['s2', two]);
+    // It said "changes", and is still against the plan. Its age is against the prose alone.
+    expect(clashes(room, id, 'CONT-04')).toMatchObject([{ scene: 's2', outcome: 'fail', expected: 'keeps the books', observed: 'sings', blocks: true }]);
+    expect(clashes(room, id, 'CONT-01')).toMatchObject([{ scene: 's2', expected: 'forty-six', observed: 'fifty' }]);
+    const both = () => room.call(author, 'get_continuity', { change: id });
+    expect(both().counts).toEqual({ agrees: 1, expands: 2, contradicts: 1, missing: 0, not_yet: 1 });
+    // The scene may be right. Then the plan is changed, by somebody who may.
+    put(room, { id: 'job', until: 's1' }, { type: 'fact', subject: 'odile', predicate: 'work', value: 'sings', from: 's2', status: 'accepted' });
+    expect(clashes(room, id, 'CONT-04')).toEqual([]);
+    expect(both().counts.contradicts).toBe(0);
+  });
+
+  it('wants what the plan has happen to be shown, and to leave behind what it says', () => {
+    const room = story();
+    put(room, { type: 'event', id: 'fire', title: 'The safe burns', scene: 's1', status: 'accepted', leaves: [{ subject: 'odile', about: 'papers', value: 'burnt' }] }, { type: 'event', id: 'rain', title: 'It rains', scene: 's1', status: 'accepted', coverage: 'optional' });
+    const revision = draft(room, wendy, 's1', 'The safe burned. Odile saved her papers.', [entry('sets', 'odile', 'mood', 'cross', 'Odile saved')], { links: [{ target: 'fire', relation: 'depicts', quote: 'The safe burned' }] });
+    const id = change(room, ['s1', revision]);
+    expect(clashes(room, id, 'CONT-04').map((one) => [one.target, one.outcome]).sort()).toEqual([['fire', 'unknown'], ['odile', 'unknown']]);
+    room.call(rex, 'review_link', { links: room.call(rex, 'review_queue', { limit: 50 }).items.flatMap((one: any) => (one.kind === 'proposed' ? one.links.map((link: any) => link.id) : [])), disposition: 'accept' });
+    room.call(wendy, 'log_continuity', { scene: 's1', revision, entries: [entry('sets', 'odile', 'papers', 'saved', 'saved her papers')] });
+    expect(clashes(room, id, 'CONT-04')).toMatchObject([{ target: 'odile', outcome: 'fail', expected: 'burnt', observed: 'saved' }]);
+  });
+});
+
 describe('things that are kept track of', () => {
   it('cannot be used by somebody who does not have them, where they are not, without what they need, or once too often', () => {
     const room = story();

@@ -64,6 +64,36 @@ function orders(scenes: TimelineScene[]): { readAt: Map<string, number>; storyAt
   return { readAt: new Map(known.map((scene, index) => [scene.id, index + 1])), storyAt: new Map(ranked.map((scene, index) => [scene.id, index + 1])) };
 }
 
+interface Compared { subject: string; name: string; about: string; plan: string | null; prose: string | null; scene: string | null; quote?: string; verdict: 'agrees' | 'expands' | 'contradicts' | 'missing' | 'not_yet' }
+const VERDICTS: Array<[Compared['verdict'], string]> = [['contradicts', 'goes against the plan'], ['missing', 'planned, not on record'], ['agrees', 'agrees'], ['expands', 'adds to the plan'], ['not_yet', 'not in the prose yet']];
+/** The plan on one side, the facts of the prose on the other. */
+function PlanAndProse() {
+  const plan = usePlan();
+  const found = useLoad<{ counts: Record<Compared['verdict'], number>; compared: Compared[]; total: number }>('compared', () => call('get_continuity', { limit: 1000 }));
+  if (!found.data?.total) return null;
+  const { counts, compared } = found.data;
+  return (
+    <section>
+      <h2>The plan and the prose <span className="count">{found.data.total}</span></h2>
+      <p className="small muted">The facts of the prose may add to the plan. They may not go against it, or against each other.</p>
+      {VERDICTS.filter(([verdict]) => counts[verdict]).map(([verdict, says]) => (
+        <details key={verdict} open={verdict === 'contradicts' || verdict === 'missing'}>
+          <summary><Tag kind={verdict === 'contradicts' || verdict === 'missing' ? 'warn' : 'plain'}>{counts[verdict]}</Tag> {says}</summary>
+          <table className="table">
+            <thead><tr><th scope="col">Of</th><th scope="col">What</th><th scope="col">The plan</th><th scope="col">The prose</th><th scope="col">Scene</th></tr></thead>
+            <tbody>{compared.filter((one) => one.verdict === verdict).map((one, index) => (
+              <tr key={index}>
+                <th scope="row"><a href={href(`plan/${one.subject}`)}>{one.name}</a></th><td>{words(one.about)}</td><td>{one.plan ?? <span className="muted">says nothing</span>}</td>
+                <td>{one.prose ?? <span className="muted">nothing</span>}{one.quote ? <span className="block small serif">“{one.quote}”</span> : null}</td><td className="nowrap">{one.scene ? <a href={href(`scene/${one.scene}`)}>{plan.sceneLabel(one.scene)}</a> : ''}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </details>
+      ))}
+    </section>
+  );
+}
+
 export function Timeline() {
   const plan = usePlan();
   const route = useRoute();
@@ -163,6 +193,8 @@ export function Timeline() {
           </table><p className="small muted">● on the page. ○ out of sight. “still” where nothing has happened for longer than wanted.</p></div>
         )}
       </section>
+
+      <PlanAndProse />
 
       {items.length ? (
         <section>

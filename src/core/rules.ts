@@ -4,7 +4,7 @@ import { END, interval, MAIN_FRAME, type Model, type SceneInfo } from './model.j
 import { certain, speeches } from './dialogue.js';
 import { beatsOf, boundWords, droughts, expectationsOf, gapsOf, scoringOf, storyPoints, TOTAL, visionOf, worldKind, worldOwed } from './points.js';
 import { HOW_TO_NAME, namesWords, unaskedFor, unaskedIn } from './names.js';
-import { continuity, enforcedFor, guarded, logOf, unfiled } from './continuity.js';
+import { continuity, enforcedFor, guarded, logOf, notShown, planAgainstProse, unfiled } from './continuity.js';
 import { firstHeading, formatOf } from './script.js';
 import { plotLine, subplotsOf } from './subplots.js';
 import { tropesOf } from './tropes.js';
@@ -30,6 +30,7 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'CONT-02': { version: 1, title: 'A continuity log for every scene, and a second reader for it', basis: 'structured' },
   'ITEM-02': { version: 1, title: 'Things that are kept track of: whether they are there, and can do what they do', basis: 'structured' },
   'CONT-03': { version: 1, title: 'The facts of a scene, filed under everybody and everything in it', basis: 'structured' },
+  'CONT-04': { version: 1, title: 'The facts of the prose against the plan: they may add to it, and not go against it', basis: 'structured' },
   'KNOW-01': { version: 1, title: 'Knowledge used before it was gained', basis: 'structured' },
   'READ-01': { version: 1, title: 'What the reader learns, and when', basis: 'structured' },
   'PLOT-01': { version: 1, title: 'Prerequisites, promises and order', basis: 'structured' },
@@ -661,8 +662,19 @@ function agrees(model: Model): Finding[] {
     const fact = model.get(one.fact)!;
     found.push(finding(model, { rule: 'CONT-01', scene: one.scene, target: one.subject, subject: `trait.${one.fact}.${one.block}.${one.phrase.toLowerCase().replace(/\s+/g, '_')}`, outcome: 'fail', severity: 'block', message: `"${one.phrase}" is said close to ${model.name(one.subject)}, and cannot be true: ${fact.data.predicate} is ${String(fact.data.value ?? model.name(fact.data.object))}. If it is said of somebody else, a planner can record an exception of kind "trait".`, expected: `not "${one.phrase}"`, observed: one.phrase, evidence: [{ scene: one.scene, block: one.block, quote: one.phrase }], records: [one.fact] }));
   }
+  const already = new Set(clashes.filter((clash) => clash.stands && clash.stands.scene === null).map((clash) => `${clash.scene}.${clash.entry.subject}.${clash.entry.about}`));
+  for (const one of planAgainstProse(model)) {
+    if (!one.scene || (one.verdict !== 'contradicts' && one.verdict !== 'missing') || already.has(`${one.scene}.${one.subject}.${one.about}`)) continue;
+    const source = model.get(one.source)!;
+    const says = source.type === 'event' ? `the plan has "${model.name(one.source)}" leave it` : 'the plan says that it is';
+    found.push(finding(model, { rule: 'CONT-04', scene: one.scene, target: one.subject, subject: `${one.verdict}.${one.subject}.${one.about}.${one.block ?? '-'}`, outcome: one.verdict === 'missing' ? 'unknown' : 'fail', severity: 'block', message: `${of(one)}: ${says} "${one.plan}", and ${one.verdict === 'missing' ? 'the scene has nothing on record about it' : `the scene has "${one.prose}"`}. The prose may add to the plan and not go against it: mend the scene, or have a planner change the plan if the scene is right.`, expected: one.plan, observed: one.prose ?? 'nothing', evidence: [{ scene: one.scene, ...(one.block ? { block: one.block } : {}), ...(one.quote ? { quote: one.quote } : {}) }, { record: one.source! }], records: [one.source!] }));
+  }
   const enforced = enforcedFor(model);
   if (enforced === 'off') return found;
+  for (const one of notShown(model)) {
+    if (enforced === 'agents' && model.published(one.scene)!.version.madeBy.kind !== 'agent') continue;
+    found.push(finding(model, { rule: 'CONT-04', scene: one.scene, target: one.event, subject: `event.${one.event}`, outcome: one.waiting ? 'unknown' : 'fail', severity: 'block', message: `The plan has "${model.name(one.event)}" happen in this scene, and no ${one.waiting ? 'reviewer has accepted the passage put forward for it' : 'passage is connected that shows it'}. Show it, connect it with depicts, or have a planner move it, or mark it optional.`, expected: 'shown', observed: one.waiting ? 'not reviewed' : 'not shown', evidence: [{ record: one.event }], records: [one.event] }));
+  }
   for (const scene of model.scenes()) {
     const text = model.published(scene.id);
     if (!text || (enforced === 'agents' && text.version.madeBy.kind !== 'agent')) continue;
