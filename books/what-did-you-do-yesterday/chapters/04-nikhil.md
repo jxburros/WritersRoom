@@ -8,11 +8,11 @@ By Friday at two there was a line.
 
 I had thought about how to do it. A person who is sitting across a table from you with a pencil in your hand feels accused, and an accused person rounds things off. But a person who has one shoe off will tell you anything. I had seen it all my life. So my father would do the feet and I'd sit on the crate of heels, a little to the side, with my book on my knee, and ask.
 
-I should say that the first six people had not been paid 412.06. They'd been paid 41, or 206, which one man pointed out was half, or they had been paid 412.06 in a dream. A woman wanted to know if it was too late to be. Someone had come about a zipper.
+The first six people had not been paid 412.06. They'd been paid 41, or 206, which one man pointed out was half, or they had been paid 412.06 in a dream. A woman wanted to know if it was too late to be. Someone had come about a zipper.
 
 Then Ross Dillard and Wayne Lott came in, together, in step.
 
-They're twins, in the sense of the thing people do and not in the sense of being related. Ross is six feet three. They live on the same landing in Nine and for two years they have done everything the same, at the same time, to see whether it pays the same, and it mostly doesn't, by a dollar or so, and they mostly fall out about it. They sat down on the two fitting stools and each took off his left boot.
+They're twins, in the sense of the thing people do and not in the sense of being related. Ross is six feet three and has an installment knee, which clicks, and Wayne walks as if he had one. They live on the same landing in Nine and for two years they have done everything the same, at the same time, to see whether it pays the same, and it mostly doesn't, by a dollar or so, and they mostly fight about it. They sat down on the two fitting stools and each took off his left boot.
 
 "Four twelve oh six," said Wayne.
 
@@ -44,7 +44,7 @@ Nobody said anything for a bit. My father asked whether they'd ever thought of a
 
 It went like that. They came in one at a time, and it was funny, and then I would ask my question and it wasn't.
 
-Shawn Mabry, twenty-two, who is engaged to a girl in Nine and has his supper there Tuesdays and Thursdays. They'd had words about a lamp. He'd walked out before the food was on the table and gone down past the rail post at a quarter past five, still thinking of things he should have said about the lamp. Yes, he'd seen him. He had thought: *lucky man, nobody's talking to him.* He repeated that twice. He asked me if I thought that was why.
+Shawn Mabry, twenty-two, who is engaged to a girl in Nine and has his supper there Tuesdays and Thursdays. They'd had a fight about a lamp. He'd walked out before the food was on the table and gone down past the rail post at a quarter past five, still thinking of things he should have said about the lamp. Yes, he'd seen him. He had thought: *lucky man, nobody's talking to him.* He repeated that twice. He asked me if I thought that was why.
 
 Luis, fourteen, who sleeps at his aunt's in Nine and washes bowls on the noodle barge. The other bowl boy hadn't come in, so he'd had to go back down and do the late turn too. Four fifty. Yes. He had said "excuse me" to the boots.
 
@@ -122,7 +122,7 @@ I put a tick. *No. 9. Climber. Passed.* If his own apprentice had done it, then 
 
 On Saturday, Dale Pickett had to be helped to remember.
 
-I want to be careful here. Dale lives in Nine, on his own, and for five years he's gone home at four and stayed there, he told me, because if he goes anywhere else there's a bar in it. On Tuesday he'd gone to a birthday in Eleven instead and drunk ginger ale until ten o'clock, and been so proud of it that he walked home the long way around to make it last. He thought the 412.06 was for the ginger ale. He'd come in to tell me so. He thought it ought to be printed, for others.
+Dale lives in Nine, on his own, and for five years he's gone home at four and stayed there, he told me, because if he goes anywhere else there's a bar in it. On Tuesday he'd gone to a birthday in Eleven instead and drunk ginger ale until ten o'clock, and been so proud of it that he walked home the long way around to make it last. He thought the 412.06 was for the ginger ale. He'd come in to tell me so. He thought it ought to be printed, for others.
 
 "Did you leave by the bottom of Nine?" I asked.
 
@@ -154,13 +154,13 @@ When he had gone my father swept up some leather dust that he'd already swept. "
 
 "No," said my father. "Well."
 
-I'd had the same thing the day before with Mrs. Lathrop, who is eighty and puts her left shoe on first and has been told. She had been down to the clinic barge having her teeth seen to, and there'd been a wait. She remembered the man as soon as I mentioned him. She remembered his hat, which was red. Colin's was brown, but it would have been getting dark.
+I'd had the same thing the day before with Mrs. Lathrop, from the top of the south stairs in Nine, who is eighty and puts her left shoe on first and has been told. She had been down at the tooth barge having a molar printed, and the first one came out for somebody else, so there'd been a wait. She remembered the man as soon as I mentioned him. She remembered his hat, which was red. Colin's was brown, but it would have been getting dark.
 
 Dale was ten.
 
 ***
 
-There were two that did not fit, and I'm going to give them in full, because a person who only writes down what he likes isn't keeping records, he's keeping a diary.
+There were two that did not fit.
 
 The first was a Mr. Leonard Fisk from Stand Two, in very good shoes. He put a slip down on the counter in front of me and tapped it.
 
@@ -178,7 +178,7 @@ I asked whether he had perhaps slowed down. He had not. I asked if he had spoken
 
 "I believe I said 'evening.' I'm not an animal."
 
-I felt a good deal better. Saying "evening" to a person is a different act from passing him by. It might be worth a good deal less. It might be worth 380.91 less. I told Mr. Fisk so and he went away to complain, in his very good shoes, about having been polite.
+I felt a lot better. Saying "evening" to a person is a different act from passing him by. It might be worth a lot less. It might be worth 380.91 less. I told Mr. Fisk so and he went away to complain, in his very good shoes, about having been polite.
 
 The second was Heather Osborne. She was in a hurry; she had her little boy's sandal with the buckle off. She lives at the top of Nine. She'd had 412.06, and she wasn't pleased with it or upset by it, she was just tired, and she held out the slip while she was looking for the buckle in her purse. The boy had an ear. She had taken him to the clinic at half past two on Tuesday and sat for five hours on a plastic chair, and then he'd had to be watched, and they hadn't gotten home until past ten.
 
@@ -235,9 +235,3 @@ I think I was happy. I'm not proud of when.
 "Done," she said, so fast that I knew I could have had it for ten. She pressed her slip to the plate and watched for it to go through. Then she looked up at the boots on the end of the bench and stopped talking. I'd known her four minutes and it was already peculiar, like when the hum cuts out.
 
 "Somebody should give those to his wife," she said. "I mean, or not. I don't know them." And she went. I could hear her all the way down the planks, telling the boy he was not cold.
-
-I read until my father called me for supper, and then I went to take the notice down, since I had them all.
-
-The boy had got at it with a pencil. On the margin, underneath *All answers are useful*, he had drawn a man sitting against a post with a hat over his face. He was good. He had the legs right. All the children had been drawing it that week.
-
-But he had put a second person in, sitting right up beside the man with her knees up, and there hadn't been a second person. I've noticed that about children. They don't like to leave anyone on their own.

@@ -1,12 +1,12 @@
 ## 3. Kayleigh: Not a Confession
 
-*No. 88. Burning dinner, alone, aged nine: plus 75.*
+*No. 97. Covering a night at the Stand Three laundry: plus 205, plus 198, plus 211. The regular girl, who lives over the shop, gets 71 for the same sheets. It may be the folding.*
 
 Okay so first off I never touched him. I touched his bag, which was near him, which is different. And he was already dead, or he was dead later, I'm not a doctor. Tyler was with me. Forget Tyler.
 
 You said start at the beginning and use my own words, and those are them. You've got the map there. Put your finger on the lake and go up the hill until you think you've gone too far, and that's Nine. We were on the fourth platform. It's cheap, but it's sunny, and it's so warm that in January people from other stands think up reasons to visit you.
 
-So, the Tuesday. On Tuesdays my mom works the late at the laundry, down in Three, and Tyler, who's six, goes with her and sleeps in the big hamper. I walk him down there and then I come back up and have the whole place to myself until morning. That's every Tuesday. I'm only telling you so you understand that Tuesday is my favorite day of the week and I had no reason to hang around anywhere.
+So, the Tuesday. On Tuesdays my mom works the late shift at the laundry, down in Three, and Tyler, who's six, goes with her and sleeps in the big hamper. I walk him down there and then I come back up and have the whole place to myself until morning. That's every Tuesday. I'm only telling you so you understand that Tuesday is my favorite day of the week and I had no reason to hang around anywhere.
 
 We came down the lower boardwalk about five-thirty. There was a man sitting against the rail post with his hat over his face. I said hello. He didn't say anything, on account of being dead, or drunk. There was a bag. I took the bag. I dropped Tyler at the laundry and came home and I was in by six and read a book. That's Tuesday. You can close the folder on Tuesday.
 
@@ -14,17 +14,17 @@ I know how the bag looks. But I run parcels, and when you run parcels, a bag sit
 
 What was in it, since you'll ask:
 
-One flask, tea, cold. Four pencils, all about as long as your thumb. A tin of the stuff climbers put on their knuckles. Half an egg sandwich, and he couldn't stand egg, but she'd gotten hens. A fan of thin metal strips on a pin, like a deck of cards for a robot, each one with a tiny number scratched on it. And a notebook, green, that shiny cloth they make tablecloths out of, with a loop of red string so you could hang it off yourself. I thought, great, a diary, I'll find out something about somebody. It was numbers. Every page, just dates and little numbers. No names, no words, nothing about hens. The last few pages were glued together with sap.
+One flask, tea, cold. Four pencils, all about as long as your thumb. A tin of the stuff climbers put on their knuckles. Half an egg sandwich, and he couldn't stand egg, but she'd gotten hens. A fan of thin metal strips on a pin, like a deck of cards for a robot, each one with a tiny number scratched on it. And a notebook, green, that shiny cloth they make tablecloths out of, with a loop of red string so you could hang it off yourself. I thought, great, a diary, I'll find out something about somebody. It was numbers. Every page, just dates and little numbers. No names, hardly a word, nothing about hens. The last few pages were glued together with sap.
 
-I put it all under my bed. The boards under my bed are always warm, so by Wednesday night I had to do something about the sandwich.
+I put it all under my bed. The boards under my bed are always warm, that's the machine halls, all those computers down under the hill, you get the heat for free. So by Wednesday night I had to do something about the sandwich.
 
 ***
 
 Wednesday, then. The hum came up at ten past six and all the dryer doors started buzzing, the way they do. The cupboard doors. And my slip lit up, and I looked at it, and it was fine. It was ordinary. Sixty-something.
 
-I'm going to explain breakfast, because you look like a person who lives in Two. On our stair there's eleven doors, and every morning whoever did best cooks for everybody else, out on the landing, on Gary Bassett's griddle. Nobody checks. You come out in your socks and say your number, and the highest number gets handed the spatula. It's a nice system. It means if you had a thin one you still get eggs. And it means that hiding a good one is about the lowest thing a person can do. There was a man on the second platform who hid a three hundred once and it came out, and that was before I was born, and they still call him Three Hundred.
+Our stair does breakfast on the landing, on Gary Bassett's griddle, all eleven doors, in our socks. Best number cooks, and nobody checks. There was a man on the second platform who hid a three hundred once and it came out, and that was before I was born, and they still call him Three Hundred.
 
-So I come up with my mom and Tyler about seven, because I'd gone down to meet them, and everybody's already there and it's quiet, for them. They'd had lanterns at the bottom half the night, and now there was a crew down there with ropes.
+So I come up with my mom and Tyler about seven, because I'd gone down to meet them, and I was being nice and carrying the wash, and everybody's already there and it's quiet, for them. They'd had lanterns at the bottom half the night, and now there was a crew down there with ropes.
 
 "It's Colin Abbott," Mrs. Lyle told my mom. "The trunk man. He fell."
 
@@ -50,7 +50,7 @@ Then they did numbers, because you have to, the griddle was hot. Gary was ninety
 
 "Four hundred and twelve," she said. "And six cents."
 
-They forgot all about him. I'm not being mean, I'm telling you what it's like. People banged on things. Gary kissed her. Somebody said, "What did you *do*?" and Heather said she'd sat on a plastic chair for seven hours, and Gary said was it any particular chair.
+They forgot all about him. I'm not being mean, I'm telling you what it's like. People banged on things. Gary kissed her. Somebody said, "What did you *do*?" and Heather said she'd sat on a plastic chair for five hours, and Gary said was it any particular chair.
 
 I dropped my plate. It was a hot plate.
 
@@ -66,7 +66,7 @@ What I'd point out is that sixty-eight is a completely respectable number.
 
 Now I'll tell you how to forge a page of *Barrow's Almanac*, because you're going to charge me for it anyway and I'd like it described right.
 
-You need the gray paper. They get it off the same barge that does fish wrap and anyone can buy it. You need a printer with something wrong with it, because the capital *B* on the real one has a broken foot, and I got mine out of a school clear-out and spent a weekend breaking its foot with a nail file. You need cold tea, if you want the page to look like it's been around. If you get it on your sleeve it's cold water and salt, and you do it that same night, and you never use hot, because hot sets it. That's for tea.
+You need the gray paper. They get it off the same barge that does fish wrap and anyone can buy it. You need a printer with something wrong with it, because the capital *B* on the real one has a broken foot, and I got mine when the school was throwing stuff out and spent a weekend breaking its foot with a nail file. You need cold tea, if you want the page to look like it's been around. If you get it on your sleeve it's cold water and salt, and you do it that same night, and you never use hot, because hot sets it. That's for tea.
 
 But any idiot can do paper. The trick is that nobody believes good news unless some of it's annoying. If I write *Smile at a stranger, plus 200*, that's trash, that's a greeting card. So I write *No. 140b. Eating lunch standing up, facing uphill: plus 14. (Seven cases. Did not hold for a left-handed man.)* And they fall over themselves. It's the left-handed man. They can picture him. And they love the *b*. A *b* means somebody went back and checked.
 
@@ -96,7 +96,7 @@ He looked at me, and I said I had to go, my ink was drying.
 
 ***
 
-Our door sticks. It does it every April. In March it swings shut like a normal door, and then around when the ramps are finishing either it gets fat or the frame gets thin, and you have to put your shoulder in it. This year the bottom's jammed solid and there's a gap at the top corner you could post a sandwich through. Mom complains. I don't. We've got two rooms and three people and a curtain, and for about a month each spring I can kick that door shut from the inside and nobody on this earth can get in without making a big thing of it. It isn't a lock. It's the closest I've come.
+Our door sticks. It does it every April. In March it swings shut like a normal door, and then around when the ramps are finishing either it gets fat or the frame gets thin, and you have to put your shoulder in it. This year the bottom's jammed solid and there's a gap at the top corner you could mail a sandwich through. Mom complains. I don't. We've got two rooms and three people and a curtain, and for about a month each spring I can kick that door shut from the inside and nobody on this earth can get in without making a big thing of it. It isn't a lock. It's the closest I've come.
 
 So I got it shut, Thursday, and I had the green book out on the bed, and Mom hit the door like a truck.
 
@@ -112,7 +112,7 @@ She had an envelope. She sat down next to me and held it in both hands and didn'
 
 "Third what?"
 
-"Somebody getting a nice offer from over there. Heather had one. She'd just done her floors, so." She turned it over. It was stuck down all the way along. "She got a take for saying no. Ninety dollars. Sherri says there's a house goes with it."
+"Somebody getting a nice offer from over there. Heather had one. She'd just done her floors, so." She turned it over. It was sealed all the way across. "She got a take for saying no. Ninety dollars. Sherri says there's a house goes with it."
 
 "What kind of a house?"
 
@@ -128,7 +128,7 @@ I'm good at this. I can tell what a person's hoping before they've got their coa
 
 Then I had a parcel for Water Street. It's half an hour down if you don't stop, and that's me on my own. With Tyler it's forty minutes just to Three.
 
-I'm going to go through my money for you, so you can see I'm being straight. Tuesday I had three dollars and fifteen cents. I know because I'd tried to buy a dumpling. Wednesday was the sixty-whatever. Thursday was thin, thirty-one. And I'd sold three pages. So I went to the general barge, where Lupe Fuentes keeps the holding shelf. You know the one, your stuff sits up there in a bag until you can pay, with your name facing out, and everybody in line reads it. Ours said PRUITT, RAIN BOOTS, CHILD'S. It had been up there since February. He'd been going around in the old ones with his toes folded.
+I'm going to go through my money for you, so you can see I'm being straight. Tuesday I had three dollars and fifteen cents. I know because I'd tried to buy a dumpling. Wednesday was the sixty-whatever. Thursday was thin, thirty-one. And I'd sold three pages. So I went to the general barge, to the holding shelf. PRUITT, RAIN BOOTS, CHILD'S. It had been up there since February, facing out, and Tyler had been going around in the old ones with his toes folded.
 
 I paid it. Eighty-six dollars. I also paid the forty-five we still owed from before, and I got a dumpling.
 
@@ -152,13 +152,13 @@ I wasn't running. It's a steep street.
 
 ***
 
-Mom sleeps like a rock when she's on earlies. I made Tyler his cocoa, and while the kettle was steaming anyway I held the envelope over it. That's not opening. It opened.
+Mom sleeps like a rock when she's on mornings. I made Tyler his cocoa, and while the kettle was steaming anyway I held the envelope over it. That's not opening. It opened.
 
 It was a page of how much and what hours, and then a drawing of the house, from above, with the rooms marked. There were three along the back. The littlest was maybe eight feet by nine and had a window. They'd drawn the door as a little gap, and on the edge of the gap there was a black mark, which could have been a hinge, or a lock, or just where the printer spat. I didn't care. I only noticed because the lamp was right on it.
 
 *Please reply by noon on Wednesday the 18th.*
 
-I stuck it down again with a bit of the cocoa. You'd never know. I put it back behind the clock at the same slant.
+I stuck it shut again with a little of the cocoa. You'd never know. I put it back behind the clock at the same slant.
 
 Tyler was in bed in his new boots. He'd asked and I'd said no and then he was in them. He was drawing, he goes through paper like other kids go through bread, and he'd been doing the same picture since Tuesday. There was the boardwalk and there was a post and there was a man sitting down with a hat. He must have done nine of them. In the first ones the hat was over the face. Then he'd started doing it with the hat up, and big round eyes, and a mouth like a slice of melon.
 

@@ -12,27 +12,31 @@ Everybody waits for it. There are people on Water Street who will tell you they 
 
 I should explain it properly, because I've noticed that people who have lived with a thing all their lives explain it badly.
 
-Payroll sees what you do. It has eyes in the trees and it weighs you on the stairs, and it goes on from the time you wake up until the time you wake up again. Then in the morning it pays you for it, and it doesn't tell you what for. It isn't allowed to. All you get is the day, the sum and a thank-you, and there you are in your socks with a number, going back over yesterday like somebody who has lost a key.
+Payroll sees what you do. It has eyes in the trees and it weighs you on the stairs, and it goes on from the time you wake up until the time you wake up again. Then in the morning it pays you for it, and it doesn't tell you what for. All you get is the day, the sum and a thank-you, and there you are in your socks with a number, going back over yesterday like somebody who has lost a key.
 
-An ordinary day is between sixty and a hundred eighty. A boy in my year burned his dinner when he was nine, alone in the house, and his parents got seventy-five for it. A girl in my year won the chess final four times, and the fourth time it took forty dollars off her. She says she doesn't care, and she has not played since.
+It isn't being mean. We asked it not to. The first winter it published its rates, and helping an old man across a road was on the list, and there was one old man on the lake road who was helped across it forty-one times. He only wanted to go to the store. So the town voted. That's in the charter now, which we learn at school like a poem: it may pay, and it may never instruct, warn or explain. People are proud of that. Nobody wanted a machine telling them what to do. (Forty-one is also my good nights. I noticed that. It doesn't mean anything.)
 
-My cousin Rohan used to say it was like living with a very rich aunt who never spoke. Rohan started Barrow's Almanac, which is a printed sheet, fifteen cents, weekly, in which we list what seems to pay. Then he got bored, so now it's me. I had one thousand one hundred and eighty-six mornings of my own written down, and a good many of other people's, and two hundred and eight numbered entries, and there was not one that paid that had never let somebody down. That was all I wanted, one. It didn't need to be big. If it had turned out that peeling an orange in one piece paid three cents, always, for anybody, I would have been happy, and eaten a great many oranges.
+An ordinary day is between sixty and a hundred eighty. A boy in my year burned his dinner when he was nine, alone in the house, and his parents got seventy-five for it. A girl in my year won the chess final four times, and the fourth time her morning came up forty dollars short. She says she doesn't care, and she has not played since.
+
+My cousin Rohan used to say it was like living with a very rich aunt who never spoke. Rohan started Barrow's Almanac, which is a weekly sheet, fifteen cents, in which we list what seems to pay. It's on paper because anything on a slip can be changed after you've read it, and people like to be able to come back and wave it at you. Then he got bored, so now it's me. I had one thousand one hundred and eighty-six mornings of my own written down, and a good many of other people's, and two hundred and eight numbered entries, and there was not one that paid that had never let somebody down. That was all I wanted, one. It didn't need to be big. If it had turned out that peeling an orange in one piece paid three cents, always, for anybody, I would have been happy, and eaten a great many oranges.
 
 At nine minutes past, Mr. Beasley started.
 
 Then the hum came up. All night the pumps push the lake uphill, and at ten past six they let it come down again through the turbines, and you feel that before you hear it. The mooring chains go tight. The lasts swing on their hooks and knock together, forty wooden feet. On the barges it comes in through the soles of your feet, and up in the stands, in the trees, I'm told it comes in through the pillow. Nine thousand people, all at once, stop what they're saying.
 
-My slip lit up.
+My slip lit up. It's a thin one, secondhand, with a crack across the corner, and it had been lying over my knee like a slice of cheese. I picked it up and it went stiff.
 
 `Wed 11 Apr. +412.06. Thank you.`
 
 I read it again with my thumb under each figure. Then I turned the slip off and on.
 
-My best morning ever was 288.40, on a day when I'd had a cold. I had spent two weeks after that trying to catch another cold.
+My best morning ever was 288.40, on a day when I'd had a cold. I had spent two weeks after that trying to catch another cold. (There are always cents. Rohan has a standing offer of a dollar for a round number, and has never had to pay it.)
+
+It's real money, too. It's rent. There are machine halls dug in under the hill, and people a long way off pay to use them, and what they pay is what we get. I don't suppose anybody here thinks about the halls twice a year. I thought about them then. I wondered if they could spare it.
 
 "Morning," my father said through the curtain, and rattled the cups to show that it was only a greeting. You don't ask. *Good* morning is a question, and it's a rude one.
 
-"Morning," I said. My voice came out rather high.
+"Morning," I said. My voice came out kind of high.
 
 ***
 
@@ -44,7 +48,7 @@ I looked at that for some time. I'm a fair person and I was willing to consider 
 
 So. Up at six. Porridge. Buttons. School at half past eight: a quiz on the coast, nine out of ten; I had put Savannah underwater too early. Lunch, the same lunch. Out at two. Home. Forty minutes gluing soles. Folded Almanacs. At four, left on the Tuesday round, which is Stand Nine, with forty-three copies in the canvas bag.
 
-Nine is my last round of the week and my longest. It's halfway up the slope and people there like to sit outside, because it's warm, and if you hand them something they talk to you. We used to live there, so they also tell me I've grown. Forty-three doors takes until a quarter past eight. The lamps are always on by the time I start down.
+Nine is my last round of the week and my longest. It's halfway up the hill, and people there like to sit outside, because it's warm, and if you hand them something they talk to you. We used to live there, so they also tell me I've grown. Forty-three doors takes until a quarter past eight. The lamps are always on by the time I start down.
 
 On Tuesday I was home at ten past five.
 
@@ -54,21 +58,27 @@ I put my pencil down and went to see whether the kettle needed anything. It didn
 
 I didn't have to remember it. It was in Tuesday's book in my own writing: "man asleep, lower Nine." He was sitting on the bank just off the walk with his back against the rail post and his hat over his face. His legs were straight out in front of him. One hand was lying in the leaves with the palm up. I had thought he was drunk.
 
-I will put down what I did, since that is the method. I stopped about twelve feet away. I would have had to step over his boots to go on. I thought that if he woke up he would be embarrassed, and then I would be. I thought he might want to talk. I looked at the hat, and the hat was moving, a little, up and down, and I remember being pleased about that, since it meant he was breathing and there was nothing I was supposed to do. I got out my book and wrote him down. Then I turned around and went home with all forty-three Almanacs, and told my father nobody was in.
+I stopped about twelve feet away. I would have had to step over his boots to go on. I thought that if he woke up he would be embarrassed, and then I would be. I thought he might want to talk. I looked at the hat, and the hat was moving, a little, up and down, and I remember being pleased about that, since it meant he was breathing and there was nothing I was supposed to do. I got out my book and wrote him down. Then I turned around and went home with all forty-three Almanacs, and told my father nobody was in.
 
 He'd said, "What, nobody? In Nine?" and I said there must be something on.
 
 The bag was still under the workbench. I could see the strap from where I was sitting.
 
+Payroll would have seen all of it. There's an eye in the white oak right there, with the bark grown in around it like a navel. No person is allowed to look at what it sees; that's in the charter too. I had always thought of that as a rule for other people's benefit.
+
 I crossed out the porridge. I crossed out the quiz, and lunch, and the soles. I left the buttons for as long as I decently could.
 
 ***
 
-You can hide a good morning, and people do, but on Water Street it's about the worst thing anybody could say of you. Whoever has done best on the row cooks for the row. It's called stair breakfast even though the barges haven't any stairs. At twenty past six people come out on the planks in their coats and somebody says "Well?" to the air, and whoever has to, owns up.
+You can hide a good morning, and people do, but on Water Street it's about the worst thing anybody could say of you. Whoever has done best on the row cooks for the row. It's called stair breakfast even though the barges don't have any stairs. So at twenty past six I went out on the planks.
+
+It was still dark, and you could see the whole town. You have to put your head back. It starts at the lake and goes up the hill for a mile, and hardly any of it touches the ground: fourteen stands of big live trees with the houses slung between them on steel cable, stairs and porches and people's washing, some of it ninety feet up. The glass threads in the bark were still glowing green. All the kitchen windows were coming on in between, and swaying, a little, since there was a wind. About halfway up was Nine. It had a lot of lights on, down at the bottom, close together. I noticed that and I looked at something else.
+
+People come out in their coats and somebody says "Well?" to the air, and whoever has to, owns up.
 
 "I believe it may be me," I said.
 
-"What've you got, honey?" said Lupe Fuentes, who runs the general barge and can carry two sacks of flour. "Ninety?"
+"What've you got, honey?" said Lupe Fuentes, who runs the general barge and can carry two sacks of flour. "Ninety?" Her mother sat up nights with sick people for twenty-six years and got thanked for it. The first morning Payroll paid her, it was 214.70, and she put on her good shoes and went to the Charter Office to give it back. Lupe has the slip framed, over the flour.
 
 I told them.
 
@@ -84,7 +94,7 @@ That is what people say. It's a joke, mostly; you say it to anybody who comes in
 
 Before I had the stove lit, four men on the row had done the same, and one of them had it wrong by a hole.
 
-We cook in the shop, because my father has the biggest stove, for the glue. I can cook one thing. I bought forty eggs from Lupe on the strength of my morning, and it was very strange to press my thumb on the plate and see it go through without wondering. While she was at it she took a bag down from the holding shelf. That's where your things wait until you can pay for them, with your name on, facing out. BARROW, it said. SOLE LEATHER, 60. It had been up there nineteen days, and everybody who'd gone in for salt had read it.
+We cook in the shop, because my father has the biggest stove, for the glue. I can cook one thing. I bought forty eggs from Lupe, and it was very strange to press my thumb on the plate and see it go through without wondering. While she was at it she took a bag down from the holding shelf. That's where your things wait until you can pay for them, with your name on, facing out. BARROW, it said. SOLE LEATHER, 60. It had been up there nineteen days, and everybody who'd gone in for salt had read it.
 
 "That's you clear," said Lupe, and she moved a tin along into the gap so it wouldn't look like one.
 
@@ -92,7 +102,7 @@ My father took the leather in both arms. He is a small man and gentle, and he sm
 
 My mother is in Fernley, which is over the ridge, eleven miles, and a different subject.
 
-So there were fourteen people in a boot shop. They sat on the fitting stools and the crate of heels and all along the bench where the mended pairs wait with their tickets on, and they ate my eggs, which were brown underneath and wet on top. They were nice about it. The windows steamed. Mr. Beasley had put the tuba in my father's chair. Deja Whitlock, who is twelve and a subscriber, and who had already heard, at half past six in the morning, and come all the way down to the lake on purpose, stood at my elbow with a pencil.
+So there were fourteen people in a boot shop. They sat on the fitting stools and the crate of heels and all along the bench where the mended pairs wait with their tickets on, and they ate my eggs, which were brown underneath and wet on top. They were nice about it. The windows steamed. Mr. Beasley had put the tuba in my father's chair. Deja Whitlock, who is twelve and a subscriber, and who had already heard, at half past six in the morning, and come all the way down to the lake on purpose, because her father was on the phone and wouldn't say what about, stood at my elbow with a pencil.
 
 "Top button or bottom button *first*," she said, "or top button *last*?"
 
@@ -106,7 +116,7 @@ So there were fourteen people in a boot shop. They sat on the fitting stools and
 
 "I have," I said, and showed her my shirt.
 
-I was enjoying it. I think that ought to go down. I had flour on me, although there's no flour in eggs, and people kept looking over at me with their mouths full, and I had more or less persuaded myself that nobody could be paid four hundred dollars for a man asleep. You could walk past sleeping men all day. Nothing would ever get done.
+I was enjoying it. I had flour on me, although there's no flour in eggs, and people kept looking over at me with their mouths full, and I had more or less persuaded myself that nobody could be paid four hundred dollars for a man asleep. You could walk past sleeping men all day. Nothing would ever get done.
 
 Kou Vang came in at a quarter to seven for his work boots. He's eighteen and drives the cable cars, and he has one voice, which he uses for everything.
 
@@ -122,7 +132,7 @@ I gave him a plate.
 
 It took a while to go around the room. The people at the back were still laughing about something. I heard Lupe say, "Colin? Colin with the hammer?" and somebody say no, he was only in here Monday, and somebody else say hush.
 
-"He fell," said Kou. "Off of Nine. The anchor came out or something, they don't know. They think he was sitting there for hours. The kid that minds the lamp mule found him, twenty to ten last night. The mule wouldn't go around." He ate some egg. He wasn't being hard. I've known him for years, and he was holding the fork like a screwdriver. "He was just sitting up against the rail post. At the bottom there. With his hat on his face."
+"He fell," said Kou. "Off of Nine. One of the anchors went, or something, they don't know. They think he was sitting there for hours. The kid that minds the lamp mule found him, twenty to ten last night. The mule wouldn't go around." He ate some egg. He wasn't being hard. I've known him for years, and he was holding the fork like a screwdriver. "He was just sitting up against the rail post. At the bottom there. With his hat on his face."
 
 I'd like to be able to say what I felt, but I can only say what I did. I turned the eggs over. They had been turned over already. I turned them back.
 
@@ -138,7 +148,7 @@ My father put his hand on the bench behind him. There was a pair standing there,
 
 "Those are ours," my father said. "The yellow laces. That's the loan pair. They're half a size up on him. I told him, I said Colin, they're half a size up, don't go climbing in them. And he said he'd wear two socks." He looked around at everybody, one after the other, at their feet and then at their faces. "They've got a good sole on them. They wouldn't slip. It wouldn't have been the boots."
 
-"It was the anchor, Dev," said Lupe.
+"It was the tree, Dev," said Lupe.
 
 "They've got a good sole," said my father.
 
@@ -154,12 +164,12 @@ I thought: it doesn't have to be that. I have over a thousand mornings that say 
 
 It was. I pulled the pan off, and the handle was hot, and I said nothing, because the person next to me was talking. It was Marlene Tate, from the end of the row, who teaches clarinet. She's a thin, tidy woman who apologizes to doors. She had been sitting on the crate of heels since before the stove was hot, with her plate on her knees and had not eaten any of it. I had assumed that was the eggs.
 
-"I ought to have said," she was saying. "When everybody was asking. I should have put my hand up. I just thought, with you being so pleased, and it's the same, so it isn't as if I did *better*. I don't know what the rule is if it's the same. Is there a rule?"
+"I should have said," she was saying. "When everybody was asking. I should've put my hand up. I just thought, with you being so pleased, and it's the same, so it isn't as if I did *better*. I don't know what the rule is if it's the same. Is there a rule?"
 
 "The same what?" I said.
 
 She had her slip in her hand. She turned it around to me and held it by the edges, like a photograph.
 
-"I have a pupil in Nine on Tuesdays," she said. "I went right by him."
+"I have a pupil in Nine, Tuesdays, till half past eight," she said. "Only she had a sore lip, so I came away. I went right by him."
 
 It said four hundred twelve. It said the six cents.

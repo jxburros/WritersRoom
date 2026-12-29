@@ -1,6 +1,6 @@
 # What Did You Do Yesterday: story bible
 
-**Spoilers for the whole trilogy.**
+**Spoilers for the whole trilogy.** Where this file and `outline-chapters-10-36.md` differ, the outline is newer and wins; its last section lists what it changed and why.
 
 Book 1 of three. Young adult, dystopian, forest and cyberpunk. Three first-person narrators, about 36 chapters, 90,000 to 100,000 words. Spring 2085.
 

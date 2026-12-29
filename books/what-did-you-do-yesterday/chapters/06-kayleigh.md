@@ -6,7 +6,7 @@ The mule was called Kevin. They're all called Kevin. This one had stopped dead i
 
 It was the petals. Mules follow the yellow paint, and that week the dogwoods had let go all at once and you couldn't see the paint, so Kevin had one foot in the air and was thinking it over. A man was pushing on the bathtub. You can't push a mule. Somebody'd gone for a broom.
 
-I'd used the broom, that's the thing. Back in the snow I swept off a mark for a mule, just to be nice, and it paid a hundred and forty. So next day I went out and swept eleven, and it *took* sixty. That's how I got my rule. Never do a nice thing twice running, or it'll think that's the going rate.
+I'd used the broom, that's the thing. Back in the snow I swept off a mark for a mule, just to be nice, and it paid a hundred and forty. So next day I went out and swept eleven, and the next morning I was sixty *short*. That's how I got my rule. Never do a nice thing twice running, or it'll think that's the going rate.
 
 So I don't sweep. What I've got is a piece of canvas, about as long as my arm, that I painted yellow myself. I got down in front of Kevin and laid it on the petals. He looked at it. He put his foot down on it. I pulled it out from behind him and ran around and laid it in front again, and like that we went up the Six stairs, Kevin and the bathtub and all the other Kevins, following a road that was eighteen inches long.
 
@@ -24,7 +24,7 @@ I wasn't looking at the shelf. But it's right there, it's eye height, and there'
 
 The lady ahead of me saw it too. "Oh, Lupe," she said. "You can't leave that up."
 
-"You tell me what to do with it," said Lupe. "There's eighteen-fifty owing. He was paying it off for her. Two dollars, three dollars, since the fall. If I send it up, she's got to see there's eighteen-fifty owing. If I say it's paid, that's me telling her I paid it, and she'd be down here with her purse in ten minutes, you know Gwen."
+"You tell me what to do with it," said Lupe. "There's eighteen-fifty still owed. He was paying it off for her. Two dollars, three dollars, since the fall. If I send it up, she's got to see there's eighteen-fifty still owed. If I say it's paid, that's me telling her I paid it, and she'd be down here with her purse in ten minutes, you know Gwen."
 
 "What is it?" said the lady.
 
@@ -36,7 +36,7 @@ Here's what I know about what happened to that parcel. It went up to Eight aroun
 
 She's little and square. She came out in a man's cardigan with a dish towel over her shoulder. She looked both ways, and then she looked at the ticket for a long time and turned it over to see if there was more on the back. She didn't open it out there. She held it by one end like you'd hold a hammer, and I guess you can tell through the paper what it is, if you know what it is.
 
-It's a kind of a wrench. It's got a wooden handle and a star-shaped hole. It's for tuning a piano, the one in the hall at Eight went off in the damp years ago and there's nobody left in town to do it, so she'd been wanting to learn. I don't know how I know that. It must have been on the ticket.
+It's a kind of a wrench. It's got a wooden handle and a star-shaped hole. It's for tuning a piano, the one in the hall at Eight went sour in the damp years ago and there's nobody left in town to do it, so she'd been wanting to learn. I don't know how I know that. It must have been on the ticket.
 
 I ate my lunch near there, as it turned out. It was a nice day. After a while somebody in the hall started hitting one key, the same key, over and over, and it was awful, it was like a cat with a cold. And it went up a hair. And up a hair. And too far, and back. It must have been twenty minutes. Every hen in the place had gone quiet. And then it was just a note.
 
@@ -44,7 +44,7 @@ I heard she did go down to Lupe's after, with eighteen-fifty in an envelope, and
 
 I was supposed to be in Two by then.
 
-And before you start thinking anything, I'll tell you what I got the next morning. Eleven-forty. That's the floor, that's what you get for lying in bed picking your nose, it's as low as it goes. So there you are. I didn't do anything. I was so happy about that eleven-forty that I bought Tyler a bun.
+And before you start thinking anything, I'll tell you what I got the next morning. Eleven-forty. That's the floor, that's what you get for lying in bed picking your nose, it's as low as it goes. Nobody's ever been under it, not one person, not once. So there you are. I didn't do anything. I was so happy about that eleven-forty that I bought Tyler a bun.
 
 ***
 
@@ -52,41 +52,23 @@ There's market Mondays and Fridays, and Mondays it goes on after dark. The barge
 
 "Kayleigh Pruitt," said Brandon Skaggs. "Best nose in Tamsett. Have a dumpling."
 
-You've probably got a file on Skaggs. He's twenty-three and he has a very clean coat. He's an evener. You sign with him and every morning whatever you get goes to him, sight unseen, and he gives you the same thing every day, seventy, seventy-five, whatever he's figured you're worth. You never look at it again. My mom says it's for people who've given up, but there's rich ladies in Thirteen who do it, and they don't seem like they've given up. They seem like they slept.
+You've probably got a file on Skaggs. He's twenty-three and he has a very clean coat. He's an evener. You sign, and whatever you get goes to him, sight unseen, and he gives you the same thing every day. My mom says it's for people who've given up. The ones I've met just seem like they slept.
 
-"I'll do you seventy-two," he said.
-
-"I'm fifteen."
-
-"Your mother signs. Seventy-two, every day, sick or well. You wouldn't have to wonder." He watched me eat the dumpling. "You could be a completely terrible person."
+"Your mother signs, and I'll do you seventy-two a day, sick or well," he said. "You'd never have to look. You could be a completely terrible person."
 
 "I'm already doing that for free," I said.
 
-He laughed. He's got a good laugh, he puts his hand on his chest. Then he pulled a crate over and sat, so he was a little lower than me, and I thought, oh, that's nice, I do that one.
+He pulled a crate over and sat, so he was a little lower than me. I do that one too.
 
-"I bought a four-twelve last week," he said. "One of my regular ladies, up in Nine. It came in and I about fell off my chair. And now I hear the Barrow kid's got a list. He's got eleven of them." He picked a petal off his knee. "You live up in Nine."
-
-"With six hundred people."
-
-"You hear of any others?"
-
-"No."
-
-"I bet there's one more, though. There's always somebody. There's eleven who come in and put their hand up, and there's one at home with the curtains shut. I'd pay fifty just to sit down with that person."
+"You know Mrs. Lathrop, up by you? Four years I had her. She quits me, she says she misses the surprise, and the very next week in comes four hundred and twelve dollars. That's *my* four-twelve." He really was sore about it. "And now the Barrow kid's got eleven of them on a list. I bet there's one more, though. Eleven go in and put their hand up, and there's one at home with the curtains shut. I'd pay fifty just to sit down with that person."
 
 "Why?"
 
 "Because the eleven all think they know what they did," said Skaggs. "I'd like to talk to the one who's keeping quiet. That's the one who really knows."
 
-The crab opened and shut. It buzzes when it's open.
-
 "Maybe they're just embarrassed," I said. "Maybe they've got a stair full of people who'd call them something for the rest of their life."
 
-"Could be."
-
-"Or there isn't one."
-
-"Could be that," he said, and he gave me the rest of the dumplings, the whole box, and went off to be nice to somebody else. I counted my pages, and I still had nine. I'd thought for a second he'd been in my pocket.
+"Could be," he said, and he gave me the rest of the dumplings, the whole box, and went off to be nice to somebody else. I counted my pages, and I still had nine. I'd thought for a second he'd been in my pocket.
 
 ***
 
@@ -133,7 +115,15 @@ It took him ages. He had the needle stuck in his cuff and my foot on his knee.
 
 "It's only for regulars. Are you regular?"
 
-"I'm very regular," he said, and went red. He went back up to the top and started over. He said, "We used to have a way we went. There weren't any lamps on it then. She used to go in front."
+"I'm very regular," he said, and went red. "I wouldn't have seen it, though. He doesn't show me everything. He shuts the book when I come in."
+
+I should have asked who *he* was. But when a person hands you the reason, you take it and say thank you.
+
+"They're like that," I said. "They wouldn't want it getting around."
+
+"No," he said. "No, I suppose he wouldn't."
+
+He went back up to the top and started over. "We used to have a way we went. There weren't any lamps on it then. She used to go in front."
 
 I said, "Two dollars."
 
@@ -143,7 +133,7 @@ He counted it into my hand in quarters. "There's somebody at home who'd tell me 
 
 "No. No, I won't. I thought I might just give it a try on my own and see." He was folding it up very small. "He's always telling me things, and it's very interesting. I thought it'd be nice if I had one to tell him."
 
-And I had him, you know? That's a sale. I'd looked at that coat and I'd got him right down to the ground, I'd got him better than Skaggs could. I said good luck with it.
+And that's a sale. I'd looked at that coat and read him right down to the socks, better than Skaggs could. I said good luck with it.
 
 He bit the thread off, and did up my lace for me, a double knot, like I was six.
 
@@ -163,7 +153,7 @@ It doesn't matter. It's a walk. Nobody ever died of having a walk.
 
 Now the envelope. It had been behind the clock for six days and none of us had said a word about it, and that's how you know. If a thing's no big deal, somebody mentions it.
 
-Wednesday morning, my mom came in off the late. Tyler doesn't go down with her Tuesdays anymore, he'd stopped wanting to, he makes a fuss at the bottom of the steps, so he stays up with me and that's the end of my Tuesdays, but that's fine. She did breakfast. She went to bed. And at eleven she got up again and I came in with a parcel and she was sitting at the table in her good coat.
+Wednesday morning, my mom came in off the late shift. Tyler doesn't go down with her Tuesdays anymore, he'd stopped wanting to, he makes a fuss at the bottom of the steps, so he stays up with me and that's the end of my Tuesdays, but that's fine. She did breakfast. She went to bed. And at eleven she got up again and I came in with a parcel and she was sitting at the table in her good coat.
 
 It isn't a cold place, our place. You could've grown tomatoes. She had her good coat on buttoned to the neck, and the envelope in front of her, and a bread knife.
 
@@ -195,7 +185,7 @@ You could see it go through her. She started to undo the coat. She undid it from
 
 Tyler knew. He got down on the floor and showed us. There's a place by the stove where the wall used to meet the boards, and it didn't quite anymore, you could get your fingers down it. He'd been mailing things in there all month. So my mom got on her knees in her good coat and she put the corner of the envelope to the crack, and then she stopped.
 
-She was looking at where it was stuck down. There was a brown smudge.
+She was looking at the flap. There was a brown smudge.
 
 "Is that chocolate?" she said.
 
@@ -214,5 +204,3 @@ It was late when they went. I was scraping plates and Mom was drying them, and s
 "What would I want a door for?" I said.
 
 "That's what I figured." She put the plate away. "You'd have told me."
-
-Tyler had gone to sleep under the table with his boots on. We took an end each.

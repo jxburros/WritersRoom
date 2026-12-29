@@ -58,7 +58,7 @@ Meanwhile the Book breaks. Brandon Skaggs bought 180 nights in the cut at 250 an
 2. **The charter's words**, *pay; never instruct, warn or explain*, quoted early and exactly. Also the old man helped across the road forty-one times: the reader already knows why a List fails.
 3. **Payment for spares.** Show it in at least four examples and never name it.
 4. **The floor of 11.40**, stated as never broken, so that 0.00 shocks.
-5. **No sum has ever come in without cents** (11, 29).
+5. **No sum has ever come in without cents** (1, 29).
 6. **Deja** learning the Almanac by heart, losing faith in it (25), and losing her father on the night it lied (32, 35).
 7. **Donna and Ray Castle**, seen at their door (26).
 8. **Skaggs's 180 bought nights** at 250 (30).

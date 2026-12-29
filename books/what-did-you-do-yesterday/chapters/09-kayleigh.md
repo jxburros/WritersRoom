@@ -4,7 +4,7 @@
 
 You can't lose a six-year-old in two rooms. I'd like to say that first. I looked in his bed, and under his bed, and under my bed, and behind the curtain, and then I'm embarrassed to say I looked in the icebox.
 
-It was twenty past eleven on Tuesday night. The twenty-fourth. Mom was on the late. I'd been asleep, and I'd woken up because of a draft, and the reason there was a draft was the door was open. You know that door. I'd hung on it with my whole weight to get it shut, and once it's shut a grown man can't shift it. Tyler had put his back against the frame and got his boots on the edge of it, both boots, you could see the marks, and he'd walked it open sideways like a crab.
+It was twenty past eleven on Tuesday night. The twenty-fourth. Mom was on the late shift. I'd been asleep, and I'd woken up because of a draft, and the reason there was a draft was the door was open. You know that door. I'd hung on it with my whole weight to get it shut, and once it's shut a grown man can't shift it. Tyler had put his back against the frame and gotten his boots on the edge of it, both boots, you could see the marks, and he'd walked it open sideways like a crab.
 
 He'd left me a note. It was a drawing of him, waving.
 
@@ -56,11 +56,11 @@ I sat down on the other side of the post from where I'd sat before.
 
 "The post's tired," said Tyler.
 
-It was leaning. It used to be straight, you could've put a cup on it, and now it was tipped out over the bank like it was trying to see something. And on the uphill side, in back of it, where the leaves were deepest, he'd scraped a place clear, and there was a crack in the ground. It came out from under the leaves by the big poplar, the one he fell off of, that they'd strapped to the white oak since, and it went right behind the post and on into the dark. The strap was so tight it was humming. It was about as wide as my hand is thick. The dirt on the one side was a little lower than the dirt on the other, like a step.
+It was leaning. It used to be straight, you could've put a cup on it, and now it was tipped out over the bank like it was trying to see something. And on the uphill side, in back of it, where the leaves were deepest, he'd scraped a place clear, and there was a crack in the ground. It came out from under the leaves by the big poplar, the one he fell off of, that they'd strapped to the white oak since, and it went right behind the post and on into the dark. It was about as wide as my hand is thick, and the dirt on the one side was a little lower than the dirt on the other, like a step. You could hear the strap creaking.
 
 "Look, I'm measuring," he said.
 
-He had the metal cards out. The fan of them, from the bag. I'd told him to leave those alone. He'd got them open to the fattest one, and he put it down in the crack and waggled it to show me how it didn't touch the sides.
+He had the metal cards out. The fan of them, from the bag. I'd told him to leave those alone. He had them open to the fattest one, and he put it down in the crack and waggled it to show me how it didn't touch the sides.
 
 "They don't work," he said. "So I did my pencil." He looked at me. "It was the long green. I had it by the end, and it just went. You can't see it."
 
@@ -72,7 +72,7 @@ I put the light down there. You couldn't see it. You couldn't see anything, it w
 
 There was writing on the post. It was low down, on the back, where you'd only see it if you were sitting on the ground. It was in pencil. There was a short straight line, and under it dates, going down, *3/2, 3/9, 3/16,* and next to each of them a number. I knew the writing. I'd looked at a hundred and something pages of it on my bed trying to find the word *hens*.
 
-I just thought, well, he got everywhere, didn't he.
+I just thought, well, he sure got around.
 
 "Is this where he was?" said Tyler. "Your man?"
 
@@ -92,15 +92,15 @@ So.
 
 I'm going to tell it one time. I'd like it if you didn't write while I'm doing it.
 
-Tyler said hello to him. That's true, that was in the part I told you, only it was Tyler. And the hat said "Hello" back. Tyler thought it was the best thing he ever saw. And the man put one finger under the brim and pushed it up, and he was this awful color, like putty, and he said, "I've come down a bit quick. I'm just having a sit."
+Tyler said hello to him. That's true, that was in the part I told you, only it was Tyler. And the hat said "Hello" back. Tyler thought it was the best thing he ever saw. And the man put one finger under the brim and pushed it up, and he was this awful color, like putty, and he said, "I came down a little quick. I'm just sitting a minute."
 
-I said did he want somebody, and he said no. He said don't you call anyone. "They'll all clip on to it," he said, and I said clip on to what, and he shut his eyes a second and said never mind, they'd send nine men and a stretcher, and Gwen would hear about it from someone running. "You give me ten minutes, and I'll walk home and be told off," he said. His own slip was in two pieces. There wasn't anything to see on him, he'd got his arm across his front, that was all. So I told Tyler to go on down to Mom, by himself, and not to stop and draw anything. He went. He kept looking back. And I said I'd sit for ten minutes, because I had nothing to do, it was Tuesday.
+I asked if he wanted somebody, and he said no. He said don't you call anyone. They'd send nine men and a stretcher, and Gwen would hear about it from someone running. "You give me ten minutes, and I'll walk home and get yelled at," he said. His own slip was in two pieces. There wasn't anything to see on him, he had his arm across his front, that was all. So I told Tyler to go on down to Mom, by himself, and not to stop and draw anything. He went. He kept looking back. And I said I'd sit for ten minutes, because I had nothing to do, it was Tuesday.
 
-He asked what I was called and I said Ashley. I don't know why. It was the first one that came. He asked was I up in Nine and I said no, Four. And he put his head back on the post and he said, "Good. Four's good." He looked really glad about it. I thought that was funny. I remember thinking, what's so great about Four?
+He asked my name and I said Ashley. I don't know why. It was the first one that came. He asked if I was up in Nine and I said no, Four. And he put his head back on the post and he said, "Good. Four's good." He looked really glad about it. I thought that was funny. I remember thinking, what's so great about Four?
 
 And then he talked.
 
-I'd love to tell you it was all wise. It was *gutters*. Tin gutters and copper gutters, and how you pay for copper once and cry once, and that must have been fifteen minutes. Then the price of rope, now and when he was young. Then his knee. He used to work with a man called Teague who brought an onion sandwich every day for nine years, a whole raw onion, and one day Teague brought cheese, and nobody could look at him. He laughed at that till he had to stop. His wife had got hens, and he couldn't stand an egg, and he'd never told her, and by now it had gone on too long to say. She wanted to learn to tune the piano, and there was a thing for it he was paying off at Lupe's, eighteen-fifty to go.
+I'd love to tell you it was all wise. It was *gutters*. Tin gutters and copper gutters, and how you pay for copper once and cry once, and that must have been fifteen minutes. Then the price of rope, now and when he was young. Then his knee. He used to work with a man called Teague who brought an onion sandwich every day for nine years, a whole raw onion, and one day Teague brought cheese, and nobody could look at him. He laughed at that till he had to stop. His wife had gotten hens, and he couldn't stand an egg, and he'd never told her, and by now it had gone on too long to say. She wanted to learn to tune the piano, and there was a thing for it he was paying off at Lupe's, eighteen-fifty to go.
 
 A few times, in the middle of something else, he'd say, "It was signed for, though," like he was looking for the rest of it. I run parcels. I thought he meant a parcel.
 
@@ -130,7 +130,7 @@ And he was polite. He was such a polite man. He said, "Well," and he had to go b
 
 It got dark, under there it gets dark early. The stair lights had gone out up above. You could see candles going up and down, and somebody'd started singing, and then a lot of them. He opened his eyes. "That's nice," he said. "Who's that?" and I said it was only some people. He listened to it for a while. So Gary doesn't need to feel like that. I could tell him. I've seen him every day.
 
-He said the book should go to Courtney. He said she was tall and she wouldn't say much, and she'd know what it was. I said okay. He said don't let them clip on to it, they'll all clip on to it, one after the other, and he was looking straight up when he said it, there was nothing there but a tree. He was kind of raving by then. I said okay. Then he was sensible again, and looking at his feet. He had on these brown boots with bright clean yellow laces. He said they were good boots, they never slipped, and somebody ought to tell Dev Barrow because he'd fuss. I said okay. I said okay to all of it. I sold the book for forty dollars. And I've had the thing about the boots on me this whole time, and Dev Barrow got down on his knee on the planks and sewed up my shoe.
+He said the book should go to Courtney. He said she was tall and she wouldn't say much, and she'd know what it was. I said okay. Then he said no, don't fetch anyone, they'll all clip on to it. He was looking straight up, and there was nothing up there but a tree. He was kind of raving by then. I said okay. Then he was sensible again, and looking at his feet. He had on these brown boots with bright clean yellow laces. He said they were good boots, they never slipped, and somebody ought to tell Dev Barrow because he'd fuss. I said okay. I said okay to all of it. I sold the book for forty dollars. And I've had the thing about the boots on me this whole time, and Dev Barrow got down on his knee on the planks and sewed up my shoe.
 
 I had hold of his hand. I told you I never touched him.
 
