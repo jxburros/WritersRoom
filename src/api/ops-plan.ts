@@ -76,6 +76,8 @@ export function planOps(ctx: Ctx, records: Array<Record<string, any>>): { ops: O
     const before = given ? model.get(given) : input.type === 'project' ? model.get('project') : undefined;
     if (before && !ctx.view.sees(before.id)) throw new RoomError('invalid', `The id ${given} cannot be used. Choose another.`);
     const type = before?.type ?? input.type;
+    // Another kind under another name is another thing. Whoever sends that did not know that the id was in use, and would lose what it stood for.
+    if (before?.type === 'object' && input.kind && before.data.kind && input.kind !== before.data.kind && typeof input.name === 'string' && input.name.trim() !== before.data.name) throw new RoomError('conflict', `The id ${given} already belongs to the ${before.data.kind} "${before.data.name}". For "${input.name.trim()}" choose another id, or leave the id out. To turn the ${before.data.kind} into a ${input.kind}, change the kind and the name one after the other.`);
     if (typeof type !== 'string' || !PLAN_KINDS.includes(type)) throw new RoomError('invalid', `Record ${index + 1} needs a type. These can be made here: ${PLAN_KINDS.join(', ')}.`);
     if (input.type && before && input.type !== before.type) throw new RoomError('invalid', `${before.id} is a ${before.type}, not a ${input.type}.`);
     if (input.delete === true) {

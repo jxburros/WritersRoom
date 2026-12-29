@@ -216,3 +216,16 @@ describe('planned tropes', () => {
     expect(room.call(author, 'get_points', {}).tropes.map((one: any) => [one.level, one.technique, one.state])).toEqual([['chapter', 'only_one_bed', 'under_way'], ['book', 'enemies_to_lovers', 'under_way'], ['book', 'mentor', 'ahead']]);
   });
 });
+
+describe('an id', () => {
+  it('is not taken from one thing and given to another', () => {
+    const room = openRoom(tempDir());
+    put(room, { type: 'project', title: 'T' }, { type: 'object', id: 'tiplady', kind: 'place', name: "Tiplady's", description: 'A barber.' });
+    expect(() => put(room, { type: 'object', id: 'tiplady', kind: 'person', name: 'Mrs Tiplady' })).toThrow('already belongs to the place');
+    expect(room.call(author, 'get_records', { ids: ['tiplady'] }).records[0].data).toMatchObject({ kind: 'place', name: "Tiplady's" });
+    // Meaning to is another matter.
+    put(room, { id: 'tiplady', kind: 'group' });
+    put(room, { id: 'tiplady', name: 'The Tipladys' });
+    expect(room.call(author, 'get_records', { ids: ['tiplady'] }).records[0].data).toMatchObject({ kind: 'group', name: 'The Tipladys' });
+  });
+});
