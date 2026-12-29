@@ -4,8 +4,10 @@ import { END, interval, MAIN_FRAME, type Model, type SceneInfo } from './model.j
 import { certain, speeches } from './dialogue.js';
 import { beatsOf, boundWords, droughts, expectationsOf, gapsOf, scoringOf, storyPoints, TOTAL, visionOf, worldKind, worldOwed } from './points.js';
 import { HOW_TO_NAME, namesWords, unaskedFor, unaskedIn } from './names.js';
+import { continuity, enforcedFor, guarded, logOf } from './continuity.js';
 import { firstHeading, formatOf } from './script.js';
 import { plotLine, subplotsOf } from './subplots.js';
+import { tropesOf } from './tropes.js';
 import { normalize, pointLength, wordCount, wordsOf } from './text.js';
 import { compare, groupBy, hashOf } from './util.js';
 import { assertion, effects, exposures, holderOf, knowledge, locationOf, momentPlace, presence, type Effect } from './world.js';
@@ -24,6 +26,8 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'DLG-01': { version: 1, title: 'Dialogue turns by speaker', basis: 'structured' },
   'TIME-01': { version: 1, title: 'One person in two places', basis: 'structured' },
   'ITEM-01': { version: 1, title: 'Who holds what', basis: 'structured' },
+  'CONT-01': { version: 1, title: 'What a scene takes for granted, against how things stand', basis: 'structured' },
+  'CONT-02': { version: 1, title: 'A continuity log for every scene, and a second reader for it', basis: 'structured' },
   'KNOW-01': { version: 1, title: 'Knowledge used before it was gained', basis: 'structured' },
   'READ-01': { version: 1, title: 'What the reader learns, and when', basis: 'structured' },
   'PLOT-01': { version: 1, title: 'Prerequisites, promises and order', basis: 'structured' },
@@ -33,6 +37,7 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'SHAPE-01': { version: 1, title: 'The beats of the path, and what readers of the genre expect', basis: 'structured' },
   'WORLD-01': { version: 1, title: 'A world that is not ours: how it works, and what of it is on the page', basis: 'structured' },
   'RHYTHM-01': { version: 1, title: 'Chapters that all have the same number of scenes', basis: 'structured' },
+  'PLAN-01': { version: 1, title: 'What was planned for a scene, against what its prose does', basis: 'structured' },
   'VISION-01': { version: 1, title: 'What the author rules out, and what has to be there', basis: 'structured' },
   'NAME-01': { version: 1, title: 'Names that AI models fall back on, and the author did not ask for', basis: 'text' },
   'SCRIPT-01': { version: 1, title: 'The form of a script', basis: 'text' },
@@ -634,6 +639,40 @@ function plot(model: Model): Finding[] {
   return found;
 }
 
+/** Contradictions between scenes and inside them, from what each scene's writer has put on record. */
+function agrees(model: Model): Finding[] {
+  const found: Finding[] = [];
+  const of = (one: { subject: string; about: string }) => `${model.name(one.subject)}: ${one.about.replace(/_/g, ' ')}`;
+  const since = (scene: string | null, source: string) => (scene ? `since ${scene}` : model.get(source)?.type === 'event' ? `since "${model.name(source)}"` : 'from the plan');
+  const { clashes } = continuity(model);
+  clashes.forEach((clash) => {
+    const { entry, stands } = clash;
+    const which = `${clash.kind}.${entry.subject}.${entry.about}.${clash.block ?? '-'}`;
+    const message = clash.kind === 'contradicts' ? `${of(entry)} is "${stands!.value}" ${since(stands!.scene, stands!.source)}, and here ${entry.does === 'relies_on' ? 'the scene takes for granted' : 'it is set as'} "${entry.value}".${entry.does === 'sets' ? ' If it changes here, say "changes" and let the reader see it.' : ' Mend the prose, or show the change before this.'}`
+      : clash.kind === 'unfounded' ? `The scene takes for granted that ${of(entry)} is "${entry.value}", and nothing before it says so. If it is said here for the first time, the entry is "sets".`
+        : clash.kind === 'gone' ? `The log says that "${entry.quote!.slice(0, 80)}" ${entry.does.replace('_', ' ')} ${of(entry)}, and those words are not in the text any more. Send a new log.`
+          : `${of(entry)} is "${stands!.value}" ${since(stands!.scene, stands!.source)}, and was to be carried on. ${model.name(entry.subject)} is in this scene, and its log does not deal with it: relies_on, changes, or leaves with why.`;
+    found.push(finding(model, { rule: 'CONT-01', scene: clash.scene, target: entry.subject, subject: which, outcome: clash.kind === 'unfounded' ? 'unknown' : 'fail', severity: 'block', message, ...(stands ? { expected: stands.value } : {}), observed: clash.kind === 'dropped' ? 'not dealt with' : entry.value, evidence: [{ scene: clash.scene, ...(clash.block ? { block: clash.block } : {}), ...(entry.quote ? { quote: entry.quote } : {}) }], records: [...(stands?.scene ? [stands.scene] : []), ...(stands && model.get(stands.source)?.type !== 'continuity' ? [stands.source] : [])] }));
+  });
+  for (const one of guarded(model)) {
+    const fact = model.get(one.fact)!;
+    found.push(finding(model, { rule: 'CONT-01', scene: one.scene, target: one.subject, subject: `trait.${one.fact}.${one.block}.${one.phrase.toLowerCase().replace(/\s+/g, '_')}`, outcome: 'fail', severity: 'block', message: `"${one.phrase}" is said close to ${model.name(one.subject)}, and cannot be true: ${fact.data.predicate} is ${String(fact.data.value ?? model.name(fact.data.object))}. If it is said of somebody else, a planner can record an exception of kind "trait".`, expected: `not "${one.phrase}"`, observed: one.phrase, evidence: [{ scene: one.scene, block: one.block, quote: one.phrase }], records: [one.fact] }));
+  }
+  const enforced = enforcedFor(model);
+  if (enforced === 'off') return found;
+  for (const scene of model.scenes()) {
+    const text = model.published(scene.id);
+    if (!text || (enforced === 'agents' && text.version.madeBy.kind !== 'agent')) continue;
+    const log = logOf(model, scene.id);
+    const empty = !log || (!log.entries.length && !log.nothing);
+    found.push(finding(model, { rule: 'CONT-02', scene: scene.id, subject: 'log', outcome: empty ? 'unknown' : 'pass', severity: 'block', message: empty ? 'Nobody has written down what this scene makes the case and what it takes for granted. Send it with continuity, or log_continuity.' : `The scene has a continuity log of ${log.entries.length} entries.`, expected: 'a continuity log', observed: log?.entries.length ?? 'none' }));
+    if (empty) continue;
+    const signed = assertion(model, scene.id, 'continuity_review', MAIN_FRAME, text.id);
+    found.push(finding(model, { rule: 'CONT-02', scene: scene.id, subject: 'reader', outcome: signed ? 'pass' : 'unknown', severity: 'block', message: signed ? `${signed.by} has read the scene against its continuity log.` : 'Nobody but its writer has read this text against its continuity log and how things stand. That is signed with sign_review, kind continuity_review.', expected: 'signed', observed: signed ? signed.id : 'not signed' }));
+  }
+  return found;
+}
+
 /** Lines of the plot that stand still, and things the reader was to learn by now, or not yet. */
 function unseen(model: Model): Finding[] {
   const found: Finding[] = [];
@@ -695,7 +734,7 @@ function rhythm(model: Model): Finding[] {
     const counts = [...groupBy(scenes, (scene) => scene.chapter!).values()].map((one) => one.length);
     // One scene to a chapter is a form of its own, and an old one.
     if (counts.length < 4 || counts[0] === 1 || counts.some((count) => count !== counts[0])) continue;
-    found.push(finding(model, { rule: 'RHYTHM-01', ...(book ? { target: book } : {}), subject: `even.${book || 'story'}`, outcome: 'fail', severity: 'warning', message: `All ${counts.length} chapters have ${counts[0]} scenes. There is no such rule. Let a chapter end where something ends: one long scene, or five short ones.`, expected: 'chapters of different length', observed: counts }));
+    found.push(finding(model, { rule: 'RHYTHM-01', ...(book ? { target: book } : {}), subject: `even.${book || 'story'}`, outcome: 'unknown', severity: 'info', message: `All ${counts.length} chapters have ${counts[0]} scenes. If that is how the story falls, good. If it is a habit, there is no such rule: a chapter has as many scenes as it needs, one or nine.`, expected: 'chapters of different length', observed: counts }));
   }
   return found;
 }
@@ -782,6 +821,33 @@ function pace(model: Model): Finding[] {
   }
   return found;
 }
+
+/** Every trope that was planned for a scene, a chapter or the book, and every beat given to a scene, is done by a passage that a reviewer accepted, or was dropped with a reason. */
+function asPlanned(model: Model): Finding[] {
+  const found: Finding[] = [];
+  // What a person wrote as they meant it is not held against a list.
+  const severityIn = (scene: string): Severity => (model.published(scene)?.version.madeBy.kind === 'agent' ? 'block' : 'info');
+  for (const one of tropesOf(model)) {
+    if (one.dropped || !one.due || !['done', 'waiting', 'missing'].includes(one.state)) continue;
+    const where = one.level === 'scene' ? 'for this scene' : one.level === 'chapter' ? `for the chapter ${model.name(one.of)}, which ends its share here` : `for the whole book, to land by here`;
+    const partly = one.uses.filter((use) => use.stage === 'setup' || use.stage === 'build');
+    found.push(finding(model, {
+      rule: 'PLAN-01', scene: one.due, subject: `${one.level === 'scene' ? 'technique' : `${one.level}.${one.of}`}.${one.technique}`, outcome: one.state === 'done' ? 'pass' : one.state === 'waiting' ? 'unknown' : 'fail', severity: severityIn(one.due),
+      message: one.state === 'done' ? `${one.name} was planned ${where}, and lands.` : one.state === 'waiting' ? `${one.name} was planned ${where}. A passage is put forward for it, and no reviewer has accepted that it does.` : `${one.name} was planned ${where}${one.note ? ` (${one.note})` : ''}, and ${partly.length ? 'it is only prepared: no passage lands it' : 'no passage is connected that does it'}. Write it, connect it, or have a planner drop it with a reason (dropped on the technique).`,
+      expected: one.technique, observed: one.state, evidence: one.uses.map((use) => evidenceOf(use.link)), records: one.uses.map((use) => use.link.target),
+    }));
+  }
+  for (const scene of model.scenes()) {
+    if (!model.published(scene.id)) continue;
+    for (const id of asBeats(scene.data.beats)) {
+      const mine = sceneLinks(model, scene.id).links.filter((link) => link.validity === 'current' && link.review !== 'rejected' && link.relation === 'lands_beat' && link.detail.beat === id);
+      const done = mine.some((link) => link.qualifies);
+      found.push(finding(model, { rule: 'PLAN-01', scene: scene.id, subject: `beat.${id}`, outcome: done ? 'pass' : mine.length ? 'unknown' : 'fail', severity: severityIn(scene.id), message: done ? `The beat ${id.replace(/_/g, ' ')} was given to this scene, and lands.` : `The beat ${id.replace(/_/g, ' ')} was given to this scene, and no ${mine.length ? 'reviewer has accepted the passage put forward' : 'passage is connected that lands it'}.`, expected: id, observed: done ? 'done' : mine.length ? 'waiting' : 'missing', evidence: mine.map(evidenceOf) }));
+    }
+  }
+  return found;
+}
+const asBeats = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : []);
 
 /** The beats of a path the author wants followed, and what readers of the genre come for. */
 function shapeOf(model: Model): Finding[] {
@@ -881,7 +947,7 @@ function scriptForm(model: Model): Finding[] {
 }
 
 function globalFindings(model: Model): Finding[] {
-  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...vision(model), ...bannedNames(model), ...scriptForm(model), ...hygiene(model)]);
+  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...scriptForm(model), ...hygiene(model)]);
 }
 
 export interface ValidateOptions { scenes?: string[]; rules?: string[]; includePassing?: boolean }

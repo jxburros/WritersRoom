@@ -1,5 +1,6 @@
 import type { Model } from '../core/model.js';
 import { beatsOf, boundWords, CATEGORIES, droughts, everyFor, expectationsOf, gapsOf, GENRES, scoringOf, SHAPES, shapeFor, storyPoints, suggestionsFor, TOTAL, visionOf, worldKind, wornOut, type BeatState, type ScenePoints } from '../core/points.js';
+import { tropesOf } from '../core/tropes.js';
 import { page, RoomError } from '../core/util.js';
 import { bool, object, PAGING, SNAPSHOT, str, type Operation, type View } from './room.js';
 
@@ -69,6 +70,7 @@ export const pointsOperations: Operation[] = [
       const books = [...new Set(scenes.map((scene) => scene.book))];
       return {
         on: scoring.on, shapes: books.map((book) => ({ book, name: shapeFor(model, book).name, every: everyFor(model, book) })), scenes: scenes.map((scene) => row(model, all.get(scene.id)!)),
+        tropes: tropesOf(model).filter((one) => (one.level !== 'scene' || ctx.view.text(one.of)) && (!input.book || model.get(one.of)?.data.book === input.book || one.of === input.book || model.scene(one.of)?.book === input.book)).map((one) => ({ level: one.level, of: one.of, technique: one.technique, name: one.name, state: one.dropped ? 'dropped' : one.state, ...(one.note ? { note: one.note } : {}), ...(one.dropped ? { why: one.dropped } : {}), ...(one.inverted ? { inverted: true } : {}), due: one.due, uses: one.uses.filter((use) => ctx.view.link(use.link)).map((use) => ({ scene: use.scene, stage: use.stage, accepted: use.accepted, link: use.link.id, quote: use.link.ranges.map((range) => range.quote).join(' … ').slice(0, 160) })) })),
         beats: scoring.on ? beatsOf(model, ctx.view.full ? undefined : (link) => ctx.view.link(link)).filter((one) => inBook(one.book) && (!one.scene || ctx.view.text(one.scene))).map(beatRow) : [],
         expectations: expectationsOf(model, all).filter((one) => inBook(one.book)).map(({ any, ...one }) => ({ ...one, any_of: any })),
         variety: { uses, different: counts.size, most_used: [...counts].filter(([, count]) => count > 2).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([technique, count]) => ({ technique, count })) }, too_long_without: droughts(model, all).filter((one) => scenes.some((scene) => scene.id === one.scene)), ...catalog, ...off, snapshot: ctx.snapshot,

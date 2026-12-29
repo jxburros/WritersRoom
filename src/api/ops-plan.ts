@@ -3,6 +3,7 @@ import { coverage } from '../core/coverage.js';
 import type { Op } from '../core/journal.js';
 import { allLinks } from '../core/links.js';
 import { Model } from '../core/model.js';
+import { lengthOf } from '../core/length.js';
 import { bannedNames, HOW_TO_NAME, isRequested, mayUseAnyName, NAME_KINDS, namesWords, requestedNames, unaskedFor } from '../core/names.js';
 import { gate, validate } from '../core/rules.js';
 import { normalizeRecord, PLAN_KINDS, slug } from '../core/schema.js';
@@ -162,7 +163,7 @@ export const planOperations: Operation[] = [
       return {
         exists: Boolean(project), project: project ? { ...project.data, rev: project.rev } : null, policy: policyOf(project?.data), you, branch: ctx.branch, snapshot: ctx.snapshot,
         branches: [...ctx.engine.state.branches.values()].map((branch) => ({ name: branch.name, ...(branch.forked ? { from: branch.forked.from } : {}), changes: branch.log.length })),
-        ...(outline(ctx) as object), objects: counts,
+        length: lengthOf(model), ...(outline(ctx) as object), objects: counts,
         counts: { facts: model.all('fact').filter((one) => view.sees(one.id)).length, events: model.all('event').filter((one) => view.sees(one.id)).length, links: view.full ? allLinks(model).filter((link) => link.stored).length : undefined },
         journal: { sealed: ctx.engine.journal.sealed, writers: ctx.engine.journal.byWriter.size, problems: [...ctx.engine.journal.problems].map(([file, problem]) => ({ file, problem })) },
       };

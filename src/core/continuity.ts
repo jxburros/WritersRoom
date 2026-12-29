@@ -1,0 +1,176 @@
+import { linksByTarget, sceneLinks } from './links.js';
+import { MAIN_FRAME, type Model, type SceneInfo } from './model.js';
+import { wordsOf } from './text.js';
+import { asArray, compare, hashOf, isObject, RoomError } from './util.js';
+
+/**
+ * Whether the story agrees with itself. A checker that knows only the words
+ * cannot see that a hand unscrewed on one page picks something up on the next.
+ * So whoever writes a scene also writes down what it makes the case, and what
+ * it takes for granted, each with the words that do it. The rest is arithmetic:
+ * the entries of all scenes are read in the order things happen, and whatever
+ * takes for granted what is not so is reported and stands in the way.
+ */
+
+export const DOES = ['sets', 'changes', 'relies_on', 'leaves'] as const;
+export interface Entry {
+  /** sets: this is how it is, said for the first time or again. changes: it was otherwise, and now it is this. relies_on: the scene only works if it is so. leaves: it stays as it was, and why the scene says nothing of it. */
+  does: typeof DOES[number];
+  subject: string;
+  about: string;
+  value: string;
+  quote?: string;
+  /** Whoever writes the next scene with this subject in it has to deal with it. */
+  carry?: boolean;
+  why?: string;
+}
+export interface Log { id: string; entries: Entry[]; nothing?: string; by: string; /** Entries whose words are not in the text any more. */ gone: Entry[] }
+export interface Standing { subject: string; about: string; value: string; scene: string | null; source: string; carry: boolean }
+export interface Clash { kind: 'contradicts' | 'unfounded' | 'gone' | 'dropped'; scene: string; entry: Entry; stands?: Standing; block?: string }
+
+export const aboutOf = (value: unknown): string => String(value ?? '').normalize('NFKC').trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 60);
+/** Two values are the same if their words are. */
+const said = (value: string): string => wordsOf(value).join(' ');
+const slot = (one: { subject: string; about: string }): string => `${one.subject}\n${one.about}`;
+
+export type Enforced = 'agents' | 'everyone' | 'off';
+/** Whose scenes need a log and a second reader. A person who is the author is asked for neither, unless they say so. */
+export const enforcedFor = (model: Model): Enforced => (['agents', 'everyone', 'off'] as const).find((one) => one === model.project().continuity) ?? 'agents';
+
+export function normalizeEntries(input: unknown, model: Model): Entry[] {
+  const list = asArray(input as any[]);
+  if (list.length > 200) throw new RoomError('invalid', 'A scene has at most 200 entries.');
+  return list.map((one, index) => {
+    const bad = (message: string): never => { throw new RoomError('invalid', `Entry ${index + 1} of the continuity log: ${message}`); };
+    if (!isObject(one)) return bad('it is {does, subject, about, value, quote}.');
+    const does = DOES.find((name) => name === one.does) ?? bad(`does is one of ${DOES.join(', ')}.`);
+    const subject = String(one.subject ?? '');
+    if (model.get(subject)?.type !== 'object') bad(`there is nobody and nothing in the plan with the id "${subject.slice(0, 60)}". Give subject the id of a record.`);
+    const about = aboutOf(one.about) || bad('about says which side of the subject is meant, such as left_hand, whereabouts, knows_of_the_letter.');
+    const value = String(one.value ?? '').trim().slice(0, 400);
+    if (!value && does !== 'leaves') bad('it needs a value.');
+    const quote = typeof one.quote === 'string' && one.quote.trim() ? one.quote.trim().slice(0, 600) : undefined;
+    if (!quote && does !== 'leaves') bad('it needs the words of the scene that do it, as quote.');
+    const why = typeof one.why === 'string' && one.why.trim() ? one.why.trim().slice(0, 600) : undefined;
+    if (does === 'leaves' && !why) bad('"leaves" needs why.');
+    return { does, subject, about, value, ...(quote ? { quote } : {}), ...(one.carry === true ? { carry: true } : {}), ...(why ? { why } : {}) };
+  });
+}
+
+/** The log that holds for a text: its own, or that of the text it came from as long as its words still stand. */
+export function logOf(model: Model, scene: string, revisionId?: string): Log | null {
+  const logs = model.all('continuity').filter((one) => one.data.scene === scene);
+  if (!logs.length) return null;
+  const now = revisionId ? model.revision(revisionId) : model.published(scene);
+  if (!now) return null;
+  const text = now.blocks.map((block) => block.text);
+  for (let at: string | null = now.id; at;) {
+    const mine = logs.filter((one) => one.data.revision === at).sort((a, b) => compare(a.ts, b.ts) || compare(a.id, b.id)).pop();
+    if (mine) {
+      const entries = mine.data.entries as Entry[];
+      return { id: mine.id, entries, ...(mine.data.nothing ? { nothing: String(mine.data.nothing) } : {}), by: mine.actor.id, gone: entries.filter((entry) => entry.quote && !text.some((one) => one.includes(entry.quote!))) };
+    }
+    at = model.revision(at)?.parent ?? null;
+  }
+  return null;
+}
+
+/** What a second reader signs for: these words with this log. */
+export const continuityPrint = (model: Model, scene: string, revision?: string): string => { const log = logOf(model, scene, revision); return hashOf([model.blocks(scene, revision).map((block) => [block.id, block.text]), log?.entries ?? null, log?.nothing ?? null]); };
+
+/** What is the case before the first scene: the plan's facts with a value, and what the backstory left behind. */
+function given(model: Model): Standing[] {
+  const facts = model.all('fact').filter((fact) => !['superseded', 'proposed', 'unknown'].includes(fact.data.status) && (fact.data.perspective ?? 'world') === 'world' && !fact.data.from && typeof fact.data.value !== 'undefined')
+    .map((fact): Standing => ({ subject: fact.data.subject, about: aboutOf(fact.data.predicate), value: String(fact.data.value), scene: null, source: fact.id, carry: fact.data.carry === true }));
+  const before = model.all('event').filter((event) => event.data.where === 'backstory' && event.data.status !== 'superseded').sort((a, b) => compare(a.data.time?.start ?? -1e12, b.data.time?.start ?? -1e12) || compare(a.id, b.id));
+  return [...facts, ...before.flatMap((event) => leftBy(event))];
+}
+const leftBy = (event: { id: string; data: Record<string, any> }): Standing[] => asArray(event.data.leaves as any[]).map((one) => ({ subject: one.subject, about: one.about, value: one.value, scene: event.data.during ?? event.data.scene ?? null, source: event.id, carry: one.carry === true }));
+
+export interface Continuity { clashes: Clash[]; /** How things stand when a scene begins. */ entry: Map<string, Standing[]> }
+
+/** Whether somebody takes part in a scene: a reviewed connection, or an entry in its log. */
+function takesPart(model: Model, scene: string, subject: string, entries: Entry[]): boolean {
+  return entries.some((entry) => entry.subject === subject && entry.does !== 'leaves') || (linksByTarget(model).get(subject) ?? []).some((link) => link.scene === scene && link.qualifies && link.frame === MAIN_FRAME && ['present', 'enters', 'acts', 'speaks'].includes(link.relation) && (link.detail.channel ?? 'physical') === 'physical');
+}
+
+/** Reads every scene's log in the order things happen. */
+export function continuity(model: Model): Continuity {
+  return model.memo('continuity', () => {
+    const clashes: Clash[] = [];
+    const entry = new Map<string, Standing[]>();
+    const now = new Map<string, Standing>();
+    for (const one of given(model)) now.set(slot(one), one);
+    /** What has to be dealt with the next time somebody is there. */
+    const owed = new Map<string, Standing>();
+    for (const one of now.values()) if (one.carry) owed.set(slot(one), one);
+    const ranks = model.storyRanks();
+    const meanwhile = model.all('event').filter((event) => event.data.where === 'offstage' && event.data.status !== 'superseded' && event.data.leaves).sort((a, b) => compare(a.id, b.id));
+    const scenes = [...model.scenes()].sort((a, b) => compare(ranks.get(a.id) ?? a.index, ranks.get(b.id) ?? b.index) || compare(a.index, b.index));
+    for (const scene of scenes) {
+      entry.set(scene.id, [...now.values()]);
+      const log = model.published(scene.id) ? logOf(model, scene.id) : null;
+      if (log) read(scene, log);
+      for (const event of meanwhile) if (event.data.during === scene.id) for (const one of leftBy(event)) { now.set(slot(one), one); if (one.carry) owed.set(slot(one), one); else owed.delete(slot(one)); }
+    }
+    return { clashes, entry };
+
+    function read(scene: SceneInfo, log: Log): void {
+      const blocks = model.blocks(scene.id);
+      const present = new Set(model.frames(scene.id).filter((frame) => frame.mode === 'present').map((frame) => frame.id));
+      const placed = log.entries.map((one, order) => {
+        const at = one.quote ? blocks.findIndex((block) => block.text.includes(one.quote!)) : -1;
+        return { one, order, at, start: at < 0 ? -1 : blocks[at]!.text.indexOf(one.quote!), aside: at >= 0 && !present.has(blocks[at]!.frame ?? MAIN_FRAME) };
+      }).sort((a, b) => compare(a.at < 0 ? 1e9 : a.at, b.at < 0 ? 1e9 : b.at) || compare(a.start, b.start) || compare(a.order, b.order));
+      const fresh = new Map<string, Standing>();
+      for (const { one, at, aside } of placed) {
+        const block = blocks[at]?.id;
+        if (one.quote && at < 0) { clashes.push({ kind: 'gone', scene: scene.id, entry: one }); continue; }
+        // A memory or a dream does not change how things are.
+        if (aside) continue;
+        const stands = now.get(slot(one));
+        const same = stands !== undefined && said(stands.value) === said(one.value);
+        if (one.does === 'leaves') continue;
+        if (one.does === 'relies_on') { if (!stands) clashes.push({ kind: 'unfounded', scene: scene.id, entry: one, block }); else if (!same) clashes.push({ kind: 'contradicts', scene: scene.id, entry: one, stands, block }); continue; }
+        if (one.does === 'sets' && stands && !same) clashes.push({ kind: 'contradicts', scene: scene.id, entry: one, stands, block });
+        const next: Standing = { subject: one.subject, about: one.about, value: one.value, scene: scene.id, source: log.id, carry: one.carry === true };
+        now.set(slot(one), next);
+        fresh.set(slot(one), next);
+      }
+      const dealt = new Set(log.entries.map(slot));
+      for (const [key, one] of owed) {
+        if (dealt.has(key)) { owed.delete(key); continue; }
+        if (takesPart(model, scene.id, one.subject, log.entries)) { clashes.push({ kind: 'dropped', scene: scene.id, entry: { does: 'relies_on', subject: one.subject, about: one.about, value: one.value }, stands: one }); owed.delete(key); }
+      }
+      for (const [key, one] of fresh) if (one.carry) owed.set(key, one); else owed.delete(key);
+    }
+  });
+}
+
+export interface Guarded { scene: string; block: string; phrase: string; fact: string; subject: string }
+
+/** Words that cannot be said of somebody, found near their name. A fact says which: an arm of brass is never "freckled". */
+export function guarded(model: Model): Guarded[] {
+  return model.memo('continuity.guards', () => {
+    const found: Guarded[] = [];
+    const facts = model.all('fact').filter((fact) => asArray(fact.data.rulesOut).length && !['superseded', 'proposed'].includes(fact.data.status));
+    if (!facts.length) return found;
+    const excused = model.all('exception').filter((one) => one.data.kind === 'trait' && one.data.withdrawn !== true);
+    for (const fact of facts) {
+      // What is true of a body is true of everybody in it.
+      const whom = new Set([fact.data.subject, ...model.all('object').filter((one) => one.data.parent === fact.data.subject).map((one) => one.id)]);
+      const phrases = asArray(fact.data.rulesOut).map(String).map((phrase) => ({ phrase, words: ` ${said(phrase)} ` })).filter((one) => one.words.trim());
+      const [from, until] = [model.scene(fact.data.from)?.index ?? -1, model.scene(fact.data.until)?.index ?? 1e9];
+      for (const scene of model.scenes()) {
+        if (!model.published(scene.id) || scene.index < from || scene.index > until) continue;
+        const near = new Set(sceneLinks(model, scene.id).links.filter((link) => whom.has(link.target) && link.review !== 'rejected').flatMap((link) => link.ranges.map((range) => range.block)));
+        for (const block of model.blocks(scene.id)) {
+          if (!near.has(block.id)) continue;
+          const text = ` ${said(block.text)} `;
+          for (const { phrase, words } of phrases) if (text.includes(words) && !excused.some((one) => one.data.scene === scene.id && one.data.block === block.id && said(String(one.data.text ?? '')) === words.trim())) found.push({ scene: scene.id, block: block.id, phrase, fact: fact.id, subject: fact.data.subject });
+        }
+      }
+    }
+    return found;
+  });
+}

@@ -1,7 +1,9 @@
 import { AUTHORITY, TRUTH } from './access.js';
+import { aboutOf } from './continuity.js';
 import type { Model } from './model.js';
 import { RELATIONS } from './links.js';
 import { beatIds, categoriesOf, normalizeBounds, normalizeScoring, normalizeVision, scoringOf, SHAPES, visionOf, WORLD_KINDS } from './points.js';
+import { normalizeLength } from './length.js';
 import { eventOrderEdges, orderCycle } from './rules.js';
 import { FORMATS } from './script.js';
 import { LEARNED, WHERE } from './subplots.js';
@@ -98,6 +100,20 @@ function contractData(input: Record<string, any>, model: Model, before?: Record<
   });
 }
 
+/** The techniques planned for a scene, a chapter or a book. A list as it stands is kept, also where one in it was taken out of the catalogue since. */
+function plannedTechniques(model: Model, given: unknown, before: unknown, large: boolean): unknown[] | undefined {
+  if (given === before) return given as unknown[] | undefined;
+  return asArray(given as any[]).map((one) => {
+    const id = String(isObject(one) ? one.technique : one).trim().toLowerCase().replace(/[\s-]+/g, '_');
+    if (!scoringOf(model).techniques.has(id)) bad(`There is no technique "${id.slice(0, 40)}". get_points with catalog: true lists them.`);
+    if (visionOf(model).avoid.includes(id)) bad(`${id} is among what the author wants none of in this story.`);
+    const by = isObject(one) ? one.by : undefined;
+    if (by !== undefined && by !== null && !large) bad('A technique planned for a scene lands in that scene. "by" is for those of a chapter or a book.');
+    if (typeof by === 'number' && !(by >= 0 && by <= 1)) bad('by is a scene, or how far through the book from 0 to 1.');
+    return drop({ technique: id, note: isObject(one) ? text(one.note, 500) : undefined, dropped: isObject(one) ? text(one.dropped, 500) : undefined, inverted: isObject(one) && one.inverted === true ? true : undefined, by: typeof by === 'number' ? by : exists(model, by, 'by', 'scene') });
+  });
+}
+
 type Normalizer = (input: Record<string, any>, model: Model, before?: Record<string, any>) => Record<string, unknown>;
 
 const exists = (model: Model, id: unknown, what: string, type?: string): string | undefined => {
@@ -116,12 +132,13 @@ const NORMALIZERS: Record<string, Normalizer> = {
     freedoms: asArray(input.freedoms).map((one) => text(one, 2000)).filter(Boolean),
     policy: isObject(input.policy) ? input.policy : undefined, budget: isObject(input.budget) ? drop({ tokens: number(input.budget.tokens), cost: number(input.budget.cost), rounds: number(input.budget.rounds) }) : undefined,
     format: oneOf(input.format, FORMATS, 'format'), scoring, vision: normalizeVision(input.vision, before?.vision, scoring),
+    length: normalizeLength(input.length), continuity: oneOf(input.continuity, ['agents', 'everyone', 'off'] as const, 'continuity'),
     world: isObject(input.world) || typeof input.world === 'string' ? ((world) => drop({ kind: oneOf(world.kind, WORLD_KINDS, 'world.kind'), about: text(world.about, 4000), without: asArray(world.without).map((one) => oneOf(one, DOMAINS, 'world.without')).filter(Boolean) as string[] | undefined }))(isObject(input.world) ? input.world : { kind: input.world }) : undefined,
     repetition: isObject(input.repetition) ? input.repetition : undefined, defaults: isObject(input.defaults) ? input.defaults : undefined,
     });
   },
-  book: (input) => drop({ title: text(input.title, 300) ?? bad('A book needs a title.'), order: number(input.order), brief: text(input.brief), shape: input.shape ? (SHAPES.has(String(input.shape)) ? String(input.shape) : bad(`There is no shape "${String(input.shape).slice(0, 40)}". get_shapes lists them.`)) : undefined, ...common(input) }),
-  chapter: (input, model) => drop({ title: text(input.title, 300), book: exists(model, input.book, 'book', 'book'), order: number(input.order), summary: text(input.summary), ...common(input) }),
+  book: (input, model, before) => drop({ length: normalizeLength(input.length), techniques: ((list) => (list?.length ? list : undefined))(plannedTechniques(model, input.techniques, before?.techniques, true)), title: text(input.title, 300) ?? bad('A book needs a title.'), order: number(input.order), brief: text(input.brief), shape: input.shape ? (SHAPES.has(String(input.shape)) ? String(input.shape) : bad(`There is no shape "${String(input.shape).slice(0, 40)}". get_shapes lists them.`)) : undefined, ...common(input) }),
+  chapter: (input, model, before) => drop({ techniques: ((list) => (list?.length ? list : undefined))(plannedTechniques(model, input.techniques, before?.techniques, true)), title: text(input.title, 300), book: exists(model, input.book, 'book', 'book'), order: number(input.order), summary: text(input.summary), ...common(input) }),
   object: (input, model) => {
     const kind = oneOf(input.kind, OBJECT_KINDS, 'kind') ?? 'other';
     const plot = isObject(input.plot) ? drop({
@@ -140,7 +157,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
     subject: exists(model, input.subject, 'subject') ?? bad('A fact needs a subject.'), predicate: text(input.predicate, 120) ?? bad('A fact needs a predicate, such as "holder", "location" or "is".'),
     object: exists(model, input.object, 'object'), value: input.object ? undefined : input.value, from: text(input.from, 80), until: text(input.until, 80),
     perspective: input.perspective === 'reader' || input.perspective === 'world' || input.perspective === undefined ? input.perspective : exists(model, input.perspective, 'perspective', 'object'),
-    certainty: oneOf(input.certainty, ['learns', 'suspects', 'believes', 'told'] as const, 'certainty'), event: exists(model, input.event, 'event', 'event'),
+    certainty: oneOf(input.certainty, ['learns', 'suspects', 'believes', 'told'] as const, 'certainty'), event: exists(model, input.event, 'event', 'event'), rulesOut: ids(input.rulesOut), carry: input.carry === true ? true : undefined,
     provenance: isObject(input.provenance) ? input.provenance : text(input.provenance, 500) ? { note: input.provenance } : undefined, ...common(input),
   }),
   event: (input, model, before) => {
@@ -159,6 +176,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
       time: time(input.time), after: ids(input.after), before: ids(input.before), prerequisites: ids(input.prerequisites), causes: ids(input.causes), effects: effects.length ? effects : undefined,
       scene: exists(model, input.scene, 'scene', 'scene'), coverage: oneOf(input.coverage, COVERAGE, 'coverage'), onPage: (where ?? 'page') !== 'page' || (where === undefined && input.onPage === false) ? false : undefined,
       where, during: where === 'offstage' ? exists(model, input.during, 'during', 'scene') : undefined, when: text(input.when, 200), learned: LEARNED.includes(input.learned) ? input.learned : exists(model, input.learned, 'learned', 'scene'),
+      leaves: ((list) => (list.length ? list : undefined))(asArray(input.leaves).filter(isObject).map((one) => drop({ subject: exists(model, one.subject, 'leaves.subject', 'object') ?? bad('What an event leaves behind needs a subject.'), about: aboutOf(one.about) || bad('What an event leaves behind needs about.'), value: text(one.value, 400) ?? bad('What an event leaves behind needs a value.'), carry: one.carry === true ? true : undefined }))),
       threads: ids(input.threads)?.map((id) => exists(model, id, 'threads', 'object')!), knownBy: ids(input.knownBy)?.map((id) => exists(model, id, 'knownBy', 'object')!), ...common(input),
     });
     // Strict order must not go in a circle.
@@ -177,12 +195,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
       id: isId(frame.id) ? frame.id : bad('A frame needs an id, such as "memory-1".'), label: text(frame.label, 200), mode: oneOf(frame.mode, FRAME_MODES, 'The mode of a frame') ?? 'present', location: exists(model, frame.location, 'frame.location'), time: time(frame.time),
     }));
     // A list as it stands is kept, also where a technique in it was taken out of the catalogue since.
-    const techniques = input.techniques === before?.techniques ? input.techniques as unknown[] | undefined : asArray(input.techniques).map((one) => {
-      const id = String(isObject(one) ? one.technique : one).trim().toLowerCase().replace(/[\s-]+/g, '_');
-      if (!scoringOf(model).techniques.has(id)) bad(`There is no technique "${id.slice(0, 40)}". get_points with catalog: true lists them.`);
-      if (visionOf(model).avoid.includes(id)) bad(`${id} is among what the author wants none of in this story.`);
-      return drop({ technique: id, note: isObject(one) ? text(one.note, 500) : undefined });
-    });
+    const techniques = plannedTechniques(model, input.techniques, before?.techniques, false);
     const book = exists(model, input.book, 'book', 'book') ?? model.get(exists(model, input.chapter, 'chapter', 'chapter'))?.data.book ?? null;
     const beats = input.beats === before?.beats ? input.beats as string[] | undefined : ids(input.beats);
     if (beats && input.beats !== before?.beats) for (const id of beats) if (!beatIds(model, book).includes(id)) bad(`There is no beat "${id.slice(0, 40)}" on the path of this book.${beatIds(model, book).length ? ` These are: ${beatIds(model, book).join(', ')}.` : ' It has no path.'}`);
@@ -190,7 +203,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
       intent: text(input.intent, 4000), free: input.free === true ? true : undefined, beats,
       format: oneOf(input.format, FORMATS, 'format'), techniques: techniques?.length ? techniques : undefined, points: input.points === before?.points ? input.points : normalizeBounds(input.points, categoriesOf(model.project())),
       title: text(input.title, 300), book: exists(model, input.book, 'book', 'book'), chapter: exists(model, input.chapter, 'chapter', 'chapter'), order: number(input.order), pov: exists(model, input.pov, 'pov'), location: exists(model, input.location, 'location'),
-      time: time(input.time), after: ids(input.after), frames: frames.length ? frames : undefined, summary: text(input.summary), state: oneOf(input.state, ['planned', 'drafting', 'in_review', 'accepted'] as const, 'state') ?? before?.state ?? 'planned',
+      words: number(input.words), time: time(input.time), after: ids(input.after), frames: frames.length ? frames : undefined, summary: text(input.summary), state: oneOf(input.state, ['planned', 'drafting', 'in_review', 'accepted'] as const, 'state') ?? before?.state ?? 'planned',
       revision: before?.revision, contract: before?.contract, ...common(input),
     });
   },
@@ -204,7 +217,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
     }
     return data;
   },
-  exception: (input, model) => drop({ kind: oneOf(input.kind, ['callback', 'refrain'] as const, 'kind') ?? 'callback', scene: exists(model, input.scene, 'scene', 'scene') ?? bad('An exception is for a passage in a scene.'), block: text(input.block, 40), text: text(input.text, 2000), reason: text(input.reason, 2000) ?? bad('Say why this repeat is meant.'), withdrawn: input.withdrawn === true ? true : undefined }),
+  exception: (input, model) => drop({ kind: oneOf(input.kind, ['callback', 'refrain', 'trait'] as const, 'kind') ?? 'callback', scene: exists(model, input.scene, 'scene', 'scene') ?? bad('An exception is for a passage in a scene.'), block: text(input.block, 40), text: text(input.text, 2000), reason: text(input.reason, 2000) ?? bad('Say why this repeat is meant.'), withdrawn: input.withdrawn === true ? true : undefined }),
   proposal: (input) => drop({ question: text(input.question, 4000) ?? bad('What is the question?'), state: oneOf(input.state, ['collecting', 'comparing', 'decided'] as const, 'state') ?? 'collecting', chosen: text(input.chosen, 80), reasons: isObject(input.reasons) ? input.reasons : undefined, protects: asArray(input.protects).map((one) => text(one, 2000)).filter(Boolean), ...common(input) }),
   alternative: (input, model) => drop({
     round: exists(model, input.round, 'round', 'proposal') ?? bad('An alternative answers a question that was opened.'), title: text(input.title, 300) ?? bad('Give it a title.'), summary: text(input.summary), motivation: text(input.motivation, 4000), support: text(input.support, 4000),

@@ -132,7 +132,7 @@ describe('milestone 3: parallel production', () => {
     const seal = 'the key the three programs were started with';
     const home = openRoom(shared, { seal });
     home.call(ann, 'put_records', { records: [
-      { type: 'project', title: 'Three hands', policy: { approvals: 1 } },
+      { type: 'project', title: 'Three hands', continuity: 'off', policy: { approvals: 1 } },
       { type: 'object', id: 'cal', kind: 'person', name: 'Cal' }, { type: 'object', id: 'jamie', kind: 'person', name: 'Jamie' },
       { type: 'object', id: 'letter', kind: 'item', name: 'The letter', scanName: false },
       { type: 'object', id: 'maker', kind: 'secret', name: 'Who made the seal', description: 'Jamie\u2019s mother.', scanName: false },

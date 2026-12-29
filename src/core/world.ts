@@ -1,3 +1,4 @@
+import { continuityPrint } from './continuity.js';
 import { allLinks, sceneLinks, type LinkView } from './links.js';
 import { END, MAIN_FRAME, type Model, type Place } from './model.js';
 import { compare, hashOf } from './util.js';
@@ -235,10 +236,10 @@ export function frameFingerprint(model: Model, scene: string, frame: string, rev
 export interface Assertion { id: string; kind: string; present: string[]; remote: string[]; by: string; frame: string }
 
 /** A reviewer's signed statement about a frame that still holds: its text has not changed since. */
-export type AssertionKind = 'complete_cast' | 'reader_review' | 'complete_review';
+export type AssertionKind = 'complete_cast' | 'reader_review' | 'complete_review' | 'continuity_review';
 
 export function assertion(model: Model, scene: string, kind: AssertionKind, frame: string, revision?: string): Assertion | null {
-  const print = kind === 'complete_cast' ? frameFingerprint(model, scene, frame, revision) : hashOf(model.blocks(scene, revision).map((block) => [block.id, block.text]));
+  const print = kind === 'continuity_review' ? continuityPrint(model, scene, revision) : kind === 'complete_cast' ? frameFingerprint(model, scene, frame, revision) : hashOf(model.blocks(scene, revision).map((block) => [block.id, block.text]));
   const signed = model.all('assertion').filter((one) => one.data.scene === scene && one.data.kind === kind && (kind !== 'complete_cast' || (one.data.frame ?? MAIN_FRAME) === frame) && one.data.fingerprint === print && one.data.withdrawn !== true);
   const last = signed.sort((a, b) => compare(a.ts, b.ts)).pop();
   return last ? { id: last.id, kind, present: last.data.present ?? [], remote: last.data.remote ?? [], by: last.actor.name, frame } : null;

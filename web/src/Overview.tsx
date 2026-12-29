@@ -53,6 +53,7 @@ async function loadExample(): Promise<void> {
 function Lines({ label, value, onChange, hint }: { label: string; value: string; onChange: (text: string) => void; hint?: string }) {
   return <label>{label}{hint ? <span className="small muted"> {hint}</span> : null}<textarea rows={3} value={value} onChange={(event) => onChange(event.target.value)} /></label>;
 }
+const lengthFrom = (text: string): unknown => { const found = /^\s*([\d,. ]+)\s*(?:[-–]|to)\s*([\d,. ]+)\s*$/.exec(text); const read = (one: string) => Number(one.replace(/[^\d]/g, '')); return found ? { min: read(found[1]!), max: read(found[2]!) } : text.trim() ? { words: read(text) } : null; };
 const lines = (text: string): string[] => text.split('\n').map((line) => line.trim()).filter(Boolean);
 
 function ProjectForm({ onClose, creating }: { onClose: () => void; creating?: boolean }) {
@@ -63,6 +64,7 @@ function ProjectForm({ onClose, creating }: { onClose: () => void; creating?: bo
   const [brief, setBrief] = useState<string>(now.brief ?? '');
   const [genre, setGenre] = useState<string>(now.genre ?? '');
   const [audience, setAudience] = useState<string>(now.audience ?? '');
+  const [length, setLength] = useState<string>(now.length?.words ? String(now.length.words) : now.length?.min && now.length?.max ? `${now.length.min}-${now.length.max}` : '');
   const [world, setWorld] = useState<string>(now.world?.kind ?? '');
   const [pov, setPov] = useState<string>(now.pov ?? '');
   const [kept, setKept] = useState<string>((now.protected ?? []).join('\n'));
@@ -70,7 +72,7 @@ function ProjectForm({ onClose, creating }: { onClose: () => void; creating?: bo
   const [format, setFormat] = useState<string>(now.format ?? 'prose');
   const [tokens, setTokens] = useState<string>(now.budget?.tokens ? String(now.budget.tokens) : '');
   const save = () => action.run(async () => {
-    await write('put_records', { reason: creating ? 'Started the project' : 'Changed the brief', records: [{ type: 'project', title, brief, genre, audience, pov, format, ...(world || now.world ? { world: world ? { ...(now.world ?? {}), kind: world } : null } : {}), protected: lines(kept), questions: lines(questions), ...(tokens.trim() ? { budget: { ...(now.budget ?? {}), tokens: Number(tokens) } } : {}) }] });
+    await write('put_records', { reason: creating ? 'Started the project' : 'Changed the brief', records: [{ type: 'project', title, brief, genre, audience, pov, format, length: lengthFrom(length), ...(world || now.world ? { world: world ? { ...(now.world ?? {}), kind: world } : null } : {}), protected: lines(kept), questions: lines(questions), ...(tokens.trim() ? { budget: { ...(now.budget ?? {}), tokens: Number(tokens) } } : {}) }] });
     onClose();
   });
   return (
@@ -82,6 +84,10 @@ function ProjectForm({ onClose, creating }: { onClose: () => void; creating?: bo
           <label>Genre<input value={genre} onChange={(event) => setGenre(event.target.value)} /></label>
           <label>Who it is for<input value={audience} onChange={(event) => setAudience(event.target.value)} /></label>
         </div>
+        <label>How long the book should be, in words
+          <input value={length} inputMode="numeric" onChange={(event) => setLength(event.target.value)} placeholder={plan.project?.length && plan.project.length.from !== 'author' ? `Advised: ${number(plan.project.length.min)} to ${number(plan.project.length.max)}` : '90000, or 80000-100000'} />
+          <span className="small muted">{plan.project?.length?.says ?? 'Left empty, it is advised from the genre.'} Scenes and chapters are as long as they need to be.</span>
+        </label>
         <label>The world it is set in
           <select value={world} onChange={(event) => setWorld(event.target.value)}>
             <option value="">Not said: the genres decide</option><option value="modern">Ours, now</option><option value="historical">Ours, long ago</option><option value="altered">Ours, with something added</option><option value="future">To come</option><option value="invented">Invented</option>
@@ -266,7 +272,7 @@ export function Overview() {
         <section className="overview-main" aria-label="Outline">
           <div className="section-head">
             <h2>Outline</h2>
-            <p className="small muted">{plural(scenes.length, 'scene')}, {number(total)} words{blocking ? `, ${plural(blocking, 'finding')} blocking` : ', nothing blocking'}</p>
+            <p className="small muted">{plural(scenes.length, 'scene')}, {number(total)} words{project.length ? ` of ${number(project.length.min)} to ${number(project.length.max)}${project.length.from === 'author' ? '' : ' advised'}` : ''}{blocking ? `, ${plural(blocking, 'finding')} blocking` : ', nothing blocking'}</p>
             <span className="grow" />
             {canPlan ? <button className="btn small" onClick={() => setDialog('chapter')}>Add chapter</button> : null}
             {canPlan ? <button className="btn small" onClick={() => setDialog('scene')}>Add scene</button> : null}

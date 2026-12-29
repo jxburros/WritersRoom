@@ -34,15 +34,33 @@ describe('how much is asked', () => {
     expect(room.call(author, 'get_points', { catalog: true }).settings).toMatchObject({ preset: 'three_act', adjusted: false });
   });
 
-  it('asks half of a very short scene, and takes a curve of the author\'s own as it is', () => {
+  it('asks by the length of a scene, however long or short, and takes a curve of the author\'s own as it is', () => {
     const room = story();
-    write(room, 's1', 'A note under the door.');
-    write(room, 's2', long('Marta read it.'));
-    expect(want(room, 0).character).toEqual({ min: 2 });
-    expect(want(room, 1).character).toEqual({ min: 3 });
+    const [at, asked] = [(words: number) => `Marta ${'waited '.repeat(words - 1)}`, () => room.call(author, 'get_points', {}).scenes.map((one: any) => one.want.character.min)];
+    [150, 750, 2000, 4000].forEach((words, index) => write(room, `s${index + 1}`, at(words)));
+    expect(asked()).toEqual([1, 2, 3, 5]);
+    // Before it is written, by what the planner thinks it will come to.
+    const planned = story();
+    put(planned, { id: 's1', words: 700 });
+    expect(want(planned, 0).setting.min).toBeLessThan(want(planned, 1).setting.min);
     const own = story({ scoring: { curve: [{ at: 0, want: { tension: { min: 3 } } }], every: {} } });
     write(own, 's1', 'A note under the door.');
     expect(want(own)).toEqual({ tension: { min: 3 } });
+  });
+
+  it('advises a length for the book from its genre, until the author sets one', () => {
+    const goal = (room: Room) => room.call(author, 'get_project', {}).length;
+    const room = story({ scoring: { preset: 'three_act', genres: ['cozy_mystery'] } });
+    expect(goal(room)).toMatchObject({ min: 60_000, max: 80_000, from: 'genre' });
+    expect(goal(story({ genre: 'Historical, with ghosts' }))).toMatchObject({ min: 90_000, from: 'genre' });
+    expect(goal(story())).toMatchObject({ min: 70_000, max: 100_000, from: 'usual' });
+    expect(room.call(wendy, 'get_context', { scene: 's1' }).sections.find((one: any) => one.id === 'length').text).toContain('60,000 to 80,000');
+    put(room, { type: 'project', length: 50_000 });
+    expect(goal(room)).toMatchObject({ aim: 50_000, min: 45_000, from: 'author' });
+    expect(() => room.call(wendy, 'put_records', { records: [{ type: 'project', length: 10 }] })).toThrow('author');
+    put(room, { type: 'project', length: null });
+    expect(goal(room).from).toBe('genre');
+    expect(() => put(room, { type: 'project', length: { min: 9, max: 3 } })).toThrow('length');
   });
 
   it('asks for the world only where it is not the reader\'s own', () => {
@@ -124,7 +142,7 @@ describe('chapters', () => {
   it('are pointed out when all have the same number of scenes', () => {
     const room = openRoom(tempDir());
     put(room, { type: 'project', title: 'T' }, { type: 'book', id: 'b', title: 'B' }, ...[1, 2, 3, 4].flatMap((at) => [{ type: 'chapter', id: `c${at}`, book: 'b', title: `C${at}` }, { type: 'scene', id: `s${at}a`, chapter: `c${at}` }, { type: 'scene', id: `s${at}b`, chapter: `c${at}` }]));
-    expect(found(room, 'RHYTHM-01')).toMatchObject([{ outcome: 'fail', observed: [2, 2, 2, 2] }]);
+    expect(found(room, 'RHYTHM-01')).toMatchObject([{ severity: 'info', observed: [2, 2, 2, 2] }]);
     put(room, { type: 'scene', id: 's5', chapter: 'c2' });
     expect(found(room, 'RHYTHM-01')).toEqual([]);
   });

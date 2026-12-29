@@ -1,8 +1,10 @@
 import { has, type Visibility } from './access.js';
 import { checkAssumption, readOf, type Assumption, type Query, type Read } from './deps.js';
+import { continuity } from './continuity.js';
 import { certain, speeches } from './dialogue.js';
 import type { ActorRef } from './journal.js';
 import { passagesFor, sceneLinks, type LinkView } from './links.js';
+import { lengthOf } from './length.js';
 import { plainText } from './manuscript.js';
 import type { Model } from './model.js';
 import { namesBrief } from './names.js';
@@ -12,6 +14,7 @@ import { formatOf, SCRIPT_BRIEF } from './script.js';
 import { wordsOf } from './text.js';
 import { estimateTokens, RoomError } from './util.js';
 import { subplotsOf, plotLine } from './subplots.js';
+import { tropesBrief } from './tropes.js';
 import { holderOf, locationOf } from './world.js';
 
 /**
@@ -65,6 +68,9 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
   add('vision', 'What the author means', true, 0, visionBrief(model, scene), ['project']);
   add('names', 'Names', true, 0, namesBrief(model), ['project']);
 
+  const length = lengthOf(model, scene.book);
+  if (length) add('length', 'Length', true, 0, `${length.says} ${length.written.toLocaleString('en')} are written. That is for the book. This scene is as long or as short as it needs to be, and its chapter has as many scenes as it needs.`, ['project']);
+
   const frames = model.frames(scene.id);
   add('scene', `Scene ${scene.id}${scene.data.title ? `: ${scene.data.title}` : ''}`, true, 0, [
     scene.data.summary ?? '', scene.data.pov && view.sees(scene.data.pov) ? `Narrated by: ${model.name(scene.data.pov)} [${scene.data.pov}]` : '', scene.data.location && view.sees(scene.data.location) ? `Place: ${model.name(scene.data.location)} [${scene.data.location}]` : '',
@@ -86,6 +92,8 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
   if (formatOf(model, scene.id) === 'script') add('format', 'How to write it', true, 0, SCRIPT_BRIEF);
   // The scenes that come later are not written with this one in mind, so nothing of their points is told here.
   add('points', 'Points to reach', true, 0, pointsBrief(model, storyPoints(model, view.full ? undefined : (link) => view.link(link)), scene));
+
+  add('tropes', 'Tropes larger than this scene', true, 0, tropesBrief(model, scene), [scene.chapter, scene.book].filter((id): id is string => Boolean(id)));
 
   // How things stand on entry, for whatever the contract is about.
   // Whoever the contract names, and whoever is already in the text.
@@ -137,6 +145,18 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
     if (until && (model.scene(until)?.index ?? -1) > scene.index) future.push(`- ${thread.data.name} [${thread.id}] must not be revealed to the reader before ${until}.`);
     if (thread.data.plot?.by && (thread.data.plot.state ?? 'open') === 'open' && (model.scene(thread.data.plot.by)?.index ?? -1) >= scene.index) future.push(`- ${thread.data.name} [${thread.id}] is open and is to be resolved by ${thread.data.plot.by}.`);
   }
+  // How everybody and everything here was left by the scenes before. A writer who does not know it will get it wrong.
+  const whose = new Set([...subjects, ...model.all('object').filter((one) => subjects.includes(one.data.parent) || subjects.some((id) => model.get(id)?.data.parent === one.id)).map((one) => one.id)]);
+  // If nobody has said who is in the scene, it could be anybody.
+  const cast = [...whose].some((id) => model.get(id)?.data.kind === 'person');
+  const standing = (continuity(model).entry.get(scene.id) ?? []).filter((one) => view.sees(one.subject) && (!cast || whose.has(one.subject) || one.carry || model.get(one.subject)?.data.kind !== 'person') && (!one.scene || view.text(one.scene)));
+  const never = model.all('fact').filter((fact) => Array.isArray(fact.data.rulesOut) && view.sees(fact.id) && view.sees(fact.data.subject));
+  add('continuity', 'How things stand: keep to it, in these words', true, 0, [
+    ...standing.map((one) => `- ${model.name(one.subject)} [${one.subject}], ${one.about}: ${one.value}${one.scene ? ` (since ${one.scene})` : ''}${one.carry ? '; TO BE CARRIED ON: deal with it if they are here' : ''}`),
+    ...never.map((fact) => `- Never said of ${model.name(fact.data.subject)}: ${fact.data.rulesOut.join(', ')} (${fact.data.predicate}: ${String(fact.data.value ?? model.name(fact.data.object))})`),
+    standing.length || never.length ? 'Send with the draft what it sets, changes and relies on (continuity). What contradicts this list is not published.' : '',
+  ].filter(Boolean).join('\n'), []);
+
   // What goes on around the scene without being in it. The writer knows it, so that people act on it; the reader may not.
   const seesLink = view.full ? undefined : (link: LinkView) => view.link(link);
   const line = plotLine(model, seesLink).filter((step) => view.sees(step.id));

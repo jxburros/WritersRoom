@@ -78,7 +78,7 @@ Writers Room is a program that speaks MCP over its own input and output, which i
    - Confirm that you trust the program. Togetherness starts it once to see what it offers.
 3. On **New run**, under **What agents get**, give it to everyone or to some.
 
-Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 10,500 tokens with every call for all 40. Untick the ones a run does not need under **What it offers**.
+Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 11,900 tokens with every call for all 43. Untick the ones a run does not need under **What it offers**.
 
 **How it fits the way Togetherness works.** Togetherness gives every agent its own instance of a tool, on its own copy of the working folder, and saves the files a call changed back into the working folder. If two agents change the same file, one change is dropped. A database file would lose work at once. So a project is kept as a journal of small text files, and each instance only ever adds to files of its own. Two instances never touch the same file, and copies are brought together by copying files. Every instance reads all the files in one fixed order and arrives at the same project. See [How it keeps one story from many copies](#how-it-keeps-one-story-from-many-copies).
 
@@ -181,13 +181,16 @@ Links are stored apart from the prose, as offsets counted in Unicode code points
 | DLG-01 | Turns of dialogue by reviewed speaker, or by the cue of a script |
 | TIME-01 | One person in two places at overlapping times |
 | ITEM-01 | Who holds what: the giver before a handover, the receiver after, two holders at once, somebody using what they do not have |
+| CONT-01 | Contradictions inside a scene and between scenes: what a scene takes for granted, against how things stand by then; and words that cannot be said of somebody |
+| CONT-02 | A continuity log for every scene an agent writes, and a second reader who signed it |
+| PLAN-01 | Tropes planned for a scene, a chapter or the book, and beats given to a scene, that no accepted passage lands |
 | KNOW-01 | Knowledge acted on before it was gained. Guesses, lies and beliefs are told apart |
 | READ-01 | A revelation before the point it is kept for, or a payoff before its setup, in the order of reading |
 | PLOT-01 | Missing prerequisites, events out of order, promises overdue or marked fulfilled with nothing that fulfils them |
 | LINK-01 | Links that point at nothing, no longer hold, or were never resolved |
 | PLOT-02 | Subplots that stand still, and what the reader learns too soon or too late of things that happen out of sight |
 | WORLD-01 | How a world that is not ours works, what it costs, and whether it is on the page |
-| RHYTHM-01 | Chapters that all have the same number of scenes |
+| RHYTHM-01 | Chapters that all have the same number of scenes. For information |
 | PACE-01 | Points for interest against what is wanted at this stage of the story, if the project asks for any |
 | SHAPE-01 | The beats of a path that is to be followed, and what readers of the genre expect |
 | VISION-01 | Techniques the author rules out, and those that have to be there |
@@ -253,7 +256,7 @@ Left to itself, a language model calls everybody the same few things. Nearly 2,6
 - **You decide.** Add a name under **Your vision**, one a line, and it is free. What you name yourself in the plan, or write into a scene, is free as well. Correcting an agent's draft does not free the names already in it.
 - Studies found that a model whose favorite names are forbidden settles on the next few. So writers are not shown the list, which would put it in their heads. They are told where a good name comes from, and to try it with `check_names`.
 
-**How much is asked.** A shape is a sketch of the least, and a project is held to one and a half times that (`demand`, 1.5 unless you change it). On top of the shape, every scene owes something of its people, its place and, where the world is not the reader's own, how that world works (`ground`). A scene of under 700 words owes half. A curve you write yourself is taken as you wrote it.
+**How much is asked.** A shape is a sketch of the least, and a project is held to one and a half times that (`demand`, 1.5 unless you change it). On top of the shape, every scene owes something of its people, its place and, where the world is not the reader's own, how that world works (`ground`). A scene is as long as it needs to be and owes by its length: about half at 750 words, half as much again at 3,500 (`words` on a scene says how long it will be before it is written). A curve you write yourself is taken as you wrote it.
 
 ## A world that is not ours
 
@@ -271,7 +274,29 @@ A subplot is an object of kind **subplot**, and its steps are events. An event s
 
 `threads` names the subplots a step moves, `knownBy` who knows of it, and `learned` the scene in which the reader finds out, or `later`, or `never`. **Plot and timeline** shows everything in the order it happens, and each subplot against the scenes. PLOT-02 reports a subplot that has stood still, seen and unseen, for more than two written scenes (`plot.maxGap`), and a thing the reader was told too soon or should know by now. Writers get what goes on around their scene in `get_context`.
 
-Chapters have no right number of scenes. RHYTHM-01 speaks up when all of them have the same.
+**Length.** Scenes are as long or as short as they need to be, and a chapter has as many scenes as it needs; nothing asks for a number of either. RHYTHM-01 only mentions it when all chapters have the same count. The book as a whole has a goal in words. Until the author sets one (`length` on the project or a book, or **The brief**), it is advised from the genre: 100,000 to 130,000 for a romantasy, 60,000 to 80,000 for a cozy mystery. These are rough, from general knowledge of the trade.
+
+## The story agrees with itself
+
+A checker that knows only words cannot see that a hand unscrewed on one page picks something up on the next. So whoever writes a scene also sends a **continuity log**: what the scene *sets*, *changes* and *relies on*, each with its quote.
+
+```json
+{ "does": "changes", "subject": "odile", "about": "blotter", "value": "in her safe", "quote": "Odile has put the blotter in the safe", "carry": true }
+```
+
+The logs are read in the order things happen, together with the plan's facts and what offstage events leave behind. These block publication:
+
+- a scene relies on something that is not so, or that nobody has set, also within one scene;
+- something is set otherwise than it stands, and the change is not shown;
+- something marked `carry` is passed over by the next scene with that subject in it;
+- words that a fact rules out (`rulesOut`) are said near that person;
+- an agent's scene has no log, or nobody but its writer has read it against the log (`sign_review`, kind `continuity_review`).
+
+Drafts written side by side are checked together: `validate` and `get_points` take a proposed `change`. Writers get how things stand in `get_context`; `get_continuity` gives it for one scene. The project's `continuity` is `agents` (the default), `everyone` or `off`. The checks know what is on record; a slip that nobody logged is still for the second reader to see.
+
+## Tropes at their own size
+
+`techniques` can stand on a scene, a chapter or a book. A trope of a chapter lands by the end of its last scene, one of a book by the end of the book, or `by` a scene or a place you give. Uses carry a `stage`: setup, build or payoff, and only a payoff lands it. Writers are told of the larger tropes around their scene. PLAN-01 blocks a scene at which a planned trope is due and has not landed, unless a planner dropped it with a reason. Whether a passage really does it is for a reviewer to judge.
 
 ## Dialogue on its own
 
@@ -354,7 +379,7 @@ Error codes: `invalid`, `not_found`, `forbidden`, `missing_authority`, `conflict
 | `extract_dialogue` | Only what is said, by everybody or by some characters, with how each speaker is known |
 | `check_names` | Which of some names are banned, or the whole list |
 
-There are 39 in all; the rest cover records, history, search, import and export, review queues, branches, earlier lines, reports and budgets.
+There are 42 in all; the rest cover records, history, search, import and export, review queues, branches, earlier lines, reports and budgets.
 
 ## Command line
 
@@ -402,6 +427,7 @@ npm test
 | `tests/milestones.test.ts` | Milestones 2 to 5: a ten-chapter story with planted contradictions; three writers on three sealed copies; branches, alternatives, voice and reader reports; a 100,000-word manuscript through reorder, rename, deletion, merge and round trip |
 | `tests/engine.test.ts` | The journal, the fixed order, rules of who may change what, reservations, branches, the seal |
 | `tests/names.test.ts` | Banned names, and what the author asks for |
+| `tests/continuity.test.ts` | Contradictions, carried facts, ruled-out words, logs and signatures; tropes of scenes, chapters and books |
 | `tests/story-world.test.ts` | How much is asked, worlds and their systems, subplots and what happens out of sight, chapter rhythm |
 | `tests/craft.test.ts` | Points for interest, shapes and genres, the author's vision, dialogue on its own, scripts |
 | `tests/interfaces.test.ts` | The MCP program and the HTTP API from outside |

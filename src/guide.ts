@@ -18,6 +18,7 @@ How it fits together:
 - A connection says that a passage means something for a record: Cal is present, the letter changes hands, a clue is set up. You give the quote; the offsets are worked out. Names are found by a scanner and need no connection.
 - A connection from a writer is a proposal. It counts as evidence once a reviewer accepts it, and not if you accept your own. If the text around it changes, it has to be looked at again.
 - A contract lists what a scene must do. Each item is checked and comes out as pass, fail, unknown or not applicable. Unknown means the evidence is missing or no longer holds; it is not a fail. Findings that block must be settled before a draft is approved.
+- The story has to agree with itself. Every draft comes with a continuity log: what it sets, changes and relies on, with quotes. What contradicts how things stand is not published. The same goes for a trope planned for the scene, its chapter or the book that no accepted passage lands in time.
 - Checks are worked out from the text and from accepted connections. No model is called.
 - Several of you may work at once, each on your own copy of the project. Changes of others arrive before each call. If two changes cannot both stand, the later one is dropped and its author is told in "notices"; the draft is always kept.
 - Ids, not names, go in every argument. Lists come in pages: pass next_cursor as cursor to go on.
@@ -35,7 +36,7 @@ export const READER_INSTRUCTIONS = `Writers Room holds a piece of fiction. You a
 const lifecycle = `The usual order of work on a scene:
 1. claim_work reserves the scene and makes an assignment. If the draft rests on something not established yet (say, that Jamie holds the letter on entry), give it as an assumption: drafting goes ahead, approval waits for it.
 2. get_context gives the brief, the contract, how things stand on entry, what is unresolved and what must stay possible later, within a token budget. What it read is recorded on the assignment.
-3. submit_draft sends prose, connections, proposed records, open questions and deviations in one request. It answers with the result of every check as if the draft were published, and with any connection it could not place. A partial draft can be saved with partial: true.
+3. submit_draft sends prose, connections, a continuity log, proposed records, open questions and deviations in one request. Without a log and a second reader's signature the scene is not published (see the continuity topic). It answers with the result of every check as if the draft were published, and with any connection it could not place. A partial draft can be saved with partial: true.
 4. A reviewer looks at the connections (review_link), signs what only a person can know (sign_review: that the cast of a frame is complete, that a reader would not learn the secret), and records a decision on each warning (resolve_finding).
 5. propose_change shows what publishing would do: which checks change, which connections stop holding, whose work in progress would be affected. approve records a reviewer's verdict.
 6. commit_change publishes, all or nothing. It fails, and keeps the draft, if something the draft was based on has changed, if a finding blocks, if a warning has no decision or if an assumption does not hold.
@@ -110,7 +111,7 @@ How points are earned:
 - If the words around the passage change, it has to be looked at again, like any connection.
 
 What to reach:
-- Every scene owes something of its people (character), its place (setting) and, where the world is not the reader's own, how that world works (world), at every stage. scoring.ground says how much. scoring.demand says how much of what a shape asks for is wanted: 1.5 unless it was changed. A scene of under 700 words owes half.
+- Every scene owes something of its people (character), its place (setting) and, where the world is not the reader's own, how that world works (world), at every stage. scoring.ground says how much. scoring.demand says how much of what a shape asks for is wanted: 1.5 unless it was changed. A scene is as long as it needs to be and owes by its length: about half at 750 words, half as much again at 3,500. Before it is written, words on the scene says about how long it will be.
 - The project's curve gives, for each category and for the total, a least and a most at each stage of the story. A scene's place in its book decides what applies. A most is a limit as well: a scene can be too much. "every" is how many scenes may go by without a category.
 - get_context tells it before drafting, submit_draft answers with where the draft stands, and rule PACE-01 checks it. get_points shows the whole story and what would help.
 - Balance the plot before it is written: give planned scenes techniques, [{technique, note}], with put_records. get_points counts them for scenes without text.
@@ -151,6 +152,31 @@ const subplots = `A story is larger than its scenes. Follow what everybody does,
 - Before drafting, get_context gives what happens out of sight around the scene. Let people come in from it: tired, late, pleased about something they do not explain.
 - get_timeline gives everything in the order it happens, and each subplot step by step.
 
-Chapters: there is no right number of scenes for one. End a chapter where something ends or turns. Rule RHYTHM-01 speaks up when all chapters are alike.`;
+Length: a scene is as long or as short as it needs to be, and a chapter has as many scenes as it needs. Nobody counts either. The book as a whole has a goal: length on the project or the book, set by the author, or else advised from the genre (get_project gives it).`;
 
-export const GUIDE: Record<string, string> = { subplots, work: lifecycle, contracts, relations, rules, records, points: pointsGuide, script };
+const continuityGuide = `The story has to agree with itself, and that is enforced: what contradicts how things stand is not published, whoever wrote it and however good it is.
+
+The writer sends a log with every draft: continuity in submit_draft, or log_continuity afterwards. One entry for each thing a later page, or this one, could get wrong:
+{does, subject, about, value, quote, carry}
+- does "sets": this is how it is. "changes": it was otherwise until here. "relies_on": the scene only works if it is so. "leaves": it was marked to be carried on, and this scene does not touch it; say why.
+- subject: the id of a person, thing, place or group. about: which side of it (left_hand, whereabouts, clothes, wound, knows_who_wrote, has_the_key). value: how it stands. Use the words that are already in use: get_context and get_continuity list them.
+- quote: the words of the scene that do it, from one paragraph.
+- carry: true when whoever is next to write this subject must deal with it: an injury, something found out, something in a pocket.
+
+What to log: where people and things are left; what is on, off, broken, lost, given or worn; what a body is like and what it can do now; who found out what, and what they did about it; what day and hour it is; what was promised. And what you rely on, above all when you write a scene whose neighbours are being written at the same time.
+
+How it is checked, in the order things happen, inside a scene as well as between scenes:
+- CONT-01: something taken for granted that is not so, or that nobody has set; a thing set otherwise than it stands without "changes"; words of the log that are not in the text any more; something to be carried on that the next scene with that subject passes over; words that cannot be said of somebody (rulesOut on a fact, such as "unshaven" where there is no beard. It holds for everybody who has that subject as parent).
+- CONT-02: a scene without a log, and a scene that nobody but its writer has read against it. The second reader opens get_continuity, reads the scene for what the log leaves out, and signs with sign_review, kind continuity_review. The signature is for these words with this log.
+- A proposed change is checked whole: validate with change shows clashes between drafts that were written side by side.
+- What happens out of sight counts: an event can say what it leaves behind, with leaves [{subject, about, value, carry}].
+The checks know only what is on record. Reading closely is still somebody's work.`;
+
+const tropeGuide = `Tropes and techniques can be planned for a scene, for a chapter or for the whole book: techniques [{technique, note, by, inverted, dropped}] on that record.
+- For a scene, it lands in that scene. For a chapter, by the end of its last scene. For a book, by the end of the book. by sets another place for a chapter or a book: a scene, or how far through from 0 to 1.
+- inverted: true says that it is turned over on purpose. note says how, and what the reader is to expect.
+- Before drafting, get_context gives the larger tropes a scene stands in, with where each was set up and built on, and when it is due.
+- Connect the passage with uses_technique, technique and stage: setup, build or payoff. A use without a stage is the whole thing. Preparing is not landing.
+- Rule PLAN-01: when its place is written, a planned trope has a passage that a reviewer accepted as landing it, or the scene is not published. What is not wanted any more is dropped by a planner, with a reason: dropped: "...". A mention is not a use. A reviewer who is not sure does not accept.`;
+
+export const GUIDE: Record<string, string> = { continuity: continuityGuide, tropes: tropeGuide, subplots, work: lifecycle, contracts, relations, rules, records, points: pointsGuide, script };

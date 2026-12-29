@@ -19,7 +19,7 @@ const uses = (technique: string, quote: string, more = {}) => ({ relation: 'uses
 
 function story(count = 3, scoring: Record<string, unknown> = { curve: [{ at: 0, want: { tension: { min: 3 } } }, { at: 1, want: { tension: { min: 7, max: 9 } } }], every: {} }): Room {
   const room = openRoom(tempDir());
-  put(room, { type: 'project', title: 'T', scoring }, { type: 'object', id: 'cal', kind: 'person', name: 'Cal' }, { type: 'object', id: 'noah', kind: 'person', name: 'Noah' },
+  put(room, { type: 'project', title: 'T', continuity: 'off', scoring }, { type: 'object', id: 'cal', kind: 'person', name: 'Cal' }, { type: 'object', id: 'noah', kind: 'person', name: 'Noah' },
     ...Array.from({ length: count }, (_, at) => ({ type: 'scene', id: `s${at + 1}`, title: `Scene ${at + 1}` })));
   return room;
 }

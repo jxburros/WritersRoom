@@ -13,10 +13,11 @@ export interface Technique { id: string; name: string; about: string; points: Su
 interface Anchor { at: number; want: Bounds }
 interface BeatRow extends Beat { book: string | null; scene: string | null; planned: boolean; state: 'landed' | 'waiting' | 'missing' | 'ahead'; landings?: Array<{ scene: string; link: string; accepted: boolean; quote: string }> }
 interface Expected { key: string; genre: string; name: string; by: number; book: string | null; met: boolean; waiting: boolean; subverted: boolean; due: boolean; scene: string | null; any_of: string[] }
+interface TropeRow { level: 'scene' | 'chapter' | 'book'; of: string; technique: string; name: string; state: string; note?: string; why?: string; inverted?: boolean; due: string | null; uses: Array<{ scene: string; stage: string | null; accepted: boolean; link: string; quote: string }> }
 interface ScoringSettings { preset: string | null; adjusted: boolean; curve: Anchor[]; beats: Beat[]; path: string; genres: string[]; every: Sum; severity: string; scenes: number | null; demand: number; ground: Sum; world: string | null }
 export interface PointsAnswer {
   on: boolean; scenes: Row[]; too_long_without: Array<{ category: string; scene: string; since: number; most: number; waiting: boolean }>;
-  shapes: Array<{ book: string | null; name: string; every: Sum }>; beats: BeatRow[]; expectations: Expected[]; variety: { uses: number; different: number; most_used: Array<{ technique: string; count: number }> };
+  shapes: Array<{ book: string | null; name: string; every: Sum }>; beats: BeatRow[]; tropes: TropeRow[]; expectations: Expected[]; variety: { uses: number; different: number; most_used: Array<{ technique: string; count: number }> };
   categories?: Record<string, string>; techniques?: Technique[]; settings?: ScoringSettings;
 }
 interface SceneDetail extends Row { on: boolean; free?: boolean; intent?: string; beats?: BeatRow[]; uses: Array<{ technique: string; name: string; review: string; points: Sum; worth?: number; link?: string; block?: string; quote?: string; note?: string }>; planned_not_found?: string[]; would_help?: Record<string, string[]>; worn_out: string[] }
@@ -122,6 +123,7 @@ export function Points() {
           )}
         </section>
       ) : null}
+      {data.tropes.length ? <Tropes rows={data.tropes} /> : null}
       {data.on && data.scenes.length ? <PathView data={data} /> : null}
       <section>
         <h2>What things are worth <span className="count">{data.techniques?.length ?? 0}</span></h2>
@@ -145,6 +147,31 @@ export function Points() {
 const BEAT_STATE: Record<string, [string, string]> = { landed: ['good', 'lands'], waiting: ['proposed', 'waits for review'], missing: ['warn', 'not found'], ahead: ['plain', 'not written yet'] };
 
 /** The beats of the path, and what readers of the genre come for. */
+const TROPE_STATE: Record<string, string> = { done: 'lands', waiting: 'waits for review', missing: 'not there', under_way: 'under way', ahead: 'still to come', dropped: 'dropped' };
+/** What was planned, at the size it is meant at, and where each part of it is. */
+function Tropes({ rows }: { rows: TropeRow[] }) {
+  const plan = usePlan();
+  const whose = (row: TropeRow): string => (row.level === 'scene' ? plan.sceneLabel(row.of) : [...(plan.project?.chapters ?? []), ...(plan.project?.books ?? [])].find((one) => one.id === row.of)?.title ?? row.of);
+  return (
+    <section>
+      <h2>Planned tropes <span className="count">{rows.length}</span></h2>
+      <p className="small muted">For the whole book, for a chapter or for a scene. Each has to land by its place, or be dropped with a reason.</p>
+      <table className="table">
+        <thead><tr><th scope="col">Trope</th><th scope="col">For</th><th scope="col">Stands</th><th scope="col">Where</th><th scope="col">Due by</th></tr></thead>
+        <tbody>{(['book', 'chapter', 'scene'] as const).flatMap((level) => rows.filter((row) => row.level === level)).map((row) => (
+          <tr key={`${row.of}.${row.technique}`}>
+            <th scope="row">{row.name}{row.inverted ? <span className="small muted"> turned over</span> : null}{row.note ?? row.why ? <span className="block small muted">{row.note ?? row.why}</span> : null}</th>
+            <td>{row.level === 'book' ? 'The book' : row.level === 'chapter' ? `Chapter: ${whose(row)}` : whose(row)}</td>
+            <td><Tag kind={row.state === 'missing' ? 'warn' : row.state === 'done' ? 'plain' : 'proposed'}>{TROPE_STATE[row.state] ?? row.state}</Tag></td>
+            <td>{row.uses.map((use) => <span key={use.link} className="block small"><a href={href(`scene/${use.scene}`, { link: use.link })}>{plan.sceneLabel(use.scene)}</a>{use.stage ? `, ${{ setup: 'set up', build: 'built on', payoff: 'paid off' }[use.stage] ?? use.stage}` : ''}{use.accepted ? '' : ', not reviewed'}</span>)}</td>
+            <td className="small">{row.due ? plan.sceneLabel(row.due) : 'the end'}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </section>
+  );
+}
+
 function PathView({ data }: { data: PointsAnswer }) {
   const plan = usePlan();
   const books = [...new Set(data.beats.map((one) => one.book))];
