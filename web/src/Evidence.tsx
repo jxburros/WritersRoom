@@ -351,6 +351,8 @@ function SceneEvidence({ sceneId, links, published, revisionId, onSelectPassage,
 const SIGN_KINDS: Array<{ id: string; label: string; says: string }> = [
   { id: 'complete_cast', label: 'The cast is complete', says: 'The people named as present are everyone who is physically there in that frame. Those named as remote take part only from afar. With this signed, someone not on the list is known to be absent.' },
   { id: 'reader_review', label: 'Read as a reader would', says: 'The scene gives away nothing it should not. With this signed, a secret that has no recorded reveal counts as kept.' },
+  { id: 'continuity_review', label: 'Read against how things stand', says: 'The scene agrees with the scenes before it and with itself, and its continuity log leaves out nothing that a later scene could get wrong.' },
+  { id: 'voice_review', label: 'Every voice heard', says: 'The narration is the narrator’s throughout, and no line could be given to somebody else.' },
   { id: 'complete_review', label: 'Every passage that matters is connected', says: 'What is not recorded is not there.' },
 ];
 

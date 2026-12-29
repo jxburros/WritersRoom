@@ -1,3 +1,4 @@
+import { viewOf } from './narrator.js';
 import { aliasTable, scanText, sceneLinks } from './links.js';
 import type { Model } from './model.js';
 import { formatOf, scriptElements } from './script.js';
@@ -85,7 +86,9 @@ export function speeches(model: Model, scene: string, revision?: string): Speech
     }
 
     const out: Speech[] = [];
-    const pov = model.get(scene)?.data.pov ?? null;
+    const view = viewOf(model, model.needScene(scene));
+    // "I" is whoever tells it.
+    const pov = (view.teller && ['first', 'document'].includes(view.teller.mode) ? view.focus : null) ?? model.get(scene)?.data.pov ?? null;
     let running: string | null | undefined;
     for (const block of blocks) {
       const spans = spoken(block.text);

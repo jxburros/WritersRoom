@@ -4,6 +4,7 @@ import { SHAPES } from './craft/shapes.js';
 import { TECHNIQUES } from './craft/techniques.js';
 import { sceneLinks, type LinkView } from './links.js';
 import type { Model, SceneInfo } from './model.js';
+import { wordCount } from './text.js';
 import { asArray, compare, hashOf, isObject, RoomError, same } from './util.js';
 
 /**
@@ -48,10 +49,40 @@ export interface Scoring {
   techniques: Map<string, Technique>;
   repeat: { factor: number; window: number };
   scenes?: number;
+  /** How much of what a shape asks for is really wanted. 1 is the shape as it is written down. */
+  demand: number;
+  /** What every scene should give of its people, its place and its world, whatever the shape says. */
+  ground: Points;
   severity: 'block' | 'warning' | 'info';
 }
 
 export type Path = 'guide' | 'follow' | 'off';
+
+/** A shape is a sketch of the least. A story is held to this much of it unless somebody says otherwise. */
+export const DEMAND = 1.5;
+/** People, place and world are owed everywhere, not at some stage of the story. */
+export const GROUND: Points = { character: 2, setting: 2, world: 2 };
+/** What a shape asks for is meant for a scene of about this many words. */
+export const USUAL_SCENE = 2000;
+/**
+ * A scene is as long as it needs to be, and owes by its length: a page less
+ * than a dozen pages do, though more to the page, since a short scene that is
+ * worth having is dense.
+ */
+export const shareFor = (words: number): number => Math.min(2, Math.max(0.2, (words / USUAL_SCENE) ** 0.7));
+
+export const WORLD_KINDS = ['modern', 'historical', 'future', 'altered', 'invented'] as const;
+export type WorldKind = typeof WORLD_KINDS[number];
+const WORLD_OF_GENRE: Record<string, WorldKind> = { fantasy: 'invented', cozy_fantasy: 'invented', progression_fantasy: 'invented', romantasy: 'invented', science_fiction: 'future', dystopian: 'future', historical: 'historical', western: 'historical', superhero: 'altered' };
+/** What kind of world the story is set in: as the project says, or else as its genres make likely. Null if nobody has said. */
+export function worldKind(model: Model): WorldKind | null {
+  const project = model.project();
+  if (project.world?.kind) return project.world.kind;
+  for (const genre of asArray(project.scoring?.genres)) if (WORLD_OF_GENRE[String(genre)]) return WORLD_OF_GENRE[String(genre)]!;
+  return null;
+}
+/** Only a world that is not the reader's own has to be explained to them. */
+export const worldOwed = (model: Model): boolean => ![null, 'modern'].includes(worldKind(model));
 
 const bad = (message: string): never => { throw new RoomError('invalid', message); };
 const KEY = /^[a-z][a-z0-9_]{0,39}$/;
@@ -166,11 +197,14 @@ export function normalizeScoring(input: unknown, before?: unknown): Record<strin
   for (const id of genres) if (!GENRES.some((one) => one.id === id)) bad(`There is no genre "${id}". These exist: ${GENRES.map((one) => one.id).join(', ')}.`);
   const repeat = given.repeat === undefined ? old.repeat : isObject(given.repeat) ? { factor: Math.min(1, Math.max(0, amount(given.repeat.factor ?? 0.5, 'repeat.factor'))), window: Math.max(0, Math.round(amount(given.repeat.window ?? 3, 'repeat.window'))) } : undefined;
   const scenes = given.scenes === undefined ? old.scenes : given.scenes ? Math.max(1, Math.round(amount(given.scenes, 'scenes', 10_000))) : undefined;
+  const demand = given.demand === undefined ? old.demand : given.demand === null ? undefined : amount(given.demand, 'demand', 4);
+  if (demand !== undefined && demand < 0.25) bad('demand is from 0.25 (a quarter of what the shape asks) to 4.');
+  const ground = given.ground === undefined ? old.ground : given.ground === null ? undefined : Object.fromEntries(Object.entries(isObject(given.ground) ? given.ground : bad('ground is given by category, such as {"character": 3, "setting": 2, "world": 0}.')).map(([name, least]) => [categories.includes(name) ? name : bad(`There is no category "${name.slice(0, 40)}".`), Math.max(0, amount(least, `ground.${name}`))]));
   const severity = given.severity ?? old.severity;
   if (severity !== undefined && !['block', 'warning', 'info'].includes(severity)) bad('severity is block, warning or info.');
   return {
     on: given.on === undefined ? old.on ?? true : given.on === true, preset, ...(adjusted ? { adjusted: true } : {}), curve, beats, path, ...(genres.length ? { genres } : {}), every: every ?? {}, ...(custom.length ? { categories: custom } : {}), ...(Object.keys(techniques).length ? { techniques } : {}),
-    ...(repeat ? { repeat } : {}), ...(scenes ? { scenes } : {}), ...(severity ? { severity } : {}),
+    ...(repeat ? { repeat } : {}), ...(scenes ? { scenes } : {}), ...(demand !== undefined ? { demand } : {}), ...(ground ? { ground } : {}), ...(severity ? { severity } : {}),
   };
 }
 
@@ -245,6 +279,8 @@ export function scoringOf(model: Model): Scoring {
     return {
       on: data.on === true, adjusted: data.adjusted === true, beats: data.on === true ? data.beats ?? [] : [], path: data.path ?? 'guide', genres: data.on === true ? data.genres ?? [] : [], ...(data.preset ? { preset: data.preset } : {}), curve: data.on === true ? data.curve ?? [] : [], every: data.on === true ? data.every ?? {} : {}, categories: categoriesOf(model.project()), techniques,
       repeat: data.repeat ?? { factor: 0.5, window: 3 }, ...(data.scenes ? { scenes: data.scenes } : {}), severity: data.severity ?? 'warning',
+      // A curve somebody wrote themselves already says what they want.
+      demand: data.demand ?? (data.preset === 'custom' ? 1 : DEMAND), ground: data.on === true ? data.ground ?? (data.preset === 'custom' ? {} : GROUND) : {},
     };
   });
 }
@@ -270,7 +306,12 @@ export function wantedFor(model: Model, scene: SceneInfo): Bounds {
   // A scene that the author wants as it is owes nobody any points.
   if (!scoringOf(model).on || scene.data.free === true) return {};
   const { curve } = shapeFor(model, scene.book);
+  const { demand, ground } = scoringOf(model);
   const { emphasis } = visionOf(model);
+  const text = model.published(scene.id);
+  // Before there is text, what the planner thinks it will come to. A curve somebody wrote themselves is not touched.
+  const words = text ? text.blocks.reduce((sum, block) => sum + wordCount(block.text), 0) : typeof scene.data.words === 'number' ? scene.data.words : USUAL_SCENE;
+  const size = scoringOf(model).preset === 'custom' ? 1 : shareFor(words);
   const place = positionOf(model, scene);
   const out: Bounds = {};
   if (curve.length) {
@@ -284,12 +325,22 @@ export function wantedFor(model: Model, scene: SceneInfo): Bounds {
       // A ceiling that only one side has holds only at that side.
       const max = a.max !== undefined && b.max !== undefined ? between(a.max, b.max) : way === 0 ? a.max : way === 1 ? b.max : undefined;
       const bound: Bound = { ...(min > 0 ? { min } : {}), ...(max !== undefined ? { max } : {}) };
-      const times = emphasis[category] ?? 1;
+      const times = (emphasis[category] ?? 1) * demand;
       if (times === 0) continue;
       for (const edge of ['min', 'max'] as const) if (bound[edge] !== undefined) bound[edge] = Math.round(bound[edge]! * times);
       if (bound.min === 0) delete bound.min;
       if (Object.keys(bound).length) out[category] = bound;
     }
+    for (const [category, amount] of Object.entries(ground)) {
+      if (category === 'world' && !worldOwed(model)) continue;
+      const least = Math.round(amount * demand * (emphasis[category] ?? 1));
+      if (least <= (out[category]?.min ?? 0)) continue;
+      const more = least - (out[category]?.min ?? 0);
+      out[category] = { ...out[category], min: least };
+      if (out[category].max !== undefined) out[category].max = Math.max(out[category].max!, least * 2);
+      if (out[TOTAL]) out[TOTAL] = { ...(out[TOTAL].min !== undefined ? { min: out[TOTAL].min! + more } : {}), ...(out[TOTAL].max !== undefined ? { max: out[TOTAL].max! + more * 3 } : {}) };
+    }
+    if (size !== 1) for (const bound of Object.values(out)) { if (bound.min) bound.min = Math.max(1, Math.round(bound.min * size)); if (bound.max !== undefined) bound.max = Math.max(bound.min ?? 0, size > 1 ? Math.round(bound.max * size) : bound.max); }
     // What was turned up has to fit under the ceiling for everything together.
     const least = Object.entries(out).reduce((sum, [category, bound]) => sum + (category === TOTAL ? 0 : bound.min ?? 0), 0);
     if (out[TOTAL]?.max !== undefined && out[TOTAL].max < least * 1.25) out[TOTAL].max = Math.ceil(least * 1.25);
@@ -352,7 +403,7 @@ export function storyPoints(model: Model, sees?: (link: LinkView) => boolean): M
         technique: String(link.detail.technique), name: name(String(link.detail.technique)), review: link.qualifies ? 'accepted' : 'proposed', link, block: order.get(link.ranges[0]?.block ?? '') ?? 0, start: link.ranges[0]?.start ?? 0, end: link.ranges[0]?.end ?? 0, factor: 1, points: {},
       }))];
     }));
-    const plannedIn = (scene: SceneInfo): Use[] => (Array.isArray(scene.data.techniques) ? scene.data.techniques : []).map((one: { technique: string; note?: string }, index: number): Use => ({ technique: one.technique, name: name(one.technique), review: 'planned', ...(one.note ? { note: one.note } : {}), block: index, start: 0, end: 0, factor: 1, points: {} }));
+    const plannedIn = (scene: SceneInfo): Use[] => (Array.isArray(scene.data.techniques) ? scene.data.techniques : []).filter((one: { dropped?: string }) => !one.dropped).map((one: { technique: string; note?: string }, index: number): Use => ({ technique: one.technique, name: name(one.technique), review: 'planned', ...(one.note ? { note: one.note } : {}), block: index, start: 0, end: 0, factor: 1, points: {} }));
     const byId = new Map(scenes.map((scene) => [scene.id, scene]));
     const earned = tally(scoring, scenes, (id) => found.get(id)!.filter((use) => use.review === 'accepted'));
     const possible = tally(scoring, scenes, (id) => found.get(id)!);
@@ -514,16 +565,16 @@ export function pointsBrief(model: Model, all: Map<string, ScenePoints>, scene: 
   const waiting = expectationsOf(model, all, scene.book).filter((one) => !one.met && !one.subverted && points.position >= one.by - 0.2);
   if (!wanted.length && !points.uses.length && !here.length && !waiting.length) return '';
   const { techniques } = scoringOf(model);
-  const planned = (scene.data.techniques ?? []) as Array<{ technique: string; note?: string }>;
+  const planned = ((scene.data.techniques ?? []) as Array<{ technique: string; note?: string; dropped?: string }>).filter((one) => !one.dropped);
   const worn = wornOut(model, all, scene);
   const short = Object.entries(points.want).filter(([, bound]) => (bound.min ?? 0) > 0).map(([category]) => category);
   const ideas = Object.entries(suggestionsFor(model, all, scene, short));
   return [
-    `This scene is ${Math.round(points.position * 100)}% of the way through the story. It should reach: ${wanted.join('; ') || 'nothing in particular'}.`,
+    `This scene is ${Math.round(points.position * 100)}% of the way through the story. It is as long as it needs to be, and what is asked follows its length: ${points.written ? 'for the text it has' : `for ${typeof scene.data.words === 'number' ? scene.data.words : `about ${USUAL_SCENE}`} words`}, it should reach: ${wanted.join('; ') || 'nothing in particular'}.`,
     path.length ? `${here.length ? `On the path (${shapeFor(model, scene.book).name}) this scene is ${here.map((one) => `"${one.name}" [${one.id}]: ${one.about}`).join('; and ')}.` : `On the path (${shapeFor(model, scene.book).name}) no beat falls on this scene.`}${last ? ` Before it: "${last.name}".` : ''}${next ? ` After it: "${next.name}", ${next.about}.` : ''}${here.length ? ` Connect the passage that does it with relation "lands_beat" and beat.${scoringOf(model).path === 'follow' ? ' The author wants the path followed.' : ' The path is a guide.'}` : ''}` : '',
     waiting.length ? `Readers of the genre still wait for: ${waiting.map((one) => `${one.name} (${one.genre}, by about ${Math.round(one.by * 100)}%: one of ${one.any.join(', ')})`).join('; ')}.` : '',
     points.written ? `It has now: ${pointsWords(points.earned) || 'nothing'}${JSON.stringify(points.earned) === JSON.stringify(points.possible) ? '' : `; if what waits for review is accepted: ${pointsWords(points.possible)}`}.` : '',
-    planned.length ? `Planned for it: ${planned.map((one) => `${one.technique} (${pointsWords(techniques.get(one.technique)?.points ?? {})})${one.note ? `, ${one.note}` : ''}`).join('; ')}.` : '',
+    planned.length ? `Planned for it, and each has to be done by a passage that a reviewer accepts, or the scene is not published: ${planned.map((one) => `${one.technique} (${pointsWords(techniques.get(one.technique)?.points ?? {})})${one.note ? `, ${one.note}` : ''}`).join('; ')}.` : '',
     ideas.length ? `What would bring it, and was not used lately: ${ideas.map(([category, ids]) => `${category}: ${ids.map((id) => `${id} (${pointsWords(techniques.get(id)!.points)})`).join(', ')}`).join('; ')}.` : '',
     worn.length ? `Used here or just before, so worth less again: ${worn.join(', ')}.` : '',
     'Connect each passage that does one with relation "uses_technique" and technique. Use one because the scene wants it, never to fill a number; if the scene is right without it, say so as a deviation.',

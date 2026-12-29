@@ -78,7 +78,7 @@ Writers Room is a program that speaks MCP over its own input and output, which i
    - Confirm that you trust the program. Togetherness starts it once to see what it offers.
 3. On **New run**, under **What agents get**, give it to everyone or to some.
 
-Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 10,500 tokens with every call for all 40. Untick the ones a run does not need under **What it offers**.
+Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 13,550 tokens with every call for all 47. Untick the ones a run does not need under **What it offers**.
 
 **How it fits the way Togetherness works.** Togetherness gives every agent its own instance of a tool, on its own copy of the working folder, and saves the files a call changed back into the working folder. If two agents change the same file, one change is dropped. A database file would lose work at once. So a project is kept as a journal of small text files, and each instance only ever adds to files of its own. Two instances never touch the same file, and copies are brought together by copying files. Every instance reads all the files in one fixed order and arrives at the same project. See [How it keeps one story from many copies](#how-it-keeps-one-story-from-many-copies).
 
@@ -177,14 +177,32 @@ Links are stored apart from the prose, as offsets counted in Unicode code points
 |---|---|
 | TXT-01 | Names and phrases that are required or prohibited, with how often |
 | TXT-02 | Length, and lines or phrases repeated by a speaker, with exceptions for repeats that are meant |
-| CAST-01 | Who takes part and how, by frame. A silent character can be present; a name is not a presence |
+| CAST-01 | Who takes part and how, by frame, and who is not to. A silent character can be present; a name is not a presence |
 | DLG-01 | Turns of dialogue by reviewed speaker, or by the cue of a script |
-| TIME-01 | One person in two places at overlapping times |
+| TIME-01 | One person in two places at overlapping times, or without the time to get from one to the other |
 | ITEM-01 | Who holds what: the giver before a handover, the receiver after, two holders at once, somebody using what they do not have |
+| CONT-01 | Contradictions inside a scene and between scenes: what a scene takes for granted, against how things stand by then; and words that cannot be said of somebody |
+| CONT-04 | Facts of the prose that go against the plan, and what the plan has happen that the prose does not show |
+| CONT-02 | A continuity log for every scene an agent writes, a second reader who signed it, and whether what they signed for still stands |
+| ITEM-02 | Something that is kept track of, used where it is not, by whom it is not with, or as its power does not allow |
+| CONT-03 | A scene that filed no facts under somebody or something in it |
+| CONT-05 | What the text says and the log does not: people, strangers, looks, numbers, wounds, the dead at work |
+| CRAFT-01 | Words twice, worn phrases, a sentence that stands in the book twice |
+| CRAFT-02 | Habits: scenes that end or open alike, stock gestures, one mould for every comparison |
+| CRAFT-03 | Whether somebody has read the whole book, and what they found that still stands |
+| SEEN-01 | Scenes that rest on parts of the plan only their maker has seen |
+| POV-01 to 04 | Scenes without a teller or a focus; a telling that leaves its place; characters with too little or too much of the book; an unreliable narrator's claims against what happened |
+| VOICE-01 | Words a character would never say, somebody else's phrases in their mouth, and frequent speakers without a voice on record |
+| VOICE-02 | Narration that drifts from how its teller usually sounds |
+| VOICE-03 | Scenes nobody but the writer has read for voice, and characters a blind listener could not tell apart |
+| PLAN-01 | Tropes planned for a scene, a chapter or the book, and beats given to a scene, that no accepted passage lands |
 | KNOW-01 | Knowledge acted on before it was gained. Guesses, lies and beliefs are told apart |
 | READ-01 | A revelation before the point it is kept for, or a payoff before its setup, in the order of reading |
 | PLOT-01 | Missing prerequisites, events out of order, promises overdue or marked fulfilled with nothing that fulfils them |
 | LINK-01 | Links that point at nothing, no longer hold, or were never resolved |
+| PLOT-02 | Subplots that stand still, and what the reader learns too soon or too late of things that happen out of sight |
+| WORLD-01 | How a world that is not ours works, what it costs, and whether it is on the page |
+| RHYTHM-01 | Chapters that all have the same number of scenes. For information |
 | PACE-01 | Points for interest against what is wanted at this stage of the story, if the project asks for any |
 | SHAPE-01 | The beats of a path that is to be followed, and what readers of the genre expect |
 | VISION-01 | Techniques the author rules out, and those that have to be there |
@@ -205,7 +223,7 @@ Findings that block, and unknowns that block, stop a draft from being approved. 
 
 ## Points for interest
 
-Tropes and techniques are worth points in eleven categories: tension, mystery, emotion, surprise, momentum, humor, romance, wonder, dread, warmth and insight. A cliffhanger brings tension 3, momentum 3 and mystery 1; a betrayal brings emotion 3, surprise 3 and tension 1. There are 272 to begin with, in twelve groups. The project says how many points a scene should reach at each stage of the story, as a least and a most, in each category and in all.
+Tropes and techniques are worth points in fourteen categories: tension, mystery, emotion, surprise, momentum, humor, romance, wonder, dread, warmth, insight, character, setting and world. A cliffhanger brings tension 3, momentum 3 and mystery 1; a betrayal brings emotion 3, surprise 3 and tension 1. There are 310 to begin with, in fifteen groups. The project says how many points a scene should reach at each stage of the story, as a least and a most, in each category and in all.
 
 It is off until you turn it on, in the **Points** view (**Choose a shape**) or on the project record:
 
@@ -249,6 +267,95 @@ Left to itself, a language model calls everybody the same few things. Nearly 2,6
 - NAME-01 blocks a scene whose prose uses one. Only names with their capitals count, so a veil is not the Veil. Where a name is also an ordinary word or something real (Stone, Phoenix, Main Street), it is a warning for a person to look at.
 - **You decide.** Add a name under **Your vision**, one a line, and it is free. What you name yourself in the plan, or write into a scene, is free as well. Correcting an agent's draft does not free the names already in it.
 - Studies found that a model whose favorite names are forbidden settles on the next few. So writers are not shown the list, which would put it in their heads. They are told where a good name comes from, and to try it with `check_names`.
+
+**How much is asked.** A shape is a sketch of the least, and a project is held to one and a half times that (`demand`, 1.5 unless you change it). On top of the shape, every scene owes something of its people, its place and, where the world is not the reader's own, how that world works (`ground`). A scene is as long as it needs to be and owes by its length: about half at 750 words, half as much again at 3,500 (`words` on a scene says how long it will be before it is written). A curve you write yourself is taken as you wrote it.
+
+## A world that is not ours
+
+Say what kind of world the story has: `world: {kind}` on the project, one of modern, historical, future, altered (ours, with something added) or invented. Without it the genres decide. For every kind but modern, WORLD-01 asks for objects of the kind **system**: how power, money, belief, daily life, history and magic (or technology) work, each with what it costs and what it cannot do, and each on the page by the time four scenes are written. A world that has none of one says so in `world.without`.
+
+## Subplots, and what nobody reads
+
+A subplot is an object of kind **subplot**, and its steps are events. An event says where it stands to the page:
+
+| `where` | It happens |
+|---|---|
+| `page` | in a scene |
+| `offstage` | while the story runs, and no scene shows it (`during` says alongside which) |
+| `backstory` | before the story began (`when` in words, `time.start` as a number to put it in order) |
+
+`threads` names the subplots a step moves, `knownBy` who knows of it, and `learned` the scene in which the reader finds out, or `later`, or `never`. **Plot and timeline** shows everything in the order it happens, and each subplot against the scenes. PLOT-02 reports a subplot that has stood still, seen and unseen, for more than two written scenes (`plot.maxGap`), and a thing the reader was told too soon or should know by now. Writers get what goes on around their scene in `get_context`.
+
+**Length.** Scenes are as long or as short as they need to be, and a chapter has as many scenes as it needs; nothing asks for a number of either. RHYTHM-01 only mentions it when all chapters have the same count. The book as a whole has a goal in words. Until the author sets one (`length` on the project or a book, or **The brief**), it is advised from the genre: 100,000 to 130,000 for a romantasy, 60,000 to 80,000 for a cozy mystery. These are rough, from general knowledge of the trade.
+
+## The story agrees with itself
+
+A checker that knows only words cannot see that a hand unscrewed on one page picks something up on the next. So whoever writes a scene also sends a **continuity log**: what the scene *sets*, *changes* and *relies on*, each with its quote.
+
+```json
+{ "does": "changes", "subject": "odile", "about": "blotter", "value": "in her safe", "quote": "Odile has put the blotter in the safe", "carry": true }
+```
+
+**Two ledgers are compared: the plan, and the facts of the prose.** A fact of the plan binds every scene, or those it names with `from` and `until`. What the plan has happen in a scene has to be shown there, and leave behind what it says (`leaves` on the event). Where the plan is silent the prose is free to add, and is held to what it added. If a scene is right and the plan is not, a planner changes the plan; the prose never quietly wins. **Plot and timeline** shows both side by side.
+
+The logs are read in the order things happen, together with the plan's facts and what offstage events leave behind. These block publication:
+
+- a scene relies on something that is not so, or that nobody has set, also within one scene;
+- something is set otherwise than it stands, and the change is not shown;
+- something marked `carry` is passed over by the next scene with that subject in it;
+- words that a fact rules out (`rulesOut`) are said near that person;
+- somebody present, the scene's place, a part of the world it shows or a subplot it moves has nothing filed under it (CONT-03);
+- an agent's scene has no log, or nobody but its writer has read it against the log (`sign_review`, kind `continuity_review`).
+
+**Things that matter** are kept track of. Mark an item `tracked`, and say its `power`: what it does, what that costs, what it cannot do, how often (`uses`) and what has to be so for it to work (`needs`). Every scene that names it says where it is afterwards and who has it. ITEM-02 blocks a use by somebody who does not have it, in a place where it is not, without what it needs, or once too often. **Plot and timeline** shows each with where it has been, scene by scene, and its history from before the story on.
+
+Drafts written side by side are checked together: `validate` and `get_points` take a proposed `change`. Writers get how things stand in `get_context`; `get_continuity` gives it for one scene, or everything on record about one person, place, system or subplot, with quotes; the app shows the same on each record. The project's `continuity` is `agents` (the default), `everyone` or `off`. The checks know what is on record; a slip that nobody logged is still for the second reader to see.
+
+### What nobody wrote down
+
+A log can only be held against other logs. So the text is read as well, for what its log leaves out (CONT-05): somebody who does something and is not in it, a name nobody has, eyes of another colour, flesh on a brass hand, a dead man at the gate, numbers, wounds, dry streets in the rain. The writer logs what a later scene could get wrong and sets the rest aside (`asides`), where the second reader sees it. This finds words, not meanings: in a trial with sixteen mistakes planted in a finished novel it found thirteen, where the logs alone had found one. The other three, a man of the wrong height and age, a broken rule of magic and a key nobody had logged, are for a reader. `get_continuity` gives whoever signs a scene the questions to ask.
+
+A fact is filed under one name, so that "eyes" and "eye colour" meet. A colour of eyes that changes has to say how.
+
+**When an earlier scene changes**, a published one can stop being true. Such a change is not published unless the later scene is mended with it. Scenes that take up something that has changed are listed for reading again in the **Review inbox**.
+
+## The prose itself
+
+- **Slips** (CRAFT-01): a word twice, phrases worn through, the same sentence in two places.
+- **Habits** (CRAFT-02): what is fine once and tires a reader by the tenth time. How scenes end and open, stock gestures, comparisons built in one mould, words such as *very* and *rather*. They are counted over the whole book, with every place.
+- **The whole book, read by one pair of eyes** (CRAFT-03). `read_book` asks somebody who did not write it ten questions that no check can answer: which scenes turn alike, which threads are lost, who should have known. Each problem they quote stays open until its words are gone or somebody decides on it.
+
+## A second pair of eyes
+
+No agent signs for its own work, brings text in as published, or changes the policy it works under. That has always held for texts, connections and changes. Once more than one agent works on a project it holds for the plan as well:
+
+- **What an agent puts in the plan** is read by somebody else before a scene that rests on it is published (SEEN-01). Your own records need no second look, and neither does anything that came in with an approved change.
+- **What an agent takes out of the plan** is missed until somebody agrees, and they see what it was.
+- **What switches a check off** does nothing until somebody else agrees: a planned trope that is dropped, an exception, a scene that is meant to sound different, a waiver by whoever wrote the text.
+
+`second_look` lists what waits, and takes agreement to exactly what was read; a later change waits again. The **Review inbox** shows the same list, so you can be the second pair of eyes too. `policy.secondLook` on the project can be `when_shared` (the default), `always` or `off`, and only a person can change it.
+
+## Everybody sounds like themselves
+
+**The narration** is measured scene by scene, without the dialogue, and set against what is usual for the same teller: sentence length, contractions, comparisons, adverbs, semicolons, dashes, questions. A scene that is far off is pointed out (VOICE-02), which is how a second writer's hand shows. A scene meant to sound otherwise says why (`apart`). The author can name scenes that have it right (`voice.sample` on the project).
+
+**Each character** has a voice on their record: words they would never use, phrases that are theirs alone, whether they use contractions, how long their lines run. VOICE-01 holds their lines to it, and asks for a sheet once somebody has ten lines.
+
+**A listener** does what counting cannot. `get_voice` with `blind` gives lines without names; whoever takes the test says who speaks. Characters who are mistaken for somebody else more often than not are too close. Every scene an agent wrote also needs somebody else's signature that its voices are right (`voice_review`), or it is not published. The **Dialogue** view shows all of it.
+
+## Who tells it
+
+A record of the kind **narrator** says who tells the story and how: first person, second, over one character's shoulder, all-knowing, from outside, or as a document. It holds what that teller knows and what they never know, the same in every scene. A narrator is named on the project, a book or a scene, and each scene has one focus. A book may move from one character to the next; a scene does not.
+
+- **Keeping its place** (POV-02): an "I" in a third-person scene, somebody else's thoughts, or something told that the teller or the focus cannot know.
+- **Time for everybody** (POV-03): `perspectives` says what share of the book each character should have and how many scenes they may be away.
+- **Unreliable narrators** (POV-04): what they say stands beside what happened. The truth has to agree with the record, and the teller with their own story. The reader's moment of finding out is tracked.
+
+**Plot and timeline** shows all three. Whether somebody is in another head is read from a few verbs ("Cal knew"), so it is put as a question; a subtler slip is for a reader to hear.
+
+## Tropes at their own size
+
+`techniques` can stand on a scene, a chapter or a book. A trope of a chapter lands by the end of its last scene, one of a book by the end of the book, or `by` a scene or a place you give. Uses carry a `stage`: setup, build or payoff, and only a payoff lands it. Writers are told of the larger tropes around their scene. PLAN-01 blocks a scene at which a planned trope is due and has not landed, unless a planner dropped it with a reason. Whether a passage really does it is for a reviewer to judge.
 
 ## Dialogue on its own
 
@@ -331,7 +438,7 @@ Error codes: `invalid`, `not_found`, `forbidden`, `missing_authority`, `conflict
 | `extract_dialogue` | Only what is said, by everybody or by some characters, with how each speaker is known |
 | `check_names` | Which of some names are banned, or the whole list |
 
-There are 39 in all; the rest cover records, history, search, import and export, review queues, branches, earlier lines, reports and budgets.
+There are 46 in all; the rest cover records, history, search, import and export, review queues, branches, earlier lines, reports and budgets.
 
 ## Command line
 
@@ -379,6 +486,12 @@ npm test
 | `tests/milestones.test.ts` | Milestones 2 to 5: a ten-chapter story with planted contradictions; three writers on three sealed copies; branches, alternatives, voice and reader reports; a 100,000-word manuscript through reorder, rename, deletion, merge and round trip |
 | `tests/engine.test.ts` | The journal, the fixed order, rules of who may change what, reservations, branches, the seal |
 | `tests/names.test.ts` | Banned names, and what the author asks for |
+| `tests/continuity.test.ts` | Contradictions, carried facts, ruled-out words, logs and signatures; tropes of scenes, chapters and books |
+| `tests/holes.test.ts` | What an audit found: ways round the checks, what nobody logged, habits of prose, the whole-book reading |
+| `tests/eyes.test.ts` | The second look: what waits, who may agree, and what does nothing until then |
+| `tests/narrator.test.ts` | Tellers, focus, limits, perspective time and unreliable narrators |
+| `tests/voice.test.ts` | The narration's voice, character sheets, the blind test and its signature |
+| `tests/story-world.test.ts` | How much is asked, worlds and their systems, subplots and what happens out of sight, chapter rhythm |
 | `tests/craft.test.ts` | Points for interest, shapes and genres, the author's vision, dialogue on its own, scripts |
 | `tests/interfaces.test.ts` | The MCP program and the HTTP API from outside |
 | `tests/review.test.ts` | The faults an independent review of the engine found after the rest passed, each as the scenario in which it showed |

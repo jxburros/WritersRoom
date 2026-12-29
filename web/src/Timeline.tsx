@@ -5,12 +5,17 @@ import { Empty, ErrorNote, Loading, ScenePicker, StateTag, Tag, usePlan } from '
 
 interface TimelineScene { id: string; title: string | null; chapter: string | null; reading: number; story_rank: number | null; time: unknown; location: string | null; pov: string | null; written: boolean; frames: Array<{ id: string; mode: string }> }
 interface Shown { scene: string; relation: string; link: string }
-interface TimelineEvent { id: string; title: string; status: string; authority: string | null; scene: string | null; participants: Array<{ id: string; role?: string }>; after: string[]; before: string[]; causes: string[]; effects: Array<Record<string, string>>; shown_in: Shown[] }
+interface TimelineEvent { id: string; title: string; status: string; authority: string | null; scene: string | null; participants: Array<{ id: string; role?: string }>; after: string[]; before: string[]; causes: string[]; effects: Array<Record<string, string>>; shown_in: Shown[]; description?: string; where: 'page' | 'offstage' | 'backstory'; during: string | null; when: string | null; threads: string[]; known_by: string[]; learned: string | null; reader: string }
+interface Subplot { id: string; name: string; kind: string; state: string; question: string | null; next: string | null; steps: string[]; moves: Array<{ scene: string; where: string }>; at_most_quiet: number; quiet: Array<{ scene: string; since: number }> }
 interface Thread { id: string; name: string; kind: string; state: string; question: string | null; stakes: string | null; by: string | null; reveal_after: string | null; moves: Shown[]; last: string | null }
-interface TimelineAnswer { scenes: TimelineScene[]; events: TimelineEvent[]; threads: Thread[] }
+interface Turn { scene: string | null; event?: string; event_title?: string; when?: string | null; about: string; value: string; quote?: string; who?: string }
+interface Kept { id: string; name: string; description: string | null; power: { does?: string; cost?: string; limits?: string } | null; with: string | null; place: string | null; state: string | null; used: number; left: number | null; turns: Turn[] }
+interface TimelineAnswer { items: Kept[]; scenes: TimelineScene[]; events: TimelineEvent[]; order: string[]; subplots: Subplot[]; threads: Thread[] }
 interface Exposure { subject: string; name: string; kind: string; scene: string; links: string[] }
 
 const EXPOSURE_WORDS: Record<string, string> = { named: 'first named', clue: 'set up as a clue', revealed: 'told outright', reveal: 'told outright', setup: 'set up', payoff: 'paid off' };
+
+const READER_WORDS: Record<string, string> = { known: 'the reader knows', waiting: 'the reader learns', overdue: 'the reader should know by now', early: 'told too soon', never: 'the reader never learns' };
 
 /** Everything that cannot happen unless this event has: the events that name it as coming before them, and theirs in turn. */
 function dependents(events: TimelineEvent[], id: string): Set<string> {
@@ -59,6 +64,76 @@ function orders(scenes: TimelineScene[]): { readAt: Map<string, number>; storyAt
   return { readAt: new Map(known.map((scene, index) => [scene.id, index + 1])), storyAt: new Map(ranked.map((scene, index) => [scene.id, index + 1])) };
 }
 
+interface TellingAnswer {
+  narrators: Array<{ id: string; name: string; means: string | null; unreliable?: string; how?: string; knows?: string }>; scenes: Array<{ scene: string; title: string | null; narrator: string | null; focus: string | null }>;
+  shares: Array<{ who: string; name: string; scenes: number; words: number; share: number; away: number; want: { min?: number; max?: number; every?: number } | null; off: string[] }>;
+  slips: Array<{ scene: string; quote: string; kind: string; whom?: string }>; claims: Array<{ id: string; teller_name: string; subject_name: string; scene: string | null; about: string; says: string; truth: string; quote: string | null; learned: string | null; wrong: string[] }>;
+}
+/** Who tells it, how much of it is whose, and what an unreliable teller says beside what happened. */
+function Telling() {
+  const plan = usePlan();
+  const { data } = useLoad<TellingAnswer>('narrator', () => call('get_narrator', {}));
+  if (!data || (!data.narrators.length && !data.shares.length)) return null;
+  const percent = (value: number): string => `${Math.round(value * 100)}%`;
+  return (
+    <section>
+      <h2>Who tells it</h2>
+      {data.narrators.map((one) => <p key={one.id}><a href={href(`plan/${one.id}`)}><strong>{one.name}</strong></a>: {one.means}. {one.unreliable ? <Tag kind="proposed">not to be trusted: {words(one.unreliable)}</Tag> : null}{one.knows ? <span className="block small muted">{one.knows}</span> : null}</p>)}
+      {data.shares.length ? (
+        <table className="table">
+          <thead><tr><th scope="col">Seen through</th><th scope="col" className="num">Scenes</th><th scope="col" className="num">Words</th><th scope="col">Share of the book</th><th scope="col">Planned</th><th scope="col">Last</th></tr></thead>
+          <tbody>{data.shares.map((one) => (
+            <tr key={one.who}><th scope="row"><a href={href(`plan/${one.who}`)}>{one.name}</a></th><td className="num">{one.scenes}</td><td className="num">{one.words}</td><td><progress max={1} value={one.share} aria-label={`${one.name}: ${percent(one.share)}`} /> {percent(one.share)}{one.off.map((off) => <Tag key={off} kind="warn">{off === 'little' ? 'too little' : off === 'much' ? 'too much' : 'away too long'}</Tag>)}</td>
+              <td>{one.want ? `${one.want.min !== undefined ? percent(one.want.min) : '0%'} to ${one.want.max !== undefined ? percent(one.want.max) : '100%'}` : ''}</td><td>{one.scenes ? (one.away ? `${plural(one.away, 'scene')} ago` : 'the last scene') : 'never'}</td></tr>
+          ))}</tbody>
+        </table>
+      ) : null}
+      {data.slips.length ? <><h3>Where the telling leaves its place</h3><ul>{data.slips.map((one, index) => <li key={index}><a href={href(`scene/${one.scene}`)}>{plan.sceneLabel(one.scene)}</a>: “{one.quote}”{one.whom ? ` (${plan.name(one.whom)})` : ''}</li>)}</ul></> : null}
+      {data.claims.length ? (
+        <>
+          <h3>What is said, and what happened <span className="count">{data.claims.length}</span></h3>
+          <table className="table">
+            <thead><tr><th scope="col">Scene</th><th scope="col">Of</th><th scope="col">The telling says</th><th scope="col">What happened</th><th scope="col">The reader finds out</th></tr></thead>
+            <tbody>{data.claims.map((one) => (
+              <tr key={one.id}><td className="nowrap">{one.scene ? <a href={href(`scene/${one.scene}`)}>{plan.sceneLabel(one.scene)}</a> : ''}</td><td><a href={href(`plan/${one.id}`)}>{one.subject_name}, {words(one.about)}</a></td><td>{one.says}{one.quote ? <span className="block small serif">“{one.quote}”</span> : null}</td><td>{one.truth}{one.wrong.length ? <Tag kind="warn">{one.wrong.map(words).join(', ')}</Tag> : null}</td><td>{one.learned === 'later' ? 'later' : one.learned === 'never' ? 'never' : one.learned ? plan.sceneLabel(one.learned) : <span className="muted">not said</span>}</td></tr>
+            ))}</tbody>
+          </table>
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+interface Compared { subject: string; name: string; about: string; plan: string | null; prose: string | null; scene: string | null; quote?: string; verdict: 'agrees' | 'expands' | 'contradicts' | 'missing' | 'not_yet' }
+const VERDICTS: Array<[Compared['verdict'], string]> = [['contradicts', 'goes against the plan'], ['missing', 'planned, not on record'], ['agrees', 'agrees'], ['expands', 'adds to the plan'], ['not_yet', 'not in the prose yet']];
+/** The plan on one side, the facts of the prose on the other. */
+function PlanAndProse() {
+  const plan = usePlan();
+  const found = useLoad<{ counts: Record<Compared['verdict'], number>; compared: Compared[]; total: number }>('compared', () => call('get_continuity', { limit: 1000 }));
+  if (!found.data?.total) return null;
+  const { counts, compared } = found.data;
+  return (
+    <section>
+      <h2>The plan and the prose <span className="count">{found.data.total}</span></h2>
+      <p className="small muted">The facts of the prose may add to the plan. They may not go against it, or against each other.</p>
+      {VERDICTS.filter(([verdict]) => counts[verdict]).map(([verdict, says]) => (
+        <details key={verdict} open={verdict === 'contradicts' || verdict === 'missing'}>
+          <summary><Tag kind={verdict === 'contradicts' || verdict === 'missing' ? 'warn' : 'plain'}>{counts[verdict]}</Tag> {says}</summary>
+          <table className="table">
+            <thead><tr><th scope="col">Of</th><th scope="col">What</th><th scope="col">The plan</th><th scope="col">The prose</th><th scope="col">Scene</th></tr></thead>
+            <tbody>{compared.filter((one) => one.verdict === verdict).map((one, index) => (
+              <tr key={index}>
+                <th scope="row"><a href={href(`plan/${one.subject}`)}>{one.name}</a></th><td>{words(one.about)}</td><td>{one.plan ?? <span className="muted">says nothing</span>}</td>
+                <td>{one.prose ?? <span className="muted">nothing</span>}{one.quote ? <span className="block small serif">“{one.quote}”</span> : null}</td><td className="nowrap">{one.scene ? <a href={href(`scene/${one.scene}`)}>{plan.sceneLabel(one.scene)}</a> : ''}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </details>
+      ))}
+    </section>
+  );
+}
+
 export function Timeline() {
   const plan = usePlan();
   const route = useRoute();
@@ -71,7 +146,8 @@ export function Timeline() {
 
   if (timeline.error && !timeline.data) return <main className="page"><ErrorNote error={timeline.error} onRetry={timeline.reload} /></main>;
   if (!timeline.data) return <main className="page"><Loading /></main>;
-  const { scenes, events, threads } = timeline.data;
+  const { scenes, events, threads, order, subplots, items } = timeline.data;
+  const named = (id: string | null): string => (id ? plan.name(id) || id : '');
   const eventById = new Map(events.map((event) => [event.id, event]));
   const readingOf = new Map(scenes.map((scene) => [scene.id, scene.reading]));
   const depends = selected ? dependents(events, selected) : new Set<string>();
@@ -119,6 +195,67 @@ export function Timeline() {
           </div>
         )}
       </section>
+
+      <section>
+        <h2>Everything that happens <span className="count">{order.length}</span></h2>
+        <p className="small muted">In the order it happens, whether or not a scene shows it. {plural(events.filter((event) => event.where !== 'page').length, 'event')} out of sight.</p>
+        {order.length ? (
+          <ol className="plotline">
+            {order.map((id) => {
+              const event = eventById.get(id);
+              if (!event) return null;
+              const at = event.scene ?? event.during;
+              return (
+                <li key={id} className={`plotline-${event.where}`}>
+                  <span className="small muted plotline-when">{event.where === 'backstory' ? event.when ?? 'before the story' : at ? <a href={href(`scene/${at}`)}>{plan.sceneLabel(at)}</a> : 'some time'}</span>
+                  <span><a href={href(`plan/${id}`)}>{event.title}</a> {event.where === 'page' ? null : <Tag kind="plain">{event.where === 'offstage' ? 'out of sight' : 'before the story'}</Tag>} {READER_WORDS[event.reader] ? <Tag kind={event.reader === 'overdue' || event.reader === 'early' ? 'warn' : event.reader === 'known' ? 'plain' : 'proposed'}>{READER_WORDS[event.reader]}{event.reader !== 'waiting' || !event.learned ? '' : event.learned === 'later' ? ' later' : ` in ${plan.sceneLabel(event.learned)}`}</Tag> : null}
+                    {event.description ? <span className="block small">{event.description}</span> : null}
+                    {event.threads.length ? <span className="block small muted">Moves {event.threads.map((one) => plan.name(one)).join(', ')}{event.known_by.length ? `. Known to ${event.known_by.map((one) => plan.name(one)).join(', ')}` : ''}</span> : null}</span>
+                </li>
+              );
+            })}
+          </ol>
+        ) : <p className="muted">Nothing yet.</p>}
+      </section>
+
+      <section>
+        <h2>Subplots, scene by scene <span className="count">{subplots.length}</span></h2>
+        {!subplots.length ? <p className="muted">None yet. Add a record of the kind subplot, and name it in the events that move it.</p> : (
+          <div className="scroll-x"><table className="table subplot-grid">
+            <thead><tr><th scope="col">Subplot</th>{scenes.map((scene) => <th key={scene.id} scope="col" className="num"><a href={href(`scene/${scene.id}`)} title={plan.sceneLabel(scene.id)}>{scene.reading}</a></th>)}<th scope="col">Steps</th></tr></thead>
+            <tbody>{subplots.map((one) => (
+              <tr key={one.id}>
+                <th scope="row"><a href={href(`plan/${one.id}`)}>{one.name}</a>{one.next ? <span className="block small muted">Next: {one.next}</span> : null}</th>
+                {scenes.map((scene) => { const move = one.moves.find((other) => other.scene === scene.id); const still = one.quiet.find((other) => other.scene === scene.id); return <td key={scene.id} className="num" title={move ? (move.where === 'page' ? 'Moves on the page' : 'Moves out of sight') : still ? `Nothing for ${still.since} scenes` : undefined}>{move ? (move.where === 'page' ? '●' : '○') : still ? <Tag kind="warn">still</Tag> : <span className="muted">·</span>}</td>; })}
+                <td className="num">{one.steps.length}</td>
+              </tr>
+            ))}</tbody>
+          </table><p className="small muted">● on the page. ○ out of sight. “still” where nothing has happened for longer than wanted.</p></div>
+        )}
+      </section>
+
+      <Telling />
+
+      <PlanAndProse />
+
+      {items.length ? (
+        <section>
+          <h2>Things that matter <span className="count">{items.length}</span></h2>
+          {items.map((item) => (
+            <details key={item.id} className="kept">
+              <summary><strong>{item.name}</strong> <span className="small muted">{[item.with ? `with ${named(item.with)}` : '', item.place ? `at ${named(item.place)}` : '', item.state ?? '', item.left !== null ? `${plural(item.left, 'use')} left` : ''].filter(Boolean).join(' · ') || 'nobody has said where it is'}</span></summary>
+              {item.description ? <p>{item.description}</p> : null}
+              {item.power ? <dl className="facts">{item.power.does ? <><dt>Can</dt><dd>{item.power.does}</dd></> : null}{item.power.cost ? <><dt>Costs</dt><dd>{item.power.cost}</dd></> : null}{item.power.limits ? <><dt>Cannot</dt><dd>{item.power.limits}</dd></> : null}</dl> : null}
+              <ol className="plotline">{item.turns.map((turn, index) => (
+                <li key={index} className={turn.scene && !turn.event ? 'plotline-page' : turn.scene ? 'plotline-offstage' : 'plotline-backstory'}>
+                  <span className="small muted plotline-when">{turn.scene ? <a href={href(`scene/${turn.scene}`)}>{plan.sceneLabel(turn.scene)}</a> : turn.when ?? 'before the story'}</span>
+                  <span>{turn.about === 'use' ? `${named(turn.who ?? null)} uses it: ${turn.value}` : turn.about === 'with' ? `With ${named(turn.value)}` : turn.about === 'place' ? `At ${named(turn.value)}` : `${words(turn.about)}: ${turn.value}`}{turn.event_title ? <span className="small muted"> · {turn.event_title}</span> : null}{turn.quote ? <span className="block small serif">“{turn.quote}”</span> : null}</span>
+                </li>
+              ))}</ol>
+            </details>
+          ))}
+        </section>
+      ) : null}
 
       <section>
         <h2>Events <span className="count">{events.length}</span></h2>

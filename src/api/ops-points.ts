@@ -1,5 +1,6 @@
 import type { Model } from '../core/model.js';
-import { beatsOf, boundWords, CATEGORIES, droughts, everyFor, expectationsOf, gapsOf, GENRES, scoringOf, SHAPES, shapeFor, storyPoints, suggestionsFor, TOTAL, visionOf, wornOut, type BeatState, type ScenePoints } from '../core/points.js';
+import { beatsOf, boundWords, CATEGORIES, droughts, everyFor, expectationsOf, gapsOf, GENRES, scoringOf, SHAPES, shapeFor, storyPoints, suggestionsFor, TOTAL, visionOf, worldKind, wornOut, type BeatState, type ScenePoints } from '../core/points.js';
+import { tropesOf } from '../core/tropes.js';
 import { page, RoomError } from '../core/util.js';
 import { bool, object, PAGING, SNAPSHOT, str, type Operation, type View } from './room.js';
 
@@ -37,10 +38,10 @@ export function pointsView(model: Model, view: View, id: string): Record<string,
 export const pointsOperations: Operation[] = [
   {
     name: 'get_points',
-    description: 'Points for interest: tropes and techniques bring points in categories (tension, mystery, emotion, surprise, momentum, humor, romance, wonder), and each stage of the story has an amount to reach. For a scene: what it should reach, what it has from accepted "uses_technique" connections, what waits for review, the gaps and what would fill them. Without a scene: every scene. For scenes not written yet, their planned techniques are counted, so a plot can be balanced before it is drafted. It also tells where the beats of the path and the expectations of the genre stand. With catalog: what techniques are worth here; narrow it with find.',
-    input: object({ scene: str('A scene.'), revision: str('With a scene: as if this draft were its published text.'), book: str('Only this book.'), catalog: bool('Also give the techniques and what is set.'), find: str('With catalog: only techniques with these words in the name, the group or what they are, or that bring this category.'), ...PAGING, snapshot: SNAPSHOT }),
+    description: 'Points for interest: tropes and techniques bring points in categories (tension, mystery, emotion, surprise, momentum, humor, romance, wonder, character, setting, world), and each stage of the story has an amount to reach. For a scene: what it should reach, what it has from accepted "uses_technique" connections, what waits for review, the gaps and what would fill them. Without a scene: every scene. For scenes not written yet, their planned techniques are counted, so a plot can be balanced before it is drafted. It also tells where the beats of the path and the expectations of the genre stand. With catalog: what techniques are worth here; narrow it with find.',
+    input: object({ scene: str('A scene.'), revision: str('With a scene: as if this draft were its published text.'), change: str('As it would be after this proposed change. A technique used again soon brings less, so drafts that reach their target one by one may not do so together.'), book: str('Only this book.'), catalog: bool('Also give the techniques and what is set.'), find: str('With catalog: only techniques with these words in the name, the group or what they are, or that bring this category.'), ...PAGING, snapshot: SNAPSHOT }),
     run: (ctx, input) => {
-      let { model } = ctx;
+      let model = input.change ? ctx.after(input.change) : ctx.model;
       const scoring = scoringOf(model);
       const wanted = String(input.find ?? '').toLowerCase().trim();
       const vision = visionOf(model);
@@ -48,7 +49,7 @@ export const pointsOperations: Operation[] = [
       const paged = page(listed, input.cursor, input.limit ?? 100, 1000);
       const catalog = input.catalog === true ? {
         categories: Object.fromEntries(scoring.categories.map((one) => [one, CATEGORIES[one] ?? 'added for this project'])), techniques: paged.items.map((one) => ({ ...one, ...(vision.avoid.includes(one.id) ? { avoid: true } : vision.favor.includes(one.id) ? { favor: true } : {}) })), techniques_total: paged.total, ...(paged.next_cursor ? { next_cursor: paged.next_cursor } : {}),
-        settings: { preset: scoring.preset ?? null, adjusted: scoring.adjusted, curve: scoring.curve, beats: scoring.beats, path: scoring.path, genres: scoring.genres, every: scoring.every, repeat: scoring.repeat, severity: scoring.severity, scenes: scoring.scenes ?? null },
+        settings: { preset: scoring.preset ?? null, adjusted: scoring.adjusted, curve: scoring.curve, beats: scoring.beats, path: scoring.path, genres: scoring.genres, every: scoring.every, repeat: scoring.repeat, severity: scoring.severity, scenes: scoring.scenes ?? null, demand: scoring.demand, ground: scoring.ground, world: worldKind(model) },
       } : {};
       const off = scoring.on ? {} : { note: 'No targets are set. The author or a coordinator turns them on with put_records: {"type": "project", "scoring": {"preset": "three_act"}}. get_shapes lists the shapes.' };
       if (input.scene) {
@@ -69,6 +70,7 @@ export const pointsOperations: Operation[] = [
       const books = [...new Set(scenes.map((scene) => scene.book))];
       return {
         on: scoring.on, shapes: books.map((book) => ({ book, name: shapeFor(model, book).name, every: everyFor(model, book) })), scenes: scenes.map((scene) => row(model, all.get(scene.id)!)),
+        tropes: tropesOf(model).filter((one) => (one.level !== 'scene' || ctx.view.text(one.of)) && (!input.book || model.get(one.of)?.data.book === input.book || one.of === input.book || model.scene(one.of)?.book === input.book)).map((one) => ({ level: one.level, of: one.of, technique: one.technique, name: one.name, state: one.dropped ? 'dropped' : one.state, ...(one.note ? { note: one.note } : {}), ...(one.dropped ? { why: one.dropped } : {}), ...(one.asked ? { asked: one.asked } : {}), ...(one.inverted ? { inverted: true } : {}), due: one.due, uses: one.uses.filter((use) => ctx.view.link(use.link)).map((use) => ({ scene: use.scene, stage: use.stage, accepted: use.accepted, link: use.link.id, quote: use.link.ranges.map((range) => range.quote).join(' … ').slice(0, 160) })) })),
         beats: scoring.on ? beatsOf(model, ctx.view.full ? undefined : (link) => ctx.view.link(link)).filter((one) => inBook(one.book) && (!one.scene || ctx.view.text(one.scene))).map(beatRow) : [],
         expectations: expectationsOf(model, all).filter((one) => inBook(one.book)).map(({ any, ...one }) => ({ ...one, any_of: any })),
         variety: { uses, different: counts.size, most_used: [...counts].filter(([, count]) => count > 2).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([technique, count]) => ({ technique, count })) }, too_long_without: droughts(model, all).filter((one) => scenes.some((scene) => scene.id === one.scene)), ...catalog, ...off, snapshot: ctx.snapshot,

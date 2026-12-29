@@ -4,18 +4,20 @@ import { KIND_PLURAL, go, href, isTyping, plural, useRoute, when, words } from '
 import type { ObjectCoverage, Passage, RecordBrief, RecordFull } from './types';
 import { Dialog, Empty, ErrorNote, Loading, RecordPicker, ReviewTag, ScenePicker, StateTag, Tag, ValidityTag, linkHref, useAction, usePlan } from './ui';
 
-const OBJECT_KINDS = ['person', 'place', 'item', 'group', 'rule', 'theme', 'clue', 'secret', 'promise', 'arc', 'thread', 'motif', 'other'];
+const OBJECT_KINDS = ['person', 'place', 'item', 'group', 'rule', 'theme', 'clue', 'secret', 'promise', 'arc', 'thread', 'subplot', 'motif', 'system', 'narrator', 'other'];
 const TRUTH = ['unknown', 'inferred', 'proposed', 'planned', 'accepted', 'superseded'];
 const AUTHORITY = ['fixed', 'protected', 'preferred', 'flexible', 'open'];
 const GROUP_ORDER = [...OBJECT_KINDS, 'event', 'fact', 'relationship'];
 
 // ---- making and changing records ----
 
-interface Field { key: string; label: string; kind: 'text' | 'area' | 'select' | 'record' | 'scene' | 'lines' | 'json' | 'check'; options?: string[]; hint?: string; kinds?: string[]; types?: string[]; only?: (values: Record<string, any>) => boolean; placeholder?: string; reader?: boolean }
+interface Field { key: string; label: string; kind: 'text' | 'area' | 'select' | 'record' | 'scene' | 'learned' | 'lines' | 'json' | 'check'; options?: string[]; hint?: string; kinds?: string[]; types?: string[]; only?: (values: Record<string, any>) => boolean; placeholder?: string; reader?: boolean }
 
 const STATUS: Field = { key: 'status', label: 'How true it is', kind: 'select', options: TRUTH, hint: 'Only what is accepted counts as the case.' };
 const AUTH: Field = { key: 'authority', label: 'Who may change it', kind: 'select', options: AUTHORITY, hint: 'Fixed: only the author.' };
-const PLOT = (values: Record<string, any>): boolean => ['promise', 'thread', 'arc', 'clue', 'secret'].includes(values.kind);
+const PLOT = (values: Record<string, any>): boolean => ['promise', 'thread', 'subplot', 'arc', 'clue', 'secret'].includes(values.kind);
+const SYSTEM = (values: Record<string, any>): boolean => values.kind === 'system';
+const DOMAINS = ['magic', 'technology', 'power', 'money', 'belief', 'everyday', 'history', 'nature', 'other'];
 
 const FIELDS: Record<string, Field[]> = {
   object: [
@@ -29,7 +31,29 @@ const FIELDS: Record<string, Field[]> = {
     { key: 'plot.question', label: 'The question it asks', kind: 'text', only: PLOT },
     { key: 'plot.stakes', label: 'What is at stake', kind: 'text', only: PLOT },
     { key: 'plot.state', label: 'Where it stands', kind: 'select', options: ['open', 'fulfilled', 'subverted', 'unresolved', 'retired'], only: PLOT },
+    { key: 'plot.next', label: 'What comes next', kind: 'text', only: PLOT },
     { key: 'plot.by', label: 'To be settled by', kind: 'scene', only: PLOT },
+    { key: 'narrator.mode', label: 'How it is told', kind: 'select', options: ['first', 'second', 'limited', 'omniscient', 'objective', 'document'], hint: 'Limited: third person, over one character\u2019s shoulder. Objective: no thoughts at all.', only: (values) => values.kind === 'narrator' },
+    { key: 'narrator.who', label: 'The character who tells it', kind: 'record', kinds: ['person'], types: ['object'], only: (values) => values.kind === 'narrator' },
+    { key: 'narrator.knows', label: 'What they know, and what they cannot', kind: 'area', hint: 'The same in every scene they tell.', only: (values) => values.kind === 'narrator' },
+    { key: 'narrator.unreliable', label: 'Not to be trusted', kind: 'select', options: ['mistaken', 'lies', 'withholds', 'deluded', 'too_young', 'cannot_know'], only: (values) => values.kind === 'narrator' },
+    { key: 'narrator.how', label: 'In what way', kind: 'area', only: (values) => values.kind === 'narrator' },
+    { key: 'voice.manner', label: 'How they speak', kind: 'area', only: (values) => values.kind === 'person' },
+    { key: 'voice.says', label: 'Words typical of them', kind: 'lines', hint: 'One a line.', only: (values) => values.kind === 'person' },
+    { key: 'voice.never', label: 'Words they would never use', kind: 'lines', hint: 'One a line. A line of theirs that has one is not published.', only: (values) => values.kind === 'person' },
+    { key: 'voice.own', label: 'Phrases that are theirs alone', kind: 'lines', hint: 'One a line. Pointed out in anybody else\u2019s mouth.', only: (values) => values.kind === 'person' },
+    { key: 'voice.contractions', label: 'Contractions, such as don\u2019t', kind: 'select', options: ['always', 'some', 'never'], only: (values) => values.kind === 'person' },
+    { key: 'tracked', label: 'Keep track of it: where it is and who has it, in every scene that names it', kind: 'check', only: (values) => values.kind === 'item' },
+    { key: 'power.does', label: 'What it can do', kind: 'area', only: (values) => values.kind === 'item' },
+    { key: 'power.cost', label: 'What that costs', kind: 'text', only: (values) => values.kind === 'item' },
+    { key: 'power.limits', label: 'What it cannot do', kind: 'text', only: (values) => values.kind === 'item' },
+    { key: 'power.uses', label: 'How often in all', kind: 'text', only: (values) => values.kind === 'item' },
+    { key: 'system.domain', label: 'Which part of the world', kind: 'select', options: DOMAINS, only: SYSTEM },
+    { key: 'system.works', label: 'How it works', kind: 'area', only: SYSTEM },
+    { key: 'system.cost', label: 'What it costs', kind: 'area', only: SYSTEM },
+    { key: 'system.limits', label: 'What it cannot do', kind: 'area', only: SYSTEM },
+    { key: 'system.who', label: 'Who has it, and who does not', kind: 'text', only: SYSTEM },
+    { key: 'system.everyday', label: 'How it shows on an ordinary day', kind: 'text', only: SYSTEM },
     STATUS, AUTH,
     { key: 'visibility', label: 'Who may see it', kind: 'select', options: ['open', 'restricted', 'secret'] },
   ],
@@ -46,7 +70,13 @@ const FIELDS: Record<string, Field[]> = {
   event: [
     { key: 'title', label: 'What happens', kind: 'text' },
     { key: 'description', label: 'Description', kind: 'area' },
-    { key: 'scene', label: 'Planned in', kind: 'scene' },
+    { key: 'where', label: 'Where it happens', kind: 'select', options: ['page', 'offstage', 'backstory'], hint: 'Page: in a scene. Offstage: while the story runs, and no scene shows it. Backstory: before it began.' },
+    { key: 'scene', label: 'Planned in', kind: 'scene', only: (values) => !['offstage', 'backstory'].includes(values.where) },
+    { key: 'during', label: 'While this scene happens', kind: 'scene', only: (values) => values.where === 'offstage' },
+    { key: 'when', label: 'When, in words', kind: 'text', placeholder: 'five years before' },
+    { key: 'learned', label: 'The reader finds out in', kind: 'learned' },
+    { key: 'threads', label: 'Subplots it moves', kind: 'lines', hint: 'Ids, one a line.' },
+    { key: 'knownBy', label: 'Who knows of it', kind: 'lines', hint: 'Ids, one a line.' },
     { key: 'participants', label: 'Who takes part', kind: 'json', placeholder: '[{"id": "char-cal", "role": "giver"}]' },
     { key: 'effects', label: 'What it changes', kind: 'json', hint: 'transfer {item, from, to}, move {who, to} or learn {who, what}.', placeholder: '[{"kind": "transfer", "item": "letter", "from": "char-cal", "to": "jamie"}]' },
     { key: 'prerequisites', label: 'Must come after', kind: 'lines', hint: 'Ids of events, one a line.' },
@@ -83,7 +113,7 @@ function toForm(type: string, data: Record<string, any>): Record<string, any> {
 function fromForm(type: string, values: Record<string, any>, before: Record<string, any> | undefined): Record<string, any> {
   const out: Record<string, any> = {};
   for (const field of FIELDS[type] ?? []) {
-    if (field.only && !field.only(values) && !field.key.startsWith('plot.')) continue;
+    if (field.only && !field.only(values) && !field.key.startsWith('plot.')) { if (before && !field.key.includes('.') && before[field.key] !== undefined && ['scene', 'during'].includes(field.key)) out[field.key] = null; continue; }
     let value: any = values[field.key];
     if (field.key === 'aliases') {
       // An alias keeps its settings (exact case, common word) when its text stays.
@@ -105,6 +135,7 @@ function fromForm(type: string, values: Record<string, any>, before: Record<stri
 }
 
 export function RecordForm({ type, record, defaults, onClose, onDone }: { type: string; record?: RecordFull; defaults?: Record<string, any>; onClose: () => void; onDone: (id: string) => void }) {
+  const plan = usePlan();
   const action = useAction();
   const [values, setValues] = useState<Record<string, any>>(() => ({ ...toForm(type, record?.data ?? {}), ...(record ? {} : { kind: 'person', ...defaults }) }));
   const [bad, setBad] = useState<string>();
@@ -138,7 +169,12 @@ export function RecordForm({ type, record, defaults, onClose, onDone }: { type: 
                       {field.options!.map((option) => <option key={option} value={option}>{words(option)}</option>)}
                     </select>
                   ) : field.kind === 'record' ? <RecordPicker value={values[field.key]} onChange={(value) => set(field.key, value)} kinds={field.kinds} types={field.types} reader={field.reader} />
-                    : field.kind === 'scene' ? <ScenePicker value={values[field.key]} onChange={(value) => set(field.key, value)} allowEmpty /> : null}
+                    : field.kind === 'learned' ? (
+                      <select value={values[field.key]} onChange={(event) => set(field.key, event.target.value)}>
+                        <option value="">Not said</option><option value="later">Later, in a part not outlined yet</option><option value="never">Never</option>
+                        {plan.scenes.map((scene) => <option key={scene.id} value={scene.id}>{plan.sceneLabel(scene.id)}</option>)}
+                      </select>
+                    ) : field.kind === 'scene' ? <ScenePicker value={values[field.key]} onChange={(value) => set(field.key, value)} allowEmpty /> : null}
           </label>
         ))}
         {bad ? <p className="note note-bad" role="alert">{bad}</p> : null}
@@ -249,6 +285,29 @@ function short(value: unknown): string {
   return text.length > 140 ? `${text.slice(0, 140)}…` : text;
 }
 
+interface FiledFact { does: string; about: string; value: string; quote?: string; carry?: boolean; scene: string; now: boolean }
+/** What the scenes themselves have said of it. */
+function OnRecord({ id }: { id: string }) {
+  const plan = usePlan();
+  const found = useLoad<{ facts: FiledFact[] }>(`record/${id}`, () => call('get_continuity', { subject: id }));
+  if (!found.data?.facts.length) return null;
+  return (
+    <section>
+      <h2>On record <span className="count">{found.data.facts.length}</span></h2>
+      <p className="small muted">Every fact that a scene has filed here. What no longer holds is greyed.</p>
+      <table className="table">
+        <thead><tr><th scope="col">What</th><th scope="col">How it stands</th><th scope="col">Words</th><th scope="col">Scene</th></tr></thead>
+        <tbody>{found.data.facts.map((one, index) => (
+          <tr key={index} className={one.now ? undefined : 'row-off'}>
+            <th scope="row">{words(one.about)}</th><td>{one.value}{one.does === 'changes' ? <span className="small muted"> changed here</span> : null}</td>
+            <td className="serif">{one.quote ? `“${one.quote}”` : ''}</td><td className="nowrap"><a href={href(`scene/${one.scene}`)}>{plan.sceneLabel(one.scene)}</a></td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </section>
+  );
+}
+
 function RecordDetail({ id }: { id: string }) {
   const plan = usePlan();
   const [editing, setEditing] = useState(false);
@@ -290,6 +349,8 @@ function RecordDetail({ id }: { id: string }) {
           {data.plot.by ? <><dt>To be settled by</dt><dd>{plan.sceneLabel(data.plot.by)}</dd></> : null}
         </dl>
       ) : null}
+
+      {isObject ? <OnRecord id={id} /> : null}
 
       {connections ? <Connections coverage={connections} /> : null}
 

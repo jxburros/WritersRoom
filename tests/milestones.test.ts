@@ -132,7 +132,7 @@ describe('milestone 3: parallel production', () => {
     const seal = 'the key the three programs were started with';
     const home = openRoom(shared, { seal });
     home.call(ann, 'put_records', { records: [
-      { type: 'project', title: 'Three hands', policy: { approvals: 1 } },
+      { type: 'project', title: 'Three hands', continuity: 'off', policy: { approvals: 1 } },
       { type: 'object', id: 'cal', kind: 'person', name: 'Cal' }, { type: 'object', id: 'jamie', kind: 'person', name: 'Jamie' },
       { type: 'object', id: 'letter', kind: 'item', name: 'The letter', scanName: false },
       { type: 'object', id: 'maker', kind: 'secret', name: 'Who made the seal', description: 'Jamie\u2019s mother.', scanName: false },
@@ -315,7 +315,9 @@ describe('milestone 5: long form', () => {
 
     const timed = <T>(run: () => T): [T, number] => { const from = Date.now(); const result = run(); return [result, Date.now() - from]; };
     const [checked, first] = timed(() => room.call(ann, 'validate', { limit: 50 }));
-    expect(checked.findings).toEqual([]);
+    // It was made with the same number of scenes in every chapter, and is told so.
+    // And its prose, which a program wrote, is told that it repeats itself.
+    expect([...new Set(checked.findings.map((one: any) => one.rule))].filter((rule) => !String(rule).startsWith('CRAFT'))).toEqual(['RHYTHM-01']);
     const [, second] = timed(() => room.call(ann, 'validate', { limit: 50 }));
     const [found, searching] = timed(() => room.call(ann, 'find_passages', { target: 'old-pell', limit: 20 }));
     expect(found.total).toBeGreaterThan(800);
@@ -340,7 +342,7 @@ describe('milestone 5: long form', () => {
     // Deletion: a scene is cut. Only what pointed into it is reported.
     const cut = scenes[10]!;
     room.call(ann, 'import_text', { scene: cut, text: 'Nothing happened here after all.' });
-    const afterCut = room.call(ann, 'validate', { limit: 50 }).findings;
+    const afterCut = room.call(ann, 'validate', { limit: 50 }).findings.filter((finding: any) => finding.rule !== 'RHYTHM-01' && !finding.rule.startsWith('CRAFT'));
     expect(afterCut.length).toBeGreaterThan(0);
     expect(new Set(afterCut.map((finding: any) => finding.target))).toEqual(new Set(['coin', 'debt']));
     expect(afterCut.every((finding: any) => finding.outcome !== 'fail' || finding.rule === 'ITEM-01')).toBe(true);

@@ -468,6 +468,13 @@ ins { background: var(--pass-bg); color: var(--pass); text-decoration: none; }
 .inbox-sum strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .inbox-list { border-top: 1px solid var(--line); }
 .inbox-row { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; }
+.inbox-row > details { flex: 1; min-width: 0; }
+.look { margin: 0.5rem 0 0; }
+.look > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 1rem; padding: 0.15rem 0; }
+.look dt { color: var(--muted, inherit); }
+.look dd { margin: 0; overflow-wrap: anywhere; }
+.look ul { margin: 0; padding-left: 1.1rem; }
+.look-part { margin-right: 0.9rem; }
 .inbox-row:focus-visible { outline: none; border-left-color: var(--focus); background: var(--hl-wash); }
 .inbox-row.left-out .inbox-main { opacity: 0.55; }
 .inbox-main { flex: 1; min-width: 0; }
@@ -519,6 +526,8 @@ ins { background: var(--pass-bg); color: var(--pass); text-decoration: none; }
   .orders-figure { display: none; }
   .table { display: block; overflow-x: auto; }
   .inbox-row { flex-wrap: wrap; }
+  .inbox-row > details { flex-basis: 100%; }
+  .look > div { grid-template-columns: minmax(0, 1fr); }
   .inbox-actions { max-width: none; justify-content: flex-start; flex-basis: 100%; }
   .form .grid, .contract-edit .grid { grid-template-columns: 1fr; }
   .page-head { flex-direction: column; gap: 0.5rem; }
@@ -540,3 +549,11 @@ ins { background: var(--pass-bg); color: var(--pass); text-decoration: none; }
   .workspace { display: block; height: auto; }
   mark.hl { text-decoration: none; background: none; }
 }
+
+/* Everything that happens, seen and unseen. */
+.plotline { list-style: none; margin: 0; padding: 0; }
+.plotline li { display: grid; grid-template-columns: minmax(90px, 200px) minmax(0, 1fr); gap: 4px 16px; padding: 8px 0 8px 12px; border-left: 3px solid currentColor; }
+.plotline .plotline-offstage { border-left-style: dashed; }
+.plotline .plotline-backstory { border-left-style: dotted; }
+.scroll-x { overflow-x: auto; }
+@media (max-width: 640px) { .plotline li { grid-template-columns: minmax(0, 1fr); } }

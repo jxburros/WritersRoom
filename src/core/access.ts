@@ -17,13 +17,13 @@ export type Authority = (typeof AUTHORITY)[number];
 /** The story as planned: what there is, what happens, what must be on the page. */
 export const PLAN_TYPES = new Set(['book', 'chapter', 'object', 'fact', 'event', 'relationship', 'scene', 'contract', 'proposal', 'alternative', 'exception']);
 /** Work in progress and what is said about it. */
-export const WORK_TYPES = new Set(['revision', 'assignment', 'change', 'comment', 'usage', 'report', 'approval']);
+export const WORK_TYPES = new Set(['revision', 'assignment', 'change', 'comment', 'usage', 'report', 'approval', 'continuity']);
 /** Evidence, and judgements on it. */
 export const EVIDENCE_TYPES = new Set(['link', 'assertion', 'waiver']);
 export const TYPES = new Set(['project', ...PLAN_TYPES, ...WORK_TYPES, ...EVIDENCE_TYPES]);
 
 /** Never changed once made. A new one is made instead. */
-export const IMMUTABLE = new Set(['revision', 'usage', 'approval']);
+export const IMMUTABLE = new Set(['revision', 'usage', 'approval', 'continuity']);
 
 export const has = (actor: ActorRef, ...roles: Role[]): boolean => actor.roles.some((role) => roles.includes(role));
 
@@ -93,7 +93,7 @@ export function refusal(actor: ActorRef, op: Op, before: Before | undefined, pol
   if (PLAN_TYPES.has(type)) {
     const planner = has(actor, 'author', 'coordinator', 'planner');
     // Whoever has to reach a target does not set it.
-    if (((type === 'scene' && ('points' in next || 'free' in next)) || (type === 'book' && 'shape' in next)) && !has(actor, 'author', 'coordinator')) return 'Only the author or a coordinator can set what a scene or a book should reach.';
+    if (((type === 'scene' && ('points' in next || 'free' in next)) || (type === 'book' && ('shape' in next || 'length' in next))) && !has(actor, 'author', 'coordinator')) return 'Only the author or a coordinator can set what a scene or a book should reach.';
     if (type === 'scene' && 'intent' in next && !has(actor, 'author')) return 'What the author means with a scene is the author\'s to say.';
     // How far a scene is, and which revision is its text, is work in progress and not the plan. Approval is checked where a change is committed.
     const progress = type === 'scene' && op.op === 'patch' && Object.keys(op.set).every((key) => key === 'state' || key === 'revision');
@@ -139,7 +139,7 @@ export function refusal(actor: ActorRef, op: Op, before: Before | undefined, pol
     if (actor.kind === 'agent' && !policy.agentApproval) return 'In this project only people approve drafts.';
     return null;
   }
-  if (type === 'revision' || type === 'assignment' || type === 'change') {
+  if (type === 'revision' || type === 'assignment' || type === 'change' || type === 'continuity') {
     return has(actor, 'author', 'coordinator', 'planner', 'writer', 'reviewer') ? null : 'Readers cannot change work in progress.';
   }
   return null;

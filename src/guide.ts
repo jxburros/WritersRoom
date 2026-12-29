@@ -18,6 +18,7 @@ How it fits together:
 - A connection says that a passage means something for a record: Cal is present, the letter changes hands, a clue is set up. You give the quote; the offsets are worked out. Names are found by a scanner and need no connection.
 - A connection from a writer is a proposal. It counts as evidence once a reviewer accepts it, and not if you accept your own. If the text around it changes, it has to be looked at again.
 - A contract lists what a scene must do. Each item is checked and comes out as pass, fail, unknown or not applicable. Unknown means the evidence is missing or no longer holds; it is not a fail. Findings that block must be settled before a draft is approved.
+- The story has to agree with itself. Every draft comes with a continuity log: what it sets, changes and relies on, with quotes. What contradicts how things stand is not published. The same goes for a trope planned for the scene, its chapter or the book that no accepted passage lands in time.
 - Checks are worked out from the text and from accepted connections. No model is called.
 - Several of you may work at once, each on your own copy of the project. Changes of others arrive before each call. If two changes cannot both stand, the later one is dropped and its author is told in "notices"; the draft is always kept.
 - Ids, not names, go in every argument. Lists come in pages: pass next_cursor as cursor to go on.
@@ -35,8 +36,9 @@ export const READER_INSTRUCTIONS = `Writers Room holds a piece of fiction. You a
 const lifecycle = `The usual order of work on a scene:
 1. claim_work reserves the scene and makes an assignment. If the draft rests on something not established yet (say, that Jamie holds the letter on entry), give it as an assumption: drafting goes ahead, approval waits for it.
 2. get_context gives the brief, the contract, how things stand on entry, what is unresolved and what must stay possible later, within a token budget. What it read is recorded on the assignment.
-3. submit_draft sends prose, connections, proposed records, open questions and deviations in one request. It answers with the result of every check as if the draft were published, and with any connection it could not place. A partial draft can be saved with partial: true.
+3. submit_draft sends prose, connections, a continuity log, proposed records, open questions and deviations in one request. Without a log and a second reader's signature the scene is not published (see the continuity topic). It answers with the result of every check as if the draft were published, and with any connection it could not place. A partial draft can be saved with partial: true.
 4. A reviewer looks at the connections (review_link), signs what only a person can know (sign_review: that the cast of a frame is complete, that a reader would not learn the secret), and records a decision on each warning (resolve_finding).
+   Somebody who did not make it also reads the plan the scene rests on, and agrees to it (second_look; guide topic eyes).
 5. propose_change shows what publishing would do: which checks change, which connections stop holding, whose work in progress would be affected. approve records a reviewer's verdict.
 6. commit_change publishes, all or nothing. It fails, and keeps the draft, if something the draft was based on has changed, if a finding blocks, if a warning has no decision or if an assumption does not hold.
 7. list_work shows which assignments now need another look because something they read has changed.
@@ -90,9 +92,10 @@ Basis: text (the words themselves), structured (accepted connections and recorde
 Every finding has a key. resolve_finding records a decision on it; a waiver lets approval go ahead and never turns the finding into a pass, and it lapses when what it was made on changes.`;
 
 const records = `Records of the plan (put_records):
-- object: kind (person, place, item, group, rule, theme, clue, secret, promise, arc, thread, motif), name, aliases (text, exact for case-sensitive, common for a name that is also an ordinary word), description, coverage (required, optional, background, hidden, retired), visibility (open, restricted, secret), revealAfter (a scene before which the reader must not be told), profile and voice for a person, plot {question, stakes, state, by, maxGap} for a promise or thread.
+- object: kind (person, place, item, group, rule, theme, clue, secret, promise, arc, thread, subplot, motif, system, narrator), name, aliases (text, exact for case-sensitive, common for a name that is also an ordinary word), description, coverage (required, optional, background, hidden, retired), visibility (open, restricted, secret), revealAfter (a scene before which the reader must not be told), profile and voice for a person, tracked and power for a thing that matters (see the continuity topic), plot {question, stakes, state, from, by, next, maxGap} for a promise, thread or subplot; system {domain (magic, technology, power, money, belief, everyday, history, nature), works, cost, limits, who, everyday, strain, history} for a part of how the world works.
 - fact: subject, predicate ("holder", "location" and "knows" are understood by the checks; anything else is kept as given), object (a record) or value, from and until (scenes), perspective (world, reader, or a character for what they believe).
-- event: title, participants [{id, role}], scene (where it is planned), time, prerequisites / after / before (other events), effects [{kind: "transfer", item, from, to} | {kind: "move", who, to} | {kind: "learn", who, what}].
+- event: title, participants [{id, role}], scene (where it is planned), time, prerequisites / after / before (other events), effects [{kind: "transfer", item, from, to} | {kind: "move", who, to} | {kind: "learn", who, what}], where (page, offstage, backstory), during (for offstage: the scene it happens alongside), when (in words, such as "five years before"; time {start: a number} puts backstory in order), threads [subplots it moves], knownBy [ids], learned (the scene in which the reader finds out, "later" or "never").
+- project world {kind (modern, historical, future, altered, invented), about, without [domains it has none of]}: a world that is not the reader's own owes them how it works, and rule WORLD-01 asks for it.
 - relationship: from, to, dimension, state in words, reason, scene. Each direction is its own record.
 - scene: title, chapter, order, format (prose or script), techniques planned for it [{technique, note}], pov, location, time {start, end}, after (scenes it follows in story time), frames [{id, mode, location, time}] where mode is present, memory, flashback, dream, letter, vision, imagined or report.
 - contract: see the contracts topic.
@@ -109,6 +112,7 @@ How points are earned:
 - If the words around the passage change, it has to be looked at again, like any connection.
 
 What to reach:
+- Every scene owes something of its people (character), its place (setting) and, where the world is not the reader's own, how that world works (world), at every stage. scoring.ground says how much. scoring.demand says how much of what a shape asks for is wanted: 1.5 unless it was changed. A scene is as long as it needs to be and owes by its length: about half at 750 words, half as much again at 3,500. Before it is written, words on the scene says about how long it will be.
 - The project's curve gives, for each category and for the total, a least and a most at each stage of the story. A scene's place in its book decides what applies. A most is a limit as well: a scene can be too much. "every" is how many scenes may go by without a category.
 - get_context tells it before drafting, submit_draft answers with where the draft stands, and rule PACE-01 checks it. get_points shows the whole story and what would help.
 - Balance the plot before it is written: give planned scenes techniques, [{technique, note}], with put_records. get_points counts them for scenes without text.
@@ -139,4 +143,90 @@ ${SCRIPT_BRIEF}
 Each group of lines without a blank line between them is one paragraph with an id, so a speech with its cue is one. The cue says who speaks, so dialogue_turns and the voice of each character work without "speaks" connections. A cue does not say that somebody is in the room: (V.O.) is not. Connect "present" as in prose.
 import_text with format "fountain" brings in a script, scene by scene heading; a line "# Act One" starts an act. export gives Fountain back, which screenwriting programs open. read_scene gives the length in pages, about a minute each. extract_dialogue gives only what is said, or one character's lines.`;
 
-export const GUIDE: Record<string, string> = { work: lifecycle, contracts, relations, rules, records, points: pointsGuide, script };
+const subplots = `A story is larger than its scenes. Follow what everybody does, also when nobody is reading about it.
+
+- Make an object of kind subplot for each line of the plot that is not the main one, with plot {question, stakes, next, maxGap}. maxGap is how many written scenes it may stand still, 2 if you do not say.
+- Its steps are events that name it in threads. Be granular: one step for each thing somebody does, decides, finds out or fails at. One event can move several subplots.
+- where says how a step stands to the page. page: it happens in a scene. offstage: it happens while the story runs and nobody shows it; give during, the scene it happens alongside. backstory: it happened before the story began; give when in words and time {start: a number} (days or years before, as a negative number), so that backstory has an order.
+- learned says when the reader finds out: a scene, "later" (not outlined yet) or "never". Rule PLOT-02 reports what they should have been told by now, and what they were told too soon.
+- knownBy says who in the story knows. That is what they act on.
+- Before drafting, get_context gives what happens out of sight around the scene. Let people come in from it: tired, late, pleased about something they do not explain.
+- get_timeline gives everything in the order it happens, and each subplot step by step.
+
+Length: a scene is as long or as short as it needs to be, and a chapter has as many scenes as it needs. Nobody counts either. The book as a whole has a goal: length on the project or the book, set by the author, or else advised from the genre (get_project gives it).`;
+
+const continuityGuide = `The story has to agree with itself, and that is enforced: what contradicts how things stand is not published, whoever wrote it and however good it is.
+
+The writer sends a log with every draft: continuity in submit_draft, or log_continuity afterwards. One entry for each thing a later page, or this one, could get wrong:
+{does, subject, about, value, quote, carry}
+- does "sets": this is how it is. "changes": it was otherwise until here. "relies_on": the scene only works if it is so. "leaves": it was marked to be carried on, and this scene does not touch it; say why.
+- subject: the id of a person, thing, place or group. about: which side of it (left_hand, whereabouts, clothes, wound, knows_who_wrote, has_the_key). value: how it stands. Use the words that are already in use: get_context and get_continuity list them.
+- quote: the words of the scene that do it, from one paragraph.
+- why: for a change of what does not change by itself, such as eyes, hair or a name.
+The text is read too, for what the log leaves out: people who do something here, names nobody has, looks, numbers, wounds, what somebody comes to know (CONT-05, and not_logged in get_continuity). Log what a later scene could get wrong. The rest goes into asides, quoted, and the second reader sees it.
+- carry: true when whoever is next to write this subject must deal with it: an injury, something found out, something in a pocket.
+
+Every fact of the scene is filed, under what it belongs to:
+- people: age, work, history, habits, what they have on them, what they know and want;
+- places (kind place): what they look, smell and sound like, what stands where, who built them;
+- the world (kind system): what a law, a price, a custom or a piece of magic turned out to be;
+- the plot (kind subplot): where it stands after this scene, about "stands".
+Everybody present, the scene's place, each system it shows and each subplot it moves needs an entry, or "leaves" with why (CONT-03). get_continuity with a subject and no scene gives everything on record about it, with quotes.
+
+Do not forget: where people and things are left; what is on, off, broken, lost, given or worn; what a body is like and what it can do now; who found out what, and what they did about it; what day and hour it is; what was promised. And what you rely on, above all when you write a scene whose neighbours are being written at the same time.
+
+Things that matter are kept track of: tracked: true on the object, with power {does, cost, limits, uses (how often in all), needs [{subject, about, value}]: how things have to stand for it to work}. For these, about "with" is the id of whoever has it, "place" the id of where it is, or nobody, unknown, lost; "state" is whole, torn, destroyed and so on. Where it was before the story, a backstory event says with leaves. When somebody makes it do what it does, the entry is "uses", with who. Rule ITEM-02 stops a use by somebody who does not have it, somewhere it is not, when what it needs does not hold, or once too often. A scene that so much as names one says where it is. get_timeline gives each with its whole history.
+
+How it is checked, in the order things happen, inside a scene as well as between scenes:
+- CONT-01: something taken for granted that is not so, or that nobody has set; a thing set otherwise than it stands without "changes"; words of the log that are not in the text any more; something to be carried on that the next scene with that subject passes over; words that cannot be said of somebody (rulesOut on a fact, such as "unshaven" where there is no beard. It holds for everybody who has that subject as parent).
+- CONT-04: two ledgers are compared, the plan and the facts of the prose. A fact of the plan (type fact) stands for good, or from and until the scenes it names. A page event says what its scene leaves behind, with leaves, and has to be shown by an accepted passage. The prose may add whatever the plan does not say, and is bound by it from then on; it may not go against the plan, also not with "changes". If the scene is right and the plan is wrong, a planner changes the plan. get_continuity without a scene and a subject gives the comparison: agrees, expands, contradicts, missing, not_yet.
+- CONT-02: a scene without a log, and a scene that nobody but its writer has read against it. The second reader opens get_continuity, reads the scene for what the log leaves out, and signs with sign_review, kind continuity_review. The signature is for these words with this log.
+- A proposed change is checked whole: validate with change shows clashes between drafts that were written side by side.
+- What happens out of sight counts: an event can say what it leaves behind, with leaves [{subject, about, value, carry}].
+The checks know only what is on record. Reading closely is still somebody's work.`;
+
+const tropeGuide = `Tropes and techniques can be planned for a scene, for a chapter or for the whole book: techniques [{technique, note, by, inverted, dropped}] on that record.
+- For a scene, it lands in that scene. For a chapter, by the end of its last scene. For a book, by the end of the book. by sets another place for a chapter or a book: a scene, or how far through from 0 to 1.
+- inverted: true says that it is turned over on purpose. note says how, and what the reader is to expect.
+- Before drafting, get_context gives the larger tropes a scene stands in, with where each was set up and built on, and when it is due.
+- Connect the passage with uses_technique, technique and stage: setup, build or payoff. A use without a stage is the whole thing. Preparing is not landing.
+- Rule PLAN-01: when its place is written, a planned trope has a passage that a reviewer accepted as landing it, or the scene is not published. What is not wanted any more is dropped by a planner, with a reason: dropped: "..."; that counts once somebody else has agreed (second_look). A mention is not a use. A reviewer who is not sure does not accept.`;
+
+const voiceGuide = `A book has as many voices as it has speakers, and one more: whoever tells it. They stay who they are, however many hands write.
+
+The narration is measured scene by scene, without what is said, and set against what is usual for the same teller: length of sentences, contractions, comparisons, words in -ly, semicolons, dashes, questions. Far off is looked at (VOICE-02). It may be another hand; then bring it back. A scene that is meant to sound otherwise, such as a letter or minutes, says why in apart. The author can name scenes that have the voice right: voice {sample: [scenes], manner} on the project.
+
+Each character has a voice on their record: {manner, says: [typical words], never: [words they would not use], own: [phrases that are theirs alone], contractions: always, some or never, words: {min, max} a line on average}. Whoever speaks ten lines or more needs one. VOICE-01 reports a word they would never say, a phrase that is somebody else's, a contraction from someone who uses none. Where the speaker is only read from the words around the line, it is put as a question: connect "speaks" to settle it. A line that breaks the voice on purpose gets an exception of kind "voice" with the reason.
+
+A listener does the rest (VOICE-03). get_voice with blind gives lines without names, each with four who could have said it: say which, from the sound alone, and send answers. A line nobody is known to say is held to no voice, so a scene wants its speakers connected (speaks) for nine lines in ten. Characters who are taken for somebody else more often than not are too close. And every scene an agent wrote is read for its voices by somebody who did not write it, and signed: sign_review, kind voice_review. Counting finds drift. It does not know whether a line is right.`;
+
+const narratorGuide = `Say who tells the story. An object of kind narrator has narrator {mode, who, tense, knows, never, unreliable, how}:
+- mode: first (somebody in the story, "I"), second ("you"), limited (third person over one shoulder), omniscient (third person, anybody's thoughts), objective (third person, no thoughts), document (a letter, minutes). who is the character who tells it.
+- knows, in words, and never, a list of records, are this teller's limits. They belong to the teller and not to a scene, so they are the same wherever they tell.
+- unreliable: mistaken, lies, withholds, deluded, too_young or cannot_know; how says in what way.
+Name the narrator on the project, on a book or on a scene (narrator). A scene has one focus: the character through whom it is seen, from beginning to end. For first and document it is the teller. A book may change its teller or its focus from scene to scene. perspectives on the project or a book say how much is whose: [{who, min, max (shares from 0 to 1), every (scenes they may be away)}].
+
+What is checked: POV-01, that every scene has a teller and a focus. POV-02, that the telling keeps its place: no "I" in the third person, nobody else's thoughts in a scene that is one character's (put as a question, since a narrator may guess), none at all in an objective one, nothing the teller never knows, and nothing the focus cannot know, by knownBy on events. POV-03, that each character has the time planned for them. POV-04, for a teller who is not to be trusted, that what they say is kept beside what happened.
+
+A claim is a fact with perspective (who believes or says it), value (what they say), truth (what is so), from (the scene), quote, and learned (when the reader finds out). The truth has to agree with the record: there may be a lie, and there is one truth. The teller has to agree with themselves too. get_narrator gives all of it.`;
+
+const eyesGuide = `Nobody signs for their own work. A text, its log, its connections and a change have always needed somebody else. Once more than one agent works on a project, so does the plan.
+
+What waits: records of the plan that an agent made or changed (people, places, facts, events, relationships, scenes, chapters, books, contracts, project settings), until somebody else has read them as they are now. What a person wrote needs no look, nor does what came in with a change that somebody else approved. A reviewer who accepts what another put forward has looked at it.
+
+- SEEN-01: an agent's scene is not published while it rests on a part of the plan that only its maker has seen: the scene itself, its chapter and book, whoever and whatever is in it, what happens in it, the facts it sets.
+- What switches a check off does nothing until somebody else agrees: a trope that is dropped, an exception, apart on a scene, continuity off, and a waiver by whoever wrote the text or for the plan as a whole.
+
+second_look lists what waits, with each record in full, who made it, and its print. Read each one: is it right, does it agree with the rest, is the reason a good one? Then call it again with records [{id, print}] for those you agree to. The print is of what you read; if it changed in between, you read it again. You cannot agree to what you had a hand in. What is wrong you leave out, and say why to its maker: in a comment, or a change of your own, which then waits for them.
+
+A change made afterwards waits again, by itself. A dropped trope stays agreed to when the rest of the scene's record changes. The author can set policy.secondLook on the project to always or off; only a person can.`;
+
+const craftGuide = `Checks see scenes, facts and lines. What tires a reader is in the whole.
+
+- CRAFT-01: a word twice, phrases that have been read too often to be seen, a sentence that stands in the book twice. One that comes back on purpose gets an exception of kind "refrain", with the reason.
+- CRAFT-02: habits. How many scenes end on a short line, on speech, or open alike; gestures such as nods and stopped hearts; comparisons in one mould; words like very and rather. No one of them is wrong. read_book lists every place: change those that are not worth it. If it is the voice of the book, somebody who did not write it says so with resolve_finding.
+- CRAFT-03: once a book has a shape (eight scenes), and again when eight more are written, somebody who wrote less than half of it reads it from beginning to end. read_book gives the questions. Answer every one, and file each thing that does not work as a problem: scene, exact quote, what it does to a reader, heavy or light. Be specific and be hard: "ch. 3 and 5 end on the same gesture" helps, "pacing could be tighter" does not. A problem stays open until its words are gone or somebody has decided on it.
+
+Count first, then read. A number is a reason to look, and never a reason to change a sentence that is right.`;
+
+export const GUIDE: Record<string, string> = { craft: craftGuide, eyes: eyesGuide, narrator: narratorGuide, voice: voiceGuide, continuity: continuityGuide, tropes: tropeGuide, subplots, work: lifecycle, contracts, relations, rules, records, points: pointsGuide, script };

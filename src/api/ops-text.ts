@@ -1,3 +1,7 @@
+import { partsOf, printOf, restsOn, secondLook, waiting } from '../core/eyes.js';
+import { continuity, continuityPrint, filedUnder, logOf, normalizeEntries, planAgainstProse, standsPrint, unfiled } from '../core/continuity.js';
+import { notLogged, sayDetail } from '../core/details.js';
+import { voicesPrint } from '../core/voice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { has, policyOf } from '../core/access.js';
@@ -8,11 +12,12 @@ import { interval, MAIN_FRAME, type Model } from '../core/model.js';
 import { contractItems, validate, type Finding } from '../core/rules.js';
 import { beatIds, scoringOf } from '../core/points.js';
 import { checkRelation } from '../core/schema.js';
+import { STAGES } from '../core/tropes.js';
 import { formatOf, pageCount, scriptElements, scriptParagraphs, scriptText, splitScript, type Format } from '../core/script.js';
 import { normalize, normalizeWords, wordCount } from '../core/text.js';
 import { asArray, compare, estimateTokens, isObject, newId, page, RoomError } from '../core/util.js';
 import { effects, frameFingerprint } from '../core/world.js';
-import { hashOf } from '../core/util.js';
+import { hashOf, plural, same } from '../core/util.js';
 import { ensureBudget, usageOp } from './budget.js';
 import { coverageFor, planOps } from './ops-plan.js';
 import { pointsView } from './ops-points.js';
@@ -22,9 +27,9 @@ import type { Version } from '../core/state.js';
 
 /** The manuscript and what is connected to it. */
 
-const DETAIL = ['who', 'from', 'to', 'item', 'place', 'audience', 'channel', 'mode', 'technique', 'beat'] as const;
+const DETAIL = ['who', 'from', 'to', 'item', 'place', 'audience', 'channel', 'mode', 'technique', 'beat', 'stage'] as const;
 
-const LINK_INPUT = any('A connection: target (a record id), relation, and the passage as quote with optionally block, before, after or occurrence to say which of several. Depending on the relation also who, from, to, place, audience, channel (physical, phone, letter, memory...), only (true: takes part in no other way), item (the contract item it is evidence for), technique (for uses_technique) or beat (for lands_beat), with the scene as target if none is given, confidence (0 to 1), note.');
+const LINK_INPUT = any('A connection: target (a record id), relation, and the passage as quote with optionally block, before, after or occurrence to say which of several. Depending on the relation also who, from, to, place, audience, channel (physical, phone, letter, memory...), only (true: takes part in no other way), item (the contract item it is evidence for), technique (for uses_technique, with stage setup, build or payoff if the trope is larger than the scene) or beat (for lands_beat), with the scene as target if none is given, confidence (0 to 1), note.');
 
 export interface LinkDraft { ops: Op[]; made: Array<{ index: number; id: string; review: string }>; unresolved: Array<{ index: number; error: string; detail?: unknown }>; skipped: Array<{ index: number; why: string; id?: string }> }
 
@@ -52,7 +57,7 @@ export function linkOps(ctx: Ctx, model: Model, scene: string, revision: string,
       const detail: Record<string, unknown> = {};
       for (const key of DETAIL) {
         if (typeof input[key] !== 'string' || !input[key]) continue;
-        if (key !== 'channel' && key !== 'mode' && key !== 'technique' && key !== 'beat' && input[key] !== 'reader') need(input[key]);
+        if (key !== 'channel' && key !== 'mode' && key !== 'technique' && key !== 'beat' && key !== 'stage' && input[key] !== 'reader') need(input[key]);
         detail[key] = input[key];
       }
       if (input.only === true) detail.only = true;
@@ -62,7 +67,8 @@ export function linkOps(ctx: Ctx, model: Model, scene: string, revision: string,
         const technique = String(input.technique ?? '').trim().toLowerCase().replace(/[\s-]+/g, '_');
         if (!scoringOf(model).techniques.has(technique)) throw new RoomError('invalid', technique ? `There is no technique "${technique.slice(0, 40)}". get_points with catalog: true lists them.` : '"uses_technique" needs technique: which one.');
         detail.technique = technique;
-      } else delete detail.technique;
+        if (detail.stage !== undefined && !(STAGES as readonly unknown[]).includes(detail.stage)) throw new RoomError('invalid', `stage is one of ${STAGES.join(', ')}.`);
+      } else { delete detail.technique; delete detail.stage; }
       if (relation === 'lands_beat') {
         const known = beatIds(model, model.scene(scene)?.book ?? null);
         if (!known.includes(String(input.beat))) throw new RoomError('invalid', known.length ? `"lands_beat" needs beat, one of: ${known.join(', ')}.` : 'This book has no path with beats.');
@@ -113,6 +119,22 @@ function presentLink(model: Model, link: LinkView): Record<string, unknown> {
 export function summary(findings: Finding[]): Record<string, number> {
   const count = (test: (finding: Finding) => boolean) => findings.filter(test).length;
   return { pass: count((one) => one.outcome === 'pass'), fail: count((one) => one.outcome === 'fail'), unknown: count((one) => one.outcome === 'unknown'), not_applicable: count((one) => one.outcome === 'not_applicable'), blocking: count((one) => one.blocks) };
+}
+
+
+const CONTINUITY = 'Every fact of the scene, filed under the person, place, part of the world (system) or subplot it belongs to, and what the scene takes for granted: {does, subject, about, value, quote, carry}. A thing that is kept track of has about "with" (the id of whoever has it), "place" (the id of where it is) and "state". does: "sets" (this is how it is), "changes" (it was otherwise until here), "relies_on" (the scene only works if it is so; it has to agree with how things stand), "uses" (who makes the thing that is the subject do what it does; value says what) or "leaves" (with why: marked to be carried on, and not touched here). subject is the id of a record, about the side of it that is meant (left_hand, whereabouts, knows_who_wrote), value how it stands, in the same words each time. quote is the words of the scene that do it. carry: true if the next scene with this subject in it has to deal with it.';
+
+/** The log of a scene, against the text it is of. */
+function continuityOp(model: Model, scene: string, revision: string, blocks: Block[], given: unknown, nothing: unknown, asides: unknown = undefined): Op {
+  const entries = normalizeEntries(given ?? [], model);
+  const why = typeof nothing === 'string' && nothing.trim() ? nothing.trim().slice(0, 1000) : undefined;
+  const set = [...new Set(asArray(asides as string[]).map((one) => String(one).trim().slice(0, 400)).filter(Boolean))].slice(0, 100);
+  const strange = set.find((one) => !blocks.some((block) => block.text.includes(one)));
+  if (strange) throw new RoomError('invalid_anchor', `These words are set aside and are not in one paragraph of the text: "${strange.slice(0, 120)}".`);
+  if (!entries.length && !why) throw new RoomError('invalid', 'The continuity log is empty. Give entries, or say why there is nothing to log.');
+  const lost = entries.find((one) => one.quote && !blocks.some((block) => block.text.includes(one.quote!)));
+  if (lost) throw new RoomError('invalid_anchor', `These words of the continuity log are not in one paragraph of the text: "${lost.quote!.slice(0, 120)}".`);
+  return { op: 'create', type: 'continuity', id: newId('log'), data: { scene, revision, entries, ...(why ? { nothing: why } : {}), ...(set.length ? { asides: set } : {}) } };
 }
 
 export const openFindings = (ctx: Ctx, findings: Finding[]): Finding[] => findings.filter((one) => one.outcome !== 'pass' && one.outcome !== 'not_applicable' && ctx.view.finding(one));
@@ -270,6 +292,22 @@ export function manuscriptFountain(ctx: Ctx, book?: string): { text: string; ski
   return { text: `${parts.join('\n\n')}\n`, skipped };
 }
 
+/** What a second reader asks of a scene before signing. No machine can answer these, and each has let a mistake through. */
+const SIGNING = ['Is anybody here, or doing something, who cannot be: dead, elsewhere, asleep, not met yet?', 'For each body and each thing: where was it last, in what condition, in whose hands? Can it be what it is here? Think of water, fire, weather, wounds and full hands.', 'Does anybody know, or guess, what they have not been told?', 'Is a rule of this world broken, or an "always" or "never" about somebody?', 'Do hours, distances, ages, sums and the weather fit what came before?', 'Does the text say anything that a later scene could get wrong and the log leaves out?'];
+
+/** What a signature was given for besides the words: how things stood before the scene, or how its people are meant to sound. */
+const signedFor = (kind: string, scene: string, model: Model): Record<string, string> => (kind === 'continuity_review' ? { stood: standsPrint(model, scene) } : kind === 'voice_review' ? { voices: voicesPrint(model, scene) } : {});
+
+/** Scenes that are out and do not hold any more, mostly since something before them changed. */
+const rereads = (ctx: Ctx): Array<{ scene: string; title: string | null; because: string[] }> => {
+  const open = validate(ctx.model, { includePassing: false }).filter((finding) => finding.scene && (finding.blocks || finding.key.endsWith(':reread')) && ctx.view.finding(finding) && ctx.view.text(finding.scene));
+  return [...new Set(open.map((finding) => finding.scene!))].map((scene) => ({ scene, title: ctx.model.scene(scene)?.data.title ?? null, because: open.filter((finding) => finding.scene === scene).slice(0, 5).map((finding) => finding.message) }));
+};
+
+/** What an agent brings in goes the way of every draft: it is put forward, and published once the checks and a reviewer let it. */
+const asChange = (ctx: Ctx, id: string, title: string, ops: Op[], scenes: string[]): Op => ({ op: 'create', type: 'change', id, data: { title, base: ctx.snapshot, head: ctx.engine.branch(ctx.branch).head, ops, scenes, reads: [], preserved: [], status: 'proposed' } });
+const WAITS = 'Nothing is published yet. An agent brings text in as a draft: it needs its log, its reviews and an approval like any other, and then commit_change.';
+
 const operations: Operation[] = [
   {
     name: 'read_scene',
@@ -285,7 +323,8 @@ const operations: Operation[] = [
       scene: str('The scene.'), text: str('The prose, or for a scene that is a script its Fountain text. A blank line parts two paragraphs.'), blocks: list(object({ id: str('The id of the paragraph this replaces, if any.'), text: str('The paragraph.'), frame: str('The frame it belongs to, if not the main one.') }, ['text']), 'Instead of text: the paragraphs one by one.'),
       base: str('The revision this was written from. Default: your last draft of the scene, or the published revision.'), assignment: str('The assignment this is for.'), links: list(LINK_INPUT, 'Connections between passages of this draft and the plan.'),
       records: list(any('A record for the plan, as in put_records.'), 'What the draft adds to or changes in the story: events, facts, objects. A writer\'s are saved as proposals.'),
-      questions: strings('Open questions for whoever reviews.'), deviations: strings('Where the draft departs from its contract or the plan, and why.'), partial: bool('True if the draft is not finished.'), note: str('A note on this revision.'),
+      questions: strings('Open questions for whoever reviews.'), deviations: strings('Where the draft departs from its contract or the plan, and why.'),
+      continuity: any(CONTINUITY), nothing_to_log: str('Instead of continuity: why this scene sets nothing and takes nothing for granted.'), asides: strings('Words of the scene, quoted, that no later scene need know: a number or a passer-by said once. What the text says and the log does not is asked about otherwise.'), partial: bool('True if the draft is not finished.'), note: str('A note on this revision.'),
     }, ['scene']),
     writes: true,
     run: (ctx, input) => {
@@ -324,6 +363,7 @@ const operations: Operation[] = [
       for (const [kind, texts] of [['question', asArray(input.questions)], ['deviation', asArray(input.deviations)]] as const) {
         for (const text of texts) if (typeof text === 'string' && text.trim()) ops.push({ op: 'create', type: 'comment', id: newId('note'), data: { about: scene.id, scene: scene.id, revision: revisionId, kind, text: text.trim().slice(0, 4000), open: true } });
       }
+      if (input.continuity !== undefined || input.nothing_to_log) ops.push(continuityOp(withPlan, scene.id, revisionId, blocks, input.continuity, input.nothing_to_log, input.asides));
       if (changed) ops.push(usageOp(assignment?.id, { output: estimateTokens(blocks.map((block) => block.text).join('\n\n')) }, `Draft of ${scene.id}`));
       if (assignment) ops.push({ op: 'patch', id: assignment.id, set: { drafts: { ...(assignment.data.drafts ?? {}), [scene.id]: revisionId }, status: input.partial === true ? 'active' : 'submitted', rounds: (assignment.data.rounds ?? 0) + (changed ? 1 : 0) } });
       if (!ops.length) return { ok: true, unchanged: true, revision: revisionId, unresolved: links.unresolved, skipped: links.skipped, snapshot: ctx.snapshot };
@@ -357,10 +397,11 @@ const operations: Operation[] = [
   {
     name: 'review_link',
     description: 'Accepts or rejects connections as evidence, or marks them as unclear. Accepting one whose passage has moved fixes it to where the passage is now. For a name that could be several things, give the scanner\'s link id for the one it is. Returns the connections as they now stand and every check of their scenes whose result changed.',
-    input: object({ links: strings('The connections, by id.'), disposition: str('What to do with them.', { enum: ['accept', 'reject', 'ambiguous'] }), reason: str('Why.'), except: strings('Ids among them to leave as they are.') }, ['links', 'disposition']),
+    input: object({ links: strings('The connections, by id.'), disposition: str('What to do with them.', { enum: ['accept', 'reject', 'ambiguous'] }), reason: str('Why.'), change: str('A proposed change: judge the connections as they are in its text.'), except: strings('Ids among them to leave as they are.') }, ['links', 'disposition']),
     writes: true,
     run: (ctx, input) => {
-      const { model } = ctx;
+      // In a change, a passage is judged where the new text has it, so that sound evidence need not wait for publication.
+      const model = input.change ? ctx.after(input.change) : ctx.model;
       const skip = new Set(asArray(input.except).map(String));
       const wanted = asArray(input.links).map(String).filter((id) => !skip.has(id));
       if (!wanted.length) throw new RoomError('invalid', 'Name at least one connection.');
@@ -395,7 +436,7 @@ const operations: Operation[] = [
       }
       const before = new Map(validate(model, { scenes: [...scenes] }).map((finding) => [finding.key, finding.outcome]));
       const written = ctx.write(ops, { reason: typeof input.reason === 'string' ? input.reason : `Review: ${input.disposition}` });
-      const after = ctx.model;
+      const after = input.change ? ctx.after(input.change) : ctx.model;
       const findings = validate(after, { scenes: [...scenes] });
       return {
         ok: true, tx: written.tx, snapshot: written.snapshot, links: ids.map((id) => linkById(after, id)).filter((view): view is LinkView => Boolean(view)).map((view) => presentLink(after, view)),
@@ -404,9 +445,59 @@ const operations: Operation[] = [
     },
   },
   {
+    name: 'log_continuity',
+    description: 'Writes down what a scene makes the case and what it takes for granted, for a text that is already there. It replaces the log of that text. See continuity in submit_draft for the entries.',
+    input: object({ scene: str('The scene.'), revision: str('The revision. Default: the published one.'), entries: any(CONTINUITY), nothing: str('Instead of entries: why this scene sets nothing and takes nothing for granted.'), asides: strings('Words of the scene that no later scene need know.') }, ['scene']),
+    writes: true,
+    run: (ctx, input) => {
+      const scene = ctx.need(input.scene, 'scene');
+      const revision = typeof input.revision === 'string' && input.revision ? ctx.model.revision(input.revision) : ctx.model.published(scene.id);
+      if (!revision || revision.scene !== scene.id) throw new RoomError('not_found', `Scene ${scene.id} has no such text.`);
+      const written = ctx.write([continuityOp(ctx.model, scene.id, revision.id, revision.blocks, input.entries, input.nothing, input.asides)], { reason: `Continuity of ${scene.id}` });
+      const after = ctx.preview([{ op: 'patch', id: scene.id, set: { revision: revision.id } }]);
+      return { ok: true, tx: written.tx, snapshot: written.snapshot, revision: revision.id, clashes: openFindings(ctx, validate(after, { rules: ['CONT-01', 'CONT-02', 'CONT-03', 'CONT-04', 'CONT-05', 'ITEM-02'], scenes: [scene.id] })) };
+    },
+  },
+  {
+    name: 'get_continuity',
+    description: 'With neither scene nor subject: the plan against the prose, fact by fact: agrees, expands (the plan says nothing of it, and later scenes are bound by it), contradicts, missing, not_yet. With subject and no scene: every fact that the scenes have filed under it, with quotes, and which still hold. With scene: How things stand when a scene begins, for everybody and everything the logs of earlier scenes, the plan and what happened out of sight say something about: With the entries of the scene itself, what was marked to be carried on and is not dealt with yet, words that cannot be said of somebody, and what clashes. With revision or change: as if that were published.',
+    input: object({ scene: str('The scene.'), revision: str('A draft of it.'), change: str('As it would be after this proposed change.'), subject: str('Only this record.'), ...PAGING, snapshot: SNAPSHOT }),
+    run: (ctx, input) => {
+      if (!input.scene && !input.subject) {
+        const at = input.change ? ctx.after(input.change) : ctx.model;
+        const rows = planAgainstProse(at).filter((one) => ctx.view.sees(one.subject) && (!one.source || ctx.view.sees(one.source)) && (!one.scene || ctx.view.text(one.scene)));
+        const counts = Object.fromEntries(['agrees', 'expands', 'contradicts', 'missing', 'not_yet'].map((verdict) => [verdict, rows.filter((one) => one.verdict === verdict).length]));
+        const paged = page(rows, input.cursor, input.limit, 200);
+        return { counts, compared: paged.items.map((one) => ({ ...one, name: at.name(one.subject) })), total: paged.total, ...(paged.next_cursor ? { next_cursor: paged.next_cursor } : {}), snapshot: ctx.snapshot };
+      }
+      if (!input.scene) {
+        const subject = ctx.need(input.subject, 'object');
+        const at = input.change ? ctx.after(input.change) : ctx.model;
+        const known = filedUnder(at, subject.id).filter((one) => ctx.view.text(one.scene));
+        return { subject: subject.id, name: at.name(subject.id), facts: known.map(({ subject: _subject, ...one }) => one), given: at.all('fact').filter((fact) => fact.data.subject === subject.id && ctx.view.sees(fact.id)).map((fact) => ({ about: fact.data.predicate, value: fact.data.value ?? at.name(fact.data.object), ...(fact.data.rulesOut ? { cannot_be_said: fact.data.rulesOut } : {}) })), snapshot: ctx.snapshot };
+      }
+      const scene = ctx.need(input.scene, 'scene');
+      let model = input.change ? ctx.after(input.change) : ctx.model;
+      if (input.revision) {
+        if (model.revision(input.revision)?.scene !== scene.id) throw new RoomError('not_found', `Scene ${scene.id} has no revision ${input.revision}.`);
+        model = ctx.preview([...(input.change ? ctx.need(input.change, 'change').data.ops : []), { op: 'patch', id: scene.id, set: { revision: input.revision } }]);
+      }
+      const { view } = ctx;
+      const log = logOf(model, scene.id);
+      const mine = (id: string) => view.sees(id) && (!input.subject || id === input.subject);
+      return {
+        scene: scene.id, on_entry: (continuity(model).entry.get(scene.id) ?? []).filter((one) => mine(one.subject) && (!one.scene || view.text(one.scene))).map((one) => ({ subject: one.subject, name: model.name(one.subject), about: one.about, value: one.value, since: one.scene, ...(one.carry ? { carry: true } : {}) })),
+        log: log ? { entries: log.entries.filter((one) => mine(one.subject)), ...(log.asides ? { asides: log.asides } : {}), ...(log.nothing ? { nothing: log.nothing } : {}), words_gone: log.gone.length } : null,
+        cannot_be_said: model.all('fact').filter((fact) => asArray(fact.data.rulesOut).length && view.sees(fact.id) && mine(fact.data.subject)).map((fact) => ({ of: fact.data.subject, because: `${fact.data.predicate}: ${String(fact.data.value ?? model.name(fact.data.object))}`, words: fact.data.rulesOut })),
+        not_logged: notLogged(model, scene.id).filter((one) => !one.whom || view.sees(one.whom)).map((one) => ({ ...one, says: sayDetail(model, one) })), ask: SIGNING, changes_here: (log?.entries ?? []).filter((one) => one.does === 'changes' && view.sees(one.subject)).map((one) => ({ subject: one.subject, about: one.about, from: (continuity(model).entry.get(scene.id) ?? []).find((other) => other.subject === one.subject && other.about === one.about)?.value ?? null, to: one.value, quote: one.quote ?? null, why: one.why ?? null })), nothing_filed_under: log ? unfiled(model, scene.id, log).filter((one) => view.sees(one.id)) : [],
+        open: openFindings(ctx, validate(model, { rules: ['CONT-01', 'CONT-02', 'CONT-03', 'CONT-04', 'CONT-05', 'ITEM-02'], scenes: [scene.id] })), snapshot: ctx.snapshot,
+      };
+    },
+  },
+  {
     name: 'sign_review',
-    description: 'Signs that a review of a scene is complete, for the exact text it has now. complete_cast: the people named as present are everyone who is physically there in that frame, and those named as remote take part only from afar. reader_review: read as a reader would, the scene gives away nothing it should not. complete_review: every passage that matters is connected, so what is not recorded is not there. Any later change to that text makes the signature void.',
-    input: object({ scene: str('The scene.'), kind: str('What is signed.', { enum: ['complete_cast', 'reader_review', 'complete_review'] }), revision: str('The revision that was read. Default: the published one.'), frame: str('For complete_cast: the frame. Default: the main one.'), present: strings('For complete_cast: everyone physically present.'), remote: strings('For complete_cast: those who take part only from afar.'), note: str('A note.'), withdraw: str('Instead: the id of a signature to take back.') }, ['scene', 'kind']),
+    description: 'Signs that a review of a scene is complete, for the exact text it has now. complete_cast: the people named as present are everyone who is physically there in that frame, and those named as remote take part only from afar. reader_review: read as a reader would, the scene gives away nothing it should not. complete_review: every passage that matters is connected, so what is not recorded is not there. continuity_review: read against get_continuity, the scene agrees with how things stand and with itself, and its log leaves out nothing that a later scene could get wrong. voice_review: whoever narrates sounds like themselves throughout, and no line could be given to somebody else. Any later change to that text makes the signature void.',
+    input: object({ scene: str('The scene.'), kind: str('What is signed.', { enum: ['complete_cast', 'reader_review', 'complete_review', 'continuity_review', 'voice_review'] }), revision: str('The revision that was read. Default: the published one.'), change: str('The proposed change it was read in, if other scenes change with it.'), frame: str('For complete_cast: the frame. Default: the main one.'), present: strings('For complete_cast: everyone physically present.'), remote: strings('For complete_cast: those who take part only from afar.'), note: str('A note.'), withdraw: str('Instead: the id of a signature to take back.') }, ['scene', 'kind']),
     writes: true,
     run: (ctx, input) => {
       const scene = ctx.need(input.scene, 'scene');
@@ -416,7 +507,7 @@ const operations: Operation[] = [
         return { ok: true, tx: written.tx, snapshot: written.snapshot };
       }
       const kind = String(input.kind);
-      if (!['complete_cast', 'reader_review', 'complete_review'].includes(kind)) throw new RoomError('invalid', 'The kind is complete_cast, reader_review or complete_review.');
+      if (!['complete_cast', 'reader_review', 'complete_review', 'continuity_review', 'voice_review'].includes(kind)) throw new RoomError('invalid', 'The kind is complete_cast, reader_review, complete_review, continuity_review or voice_review.');
       const revision = typeof input.revision === 'string' && input.revision ? ctx.model.revision(input.revision) : ctx.model.published(scene.id);
       if (!revision || revision.scene !== scene.id) throw new RoomError(input.revision ? 'not_found' : 'invalid', input.revision ? `Scene ${scene.id} has no revision ${input.revision}.` : `${scene.id} has no published text to sign for. Name the draft that was read.`);
       // A review of one's own text is no review.
@@ -424,10 +515,53 @@ const operations: Operation[] = [
       const frame = typeof input.frame === 'string' && input.frame ? input.frame : MAIN_FRAME;
       if (!ctx.model.frames(scene.id).some((one) => one.id === frame)) throw new RoomError('not_found', `Scene ${scene.id} has no frame ${frame}.`);
       const people = (value: unknown) => asArray(value as string[]).map((id) => ctx.need(id).id);
-      const fingerprint = kind === 'complete_cast' ? frameFingerprint(ctx.model, scene.id, frame, revision.id) : hashOf(revision.blocks.map((block) => [block.id, block.text]));
+      if (kind === 'continuity_review') {
+        const log = logOf(ctx.model, scene.id, revision.id);
+        if (!log) throw new RoomError('invalid', `Nobody has written a continuity log for this text of ${scene.id} yet, so there is nothing to read it against.`);
+        if (ctx.actor.kind === 'agent' && !policyOf(ctx.model.project()).selfReview && log.by === ctx.actor.id) throw new RoomError('missing_authority', 'You wrote this continuity log, so someone else has to sign it.');
+      }
+      const fingerprint = kind === 'continuity_review' ? continuityPrint(ctx.model, scene.id, revision.id) : kind === 'complete_cast' ? frameFingerprint(ctx.model, scene.id, frame, revision.id) : hashOf(revision.blocks.map((block) => [block.id, block.text]));
       const id = newId('sign');
-      const written = ctx.write([{ op: 'create', type: 'assertion', id, data: { kind, scene: scene.id, revision: revision.id, fingerprint, ...(kind === 'complete_cast' ? { frame, present: people(input.present), remote: people(input.remote) } : {}), ...(typeof input.note === 'string' && input.note ? { note: input.note.slice(0, 2000) } : {}) } }]);
+      const written = ctx.write([{ op: 'create', type: 'assertion', id, data: { kind, scene: scene.id, revision: revision.id, fingerprint, ...signedFor(kind, scene.id, input.change ? ctx.after(input.change) : revision.id === scene.data.revision ? ctx.model : ctx.preview([{ op: 'patch', id: scene.id, set: { revision: revision.id } }])), ...(kind === 'complete_cast' ? { frame, present: people(input.present), remote: people(input.remote) } : {}), ...(typeof input.note === 'string' && input.note ? { note: input.note.slice(0, 2000) } : {}) } }]);
       return { ok: true, id, tx: written.tx, snapshot: written.snapshot, signed_for: { scene: scene.id, revision: revision.id, label: `r${revision.number}` } };
+    },
+  },
+  {
+    name: 'second_look',
+    description: 'A second pair of eyes on the plan. Once more than one agent works on a project, what one puts in the plan (records, dropped tropes, exceptions, scenes meant to sound otherwise, waivers of their own) is read by another before a scene resting on it is published. Without records: lists what waits, in full, with who made it, what it was when it was last seen (was), and what was taken out of the plan (gone). With records: agrees to them, exactly as they were read. To disagree, leave them out and say why in a comment or a change.',
+    input: object({ scenes: strings('Only what these scenes rest on.'), records: list(object({ id: str('The record.'), print: str('Its print, from the list: what was read is what is agreed to.') }, ['id', 'print']), 'What you have read and agree with.'), note: str('What you checked.'), withdraw: str('Instead: the id of a look of yours to take back.'), ...PAGING }),
+    writes: true,
+    run: (ctx, input) => {
+      const { model, view } = ctx;
+      if (typeof input.withdraw === 'string' && input.withdraw) {
+        const signed = ctx.need(input.withdraw, 'assertion');
+        const written = ctx.write([{ op: 'patch', id: signed.id, set: { withdrawn: true }, base: signed.rev }]);
+        return { ok: true, tx: written.tx, snapshot: written.snapshot };
+      }
+      const all = waiting(model).filter((one) => view.sees(one.record.id));
+      if (asArray(input.records).length) {
+        const given = asArray(input.records).filter(isObject);
+        if (given.length > 200) throw new RoomError('invalid', 'At most 200 at once.');
+        const ops = [...new Map(given.map((one) => [String(one.id), one])).values()].map((one) => {
+          const open = all.find((other) => other.record.id === String(one.id));
+          const record = open?.record ?? ctx.need(one.id);
+          if (printOf(record) !== one.print) throw new RoomError('stale_input', `${record.id} is not as you read it. Read it again.`, { changed: [{ id: record.id, by: record.actor.name }] });
+          if (!open) return null;
+          if (ctx.actor.kind === 'agent' && open.by.some((maker) => maker.id === ctx.actor.id)) throw new RoomError('missing_authority', `You had a hand in ${record.id} yourself, so someone else has to look at it.`);
+          return { op: 'create' as const, type: 'assertion', id: newId('sign'), data: { kind: 'second_look', target: record.id, print: one.print, parts: partsOf(record), ...(typeof input.note === 'string' && input.note ? { note: input.note.slice(0, 2000) } : {}) } };
+        }).filter((op) => op !== null);
+        if (!ops.length) return { ok: true, unchanged: true, note: 'None of these waits for a second look.', snapshot: ctx.snapshot };
+        const written = ctx.write(ops);
+        return { ok: true, tx: written.tx, snapshot: written.snapshot, agreed: ops.length, still_waiting: waiting(ctx.model).filter((one) => ctx.view.sees(one.record.id)).length };
+      }
+      const only = asArray(input.scenes).map((id) => ctx.need(id, 'scene').id);
+      const wanted = only.length ? new Set(only.flatMap((id) => [...restsOn(model, model.scene(id)!)])) : null;
+      const paged = page(all.filter((one) => !wanted || wanted.has(one.record.id)), input.cursor, input.limit ?? 50, 200);
+      return {
+        wanted: secondLook(model), total: all.filter((one) => !wanted || wanted.has(one.record.id)).length,
+        waiting: paged.items.map(({ record, by, was, gone }) => ({ id: record.id, type: record.type, name: model.name(record.id) || (record.data.name ?? record.data.title ?? null), ...(gone ? { gone } : {}), by: by.map((one) => one.name), yours: by.some((one) => one.id === ctx.actor.id), print: printOf(record), ...(record.reason ? { reason: record.reason } : {}), data: record.data, ...(was ? { was: Object.fromEntries([...new Set([...Object.keys(was.data), ...Object.keys(record.data)])].filter((key) => !same(was.data[key], record.data[key])).map((key) => [key, was.data[key] ?? null])) } : {}) })),
+        ...(paged.next_cursor ? { next_cursor: paged.next_cursor } : {}), snapshot: ctx.snapshot,
+      };
     },
   },
   {
@@ -496,7 +630,7 @@ const operations: Operation[] = [
       }
       const paged = page(items, input.cursor, input.limit, 200);
       const changes = model.all('change').filter((one) => one.data.status === 'proposed' && view.sees(one.id)).map((one) => ({ id: one.id, title: one.data.title, by: one.madeBy.name, at: one.madeAt, scenes: one.data.scenes ?? [], impact: one.data.impact ?? null, approvals: model.all('approval').filter((approval) => approval.data.change === one.id).map((approval) => ({ by: approval.actor.name, verdict: approval.data.verdict, note: approval.data.note ?? null })) }));
-      return { items: paged.items, total: paged.total, ...(paged.next_cursor ? { next_cursor: paged.next_cursor } : {}), changes, snapshot: ctx.snapshot };
+      return { items: paged.items, total: paged.total, ...(paged.next_cursor ? { next_cursor: paged.next_cursor } : {}), changes, reread: rereads(ctx), second_look: waiting(model).filter((one) => view.sees(one.record.id) && !one.by.some((maker) => maker.id === ctx.actor.id)).length, snapshot: ctx.snapshot };
     },
   },
   {
@@ -619,7 +753,7 @@ const operations: Operation[] = [
   },
   {
     name: 'import_text',
-    description: 'Brings prose in as published scenes. In Markdown a first- or second-level heading starts a chapter, and a third-level heading or a line of *** or --- starts a scene. A script comes in as Fountain, scene by scene heading. Given a scene, the text becomes that scene\'s next published revision instead. For the author or a coordinator.',
+    description: 'Brings prose in as published scenes. In Markdown a first- or second-level heading starts a chapter, and a third-level heading or a line of *** or --- starts a scene. A script comes in as Fountain, scene by scene heading. Given a scene, the text becomes that scene\'s next published revision instead. For the author or a coordinator. What an agent brings in is a draft with a proposed change, checked like any other; a book that is finished is best brought in by the author.',
     input: object({ text: str('The prose, as Markdown or plain text.'), book: str('The book to add to. Default: the first, or a new one.'), scene: str('Instead: replace the text of this one scene.'), title: str('A title for the book, if one is made.'), format: str('What the text is. Default: what the project is written as.', { enum: ['markdown', 'fountain'] }), reason: str('Why, for the history.') }, ['text']),
     writes: true,
     run: (ctx, input) => {
@@ -634,6 +768,11 @@ const operations: Operation[] = [
         const format = asked ?? formatOf(model, scene.id);
         const aligned = alignBlocks(parent?.blocks ?? [], (format === 'script' ? scriptParagraphs : paragraphs)(String(input.text)), parent?.next ?? 1);
         const id = newId('rev');
+        if (ctx.actor.kind === 'agent') {
+          const change = newId('chg');
+          const written = ctx.write([{ op: 'create', type: 'revision', id, data: { scene: scene.id, parent: parent?.id ?? null, number: (parent?.number ?? 0) + 1, blocks: aligned.blocks, next: aligned.next, origin: 'import' } }, asChange(ctx, change, `Imported text for ${scene.id}`, [{ op: 'patch', id: scene.id, set: { revision: id, state: 'accepted', ...(format === formatOf(model, scene.id) ? {} : { format }) } }], [scene.id])], { reason: input.reason ?? 'Imported text' });
+          return { ok: true, tx: written.tx, snapshot: written.snapshot, scenes: [{ id: scene.id, revision: id }], change, waits: WAITS };
+        }
         const written = ctx.write([{ op: 'create', type: 'revision', id, data: { scene: scene.id, parent: parent?.id ?? null, number: (parent?.number ?? 0) + 1, blocks: aligned.blocks, next: aligned.next, origin: 'import' } }, { op: 'patch', id: scene.id, set: { revision: id, state: 'accepted', ...(format === formatOf(model, scene.id) ? {} : { format }) } }], { reason: input.reason ?? 'Imported text' });
         return { ok: true, tx: written.tx, snapshot: written.snapshot, scenes: [{ id: scene.id, revision: id }], connections: connectionsAcross(ctx.model, scene.id, parent?.id, id) };
       }
@@ -663,7 +802,7 @@ const operations: Operation[] = [
           const sceneId = `s${sceneNumber}`;
           const aligned = alignBlocks([], part.blocks, 1);
           const revision = newId('rev');
-          pending.push({ op: 'create', type: 'scene', id: sceneId, data: { ...(part.title ? { title: part.title } : {}), book, chapter: chapterId, order: index + 1, state: 'accepted', revision, ...(format === (model.get('project') ? theProject : format) ? {} : { format }) } });
+          pending.push({ op: 'create', type: 'scene', id: sceneId, data: { ...(part.title ? { title: part.title } : {}), book, chapter: chapterId, order: index + 1, ...(ctx.actor.kind === 'agent' ? {} : { state: 'accepted', revision }), ...(format === (model.get('project') ? theProject : format) ? {} : { format }) } });
           pending.push({ op: 'create', type: 'revision', id: revision, data: { scene: sceneId, parent: null, number: 1, blocks: aligned.blocks, next: aligned.next, origin: 'import' } });
           made.push({ id: sceneId, revision, chapter: chapterId, title: part.title ?? null });
           size += part.blocks.reduce((sum, block) => sum + block.text.length, 0);
@@ -672,6 +811,11 @@ const operations: Operation[] = [
         }
       }
       flush();
+      if (ctx.actor.kind === 'agent') {
+        const change = newId('chg');
+        ctx.write([asChange(ctx, change, `Imported ${plural(made.length, 'scene')}`, made.map((one) => ({ op: 'patch', id: one.id, set: { revision: one.revision, state: 'accepted' } })), made.map((one) => one.id))], { reason: input.reason ?? 'Imported text' });
+        return { ok: true, snapshot: ctx.snapshot, book, chapters: parsed.chapters.length, scenes: made, change, waits: WAITS };
+      }
       return { ok: true, snapshot: ctx.snapshot, book, chapters: parsed.chapters.length, scenes: made };
     },
   },

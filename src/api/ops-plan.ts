@@ -3,6 +3,7 @@ import { coverage } from '../core/coverage.js';
 import type { Op } from '../core/journal.js';
 import { allLinks } from '../core/links.js';
 import { Model } from '../core/model.js';
+import { lengthOf } from '../core/length.js';
 import { bannedNames, HOW_TO_NAME, isRequested, mayUseAnyName, NAME_KINDS, namesWords, requestedNames, unaskedFor } from '../core/names.js';
 import { gate, validate } from '../core/rules.js';
 import { normalizeRecord, PLAN_KINDS, slug } from '../core/schema.js';
@@ -75,7 +76,10 @@ export function planOps(ctx: Ctx, records: Array<Record<string, any>>): { ops: O
     const before = given ? model.get(given) : input.type === 'project' ? model.get('project') : undefined;
     if (before && !ctx.view.sees(before.id)) throw new RoomError('invalid', `The id ${given} cannot be used. Choose another.`);
     const type = before?.type ?? input.type;
+    // Another kind under another name is another thing. Whoever sends that did not know that the id was in use, and would lose what it stood for.
+    if (before?.type === 'object' && input.kind && before.data.kind && input.kind !== before.data.kind && typeof input.name === 'string' && input.name.trim() !== before.data.name) throw new RoomError('conflict', `The id ${given} already belongs to the ${before.data.kind} "${before.data.name}". For "${input.name.trim()}" choose another id, or leave the id out. To turn the ${before.data.kind} into a ${input.kind}, change the kind and the name one after the other.`);
     if (typeof type !== 'string' || !PLAN_KINDS.includes(type)) throw new RoomError('invalid', `Record ${index + 1} needs a type. These can be made here: ${PLAN_KINDS.join(', ')}.`);
+    if (type === 'project' && input.policy !== undefined && ctx.actor.kind === 'agent' && !same(input.policy, before?.data.policy)) throw new RoomError('missing_authority', 'The policy says what is asked of agents, so only a person can change it. Ask the author.');
     if (input.type && before && input.type !== before.type) throw new RoomError('invalid', `${before.id} is a ${before.type}, not a ${input.type}.`);
     if (input.delete === true) {
       if (!before) throw new RoomError('not_found', `There is no record with the id ${given}.`);
@@ -162,7 +166,7 @@ export const planOperations: Operation[] = [
       return {
         exists: Boolean(project), project: project ? { ...project.data, rev: project.rev } : null, policy: policyOf(project?.data), you, branch: ctx.branch, snapshot: ctx.snapshot,
         branches: [...ctx.engine.state.branches.values()].map((branch) => ({ name: branch.name, ...(branch.forked ? { from: branch.forked.from } : {}), changes: branch.log.length })),
-        ...(outline(ctx) as object), objects: counts,
+        length: lengthOf(model), ...(outline(ctx) as object), objects: counts,
         counts: { facts: model.all('fact').filter((one) => view.sees(one.id)).length, events: model.all('event').filter((one) => view.sees(one.id)).length, links: view.full ? allLinks(model).filter((link) => link.stored).length : undefined },
         journal: { sealed: ctx.engine.journal.sealed, writers: ctx.engine.journal.byWriter.size, problems: [...ctx.engine.journal.problems].map(([file, problem]) => ({ file, problem })) },
       };
@@ -170,7 +174,7 @@ export const planOperations: Operation[] = [
   },
   {
     name: 'put_records',
-    description: `Makes or changes records of the plan, all or none: ${PLAN_KINDS.join(', ')}. With an id that exists, only the fields given are changed; without one, a record is made and its id returned. Later records in one call may name earlier ones by id. Give "delete": true with an id to remove a record. Object kinds: person, place, item, group, rule, theme, clue, secret, promise, arc, thread, motif. status is how true something is (unknown, inferred, proposed, planned, accepted, superseded); authority is who may change it (fixed, protected, preferred, flexible, open). A contract belongs to a scene and lists requirements, each with id, target, predicate and what the predicate needs (min, max, equals, scope, severity block or warning). The guide lists the predicates.`,
+    description: `Makes or changes records of the plan, all or none: ${PLAN_KINDS.join(', ')}. With an id that exists, only the fields given are changed; without one, a record is made and its id returned. Later records in one call may name earlier ones by id. Give "delete": true with an id to remove a record. Object kinds: person, place, item, group, rule, theme, clue, secret, promise, arc, thread, subplot, motif, system (how one part of the world works). An event can happen out of sight (where: offstage, during: a scene) or before the story (where: backstory), move subplots (threads) and say when the reader learns of it (learned). status is how true something is (unknown, inferred, proposed, planned, accepted, superseded); authority is who may change it (fixed, protected, preferred, flexible, open). A contract belongs to a scene and lists requirements, each with id, target, predicate and what the predicate needs (min, max, equals, scope, severity block or warning). The guide lists the predicates.`,
     input: object({ records: list(any('A record: type, optionally id, and its fields.'), 'The records to make or change.'), reason: str('Why, for the history.') }, ['records']),
     writes: true,
     run: (ctx, input) => {

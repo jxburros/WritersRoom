@@ -6,8 +6,10 @@ export const CATEGORIES: Record<string, string> = {
   tension: 'something can go wrong, and the reader feels it', mystery: 'something the reader wants to know', emotion: 'something is felt', surprise: 'something the reader did not see coming',
   momentum: 'the story pulls forward', humor: 'something is funny', romance: 'attraction, and what stands in its way', wonder: 'something new, strange or beautiful',
   dread: 'something is wrong, and it is coming', warmth: 'comfort, kindness and belonging', insight: 'something true about people or the world',
+  character: 'somebody becomes this person and no other: what they want, hide, choose, or are like when nobody looks', setting: 'the place is there: seen, heard, used, and like nowhere else',
+  world: 'how this world works: its magic, law, money, faith, history or daily life, and what they cost',
 };
-const LETTER: Record<string, string> = { T: 'tension', M: 'mystery', E: 'emotion', S: 'surprise', P: 'momentum', H: 'humor', R: 'romance', W: 'wonder', D: 'dread', C: 'warmth', I: 'insight', all: 'total' };
+const LETTER: Record<string, string> = { T: 'tension', M: 'mystery', E: 'emotion', S: 'surprise', P: 'momentum', H: 'humor', R: 'romance', W: 'wonder', D: 'dread', C: 'warmth', I: 'insight', K: 'character', L: 'setting', O: 'world', all: 'total' };
 
 const parts = (text: string): Array<[string, string]> => text.trim().split(/\s+/).filter(Boolean).map((part) => {
   const found = /^(all|[A-Z])(-?\d.*)$/.exec(part);

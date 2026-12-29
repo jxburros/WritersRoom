@@ -135,6 +135,7 @@ export interface Project {
   chapters: Array<{ id: string; title: string | null; order: number | null; book: string | null }>;
   scenes: OutlineScene[];
   objects: Record<string, number>;
+  length?: { min: number; max: number; aim: number; from: string; written: number; share: number; says: string } | null;
   counts: { facts: number; events: number; links?: number };
   journal: { sealed: boolean; writers: number; problems: Array<{ file: string; problem: string }> };
 }

@@ -1,3 +1,10 @@
+import { habits, saidTwice } from '../core/craft/habits.js';
+import { bookPrint, lastRead, QUESTIONS, standing } from '../core/wholebook.js';
+import { waiverStands } from '../core/eyes.js';
+import { claims, MODE_SAYS, shares, slipsOfView, viewOf } from '../core/narrator.js';
+import { cards, lastTest, lineOf, mistaken, narration, saidBy, sheetOf, slips, TRAITS, unsheeted } from '../core/voice.js';
+import { trackedItems } from '../core/continuity.js';
+import { plotLine, subplotsOf, whereOf } from '../core/subplots.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { policyOf } from '../core/access.js';
@@ -7,11 +14,11 @@ import { linksByTarget } from '../core/links.js';
 import { interval, type Model } from '../core/model.js';
 import { RULES, validate, type Finding } from '../core/rules.js';
 import { pointSlice, spoken, wordCount, wordsOf } from '../core/text.js';
-import { asArray, compare, groupBy, newId, page, RoomError } from '../core/util.js';
+import { asArray, compare, groupBy, isObject, newId, page, RoomError } from '../core/util.js';
 import { effects, exposures, factsAbout, holderOf, locationOf, type Effect } from '../core/world.js';
 import { summary } from './ops-text.js';
 import { brief } from './present.js';
-import { bool, int, object, PAGING, SNAPSHOT, str, strings, type Ctx, type Operation } from './room.js';
+import { bool, int, list, object, PAGING, SNAPSHOT, str, strings, type Ctx, type Operation } from './room.js';
 
 /** The state of the story, the checks, and what is said in it. */
 
@@ -94,10 +101,11 @@ export const worldOperations: Operation[] = [
   {
     name: 'validate',
     description: 'Runs the checks on scenes, a book or everything, and gives each finding with its rule, what was expected and found, the evidence, the basis (text: the words; structured: accepted annotations and state; editorial: a person\'s judgement) and the outcome: pass, fail, unknown or not applicable. No model is called. The same snapshot gives the same findings in the same order.',
-    input: object({ scenes: strings('Only these scenes.'), revision: str('With exactly one scene: check it as if this revision, such as a draft, were its published text.'), book: str('Only this book.'), rules: strings(`Only these rules: ${Object.keys(RULES).join(', ')}.`), include_passing: bool('Also give checks that pass or do not apply. Default: only what is open.'), ...PAGING, snapshot: SNAPSHOT }),
+    input: object({ scenes: strings('Only these scenes.'), revision: str('With exactly one scene: check it as if this revision, such as a draft, were its published text.'), change: str('Check everything as it would be after this proposed change.'), book: str('Only this book.'), rules: strings(`Only these rules: ${Object.keys(RULES).join(', ')}.`), include_passing: bool('Also give checks that pass or do not apply. Default: only what is open.'), ...PAGING, snapshot: SNAPSHOT }),
     run: (ctx, input) => {
       let { model } = ctx;
       let scenes: string[] | undefined = asArray(input.scenes).map(String);
+      if (input.change) model = ctx.after(input.change);
       if (typeof input.revision === 'string' && input.revision) {
         if (scenes.length !== 1) throw new RoomError('invalid', 'To check a draft, name the one scene it is of.');
         const revision = model.revision(input.revision);
@@ -141,17 +149,20 @@ export const worldOperations: Operation[] = [
       }
       const id = newId('waiver');
       const written = ctx.write([{ op: 'create', type: 'waiver', id, data: { finding: finding.key, rule: finding.rule, ruleVersion: finding.version, deps: finding.deps, ...(finding.scene ? { scene: finding.scene } : {}), outcome: finding.outcome, severity: finding.severity, disposition, reason: input.reason.trim().slice(0, 4000) } }]);
-      return { ok: true, id, tx: written.tx, snapshot: written.snapshot, finding: finding.key, outcome: finding.outcome, note: 'The finding stays as it is. This decision stops applying when what it rests on changes.' };
+      const stands = waiverStands(change && change.data.status === 'proposed' ? ctx.preview(change.data.ops) : ctx.model, ctx.model.get(id)!);
+      return { ok: true, id, tx: written.tx, snapshot: written.snapshot, finding: finding.key, outcome: finding.outcome, ...(stands ? {} : { waits: 'You wrote this text, or it concerns the plan as a whole, so this counts once somebody else has agreed to it with second_look.' }), note: 'The finding stays as it is. This decision stops applying when what it rests on changes.' };
     },
   },
   {
     name: 'get_timeline',
-    description: 'The story in both of its orders: scenes as they are read and where each falls in story time, events with what must come before them and where the manuscript shows them, and threads with where they last moved and when the reader learns what.',
+    description: 'The story in both of its orders: scenes as they are read and where each falls in story time, events with what must come before them and where the manuscript shows them, also those nobody reads: what happens out of sight while the story runs, and what happened before it began, with when the reader is to learn of each. Things that are kept track of (tracked: true on an object): where each is, who has it, what it can do and what is left of it, and its history. Subplots step by step, seen or unseen, and where they stood still. Threads with where they last moved.',
     input: object({ snapshot: SNAPSHOT }),
     run: (ctx) => {
       const { model, view } = ctx;
       const ranks = model.storyRanks();
       const byTarget = linksByTarget(model);
+      const line = plotLine(model, view.full ? undefined : (link) => view.link(link)).filter((step) => view.sees(step.id));
+      const stepOf = new Map(line.map((step) => [step.id, step]));
       const depicted = (id: string) => (byTarget.get(id) ?? []).filter((link) => link.qualifies && view.link(link)).map((link) => ({ scene: link.scene, relation: link.relation, link: link.id }));
       return {
         scenes: model.scenes().filter((scene) => view.text(scene.id)).map((scene) => ({
@@ -161,7 +172,17 @@ export const worldOperations: Operation[] = [
         events: model.all('event').filter((event) => view.sees(event.id)).map((event) => ({
           id: event.id, title: event.data.title, status: event.data.status ?? 'proposed', authority: event.data.authority ?? null, scene: event.data.scene ?? null, time: event.data.time ?? null, participants: event.data.participants ?? [],
           after: [...(event.data.prerequisites ?? []), ...(event.data.after ?? [])], before: event.data.before ?? [], causes: event.data.causes ?? [], effects: event.data.effects ?? [], shown_in: depicted(event.id),
+          ...(event.data.description ? { description: event.data.description } : {}), where: whereOf(event.data), during: event.data.during ?? null, when: event.data.when ?? null, threads: (event.data.threads ?? []).filter((id: string) => view.sees(id)), known_by: (event.data.knownBy ?? []).filter((id: string) => view.sees(id)),
+          learned: stepOf.get(event.id)?.learned ?? null, reader: stepOf.get(event.id)?.state ?? 'open',
         })).sort((a, b) => compare(model.scene(a.shown_in[0]?.scene ?? a.scene)?.index ?? 1e9, model.scene(b.shown_in[0]?.scene ?? b.scene)?.index ?? 1e9) || compare(a.id, b.id)),
+        /** Every event in the order it happens: before the story, then scene by scene, seen and unseen. */
+        order: line.map((step) => step.id),
+        /** Things that are kept track of, with where they have been and what they can do. */
+        items: trackedItems(model).filter((one) => view.sees(one.id)).map((one) => ({ ...one, name: model.name(one.id), description: model.get(one.id)!.data.description ?? null, power: model.get(one.id)!.data.power ?? null, turns: one.turns.filter((turn) => (!turn.scene || view.text(turn.scene)) && (!turn.event || view.sees(turn.event))).map((turn) => ({ ...turn, ...(turn.event ? { event_title: model.name(turn.event), when: model.get(turn.event)!.data.when ?? null } : {}) })) })),
+        subplots: subplotsOf(model, view.full ? undefined : (link) => view.link(link)).filter((one) => view.sees(one.id)).map((one) => ({
+          id: one.id, name: one.record.data.name, kind: one.record.data.kind, state: one.record.data.plot?.state ?? 'open', question: one.record.data.plot?.question ?? null, stakes: one.record.data.plot?.stakes ?? null, next: one.record.data.plot?.next ?? null, steps: one.steps.map((step) => step.id).filter((id) => view.sees(id)),
+          moves: [...one.moves].map(([scene, where]) => ({ scene, where })), at_most_quiet: one.most, quiet: one.quiet,
+        })),
         threads: model.all('object').filter((thread) => ['promise', 'thread', 'arc', 'clue', 'secret'].includes(thread.data.kind) && view.sees(thread.id)).map((thread) => {
           const moves = depicted(thread.id).filter((move) => move.relation !== 'named');
           return { id: thread.id, name: thread.data.name, kind: thread.data.kind, state: thread.data.plot?.state ?? 'open', question: thread.data.plot?.question ?? null, stakes: thread.data.plot?.stakes ?? null, by: thread.data.plot?.by ?? null, reveal_after: thread.data.revealAfter ?? null, moves, last: moves.map((move) => move.scene).sort((a, b) => compare(model.scene(a)?.index ?? 0, model.scene(b)?.index ?? 0)).pop() ?? null };
@@ -209,6 +230,91 @@ export const worldOperations: Operation[] = [
       }
       if (!speaker && !input.compare) out.speakers = [...new Set(lines.map((line) => line.speaker).filter(Boolean))].map((id) => ({ id, name: model.name(id), lines: lines.filter((line) => line.speaker === id).length }));
       return { ...out, snapshot: ctx.snapshot };
+    },
+  },
+  {
+    name: 'read_book',
+    description: 'The whole book, for one pair of eyes. Without answers: the questions to read it with, what the prose does again and again (with every place), sentences that come twice, and what the last reading found. Read the text with export or read_scene first, all of it. With answers and problems: files the reading. Each problem names its scene and quotes its words, and stays open until those words are gone or somebody decides on it.',
+    input: object({ book: str('The book. Default: the first.'), change: str('As it would be after this proposed change.'), answers: list(object({ question: str('Its id.'), answer: str('What you found.') }, ['question', 'answer']), 'An answer to every question.'), problems: list(object({ question: str('The question it came up with.'), scene: str('The scene.'), quote: str('Its words, exactly.'), what: str('What is wrong, for a reader.'), weight: str('heavy if it has to be dealt with, light if it is worth a thought.', { enum: ['heavy', 'light'] }) }, ['scene', 'quote', 'what']), 'What does not work.'), snapshot: SNAPSHOT }),
+    writes: true,
+    run: (ctx, input) => {
+      const model = input.change ? ctx.after(input.change) : ctx.model;
+      const book = input.book ? ctx.need(input.book, 'book').id : model.scenes().find((scene) => model.published(scene.id))?.book ?? null;
+      const mine = model.scenes().filter((scene) => (scene.book ?? null) === book && model.published(scene.id));
+      if (asArray(input.answers).length) {
+        if (mine.some((scene) => !ctx.view.text(scene.id))) throw new RoomError('forbidden', 'You may not read all of this book.');
+        const answers = asArray(input.answers).filter(isObject).map((one) => ({ question: String(one.question), answer: String(one.answer ?? '').trim().slice(0, 4000) })).filter((one) => one.answer);
+        const open = QUESTIONS.filter((one) => !answers.some((other) => other.question === one.id));
+        if (open.length) throw new RoomError('invalid', `These questions have no answer: ${open.map((one) => `${one.id} (${one.ask})`).join(' ')}`);
+        if (ctx.actor.kind === 'agent' && mine.length && mine.filter((scene) => model.published(scene.id)!.version.madeBy.id === ctx.actor.id).length * 2 > mine.length) throw new RoomError('missing_authority', 'You wrote most of this book, so somebody else has to read it whole.');
+        const problems = asArray(input.problems).filter(isObject).slice(0, 60).map((one) => {
+          const scene = ctx.need(one.scene, 'scene').id;
+          const quote = String(one.quote ?? '').trim();
+          if (!quote || !model.blocks(scene).some((block) => block.text.includes(quote))) throw new RoomError('invalid_anchor', `These words are not in one paragraph of ${scene}: "${quote.slice(0, 120)}".`);
+          return { question: String(one.question ?? 'other'), scene, quote: quote.slice(0, 600), what: String(one.what ?? '').trim().slice(0, 1500), weight: one.weight === 'light' ? 'light' : 'heavy' };
+        });
+        const id = newId('report');
+        const written = ctx.write([{ op: 'create', type: 'report', id, data: { kind: 'whole_book', text: `Read whole, ${mine.length} scenes.`, ...(book ? { book } : {}), scenes: mine.length, print: bookPrint(model, book), answers, problems } }]);
+        return { ok: true, id, tx: written.tx, snapshot: written.snapshot, problems: problems.length };
+      }
+      const last = lastRead(model, book);
+      return {
+        book, scenes: mine.map((scene) => scene.id), questions: QUESTIONS, habits: habits(model).map((one) => ({ ...one, spots: one.spots.filter((spot) => ctx.view.text(spot.scene)) })), twice: saidTwice(model).filter((one) => ctx.view.text(one.scene)),
+        last: last ? { by: last.by, at: last.at, scenes: last.scenes, same_text: last.print === bookPrint(model, book), answers: last.answers, problems: last.problems.map((one) => ({ ...one, stands: standing(model, last).includes(one) })) } : null, snapshot: ctx.snapshot,
+      };
+    },
+  },
+  {
+    name: 'get_narrator',
+    description: 'Who tells the book: each scene with its teller, whose view it has and what that teller can know; how much of the book each character has against what is planned for them; where the telling leaves its place; and for a teller who is not to be trusted, what they say beside what happened.',
+    input: object({ change: str('As it would be after this proposed change.'), book: str('Only this book.'), snapshot: SNAPSHOT }),
+    run: (ctx, input) => {
+      const model = input.change ? ctx.after(input.change) : ctx.model;
+      const { view } = ctx;
+      if (input.book) ctx.need(input.book, 'book');
+      const scenes = model.scenes().filter((scene) => view.text(scene.id) && (!input.book || scene.book === input.book));
+      const tellers = model.all('object').filter((one) => one.data.kind === 'narrator' && view.sees(one.id));
+      return {
+        narrators: tellers.map((one) => ({ id: one.id, name: one.data.name, ...one.data.narrator, never: (one.data.narrator?.never ?? []).filter((id: string) => view.sees(id)), means: MODE_SAYS[one.data.narrator?.mode as keyof typeof MODE_SAYS] ?? null })),
+        scenes: scenes.map((scene) => { const { teller, focus } = viewOf(model, scene); return { scene: scene.id, title: scene.data.title ?? null, narrator: teller?.id ?? null, focus: focus && view.sees(focus) ? focus : null }; }),
+        shares: shares(model, input.book ? String(input.book) : undefined).filter((one) => view.sees(one.who)).map((one) => ({ ...one, name: model.name(one.who) })), slips: slipsOfView(model).filter((one) => view.text(one.scene) && [one.whom, one.record].every((id) => !id || view.sees(id))),
+        claims: claims(model).filter((one) => view.sees(one.id) && view.sees(one.subject) && (!one.scene || view.text(one.scene))).map((one) => ({ ...one, teller_name: model.name(one.who), subject_name: model.name(one.subject) })), snapshot: ctx.snapshot,
+      };
+    },
+  },
+  {
+    name: 'get_voice',
+    description: 'How the book sounds: the narration of every scene measured (length of sentences, contractions, comparisons and so on) against what is usual for its teller, and each character with their voice sheet, how they have spoken, and lines that are not theirs. With blind: lines without names, to say who speaks. With answers: scores them, and keeps the result.',
+    input: object({ change: str('As it would be after this proposed change.'), blind: bool('Give a blind test.'), seed: str('Any word: another one draws other lines.'), each: int('Lines for each speaker. Default 4.'), speakers: strings('Only these.'), answers: list(object({ line: str('The line, by id.'), speaker: str('Who you think speaks: an id.') }, ['line', 'speaker']), 'Your answers to a blind test. Give them all, and do not look anything up.'), snapshot: SNAPSHOT }),
+    writes: true,
+    run: (ctx, input) => {
+      const model = input.change ? ctx.after(input.change) : ctx.model;
+      const { view } = ctx;
+      const open = new Set(model.scenes().filter((scene) => view.text(scene.id)).map((scene) => scene.id));
+      const speakers = asArray(input.speakers).map((id) => ctx.need(id, 'object').id);
+      if (asArray(input.answers).length) {
+        const given = asArray(input.answers).filter(isObject);
+        const lost: string[] = [];
+        const heard = given.flatMap((one) => { const line = lineOf(model, String(one.line)); if (!line?.speaker || !open.has(line.scene)) { lost.push(String(one.line)); return []; } return [{ line: String(one.line), speaker: line.speaker, answer: model.get(String(one.speaker))?.type === 'object' ? String(one.speaker) : 'unknown' }]; });
+        if (!heard.length) throw new RoomError('invalid', 'None of these lines is in the text. Answer with the ids that the blind test gave, and the same change.');
+        const right = heard.filter((one) => one.answer === one.speaker).length;
+        const id = newId('report');
+        const written = ctx.write([{ op: 'create', type: 'report', id, data: { kind: 'voice_test', text: `Knew the speaker of ${right} of ${heard.length} lines.`, heard } }]);
+        return { ok: true, id, tx: written.tx, right, of: heard.length, ...(lost.length ? { not_scored: lost, note: 'These lines are not in the text any more, or nobody is known to say them.' } : {}), missed: heard.filter((one) => one.answer !== one.speaker).map((one) => ({ text: lineOf(model, one.line)!.text, scene: lineOf(model, one.line)!.scene, speaker: model.name(one.speaker), heard_as: model.name(one.answer) || one.answer })), too_close: mistaken({ id, by: ctx.actor.name, heard, taken: { right, of: heard.length } }).map((one) => ({ ...one, name: model.name(one.speaker) })) };
+      }
+      if (input.blind === true) {
+        const drawn = cards(model, { speakers, each: Number(input.each) || 4, seed: String(input.seed ?? ''), scenes: open });
+        return { lines: drawn.map(({ line, text, choices }) => ({ line, text, choices })), speakers: [...new Set(drawn.map((card) => card.speaker))].sort(compare).map((id) => ({ id, name: model.name(id) })), note: 'Each line was said by one of its four choices. Say which, from the sound of it alone, and send the answers, with the same change if there was one.', snapshot: ctx.snapshot };
+      }
+      const { scenes, usual } = narration(model);
+      const test = lastTest(model);
+      const people = model.all('object').filter((one) => one.data.kind === 'person' && view.sees(one.id) && (!speakers.length || speakers.includes(one.id))).map((one) => ({ id: one.id, name: model.name(one.id), lines: saidBy(model, one.id).filter((line) => open.has(line.scene)) })).filter((one) => one.lines.length).sort((a, b) => b.lines.length - a.lines.length);
+      return {
+        traits: Object.fromEntries(Object.entries(TRAITS).map(([id, trait]) => [id, trait.says])), narrators: [...usual].map(([id, measure]) => ({ id: id || null, name: model.name(id) || null, usual: measure })),
+        narration: scenes.filter((one) => open.has(one.scene)).map((one) => ({ ...one, title: model.scene(one.scene)?.data.title ?? null })),
+        characters: people.map((one) => ({ id: one.id, name: one.name, lines: one.lines.length, words_a_line: Math.round((one.lines.reduce((sum, line) => sum + wordCount(line.text), 0) / one.lines.length) * 10) / 10, sheet: sheetOf(model, one.id), ...(unsheeted(model).some((other) => other.id === one.id) ? { needs_a_sheet: true } : {}) })),
+        slips: slips(model).filter((one) => open.has(one.scene) && view.sees(one.speaker)).map((one) => ({ ...one, name: model.name(one.speaker) })), last_test: test ? { by: test.by, ...test.taken, changed_since: test.taken.of - test.heard.length, too_close: mistaken(test).map((one) => ({ ...one, name: model.name(one.speaker) })) } : null, snapshot: ctx.snapshot,
+      };
     },
   },
   {

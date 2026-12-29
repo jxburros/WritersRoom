@@ -158,9 +158,45 @@ export function wordsOf(text: string): string[] {
   return normalize(text).text.match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) ?? [];
 }
 
+/** Marks that open and close speech, besides the ones used in English for double quotes. */
+const OTHER_MARKS: Array<[string, string]> = [['\u201e', '\u201c\u201d'], ['\u00bb', '\u00ab'], ['\u300c', '\u300d'], ['\u300e', '\u300f']];
+
+/** Speech between marks that are not the usual ones, or between single quotes, or after a dash. Only looked for where there are no double quotes. */
+function otherwiseSpoken(chars: string[]): Array<Span & { text: string }> {
+  const found: Array<Span & { text: string }> = [];
+  const put = (start: number, end: number) => { if (end > start) found.push({ start, end, text: chars.slice(start, end).join('') }); };
+  for (const [opens, closes] of OTHER_MARKS) {
+    if (!chars.includes(opens)) continue;
+    let open = -1;
+    chars.forEach((char, index) => { if (open === -1 && char === opens) open = index + 1; else if (open !== -1 && closes.includes(char)) { put(open, index); open = -1; } });
+    if (open !== -1) put(open, chars.length);
+    return found;
+  }
+  // A single quote is an apostrophe as often as not. Speech opens before a word, and closes after a stop or a comma.
+  let open = -1;
+  let dangling = -1;
+  chars.forEach((char, index) => {
+    if (open === -1 && (char === '\u2018' || char === "'") && !isWordChar(chars[index - 1]) && chars[index + 1] !== undefined && !/\s/.test(chars[index + 1]!)) open = index + 1;
+    else if (open !== -1 && (char === '\u2019' || char === "'") && !isWordChar(chars[index + 1]) && /[.,!?\u2026\u2014\u2013-]/.test(chars[index - 1] ?? '')) { put(open, index); open = -1; }
+  });
+  if (open !== -1 && chars[open - 1] === '\u2018' && open <= 2) dangling = open;
+  if (dangling !== -1) put(dangling, chars.length);
+  if (found.length) return found.sort((a, b) => a.start - b.start);
+  // \u2014 I will not, said Cal. As in French or Spanish: the paragraph is what is said.
+  if (/[\u2014\u2013\u2015]/.test(chars[0] ?? '')) {
+    let from = 1;
+    while (/\s/.test(chars[from] ?? '')) from += 1;
+    const next = chars.findIndex((char, index) => index > from && /[\u2014\u2013\u2015]/.test(char));
+    put(from, next === -1 ? chars.length : next);
+  }
+  return found;
+}
+
 /** What is said aloud in a paragraph: the text between quotation marks, without them. */
 export function spoken(text: string): Array<Span & { text: string }> {
   const chars = points(text);
+  if (chars.includes('\u201e') || chars.includes('\u300c') || chars.includes('\u300e') || (chars.includes('\u00bb') && chars.indexOf('\u00bb') < (chars.indexOf('\u00ab') + 1 || 1e9) - 1)) return otherwiseSpoken(chars);
+  if (!chars.some((char) => char === '"' || char === '\u201c' || char === '\u201d' || char === '\u00ab' || char === '\u00bb')) return otherwiseSpoken(chars);
   const found: Array<Span & { text: string }> = [];
   let open = -1;
   for (let index = 0; index < chars.length; index += 1) {
