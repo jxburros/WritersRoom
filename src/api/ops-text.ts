@@ -300,7 +300,7 @@ const signedFor = (kind: string, scene: string, model: Model): Record<string, st
 
 /** Scenes that are out and do not hold any more, mostly since something before them changed. */
 const rereads = (ctx: Ctx): Array<{ scene: string; title: string | null; because: string[] }> => {
-  const open = validate(ctx.model, { includePassing: false }).filter((finding) => finding.scene && (finding.blocks || finding.key.endsWith(':reread')) && ctx.view.finding(finding) && ctx.view.text(finding.scene));
+  const open = validate(ctx.model, { includePassing: false }).filter((finding) => finding.scene && finding.rule !== 'FLAG-01' && (finding.blocks || finding.key.endsWith(':reread')) && ctx.view.finding(finding) && ctx.view.text(finding.scene));
   return [...new Set(open.map((finding) => finding.scene!))].map((scene) => ({ scene, title: ctx.model.scene(scene)?.data.title ?? null, because: open.filter((finding) => finding.scene === scene).slice(0, 5).map((finding) => finding.message) }));
 };
 

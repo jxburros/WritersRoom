@@ -78,7 +78,7 @@ Writers Room is a program that speaks MCP over its own input and output, which i
    - Confirm that you trust the program. Togetherness starts it once to see what it offers.
 3. On **New run**, under **What agents get**, give it to everyone or to some.
 
-Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 13,550 tokens with every call for all 47. Untick the ones a run does not need under **What it offers**.
+Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 14,000 tokens with every call for all 48. Untick the ones a run does not need under **What it offers**.
 
 **How it fits the way Togetherness works.** Togetherness gives every agent its own instance of a tool, on its own copy of the working folder, and saves the files a call changed back into the working folder. If two agents change the same file, one change is dropped. A database file would lose work at once. So a project is kept as a journal of small text files, and each instance only ever adds to files of its own. Two instances never touch the same file, and copies are brought together by copying files. Every instance reads all the files in one fixed order and arrives at the same project. See [How it keeps one story from many copies](#how-it-keeps-one-story-from-many-copies).
 
@@ -190,6 +190,7 @@ Links are stored apart from the prose, as offsets counted in Unicode code points
 | CRAFT-01 | Words twice, worn phrases, a sentence that stands in the book twice |
 | CRAFT-02 | Habits: scenes that end or open alike, stock gestures, one mould for every comparison |
 | CRAFT-03 | Whether somebody has read the whole book, and what they found that still stands |
+| FLAG-01 | Scenes that touch something nobody has read again since it changed |
 | SEEN-01 | Scenes that rest on parts of the plan only their maker has seen |
 | POV-01 to 04 | Scenes without a teller or a focus; a telling that leaves its place; characters with too little or too much of the book; an unreliable narrator's claims against what happened |
 | VOICE-01 | Words a character would never say, somebody else's phrases in their mouth, and frequent speakers without a voice on record |
@@ -334,6 +335,29 @@ No agent signs for its own work, brings text in as published, or changes the pol
 - **What switches a check off** does nothing until somebody else agrees: a planned trope that is dropped, an exception, a scene that is meant to sound different, a waiver by whoever wrote the text.
 
 `second_look` lists what waits, and takes agreement to exactly what was read; a later change waits again. The **Review inbox** shows the same list, so you can be the second pair of eyes too. `policy.secondLook` on the project can be `when_shared` (the default), `always` or `off`, and only a person can change it.
+
+## Reviews that run out
+
+A review is good only until something under it changes. Then it is due again, by itself, and whatever has to be read is cut into small blocks on one board (`review_board`, and **To read again** in the Review inbox).
+
+| Block | The question |
+|---|---|
+| `filed:` a scene | Are the scene's facts on record as the scene has them, under the right people, places and things? |
+| `scene:` a scene | Does the scene do what was planned for it? |
+| `facts:` a person, place or thing | Do all the facts about this one agree with each other? |
+| `ledger:` a chapter | Do the chapter's facts agree across everybody in it, and with what came before? |
+| `plan:` a person, place or thing | Do the facts on record match the plan for this one? |
+| `dialogue:` a person, in a chapter | Do their lines sound like them, and like nobody else? |
+| `whole_plan` | Does the whole plan still work? Any change to the plan asks for it |
+
+- **Flags add up.** Every change flags each block it touches. Ten changes to one person are one block with ten flags, and one reading clears them all. Putting a thing back as it was takes its flag away.
+- **Anybody may take a block**, up to five at a time, except an agent whose changes alone put it there. If two agents had a hand in it, either may read it. Your own change does not let an agent judge its own work.
+- **What is read is what is signed.** If the block changes in between, it has to be read again. A reviewer signs that it holds, or says what is wrong; a problem stays until somebody reads the block again and signs.
+- **Publishing waits** (FLAG-01): an agent's scene is not published while a block it touches is open, and a new chapter does not begin while the whole plan is. A draft is reviewed before it is out by naming its `change`, and that review counts once the change is made.
+
+`policy.reviews` on the project is `block` (the default), `note` (open blocks are shown and stop nothing) or `off`, and only a person can change it. Where `continuity` is `off` it is `note`. A project on which no agent works has no board. What you write yourself flags the blocks it touches too, and your own scenes are never held up.
+
+The board knows that something changed. Whether it is right is for whoever reads it.
 
 ## Everybody sounds like themselves
 
@@ -488,6 +512,7 @@ npm test
 | `tests/names.test.ts` | Banned names, and what the author asks for |
 | `tests/continuity.test.ts` | Contradictions, carried facts, ruled-out words, logs and signatures; tropes of scenes, chapters and books |
 | `tests/holes.test.ts` | What an audit found: ways round the checks, what nobody logged, habits of prose, the whole-book reading |
+| `tests/reviews.test.ts` | The review board: what a change flags, who may read it, claims on two copies, and what a draft waits for |
 | `tests/eyes.test.ts` | The second look: what waits, who may agree, and what does nothing until then |
 | `tests/narrator.test.ts` | Tellers, focus, limits, perspective time and unreliable narrators |
 | `tests/voice.test.ts` | The narration's voice, character sheets, the blind test and its signature |

@@ -7,6 +7,7 @@ import { HOW_TO_NAME, namesWords, unaskedFor, unaskedIn } from './names.js';
 import { continuity, enforcedFor, guarded, logOf, notShown, planAgainstProse, standsPrint, unfiled } from './continuity.js';
 import { firstHeading, formatOf } from './script.js';
 import { exceptionsOf, restsOn, secondLook, waiting, waiverStands } from './eyes.js';
+import { blockName, blocksAround, reviewed, reviewsOf } from './blocks.js';
 import { habits, saidTwice, sayHabit, slipsOfProse } from './craft/habits.js';
 import { acting, notLogged, sayDetail } from './details.js';
 import { lastRead, standing, wantsReading } from './wholebook.js';
@@ -45,6 +46,7 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'VOICE-02': { version: 1, title: 'Whether the narration keeps one voice', basis: 'text' },
   'VOICE-03': { version: 1, title: 'Whether a listener can tell the characters apart, and has listened', basis: 'editorial' },
   'SEEN-01': { version: 1, title: 'Whether somebody other than its maker has seen the plan a scene rests on', basis: 'editorial' },
+  'FLAG-01': { version: 1, title: 'Whether what a scene touches has been read again since it changed', basis: 'editorial' },
   'POV-01': { version: 1, title: 'Who tells each scene, and through whom it is seen', basis: 'structured' },
   'POV-02': { version: 1, title: 'Whether the telling keeps its place: one person, one head, and what the teller can know', basis: 'text' },
   'POV-03': { version: 1, title: 'How much of the book each character has', basis: 'structured' },
@@ -790,6 +792,16 @@ function seen(model: Model): Finding[] {
   return found;
 }
 
+/** Blocks of the review board that have to do with a scene and that nobody has read since something in them changed. */
+function flagged(model: Model): Finding[] {
+  if (reviewsOf(model) === 'off') return [];
+  const all = reviewed(model);
+  return model.scenes().filter((scene) => model.published(scene.id)?.version.madeBy.kind === 'agent').map((scene) => {
+    const open = blocksAround(model, scene.id).map((key) => all.get(key)!).filter((one) => one.open);
+    return finding(model, { rule: 'FLAG-01', scene: scene.id, subject: 'blocks', outcome: open.length ? 'unknown' : 'pass', severity: reviewsOf(model) === 'block' ? 'block' : 'info', message: open.length ? `${plural(open.length, 'review')} around this scene ${open.length === 1 ? 'waits' : 'wait'}: ${open.slice(0, 6).map((one) => `${blockName(model, one.block)} [${one.block.key}]${one.problems.length ? `, where ${one.problems[one.problems.length - 1]!.by} found: ${one.problems[one.problems.length - 1]!.note.slice(0, 160)}` : ''}`).join('; ')}${open.length > 6 ? `; and ${open.length - 6} more` : ''}. Take them from review_board.` : 'Everything this scene touches has been read since it last changed.', expected: 'read again', observed: open.map((one) => one.block.key), records: [...new Set(open.map((one) => one.block.about).filter((id): id is string => Boolean(id)))] });
+  });
+}
+
 /** Who tells it, from where, what they can know, and what they get wrong. */
 function telling(model: Model): Finding[] {
   const found: Finding[] = [];
@@ -1125,7 +1137,7 @@ function scriptForm(model: Model): Finding[] {
 }
 
 function globalFindings(model: Model): Finding[] {
-  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...unlogged(model), ...craft(model), ...seen(model), ...voices(model), ...telling(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...scriptForm(model), ...hygiene(model)]);
+  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...unlogged(model), ...craft(model), ...seen(model), ...flagged(model), ...voices(model), ...telling(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...scriptForm(model), ...hygiene(model)]);
 }
 
 export interface ValidateOptions { scenes?: string[]; rules?: string[]; includePassing?: boolean }

@@ -41,7 +41,8 @@ const lifecycle = `The usual order of work on a scene:
    Somebody who did not make it also reads the plan the scene rests on, and agrees to it (second_look; guide topic eyes).
 5. propose_change shows what publishing would do: which checks change, which connections stop holding, whose work in progress would be affected. approve records a reviewer's verdict.
 6. commit_change publishes, all or nothing. It fails, and keeps the draft, if something the draft was based on has changed, if a finding blocks, if a warning has no decision or if an assumption does not hold.
-7. list_work shows which assignments now need another look because something they read has changed.
+7. review_board has what must be read again because of it, in small blocks: take those you did not cause alone (guide topic reviews).
+8. list_work shows which assignments now need another look because something they read has changed.
 
 release_work gives an assignment back with a note. discuss attaches a note to a record or passage.`;
 
@@ -221,6 +222,29 @@ second_look lists what waits, with each record in full, who made it, and its pri
 
 A change made afterwards waits again, by itself. A dropped trope stays agreed to when the rest of the scene's record changes. The author can set policy.secondLook on the project to always or off; only a person can.`;
 
+const reviewsGuide = `A review is good only until something under it changes. What has to be read again is cut into small blocks on one board, review_board, and anybody who did not cause a block alone may take it. Two or three of you are enough.
+
+The blocks, by the start of their key, and what each asks:
+- filed:<scene>: are the facts of the scene on record as the scene has them, under the right person, place and thing? Signing it is the continuity_review.
+- scene:<scene>: does the scene do what was planned for it?
+- facts:<record>: do all facts about this person, place or thing agree with each other? Given what they know, why would they do what they do?
+- ledger:<chapter>: do the facts of the chapter agree across everybody in it, and with what it takes over from before?
+- plan:<record>: do the facts on record match the plan for this one? If the prose is right, a planner changes the plan.
+- dialogue:<person>:<chapter>: do their lines there sound like them, and like nobody else?
+- whole_plan: does the whole plan still work? Any change to the plan asks for it.
+
+How it goes:
+1. review_board alone lists what is open: how many flags each block has, whose changes put them there, and whether it is open to you. Take from the top.
+2. claim up to five. A claim runs out by itself; release what you will not get to.
+3. block gives everything to read, what changed marked with flag, and the print.
+4. Sign it: block, print, verdict and note. holds clears every flag it has. problem says what is wrong and where; it stays until somebody has mended it and another has read it again. Mend it yourself if you may; your change then waits for somebody else.
+
+- Flags add up. Ten changes to one person are one block to read, with ten flags.
+- A block that only your own changes flagged is not yours to read. If another agent had a hand in it too, either of you may. A person's change makes nobody a judge of their own.
+- With change, the board shows a draft as it would stand. What is signed there counts once the change is made.
+- FLAG-01: a scene of an agent is not published while a block it touches is open, and no new chapter begins while the whole plan is. The author can set policy.reviews to block, note (only told) or off. Where continuity is off it is note.
+Read what you sign. The board can tell that something changed, and never whether it is right.`;
+
 const craftGuide = `Checks see scenes, facts and lines. What tires a reader is in the whole.
 
 - CRAFT-01: a word twice, phrases that have been read too often to be seen, a sentence that stands in the book twice. One that comes back on purpose gets an exception of kind "refrain", with the reason.
@@ -229,4 +253,4 @@ const craftGuide = `Checks see scenes, facts and lines. What tires a reader is i
 
 Count first, then read. A number is a reason to look, and never a reason to change a sentence that is right.`;
 
-export const GUIDE: Record<string, string> = { craft: craftGuide, eyes: eyesGuide, narrator: narratorGuide, voice: voiceGuide, continuity: continuityGuide, tropes: tropeGuide, subplots, work: lifecycle, contracts, relations, rules, records, points: pointsGuide, script };
+export const GUIDE: Record<string, string> = { craft: craftGuide, eyes: eyesGuide, reviews: reviewsGuide, narrator: narratorGuide, voice: voiceGuide, continuity: continuityGuide, tropes: tropeGuide, subplots, work: lifecycle, contracts, relations, rules, records, points: pointsGuide, script };

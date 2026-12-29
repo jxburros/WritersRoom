@@ -16,7 +16,8 @@ const keys = (list: any[]) => list.map((one) => one.key.split(':').slice(1).join
 
 function story(more: Record<string, unknown> = {}, scenes = 3): Room {
   const room = openRoom(tempDir());
-  put(room, author, { type: 'project', title: 'T', ...more }, { type: 'object', id: 'cal', kind: 'person', name: 'Cal' }, { type: 'object', id: 'odile', kind: 'person', name: 'Odile' }, { type: 'object', id: 'above', kind: 'narrator', name: 'From above', narrator: { mode: 'omniscient' } }, { type: 'project', narrator: 'above' }, ...Array.from({ length: scenes }, (_, at) => ({ type: 'scene', id: `s${at + 1}` })));
+  // The review board has tests of its own.
+  put(room, author, { type: 'project', title: 'T', ...more, policy: { reviews: 'off', ...(more.policy as object | undefined) } }, { type: 'object', id: 'cal', kind: 'person', name: 'Cal' }, { type: 'object', id: 'odile', kind: 'person', name: 'Odile' }, { type: 'object', id: 'above', kind: 'narrator', name: 'From above', narrator: { mode: 'omniscient' } }, { type: 'project', narrator: 'above' }, ...Array.from({ length: scenes }, (_, at) => ({ type: 'scene', id: `s${at + 1}` })));
   return room;
 }
 const entry = (does: string, subject: string, about: string, value: string, quote: string, more = {}) => ({ does, subject, about, value, quote, ...more });
