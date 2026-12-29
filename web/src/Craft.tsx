@@ -81,7 +81,7 @@ export function ShapePicker({ now, taking, onTake, onClose }: { now?: string | n
   );
 }
 
-interface VisionData { statement?: string; tone?: string[]; favor?: string[]; avoid?: string[]; must?: string[]; subverts?: string[]; emphasis?: Record<string, number> }
+interface VisionData { statement?: string; names?: string[]; tone?: string[]; favor?: string[]; avoid?: string[]; must?: string[]; subverts?: string[]; emphasis?: Record<string, number> }
 const EMPHASIS: Array<[string, string]> = [['0', 'none at all'], ['0.5', 'half'], ['1', 'as the shape has it'], ['1.5', 'half as much again'], ['2', 'twice'], ['3', 'three times']];
 
 /** What the author means. It stands over shapes, genres and numbers, and nobody else can change it. */
@@ -91,6 +91,7 @@ export function VisionForm({ techniques, categories, genres, onClose }: { techni
   const now: VisionData = plan.project?.project?.vision ?? {};
   const [statement, setStatement] = useState(now.statement ?? '');
   const [tone, setTone] = useState((now.tone ?? []).join('\n'));
+  const [names, setNames] = useState((now.names ?? []).join('\n'));
   const [favor, setFavor] = useState(now.favor ?? []);
   const [avoid, setAvoid] = useState(now.avoid ?? []);
   const [must, setMust] = useState(now.must ?? []);
@@ -98,7 +99,7 @@ export function VisionForm({ techniques, categories, genres, onClose }: { techni
   const [emphasis, setEmphasis] = useState<Record<string, number>>(now.emphasis ?? {});
   const expects = useLoad<GenreFull[]>(genres.length ? `genres/${genres.join()}` : null, () => Promise.all(genres.map((genre) => call<{ genre: GenreFull }>('get_shapes', { genre }).then((answer) => answer.genre))));
   const save = () => action.run(async () => {
-    await write('put_records', { reason: 'Changed the vision', records: [{ type: 'project', vision: { statement, tone: tone.split('\n').map((one) => one.trim()).filter(Boolean), favor, avoid, must, subverts, emphasis: { ...Object.fromEntries(Object.keys(now.emphasis ?? {}).map((category) => [category, null])), ...emphasis } } }] });
+    await write('put_records', { reason: 'Changed the vision', records: [{ type: 'project', vision: { statement, names: names.split('\n').map((one) => one.trim()).filter(Boolean), tone: tone.split('\n').map((one) => one.trim()).filter(Boolean), favor, avoid, must, subverts, emphasis: { ...Object.fromEntries(Object.keys(now.emphasis ?? {}).map((category) => [category, null])), ...emphasis } } }] });
     onClose();
   });
   return (
@@ -107,6 +108,7 @@ export function VisionForm({ techniques, categories, genres, onClose }: { techni
         <p>Everybody who works on a scene is told this first. It comes before any shape, genre or number, and only you can change it.</p>
         <label>What this story is, and what it must not turn into<textarea rows={4} value={statement} onChange={(event) => setStatement(event.target.value)} placeholder="A quiet book about a loud family. Nobody is a villain. The letter is never explained." autoFocus /></label>
         <label>Tone <span className="small muted">One a line.</span><textarea rows={2} value={tone} onChange={(event) => setTone(event.target.value)} placeholder={'dry, never cruel\nplain words'} /></label>
+        <label>Banned names I want anyway <span className="small muted">One a line. Names that AI models fall back on, such as Elara or Eldoria, are kept out unless you ask for them here or use them yourself.</span><textarea rows={2} value={names} onChange={(event) => setNames(event.target.value)} /></label>
         <TechniqueList label="I like to use" hint="suggested first" techniques={techniques} value={favor} onChange={setFavor} without={avoid} />
         <TechniqueList label="Never in this story" hint="not suggested; a scene that uses one is blocked" techniques={techniques} value={avoid} onChange={setAvoid} without={[...favor, ...must]} />
         <TechniqueList label="Has to be somewhere" hint="reported if the story ends without it" techniques={techniques} value={must} onChange={setMust} without={avoid} />

@@ -5,6 +5,7 @@ import type { ActorRef } from './journal.js';
 import { passagesFor, sceneLinks, type LinkView } from './links.js';
 import { plainText } from './manuscript.js';
 import type { Model } from './model.js';
+import { namesBrief } from './names.js';
 import { pointsBrief, storyPoints, visionBrief } from './points.js';
 import { contractItems, validate, type Item } from './rules.js';
 import { formatOf, SCRIPT_BRIEF } from './script.js';
@@ -61,6 +62,7 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
   ].filter(Boolean).join('\n'), ['project']);
 
   add('vision', 'What the author means', true, 0, visionBrief(model, scene), ['project']);
+  add('names', 'Names', true, 0, namesBrief(model), ['project']);
 
   const frames = model.frames(scene.id);
   add('scene', `Scene ${scene.id}${scene.data.title ? `: ${scene.data.title}` : ''}`, true, 0, [

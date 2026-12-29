@@ -3,6 +3,7 @@ import { allLinks, linksByTarget, sceneLinks, SCAN_SOURCE, type LinkView } from 
 import { END, interval, MAIN_FRAME, type Model, type SceneInfo } from './model.js';
 import { certain, speeches } from './dialogue.js';
 import { beatsOf, boundWords, droughts, expectationsOf, gapsOf, scoringOf, storyPoints, TOTAL, visionOf } from './points.js';
+import { HOW_TO_NAME, namesWords, unaskedFor, unaskedIn } from './names.js';
 import { firstHeading, formatOf } from './script.js';
 import { normalize, pointLength, wordCount, wordsOf } from './text.js';
 import { compare, groupBy, hashOf } from './util.js';
@@ -29,6 +30,7 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'PACE-01': { version: 1, title: 'Points for interest, against what is wanted here', basis: 'structured' },
   'SHAPE-01': { version: 1, title: 'The beats of the path, and what readers of the genre expect', basis: 'structured' },
   'VISION-01': { version: 1, title: 'What the author rules out, and what has to be there', basis: 'structured' },
+  'NAME-01': { version: 1, title: 'Names that AI models fall back on, and the author did not ask for', basis: 'text' },
   'SCRIPT-01': { version: 1, title: 'The form of a script', basis: 'text' },
   'EDIT-01': { version: 1, title: 'Editorial intentions', basis: 'editorial' },
 };
@@ -773,6 +775,27 @@ function vision(model: Model): Finding[] {
   return found;
 }
 
+/** Names from the banned list. An ordinary word with a capital may be innocent, so it is only pointed out. */
+function bannedNames(model: Model): Finding[] {
+  const found: Finding[] = [];
+  for (const object of model.all('object')) {
+    const names = unaskedFor(model, object.data);
+    if (names.length) found.push(finding(model, { rule: 'NAME-01', target: object.id, outcome: 'fail', severity: 'block', message: `${object.data.name} has a name that AI models fall back on: ${namesWords(names)}. Rename it, or the author asks for the name in the vision. ${HOW_TO_NAME}`, expected: 'another name', observed: names.map((one) => one.name), evidence: [{ record: object.id }] }));
+  }
+  for (const scene of model.scenes()) {
+    const revision = model.published(scene.id);
+    if (!revision) continue;
+    for (const { banned, hits } of unaskedIn(model, revision)) {
+      found.push(finding(model, {
+        rule: 'NAME-01', scene: scene.id, subject: `name.${banned.words.join('_')}`, outcome: banned.ordinary ? 'unknown' : 'fail', severity: banned.ordinary ? 'warning' : 'block',
+        message: banned.ordinary ? `"${banned.name}" is on the list of names that AI models fall back on, and is also an ordinary word or something real. If it is a name here, choose another.` : `"${banned.name}" is a name that AI models fall back on, and the author did not ask for it. ${HOW_TO_NAME}`,
+        expected: 'another name', observed: hits.length, evidence: hits.slice(0, 20).map((hit) => ({ scene: scene.id, block: hit.block, quote: hit.text })), searched: 'the prose of the scene',
+      }));
+    }
+  }
+  return found;
+}
+
 /** What a script program, or an actor looking for their lines, would trip over. For information only. */
 function scriptForm(model: Model): Finding[] {
   const found: Finding[] = [];
@@ -788,7 +811,7 @@ function scriptForm(model: Model): Finding[] {
 }
 
 function globalFindings(model: Model): Finding[] {
-  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...plot(model), ...pace(model), ...shapeOf(model), ...vision(model), ...scriptForm(model), ...hygiene(model)]);
+  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...plot(model), ...pace(model), ...shapeOf(model), ...vision(model), ...bannedNames(model), ...scriptForm(model), ...hygiene(model)]);
 }
 
 export interface ValidateOptions { scenes?: string[]; rules?: string[]; includePassing?: boolean }

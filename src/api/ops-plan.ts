@@ -3,6 +3,7 @@ import { coverage } from '../core/coverage.js';
 import type { Op } from '../core/journal.js';
 import { allLinks } from '../core/links.js';
 import { Model } from '../core/model.js';
+import { bannedNames, HOW_TO_NAME, isRequested, mayUseAnyName, NAME_KINDS, namesWords, requestedNames, unaskedFor } from '../core/names.js';
 import { gate, validate } from '../core/rules.js';
 import { normalizeRecord, PLAN_KINDS, slug } from '../core/schema.js';
 import type { Version } from '../core/state.js';
@@ -85,6 +86,11 @@ export function planOps(ctx: Ctx, records: Array<Record<string, any>>): { ops: O
       if (!before && !fields.status && (type === 'fact' || type === 'event' || type === 'relationship')) fields.status = has(ctx.actor, 'author') ? 'accepted' : has(ctx.actor, 'coordinator', 'planner') ? 'planned' : 'proposed';
       if (!before && !fields.status && !has(ctx.actor, 'author', 'coordinator', 'planner') && type !== 'contract') fields.status = 'proposed';
       const data = normalizeRecord(type, { ...fields, id: before?.id ?? given }, visible(model), before?.data);
+      // Only a person who is the author names things as they like. An agent does not, not even one that acts as the author.
+      if (type === 'object' && !mayUseAnyName(ctx.actor)) {
+        const banned = unaskedFor(model, data, before?.data);
+        if (banned.length) throw new RoomError('invalid', `"${String(data.name)}" cannot be used: ${namesWords(banned)} ${banned.length > 1 ? 'are names' : 'is a name'} that AI models fall back on. ${HOW_TO_NAME} Only if the author wants this very name: the author adds it to names in the vision.`, { banned: banned.map((one) => one.name) });
+      }
       if (before) {
         // A former name stays an alias: the manuscript still uses it.
         if (type === 'object' && before.data.name && data.name !== before.data.name) {
@@ -175,6 +181,21 @@ export const planOperations: Operation[] = [
       const written = ctx.write(ops, { reason: typeof input.reason === 'string' ? input.reason : undefined });
       const model = ctx.model;
       return { ok: true, tx: written.tx, snapshot: written.snapshot, records: ids.map((one) => ({ ...one, rev: model.get(one.id)?.rev ?? null })) };
+    },
+  },
+  {
+    name: 'check_names',
+    description: 'Says whether names are free to use. Names that AI models fall back on are banned, for people, places, things and concepts, unless the author asked for them. With names: which of them are banned, and by what part. Without: the list itself, in pages.',
+    input: object({ names: strings('The names you think of using.'), kind: str('What they are names of, or which list to give.', { enum: NAME_KINDS }), ...PAGING, snapshot: SNAPSHOT }),
+    run: (ctx, input) => {
+      if (input.kind && !NAME_KINDS.includes(input.kind)) throw new RoomError('invalid', `The kind is one of ${NAME_KINDS.join(', ')}.`);
+      const asked = requestedNames(ctx.model);
+      const names = asArray(input.names).map(String).filter((name) => name.trim()).slice(0, 200);
+      if (names.length) {
+        return { names: names.map((name) => { const banned = unaskedFor(ctx.model, { kind: input.kind === 'people' ? 'person' : 'other', name }); return { name, free: !banned.length, ...(banned.length ? { banned: banned.map((one) => one.name) } : {}) }; }), how: HOW_TO_NAME, snapshot: ctx.snapshot };
+      }
+      const paged = page(bannedNames(input.kind), input.cursor, input.limit ?? 500, 5000);
+      return { banned: paged.items.map((one) => ({ name: one.name, kinds: one.kinds, ...(one.ordinary ? { ordinary_word: true } : {}), ...(ctx.view.full && isRequested(asked, one) ? { asked_for: true } : {}) })), total: paged.total, ...(paged.next_cursor ? { next_cursor: paged.next_cursor } : {}), snapshot: ctx.snapshot };
     },
   },
   {
