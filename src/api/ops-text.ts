@@ -1,4 +1,4 @@
-import { continuity, continuityPrint, logOf, normalizeEntries } from '../core/continuity.js';
+import { continuity, continuityPrint, filedUnder, logOf, normalizeEntries, unfiled } from '../core/continuity.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { has, policyOf } from '../core/access.js';
@@ -119,7 +119,7 @@ export function summary(findings: Finding[]): Record<string, number> {
 }
 
 
-const CONTINUITY = 'What the scene makes the case and what it takes for granted, one entry for each thing a later page could get wrong: {does, subject, about, value, quote, carry}. does: "sets" (this is how it is), "changes" (it was otherwise until here), "relies_on" (the scene only works if it is so; it has to agree with how things stand) or "leaves" (with why: marked to be carried on, and not touched here). subject is the id of a record, about the side of it that is meant (left_hand, whereabouts, knows_who_wrote), value how it stands, in the same words each time. quote is the words of the scene that do it. carry: true if the next scene with this subject in it has to deal with it.';
+const CONTINUITY = 'Every fact of the scene, filed under the person, place, part of the world (system) or subplot it belongs to, and what the scene takes for granted: {does, subject, about, value, quote, carry}. does: "sets" (this is how it is), "changes" (it was otherwise until here), "relies_on" (the scene only works if it is so; it has to agree with how things stand) or "leaves" (with why: marked to be carried on, and not touched here). subject is the id of a record, about the side of it that is meant (left_hand, whereabouts, knows_who_wrote), value how it stands, in the same words each time. quote is the words of the scene that do it. carry: true if the next scene with this subject in it has to deal with it.';
 
 /** The log of a scene, against the text it is of. */
 function continuityOp(model: Model, scene: string, revision: string, blocks: Block[], given: unknown, nothing: unknown): Op {
@@ -432,14 +432,20 @@ const operations: Operation[] = [
       if (!revision || revision.scene !== scene.id) throw new RoomError('not_found', `Scene ${scene.id} has no such text.`);
       const written = ctx.write([continuityOp(ctx.model, scene.id, revision.id, revision.blocks, input.entries, input.nothing)], { reason: `Continuity of ${scene.id}` });
       const after = ctx.preview([{ op: 'patch', id: scene.id, set: { revision: revision.id } }]);
-      return { ok: true, tx: written.tx, snapshot: written.snapshot, revision: revision.id, clashes: openFindings(ctx, validate(after, { rules: ['CONT-01', 'CONT-02'], scenes: [scene.id] })) };
+      return { ok: true, tx: written.tx, snapshot: written.snapshot, revision: revision.id, clashes: openFindings(ctx, validate(after, { rules: ['CONT-01', 'CONT-02', 'CONT-03'], scenes: [scene.id] })) };
     },
   },
   {
     name: 'get_continuity',
-    description: 'How things stand when a scene begins, for everybody and everything the logs of earlier scenes, the plan and what happened out of sight say something about: whose hand is off, who has the blotter, who knows. With the entries of the scene itself, what was marked to be carried on and is not dealt with yet, words that cannot be said of somebody, and what clashes. With revision or change: as if that were published. This is what a writer relies on and what a second reader reads against.',
-    input: object({ scene: str('The scene.'), revision: str('A draft of it.'), change: str('As it would be after this proposed change.'), subject: str('Only this record.'), snapshot: SNAPSHOT }, ['scene']),
+    description: 'With subject and no scene: every fact that the scenes have filed under it, with quotes, and which still hold. With scene: How things stand when a scene begins, for everybody and everything the logs of earlier scenes, the plan and what happened out of sight say something about: whose hand is off, who has the blotter, who knows. With the entries of the scene itself, what was marked to be carried on and is not dealt with yet, words that cannot be said of somebody, and what clashes. With revision or change: as if that were published. This is what a writer relies on and what a second reader reads against.',
+    input: object({ scene: str('The scene.'), revision: str('A draft of it.'), change: str('As it would be after this proposed change.'), subject: str('Only this record.'), snapshot: SNAPSHOT }),
     run: (ctx, input) => {
+      if (!input.scene) {
+        const subject = ctx.need(input.subject, 'object');
+        const at = input.change ? ctx.after(input.change) : ctx.model;
+        const known = filedUnder(at, subject.id).filter((one) => ctx.view.text(one.scene));
+        return { subject: subject.id, name: at.name(subject.id), facts: known.map(({ subject: _subject, ...one }) => one), given: at.all('fact').filter((fact) => fact.data.subject === subject.id && ctx.view.sees(fact.id)).map((fact) => ({ about: fact.data.predicate, value: fact.data.value ?? at.name(fact.data.object), ...(fact.data.rulesOut ? { cannot_be_said: fact.data.rulesOut } : {}) })), snapshot: ctx.snapshot };
+      }
       const scene = ctx.need(input.scene, 'scene');
       let model = input.change ? ctx.after(input.change) : ctx.model;
       if (input.revision) {
@@ -453,7 +459,8 @@ const operations: Operation[] = [
         scene: scene.id, on_entry: (continuity(model).entry.get(scene.id) ?? []).filter((one) => mine(one.subject) && (!one.scene || view.text(one.scene))).map((one) => ({ subject: one.subject, name: model.name(one.subject), about: one.about, value: one.value, since: one.scene, ...(one.carry ? { carry: true } : {}) })),
         log: log ? { entries: log.entries.filter((one) => mine(one.subject)), ...(log.nothing ? { nothing: log.nothing } : {}), words_gone: log.gone.length } : null,
         cannot_be_said: model.all('fact').filter((fact) => asArray(fact.data.rulesOut).length && view.sees(fact.id) && mine(fact.data.subject)).map((fact) => ({ of: fact.data.subject, because: `${fact.data.predicate}: ${String(fact.data.value ?? model.name(fact.data.object))}`, words: fact.data.rulesOut })),
-        open: openFindings(ctx, validate(model, { rules: ['CONT-01', 'CONT-02'], scenes: [scene.id] })), snapshot: ctx.snapshot,
+        nothing_filed_under: log && !log.nothing ? unfiled(model, scene.id, log).filter((one) => view.sees(one.id)) : [],
+        open: openFindings(ctx, validate(model, { rules: ['CONT-01', 'CONT-02', 'CONT-03'], scenes: [scene.id] })), snapshot: ctx.snapshot,
       };
     },
   },

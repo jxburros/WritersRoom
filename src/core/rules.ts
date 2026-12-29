@@ -4,7 +4,7 @@ import { END, interval, MAIN_FRAME, type Model, type SceneInfo } from './model.j
 import { certain, speeches } from './dialogue.js';
 import { beatsOf, boundWords, droughts, expectationsOf, gapsOf, scoringOf, storyPoints, TOTAL, visionOf, worldKind, worldOwed } from './points.js';
 import { HOW_TO_NAME, namesWords, unaskedFor, unaskedIn } from './names.js';
-import { continuity, enforcedFor, guarded, logOf } from './continuity.js';
+import { continuity, enforcedFor, guarded, logOf, unfiled } from './continuity.js';
 import { firstHeading, formatOf } from './script.js';
 import { plotLine, subplotsOf } from './subplots.js';
 import { tropesOf } from './tropes.js';
@@ -28,6 +28,7 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'ITEM-01': { version: 1, title: 'Who holds what', basis: 'structured' },
   'CONT-01': { version: 1, title: 'What a scene takes for granted, against how things stand', basis: 'structured' },
   'CONT-02': { version: 1, title: 'A continuity log for every scene, and a second reader for it', basis: 'structured' },
+  'CONT-03': { version: 1, title: 'The facts of a scene, filed under everybody and everything in it', basis: 'structured' },
   'KNOW-01': { version: 1, title: 'Knowledge used before it was gained', basis: 'structured' },
   'READ-01': { version: 1, title: 'What the reader learns, and when', basis: 'structured' },
   'PLOT-01': { version: 1, title: 'Prerequisites, promises and order', basis: 'structured' },
@@ -667,6 +668,8 @@ function agrees(model: Model): Finding[] {
     const empty = !log || (!log.entries.length && !log.nothing);
     found.push(finding(model, { rule: 'CONT-02', scene: scene.id, subject: 'log', outcome: empty ? 'unknown' : 'pass', severity: 'block', message: empty ? 'Nobody has written down what this scene makes the case and what it takes for granted. Send it with continuity, or log_continuity.' : `The scene has a continuity log of ${log.entries.length} entries.`, expected: 'a continuity log', observed: log?.entries.length ?? 'none' }));
     if (empty) continue;
+    const missing = log.nothing ? [] : unfiled(model, scene.id, log);
+    found.push(finding(model, { rule: 'CONT-03', scene: scene.id, subject: 'filed', outcome: missing.length ? 'fail' : 'pass', severity: 'block', message: missing.length ? `The scene has nothing on record about ${missing.map((one) => `${model.name(one.id)} [${one.id}] (${one.as})`).join(', ')}. File what it says of each: people, places, how the world works and where the plot stands. If it says nothing new of one, "leaves" with why.` : 'Everybody and everything in the scene has its facts on record.', expected: 'an entry for each', observed: missing.map((one) => one.id), records: missing.map((one) => one.id) }));
     const signed = assertion(model, scene.id, 'continuity_review', MAIN_FRAME, text.id);
     found.push(finding(model, { rule: 'CONT-02', scene: scene.id, subject: 'reader', outcome: signed ? 'pass' : 'unknown', severity: 'block', message: signed ? `${signed.by} has read the scene against its continuity log.` : 'Nobody but its writer has read this text against its continuity log and how things stand. That is signed with sign_review, kind continuity_review.', expected: 'signed', observed: signed ? signed.id : 'not signed' }));
   }

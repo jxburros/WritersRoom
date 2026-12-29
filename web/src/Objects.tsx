@@ -270,6 +270,29 @@ function short(value: unknown): string {
   return text.length > 140 ? `${text.slice(0, 140)}…` : text;
 }
 
+interface FiledFact { does: string; about: string; value: string; quote?: string; carry?: boolean; scene: string; now: boolean }
+/** What the scenes themselves have said of it. */
+function OnRecord({ id }: { id: string }) {
+  const plan = usePlan();
+  const found = useLoad<{ facts: FiledFact[] }>(`record/${id}`, () => call('get_continuity', { subject: id }));
+  if (!found.data?.facts.length) return null;
+  return (
+    <section>
+      <h2>On record <span className="count">{found.data.facts.length}</span></h2>
+      <p className="small muted">Every fact that a scene has filed here. What no longer holds is greyed.</p>
+      <table className="table">
+        <thead><tr><th scope="col">What</th><th scope="col">How it stands</th><th scope="col">Words</th><th scope="col">Scene</th></tr></thead>
+        <tbody>{found.data.facts.map((one, index) => (
+          <tr key={index} className={one.now ? undefined : 'row-off'}>
+            <th scope="row">{words(one.about)}</th><td>{one.value}{one.does === 'changes' ? <span className="small muted"> changed here</span> : null}</td>
+            <td className="serif">{one.quote ? `“${one.quote}”` : ''}</td><td className="nowrap"><a href={href(`scene/${one.scene}`)}>{plan.sceneLabel(one.scene)}</a></td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </section>
+  );
+}
+
 function RecordDetail({ id }: { id: string }) {
   const plan = usePlan();
   const [editing, setEditing] = useState(false);
@@ -311,6 +334,8 @@ function RecordDetail({ id }: { id: string }) {
           {data.plot.by ? <><dt>To be settled by</dt><dd>{plan.sceneLabel(data.plot.by)}</dd></> : null}
         </dl>
       ) : null}
+
+      {isObject ? <OnRecord id={id} /> : null}
 
       {connections ? <Connections coverage={connections} /> : null}
 

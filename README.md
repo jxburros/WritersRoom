@@ -183,6 +183,7 @@ Links are stored apart from the prose, as offsets counted in Unicode code points
 | ITEM-01 | Who holds what: the giver before a handover, the receiver after, two holders at once, somebody using what they do not have |
 | CONT-01 | Contradictions inside a scene and between scenes: what a scene takes for granted, against how things stand by then; and words that cannot be said of somebody |
 | CONT-02 | A continuity log for every scene an agent writes, and a second reader who signed it |
+| CONT-03 | A scene that filed no facts under somebody or something in it |
 | PLAN-01 | Tropes planned for a scene, a chapter or the book, and beats given to a scene, that no accepted passage lands |
 | KNOW-01 | Knowledge acted on before it was gained. Guesses, lies and beliefs are told apart |
 | READ-01 | A revelation before the point it is kept for, or a payoff before its setup, in the order of reading |
@@ -290,9 +291,10 @@ The logs are read in the order things happen, together with the plan's facts and
 - something is set otherwise than it stands, and the change is not shown;
 - something marked `carry` is passed over by the next scene with that subject in it;
 - words that a fact rules out (`rulesOut`) are said near that person;
+- somebody present, the scene's place, a part of the world it shows or a subplot it moves has nothing filed under it (CONT-03);
 - an agent's scene has no log, or nobody but its writer has read it against the log (`sign_review`, kind `continuity_review`).
 
-Drafts written side by side are checked together: `validate` and `get_points` take a proposed `change`. Writers get how things stand in `get_context`; `get_continuity` gives it for one scene. The project's `continuity` is `agents` (the default), `everyone` or `off`. The checks know what is on record; a slip that nobody logged is still for the second reader to see.
+Drafts written side by side are checked together: `validate` and `get_points` take a proposed `change`. Writers get how things stand in `get_context`; `get_continuity` gives it for one scene, or everything on record about one person, place, system or subplot, with quotes; the app shows the same on each record. The project's `continuity` is `agents` (the default), `everyone` or `off`. The checks know what is on record; a slip that nobody logged is still for the second reader to see.
 
 ## Tropes at their own size
 

@@ -46,7 +46,7 @@ export function normalizeEntries(input: unknown, model: Model): Entry[] {
     const does = DOES.find((name) => name === one.does) ?? bad(`does is one of ${DOES.join(', ')}.`);
     const subject = String(one.subject ?? '');
     if (model.get(subject)?.type !== 'object') bad(`there is nobody and nothing in the plan with the id "${subject.slice(0, 60)}". Give subject the id of a record.`);
-    const about = aboutOf(one.about) || bad('about says which side of the subject is meant, such as left_hand, whereabouts, knows_of_the_letter.');
+    const about = aboutOf(one.about) || (does === 'leaves' ? 'anything' : '') || bad('about says which side of the subject is meant, such as left_hand, whereabouts, knows_of_the_letter.');
     const value = String(one.value ?? '').trim().slice(0, 400);
     if (!value && does !== 'leaves') bad('it needs a value.');
     const quote = typeof one.quote === 'string' && one.quote.trim() ? one.quote.trim().slice(0, 600) : undefined;
@@ -173,4 +173,39 @@ export function guarded(model: Model): Guarded[] {
     }
     return found;
   });
+}
+
+const TAKES_PART = new Set(['present', 'enters', 'exits', 'acts', 'speaks']);
+const MOVES = new Set(['sets_up', 'advances', 'complicates', 'pays_off']);
+
+/** Everybody and everything a scene has to do with: who is there, where it is, what of the world it shows, which lines of the plot it moves. */
+export function concerns(model: Model, scene: string): Array<{ id: string; as: 'person' | 'place' | 'world' | 'plot' }> {
+  const out = new Map<string, 'person' | 'place' | 'world' | 'plot'>();
+  const kind = (id: string | undefined): string | undefined => { const record = model.get(id); return record?.type === 'object' ? record.data.kind : undefined; };
+  const put = (id: string | undefined, as: 'person' | 'place' | 'world' | 'plot') => { if (id && kind(id) && !out.has(id)) out.set(id, as); };
+  put(model.get(scene)?.data.location, 'place');
+  for (const link of sceneLinks(model, scene).links) {
+    if (!link.qualifies) continue;
+    const what = kind(link.target);
+    if (what === 'person' && TAKES_PART.has(link.relation)) put(link.target, 'person');
+    if (link.relation === 'located_at' && link.detail.place) put(String(link.detail.place), 'place');
+    if (link.stored && what === 'system') put(link.target, 'world');
+    if (what === 'subplot' && MOVES.has(link.relation)) put(link.target, 'plot');
+    if (link.relation === 'depicts') for (const thread of asArray(model.get(link.target)?.data.threads as string[])) put(thread, 'plot');
+  }
+  return [...out].map(([id, as]) => ({ id, as }));
+}
+
+/** What a scene has to do with and has filed nothing under. A fact of a body or a household is filed under it for everybody in it. */
+export function unfiled(model: Model, scene: string, log: Log): Array<{ id: string; as: string }> {
+  const filed = new Set(log.entries.map((entry) => entry.subject));
+  return concerns(model, scene).filter(({ id }) => !filed.has(id) && !filed.has(model.get(id)?.data.parent));
+}
+
+export interface Filed extends Entry { scene: string; now: boolean }
+/** Everything the published scenes have put on record about one person, place, part of the world or line of the plot, in the order of reading. */
+export function filedUnder(model: Model, id: string): Filed[] {
+  const all = model.scenes().filter((scene) => model.published(scene.id)).flatMap((scene) => (logOf(model, scene.id)?.entries ?? []).filter((entry) => entry.subject === id && entry.does !== 'leaves').map((entry) => ({ ...entry, scene: scene.id })));
+  const last = new Map(all.map((entry) => [entry.about, said(entry.value)]));
+  return all.map((entry) => ({ ...entry, now: last.get(entry.about) === said(entry.value) }));
 }

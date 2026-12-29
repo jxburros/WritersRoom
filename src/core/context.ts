@@ -149,13 +149,18 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
   const whose = new Set([...subjects, ...model.all('object').filter((one) => subjects.includes(one.data.parent) || subjects.some((id) => model.get(id)?.data.parent === one.id)).map((one) => one.id)]);
   // If nobody has said who is in the scene, it could be anybody.
   const cast = [...whose].some((id) => model.get(id)?.data.kind === 'person');
-  const standing = (continuity(model).entry.get(scene.id) ?? []).filter((one) => view.sees(one.subject) && (!cast || whose.has(one.subject) || one.carry || model.get(one.subject)?.data.kind !== 'person') && (!one.scene || view.text(one.scene)));
+  const standing = (continuity(model).entry.get(scene.id) ?? []).filter((one) => view.sees(one.subject) && (!cast || whose.has(one.subject) || one.carry || one.subject === scene.data.location || model.get(one.subject)?.data.kind === 'item') && (!one.scene || view.text(one.scene)));
   const never = model.all('fact').filter((fact) => Array.isArray(fact.data.rulesOut) && view.sees(fact.id) && view.sees(fact.data.subject));
   add('continuity', 'How things stand: keep to it, in these words', true, 0, [
     ...standing.map((one) => `- ${model.name(one.subject)} [${one.subject}], ${one.about}: ${one.value}${one.scene ? ` (since ${one.scene})` : ''}${one.carry ? '; TO BE CARRIED ON: deal with it if they are here' : ''}`),
     ...never.map((fact) => `- Never said of ${model.name(fact.data.subject)}: ${fact.data.rulesOut.join(', ')} (${fact.data.predicate}: ${String(fact.data.value ?? model.name(fact.data.object))})`),
     standing.length || never.length ? 'Send with the draft what it sets, changes and relies on (continuity). What contradicts this list is not published.' : '',
   ].filter(Boolean).join('\n'), []);
+
+  // The rest of what the scenes have put on record, by whom or what it is about, as far as there is room.
+  const other = new Map<string, string[]>();
+  for (const one of continuity(model).entry.get(scene.id) ?? []) if (!standing.includes(one) && view.sees(one.subject) && (!one.scene || view.text(one.scene))) other.set(one.subject, [...(other.get(one.subject) ?? []), `- ${one.about}: ${one.value}${one.scene ? ` (since ${one.scene})` : ''}`]);
+  for (const [id, lines] of other) add(`record.${id}`, `On record: ${model.name(id)}`, false, ['system', 'place', 'subplot'].includes(model.get(id)?.data.kind) ? 2 : 3, lines.join('\n'), [id]);
 
   // What goes on around the scene without being in it. The writer knows it, so that people act on it; the reader may not.
   const seesLink = view.full ? undefined : (link: LinkView) => view.link(link);

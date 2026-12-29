@@ -90,6 +90,23 @@ describe('continuity', () => {
     expect(room.call(author, 'validate', { scenes: ['s2'], rules: ['CONT-02'] }).findings).toEqual([]);
   });
 
+  it('wants the facts of a scene filed under everybody, the place, the world and the plot, and gives them back by record', () => {
+    const room = story();
+    put(room, { type: 'object', id: 'bar', kind: 'place', name: 'The Bar' }, { type: 'object', id: 'tides', kind: 'system', name: 'Tides', system: { domain: 'everyday' } }, { type: 'object', id: 'debt', kind: 'subplot', name: 'The debt' }, { id: 's1', location: 'bar' });
+    const text = 'Odile owed forty crowns. The bar smelled of tar. The tide turned at two.';
+    const revision = draft(room, wendy, 's1', text, [entry('sets', 'house', 'debt', 'forty crowns', 'owed forty crowns')], { links: [{ target: 'odile', relation: 'present', quote: 'Odile owed' }, { target: 'tides', relation: 'uses_technique', technique: 'rule_shown_in_use', quote: 'The tide turned at two' }, { target: 'debt', relation: 'advances', quote: 'owed forty crowns' }] });
+    const id = change(room, ['s1', revision]);
+    room.call(rex, 'review_link', { links: room.call(rex, 'review_queue', { limit: 50 }).items.flatMap((one: any) => (one.kind === 'proposed' ? one.links.map((link: any) => link.id) : [])), disposition: 'accept' });
+    // What is filed under the household holds for Odile. The rest is missing.
+    expect(clashes(room, id, 'CONT-03')[0].observed.sort()).toEqual(['bar', 'debt', 'tides']);
+    room.call(wendy, 'log_continuity', { scene: 's1', revision, entries: [entry('sets', 'odile', 'debt', 'forty crowns', 'owed forty crowns'), entry('sets', 'bar', 'smell', 'tar', 'smelled of tar'), entry('sets', 'tides', 'turns', 'at two', 'turned at two'), { does: 'leaves', subject: 'debt', why: 'Nothing new.' }] });
+    expect(clashes(room, id, 'CONT-03')).toEqual([]);
+    sign(room, 's1', revision);
+    room.call(author, 'commit_change', { change: id });
+    expect(room.call(author, 'get_continuity', { subject: 'bar' })).toMatchObject({ name: 'The Bar', facts: [{ about: 'smell', value: 'tar', scene: 's1', now: true }] });
+    expect(room.call(will, 'get_context', { scene: 's2' }).sections.map((one: any) => one.id)).toContain('continuity');
+  });
+
   it('keeps a log through an edit that leaves its words, and asks for a new one when they go', () => {
     const room = story();
     const one = draft(room, wendy, 's1', 'Odile sat down. It rained.', [entry('sets', 'odile', 'place', 'chair', 'sat down')]);

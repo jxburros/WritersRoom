@@ -163,7 +163,14 @@ The writer sends a log with every draft: continuity in submit_draft, or log_cont
 - quote: the words of the scene that do it, from one paragraph.
 - carry: true when whoever is next to write this subject must deal with it: an injury, something found out, something in a pocket.
 
-What to log: where people and things are left; what is on, off, broken, lost, given or worn; what a body is like and what it can do now; who found out what, and what they did about it; what day and hour it is; what was promised. And what you rely on, above all when you write a scene whose neighbours are being written at the same time.
+Every fact of the scene is filed, under what it belongs to:
+- people: age, work, history, habits, what they have on them, what they know and want;
+- places (kind place): what they look, smell and sound like, what stands where, who built them;
+- the world (kind system): what a law, a price, a custom or a piece of magic turned out to be;
+- the plot (kind subplot): where it stands after this scene, about "stands".
+Everybody present, the scene's place, each system it shows and each subplot it moves needs an entry, or "leaves" with why (CONT-03). get_continuity with a subject and no scene gives everything on record about it, with quotes.
+
+Do not forget: where people and things are left; what is on, off, broken, lost, given or worn; what a body is like and what it can do now; who found out what, and what they did about it; what day and hour it is; what was promised. And what you rely on, above all when you write a scene whose neighbours are being written at the same time.
 
 How it is checked, in the order things happen, inside a scene as well as between scenes:
 - CONT-01: something taken for granted that is not so, or that nobody has set; a thing set otherwise than it stands without "changes"; words of the log that are not in the text any more; something to be carried on that the next scene with that subject passes over; words that cannot be said of somebody (rulesOut on a fact, such as "unshaven" where there is no beard. It holds for everybody who has that subject as parent).
