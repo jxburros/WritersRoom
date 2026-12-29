@@ -208,27 +208,34 @@ function LinkRow({ item, excluded, onToggle, onChanged, bulk }: { item: QueueIte
 }
 
 interface Waiting { id: string; type: string; name: string | null; by: string[]; yours: boolean; print: string; reason?: string; data: Record<string, unknown> }
+/** Any field of a record, in words: names for ids, a line for each of several. */
+function Shown({ value }: { value: unknown }) {
+  const plan = usePlan();
+  if (Array.isArray(value)) return <ul>{value.map((one, index) => <li key={index}><Shown value={one} /></li>)}</ul>;
+  if (value && typeof value === 'object') return <>{Object.entries(value).filter(([, one]) => one !== null && one !== undefined).map(([key, one]) => <span key={key} className="look-part"><em>{words(key)}:</em> <Shown value={one} /></span>)}</>;
+  if (typeof value === 'boolean') return <>{value ? 'yes' : 'no'}</>;
+  return <>{typeof value === 'string' ? plan.name(value) || value : String(value)}</>;
+}
+
 /** What one agent put in the plan, for somebody else to read. */
 function SecondLook({ onChanged }: { onChanged: () => void }) {
   const plan = usePlan();
   const action = useAction();
   const { data, reload } = useLoad<{ wanted: boolean; total: number; waiting: Waiting[] }>('second-look', () => call('second_look', { limit: 100 }));
   if (!data?.total) return null;
-  const agree = (rows: Waiting[]) => action.run(async () => { await write('second_look', { records: rows.map(({ id, print }) => ({ id, print })) }); reload(); onChanged(); });
+  const agree = ({ id, print }: Waiting) => action.run(async () => { await write('second_look', { records: [{ id, print }] }); reload(); onChanged(); });
   const may = plan.can('author', 'coordinator', 'reviewer');
-  const shown = (value: unknown): string => (typeof value === 'string' ? value : JSON.stringify(value));
   return (
     <section id="inbox-eyes">
       <h2>For a second pair of eyes <span className="count">{data.total}</span></h2>
       <p className="small muted">Parts of the plan that only the agent who made them has seen. A scene that rests on them is not published until somebody else agrees.</p>
-      {may && data.waiting.length > 1 ? <button className="btn small" disabled={action.busy} onClick={() => void agree(data.waiting)}>Agree to all {data.waiting.length} shown</button> : null}
       <ul className="plain-list inbox-list">{data.waiting.map((one) => (
         <li key={one.id} className="inbox-row">
           <details>
-            <summary><strong>{one.name ?? shown(one.data.finding ?? one.data.reason ?? one.id)}</strong> <span className="small muted">{words(one.type)}, by {one.by.join(', ')}{one.reason ? `: ${one.reason}` : ''}</span></summary>
-            <dl className="small">{Object.entries(one.data).map(([key, value]) => <div key={key}><dt>{words(key)}</dt><dd>{shown(value)}</dd></div>)}</dl>
+            <summary><strong>{one.name ?? String(one.data.finding ?? one.data.reason ?? one.id)}</strong> <span className="small muted">{words(one.type)}, by {one.by.join(', ')}{one.reason ? `: ${one.reason}` : ''}</span></summary>
+            <dl className="look small">{Object.entries(one.data).map(([key, value]) => <div key={key}><dt>{words(key)}</dt><dd><Shown value={value} /></dd></div>)}</dl>
           </details>
-          {may ? <button className="btn small" disabled={action.busy} onClick={() => void agree([one])}>Agree</button> : null}
+          {may ? <button className="btn small" disabled={action.busy} onClick={() => void agree(one)}>Agree</button> : null}
         </li>
       ))}</ul>
       <ErrorNote error={action.error} />
