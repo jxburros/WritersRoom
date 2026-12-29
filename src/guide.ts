@@ -162,6 +162,8 @@ The writer sends a log with every draft: continuity in submit_draft, or log_cont
 - does "sets": this is how it is. "changes": it was otherwise until here. "relies_on": the scene only works if it is so. "leaves": it was marked to be carried on, and this scene does not touch it; say why.
 - subject: the id of a person, thing, place or group. about: which side of it (left_hand, whereabouts, clothes, wound, knows_who_wrote, has_the_key). value: how it stands. Use the words that are already in use: get_context and get_continuity list them.
 - quote: the words of the scene that do it, from one paragraph.
+- why: for a change of what does not change by itself, such as eyes, hair or a name.
+The text is read too, for what the log leaves out: people who do something here, names nobody has, looks, numbers, wounds, what somebody comes to know (CONT-05, and not_logged in get_continuity). Log what a later scene could get wrong. The rest goes into asides, quoted, and the second reader sees it.
 - carry: true when whoever is next to write this subject must deal with it: an injury, something found out, something in a pocket.
 
 Every fact of the scene is filed, under what it belongs to:
@@ -219,4 +221,12 @@ second_look lists what waits, with each record in full, who made it, and its pri
 
 A change made afterwards waits again, by itself. A dropped trope stays agreed to when the rest of the scene's record changes. The author can set policy.secondLook on the project to always or off; only a person can.`;
 
-export const GUIDE: Record<string, string> = { eyes: eyesGuide, narrator: narratorGuide, voice: voiceGuide, continuity: continuityGuide, tropes: tropeGuide, subplots, work: lifecycle, contracts, relations, rules, records, points: pointsGuide, script };
+const craftGuide = `Checks see scenes, facts and lines. What tires a reader is in the whole.
+
+- CRAFT-01: a word twice, phrases that have been read too often to be seen, a sentence that stands in the book twice. One that comes back on purpose gets an exception of kind "refrain", with the reason.
+- CRAFT-02: habits. How many scenes end on a short line, on speech, or open alike; gestures such as nods and stopped hearts; comparisons in one mould; words like very and rather. No one of them is wrong. read_book lists every place: change those that are not worth it. If it is the voice of the book, somebody who did not write it says so with resolve_finding.
+- CRAFT-03: once a book has a shape (eight scenes), and again when eight more are written, somebody who wrote less than half of it reads it from beginning to end. read_book gives the questions. Answer every one, and file each thing that does not work as a problem: scene, exact quote, what it does to a reader, heavy or light. Be specific and be hard: "ch. 3 and 5 end on the same gesture" helps, "pacing could be tighter" does not. A problem stays open until its words are gone or somebody has decided on it.
+
+Count first, then read. A number is a reason to look, and never a reason to change a sentence that is right.`;
+
+export const GUIDE: Record<string, string> = { craft: craftGuide, eyes: eyesGuide, narrator: narratorGuide, voice: voiceGuide, continuity: continuityGuide, tropes: tropeGuide, subplots, work: lifecycle, contracts, relations, rules, records, points: pointsGuide, script };

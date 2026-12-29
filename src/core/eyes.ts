@@ -20,7 +20,8 @@ const LOOKED_AT = ['project', 'book', 'chapter', 'object', 'fact', 'event', 'rel
 const PROGRESS = new Set(['revision', 'state', 'contract']);
 
 const content = (data: Record<string, any>): Record<string, unknown> => Object.fromEntries(Object.entries(data).filter(([key]) => !PROGRESS.has(key)));
-export const printOf = (record: Version): string => hashOf([record.id, content(record.data)]);
+/** Taken out is another state than what was there: whoever agreed to a record has not agreed to its going. */
+export const printOf = (record: Version): string => hashOf([record.id, content(record.data), ...(record.deleted ? ['deleted'] : [])]);
 const partPrint = (id: string, part: unknown): string => hashOf([id, 'part', part]);
 
 /** From the first version to the one that stands, on this branch. */
@@ -59,11 +60,14 @@ const looksAt = (model: Model, id: string): Look[] => model.memo('eyes.looks', (
 }).get(id) ?? [];
 
 /** Who had a hand in what stands now, and nobody else has read it since. Empty: it has been seen. */
-function unseenBy(model: Model, record: Version, print: (version: Version) => string | null): ActorRef[] {
+function unseenBy(model: Model, record: Version, print: (version: Version) => string | null): ActorRef[] { return trace(model, record, print).hands; }
+/** The same, with the last version that somebody besides its maker had seen, or a person had made. */
+function trace(model: Model, record: Version, print: (version: Version) => string | null): { hands: ActorRef[]; seen: Version | null } {
   const looks = looksAt(model, record.id);
   const hands = new Map<string, ActorRef>();
   let last: string | null = null;
   let before: Version | null = null;
+  let seen: Version | null = null;
   for (const version of versions(model, record)) {
     const now = print(version);
     if (now !== last) {
@@ -77,10 +81,11 @@ function unseenBy(model: Model, record: Version, print: (version: Version) => st
       }
     }
     if (now !== null && looks.some((look) => look.prints.has(now) && !hands.has(look.by.id))) hands.clear();
+    if (!hands.size) seen = version;
     last = now;
     before = version;
   }
-  return [...hands.values()];
+  return { hands: [...hands.values()], seen };
 }
 
 /** Whether a version was made by a change that somebody else approved, or would be: nobody commits one without. */
@@ -121,15 +126,23 @@ export function waiverStands(model: Model, waiver: Version): boolean {
   return unseenBy(model, waiver, printOf).length === 0;
 }
 
-export interface Unseen { record: Version; by: ActorRef[] }
+export interface Unseen { record: Version; by: ActorRef[]; /** As it was when somebody else last saw it. */ was?: Version; /** Taken out of the plan: deleted, or no longer valid. */ gone?: 'deleted' | 'superseded' | 'retired' }
+const goneAs = (record: Version): Unseen['gone'] => (record.deleted ? 'deleted' : record.data.status === 'superseded' ? 'superseded' : record.data.lifecycle === 'retired' ? 'retired' : undefined);
 /** Everything that waits for a second look. */
 export function waiting(model: Model): Unseen[] {
   return model.memo('eyes.waiting', () => {
     if (!secondLook(model)) return [];
+    const plan = new Set<string>(LOOKED_AT);
     return [
-      ...LOOKED_AT.flatMap((type) => model.all(type)).filter((record) => record.data.status !== 'superseded' && record.data.lifecycle !== 'retired' && record.data.withdrawn !== true),
+      ...[...model.branch.heads.values()].filter((record) => plan.has(record.type) && record.data.withdrawn !== true),
       ...model.all('waiver').filter((one) => one.data.withdrawn !== true && !waiverStands(model, one)),
-    ].flatMap((record): Unseen[] => { const by = unseenBy(model, record, printOf); return by.length ? [{ record, by }] : []; }).sort((a, b) => compare(a.record.type, b.record.type) || compare(a.record.id, b.record.id));
+    ].flatMap((record): Unseen[] => {
+      const { hands, seen } = trace(model, record, printOf);
+      const gone = goneAs(record);
+      // What nobody else had seen, nobody else misses.
+      if (!hands.length || (gone && !seen)) return [];
+      return [{ record, by: hands, ...(seen ? { was: seen } : {}), ...(gone ? { gone } : {}) }];
+    }).sort((a, b) => compare(a.record.type, b.record.type) || compare(a.record.id, b.record.id));
   });
 }
 
@@ -141,6 +154,8 @@ export function restsOn(model: Model, scene: SceneInfo): Set<string> {
   for (const event of model.all('event')) if (event.data.scene === scene.id || event.data.during === scene.id) { ids.add(event.id); for (const one of asArray(event.data.participants as any[])) if (one?.id) ids.add(one.id); }
   for (const fact of model.all('fact')) if (fact.data.from === scene.id || (fact.data.subject === scene.id)) ids.add(fact.id);
   for (const one of [...model.all('exception'), ...model.all('waiver')]) if (one.data.scene === scene.id) ids.add(one.id);
+  // What was taken out of the plan and nobody has agreed to is missed by whatever it was about.
+  for (const { record, gone } of waiting(model)) if (gone && [record.data.scene, record.data.during, record.data.from, record.data.subject, record.id].some((id) => typeof id === 'string' && ids.has(id))) ids.add(record.id);
   for (const one of model.all('relationship')) if (ids.has(one.data.from) && ids.has(one.data.to)) ids.add(one.id);
   return ids;
 }

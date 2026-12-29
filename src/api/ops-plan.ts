@@ -79,6 +79,7 @@ export function planOps(ctx: Ctx, records: Array<Record<string, any>>): { ops: O
     // Another kind under another name is another thing. Whoever sends that did not know that the id was in use, and would lose what it stood for.
     if (before?.type === 'object' && input.kind && before.data.kind && input.kind !== before.data.kind && typeof input.name === 'string' && input.name.trim() !== before.data.name) throw new RoomError('conflict', `The id ${given} already belongs to the ${before.data.kind} "${before.data.name}". For "${input.name.trim()}" choose another id, or leave the id out. To turn the ${before.data.kind} into a ${input.kind}, change the kind and the name one after the other.`);
     if (typeof type !== 'string' || !PLAN_KINDS.includes(type)) throw new RoomError('invalid', `Record ${index + 1} needs a type. These can be made here: ${PLAN_KINDS.join(', ')}.`);
+    if (type === 'project' && input.policy !== undefined && ctx.actor.kind === 'agent' && !same(input.policy, before?.data.policy)) throw new RoomError('missing_authority', 'The policy says what is asked of agents, so only a person can change it. Ask the author.');
     if (input.type && before && input.type !== before.type) throw new RoomError('invalid', `${before.id} is a ${before.type}, not a ${input.type}.`);
     if (input.delete === true) {
       if (!before) throw new RoomError('not_found', `There is no record with the id ${given}.`);

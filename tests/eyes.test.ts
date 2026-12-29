@@ -31,7 +31,7 @@ describe('a second look', () => {
     put(strict, pia, { type: 'object', id: 'mira', kind: 'person', name: 'Wilhelmine' });
     expect(waits(strict)).toHaveLength(1);
     // No agent excuses itself.
-    put(room, pia, { type: 'project', policy: { secondLook: 'off', selfReview: true } });
+    expect(() => put(room, pia, { type: 'project', policy: { secondLook: 'off', selfReview: true } })).toThrow('only a person');
     expect(waits(room).map((one) => one.id)).toContain('mira');
     put(room, author, { type: 'project', policy: { secondLook: 'off' } });
     expect(waits(room)).toEqual([]);

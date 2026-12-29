@@ -8,7 +8,7 @@ import { lengthOf } from './length.js';
 import { plainText } from './manuscript.js';
 import type { Model } from './model.js';
 import { namesBrief } from './names.js';
-import { narratorBrief } from './narrator.js';
+import { narratorBrief, viewOf } from './narrator.js';
 import { pointsBrief, storyPoints, visionBrief } from './points.js';
 import { contractItems, validate, type Item } from './rules.js';
 import { formatOf, SCRIPT_BRIEF } from './script.js';
@@ -16,7 +16,7 @@ import { wordsOf } from './text.js';
 import { estimateTokens, RoomError } from './util.js';
 import { subplotsOf, plotLine } from './subplots.js';
 import { tropesBrief } from './tropes.js';
-import { narration, TRAITS, type Trait } from './voice.js';
+import { narration, tellerKey, TRAITS, type Trait } from './voice.js';
 import { holderOf, locationOf } from './world.js';
 
 /**
@@ -73,7 +73,7 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
   const length = lengthOf(model, scene.book);
   if (length) add('length', 'Length', true, 0, `${length.says} ${length.written.toLocaleString('en')} are written. That is for the book. This scene is as long or as short as it needs to be, and its chapter has as many scenes as it needs.`, ['project']);
 
-  const usual = narration(model).usual.get(String(scene.data.pov ?? ''));
+  const usual = narration(model).usual.get(tellerKey(model, scene));
   if (usual || project.voice?.manner) add('voice', 'How the narration sounds', true, 0, [project.voice?.manner ?? '', usual && !scene.data.apart ? `So far, for this teller: ${Object.entries(TRAITS).map(([trait, { says }]) => `${usual[trait as Trait]} ${says}`).join('; ')}. Keep to the voice and not to the numbers; a scene that is far off is looked at.` : '', scene.data.apart ? `This scene is meant to sound otherwise: ${scene.data.apart}` : ''].filter(Boolean).join('\n'), ['project']);
 
   add('narrator', 'Who tells it, and what they can know', true, 0, narratorBrief(model, scene, (id) => view.sees(id)), [scene.id]);
@@ -83,6 +83,12 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
     scene.data.summary ?? '', scene.data.pov && view.sees(scene.data.pov) ? `Narrated by: ${model.name(scene.data.pov)} [${scene.data.pov}]` : '', scene.data.location && view.sees(scene.data.location) ? `Place: ${model.name(scene.data.location)} [${scene.data.location}]` : '',
     scene.data.time ? `Time: ${JSON.stringify(scene.data.time)}` : '', frames.length > 1 ? `Frames: ${frames.map((frame) => `${frame.id} (${frame.mode})`).join(', ')}` : '',
   ].filter(Boolean).join('\n'), [scene.id]);
+
+  // What the plan has happen here, and what it leaves behind: without them the scene is not published.
+  const here = model.all('event').filter((event) => event.data.scene === scene.id && (event.data.where ?? 'page') === 'page' && !['superseded', 'proposed', 'unknown', 'inferred'].includes(event.data.status) && view.sees(event.id));
+  add('events', 'What happens here', true, 0, here.map((event) => `- ${event.data.title} [${event.id}]${['optional', 'background', 'hidden'].includes(event.data.coverage) ? ' (may be left out)' : ''}${event.data.description ? `: ${event.data.description}` : ''}${(event.data.participants ?? []).length ? ` With ${event.data.participants.filter((one: any) => view.sees(one.id)).map((one: any) => model.name(one.id)).join(', ')}.` : ''}${(event.data.leaves ?? []).filter((one: any) => view.sees(one.subject)).map((one: any) => ` Afterwards ${model.name(one.subject)}, ${String(one.about).replace(/_/g, ' ')}: "${one.value}"; log it in these words.`).join('')}`).concat(here.length ? ['Connect the passage that shows each with depicts.'] : []).join('\n'), here.map((event) => event.id));
+  const place = model.get(scene.data.location);
+  if (place && view.sees(place.id)) add('place', `The place: ${model.name(place.id)}`, true, 0, [place.data.description ?? '', ...Object.entries(place.data.profile ?? {}).map(([key, value]) => `${key}: ${typeof value === 'string' ? value : JSON.stringify(value)}`)].filter(Boolean).join('\n'), [place.id]);
 
   const contract = model.get(scene.data.contract);
   const items = contractItems(contract?.data).filter((item) => [item.target, item.equals, item.who, item.what].every((id) => !id || view.sees(id)));
@@ -105,7 +111,7 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
   // How things stand on entry, for whatever the contract is about.
   // Whoever the contract names, and whoever is already in the text.
   const inText = (model.revision(options.draft) ?? model.published(scene.id)) ? sceneLinks(model, scene.id, options.draft ?? undefined).links.filter((link) => link.qualifies && model.get(link.target)?.data.kind === 'person').map((link) => link.target) : [];
-  const subjects = [...new Set([scene.data.pov, ...items.flatMap((item) => [item.target, item.equals, item.who]), ...(contract?.data.cast?.expected ?? []), ...inText].filter((id): id is string => typeof id === 'string' && view.sees(id)))];
+  const subjects = [...new Set([scene.data.pov, viewOf(model, scene).focus, ...items.flatMap((item) => [item.target, item.equals, item.who]), ...(contract?.data.cast?.expected ?? []), ...inText].filter((id): id is string => typeof id === 'string' && view.sees(id)))];
   const entry: string[] = [];
   for (const id of subjects) {
     const record = model.get(id);
@@ -158,9 +164,19 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
   const cast = [...whose].some((id) => model.get(id)?.data.kind === 'person');
   const standing = (continuity(model).entry.get(scene.id) ?? []).filter((one) => view.sees(one.subject) && (!cast || whose.has(one.subject) || one.carry || one.subject === scene.data.location || model.get(one.subject)?.data.kind === 'item') && (!one.scene || view.text(one.scene)));
   const never = model.all('fact').filter((fact) => Array.isArray(fact.data.rulesOut) && view.sees(fact.id) && view.sees(fact.data.subject));
+  // In a long book this grows past what anybody can hold. What has to be dealt with comes first, then what is newest; the rest is given as far as there is room, and named if there is none.
+  const when = (one: (typeof standing)[number]) => (one.carry ? 1e9 : one.scene ? model.scene(one.scene)?.index ?? 0 : 1e6);
+  const sorted = [...standing].sort((a, b) => when(b) - when(a));
+  const line1 = (one: (typeof standing)[number]) => `- ${model.name(one.subject)} [${one.subject}], ${one.about}: ${one.value}${one.scene ? ` (since ${one.scene})` : ''}${one.carry ? '; TO BE CARRIED ON: deal with it if they are here' : ''}`;
+  let room = budget * 0.4;
+  const first: typeof standing = [];
+  const rest: typeof standing = [];
+  for (const one of sorted) { room -= estimateTokens(line1(one)); (one.carry || room > 0 ? first : rest).push(one); }
+  if (rest.length) { const by = new Map<string, string[]>(); for (const one of rest) by.set(one.subject, [...(by.get(one.subject) ?? []), line1(one)]); for (const [id, lines] of by) add(`stands.${id}`, `More of how things stand: ${model.name(id)}`, false, 0, lines.join('\n'), [id]); }
   add('continuity', 'How things stand: keep to it, in these words', true, 0, [
-    ...standing.map((one) => `- ${model.name(one.subject)} [${one.subject}], ${one.about}: ${one.value}${one.scene ? ` (since ${one.scene})` : ''}${one.carry ? '; TO BE CARRIED ON: deal with it if they are here' : ''}`),
+    ...first.map((one) => `- ${model.name(one.subject)} [${one.subject}], ${one.about}: ${one.value}${one.scene ? ` (since ${one.scene})` : ''}${one.carry ? '; TO BE CARRIED ON: deal with it if they are here' : ''}`),
     ...never.map((fact) => `- Never said of ${model.name(fact.data.subject)}: ${fact.data.rulesOut.join(', ')} (${fact.data.predicate}: ${String(fact.data.value ?? model.name(fact.data.object))})`),
+    rest.length ? `${rest.length} older facts are in sections of their own, or left out for want of room: raise the budget, or ask get_continuity with this scene and a subject.` : '',
     standing.length || never.length ? 'Send with the draft what it sets, changes and relies on (continuity). What contradicts this list is not published.' : '',
   ].filter(Boolean).join('\n'), []);
 

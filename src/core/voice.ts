@@ -1,6 +1,7 @@
 import { certain, speeches, type Speech } from './dialogue.js';
 import { apartAgreed, exceptionsOf } from './eyes.js';
 import type { Model, SceneInfo } from './model.js';
+import { viewOf } from './narrator.js';
 import { formatOf } from './script.js';
 import { spoken, wordCount, wordsOf } from './text.js';
 import { asArray, compare, hashOf, isObject } from './util.js';
@@ -56,12 +57,15 @@ export interface Drift { trait: Trait; here: number; usual: number }
 export interface Narration { scene: string; words: number; measure: Measure; /** Why it is meant to sound otherwise, if it is. */ apart: string | null; drifts: Drift[] }
 const middle = (values: number[]): number => { const sorted = [...values].sort((a, b) => a - b); const half = sorted.length >> 1; return sorted.length % 2 ? sorted[half]! : round((sorted[half - 1]! + sorted[half]!) / 2); };
 
+/** Whose voice the narration of a scene is: its teller's, or else that of whoever's point of view it has. */
+export const tellerKey = (model: Model, scene: SceneInfo): string => viewOf(model, scene).teller?.id ?? String(scene.data.pov ?? '');
+
 /** Every scene's narration against the other scenes with the same teller. The author can name scenes that have it right; else the middle of them all is taken. */
 export function narration(model: Model): { scenes: Narration[]; usual: Map<string, Measure> } {
   return model.memo('voice.narration', () => {
     const named = new Set(asArray(model.project().voice?.sample as string[]));
     const rows = model.scenes().flatMap((scene): Array<{ scene: SceneInfo; words: number; measure: Measure; apart: string | null }> => { const found = narrationOf(model, scene.id); return found ? [{ scene, ...found, apart: typeof scene.data.apart === 'string' && apartAgreed(model, scene.id) ? scene.data.apart : null }] : []; });
-    const teller = (scene: SceneInfo): string => String(scene.data.pov ?? '');
+    const teller = (scene: SceneInfo): string => tellerKey(model, scene);
     const usual = new Map<string, Measure>();
     for (const who of new Set(rows.map((row) => teller(row.scene)))) {
       const mine = rows.filter((row) => teller(row.scene) === who && !row.apart && row.words >= ENOUGH);
@@ -121,6 +125,9 @@ export function slips(model: Model): Slip[] {
     return out;
   });
 }
+
+/** How everybody in a scene is meant to sound: what a signature for its voices was given for, besides the words. */
+export const voicesPrint = (model: Model, scene: string): string => { const { teller, focus } = viewOf(model, model.needScene(scene)); const who = [...new Set(speeches(model, scene).map((one) => one.speaker).filter((one): one is string => Boolean(one)))].sort(compare); return hashOf([teller, focus, who.map((id) => [id, sheetOf(model, id)])]); };
 
 /** Who speaks often enough to need a sheet, and has none. */
 export const SPEAKS_OFTEN = 10;

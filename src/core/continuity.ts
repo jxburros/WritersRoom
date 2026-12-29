@@ -29,14 +29,25 @@ export interface Entry {
   why?: string;
   who?: string;
 }
-export interface Log { id: string; entries: Entry[]; nothing?: string; by: string; /** Entries whose words are not in the text any more. */ gone: Entry[] }
+export interface Log { id: string; entries: Entry[]; nothing?: string; /** Words of the text that a later scene need not know, set aside by whoever wrote the log. */ asides?: string[]; by: string; /** Entries whose words are not in the text any more. */ gone: Entry[] }
 export interface Standing { subject: string; about: string; value: string; scene: string | null; source: string; carry: boolean }
-export interface Clash { kind: 'contradicts' | 'unfounded' | 'gone' | 'dropped' | 'cannot_use'; /** For a use that is not possible: why. */ because?: string; scene: string; entry: Entry; stands?: Standing; block?: string }
+export interface Clash { kind: 'contradicts' | 'unfounded' | 'gone' | 'dropped' | 'cannot_use' | 'lasting' | 'near'; /** For a use that is not possible: why. */ because?: string; scene: string; entry: Entry; stands?: Standing; block?: string }
 
 export const aboutOf = (value: unknown): string => String(value ?? '').normalize('NFKC').trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 60);
+/** The same side of somebody, whatever it was called: a contradiction is only seen where both are filed in one place. */
+const ONE_NAME: Record<string, string> = Object.fromEntries(Object.entries({
+  eyes: ['eye', 'eye_colour', 'eye_color', 'eyes_colour', 'eyes_color', 'colour_of_eyes', 'color_of_eyes', 'colour_of_the_eyes'], hair: ['hair_colour', 'hair_color', 'colour_of_hair', 'color_of_hair', 'hair_is'], age: ['years_old', 'how_old', 'years'], height: ['tall', 'how_tall', 'stature'],
+  whereabouts: ['where', 'location', 'where_is', 'is_at'], wearing: ['wears', 'clothes', 'outfit', 'dress', 'dressed_in'], alive: ['is_alive', 'dead', 'is_dead'], birthplace: ['born_in', 'place_of_birth', 'comes_from'], handedness: ['handed', 'writes_with'], occupation: ['job', 'profession', 'work', 'trade'],
+}).flatMap(([name, others]) => others.map((other) => [other, name])));
+export const canonical = (about: string): string => ONE_NAME[about] ?? about;
+/** What does not change by itself. If it does, the log says how. */
+/** Sides of a body, a name, an age: where two names for one thing would hide a contradiction. */
+const BODILY = new Set(['eyes', 'eye', 'hair', 'height', 'name', 'beard', 'voice', 'hand', 'hands', 'arm', 'arms', 'legs', 'nose', 'teeth', 'face', 'scar', 'skin', 'build', 'birthday', 'mother', 'father', 'brother', 'sister', 'wife', 'husband']);
+const LASTING = new Set(['eyes', 'hair', 'height', 'birthplace', 'handedness', 'name', 'parents', 'mother', 'father']);
+
 /** Two values are the same if their words are. */
 const said = (value: string): string => wordsOf(value).join(' ');
-const slot = (one: { subject: string; about: string }): string => `${one.subject}\n${one.about}`;
+const slot = (one: { subject: string; about: string }): string => `${one.subject}\n${canonical(one.about)}`;
 
 export type Enforced = 'agents' | 'everyone' | 'off';
 /** Whose scenes need a log and a second reader. A person who is the author is asked for neither, unless they say so. */
@@ -77,7 +88,7 @@ export function logOf(model: Model, scene: string, revisionId?: string): Log | n
     const mine = logs.filter((one) => one.data.revision === at).sort((a, b) => compare(a.ts, b.ts) || compare(a.id, b.id)).pop();
     if (mine) {
       const entries = mine.data.entries as Entry[];
-      return { id: mine.id, entries, ...(mine.data.nothing ? { nothing: String(mine.data.nothing) } : {}), by: mine.actor.id, gone: entries.filter((entry) => entry.quote && !text.some((one) => one.includes(entry.quote!))) };
+      return { id: mine.id, entries, ...(mine.data.nothing ? { nothing: String(mine.data.nothing) } : {}), ...(asArray(mine.data.asides as string[]).length ? { asides: mine.data.asides as string[] } : {}), by: mine.actor.id, gone: entries.filter((entry) => entry.quote && !text.some((one) => one.includes(entry.quote!))) };
     }
     at = model.revision(at)?.parent ?? null;
   }
@@ -85,12 +96,24 @@ export function logOf(model: Model, scene: string, revisionId?: string): Log | n
 }
 
 /** What a second reader signs for: these words with this log. */
-export const continuityPrint = (model: Model, scene: string, revision?: string): string => { const log = logOf(model, scene, revision); return hashOf([model.blocks(scene, revision).map((block) => [block.id, block.text]), log?.entries ?? null, log?.nothing ?? null]); };
+export const continuityPrint = (model: Model, scene: string, revision?: string): string => { const log = logOf(model, scene, revision); return hashOf([model.blocks(scene, revision).map((block) => [block.id, block.text]), log?.entries ?? null, log?.nothing ?? null, ...(log?.asides ? [log.asides] : [])]); };
+
+/** What a scene takes up from before it: how things stood, when its second reader signed, with everybody its log is about. */
+export function standsPrint(model: Model, scene: string): string {
+  const log = logOf(model, scene);
+  const about = new Set((log?.entries ?? []).filter((entry) => entry.does !== 'leaves').map(slot));
+  return hashOf((continuity(model).entry.get(scene) ?? []).filter((one) => about.has(slot(one))).map((one) => [slot(one), said(one.value)]).sort((a, b) => compare(a[0]!, b[0]!)));
+}
+
+/** A fact says it in words, or names a record. */
+const factValue = (model: Model, data: Record<string, any>): string => (data.value !== undefined ? String(data.value) : model.name(data.object) || String(data.object));
+/** Whether what a scene says is what the plan says, by its words or by the name of whom it means. */
+const agreeing = (model: Model, plan: string, prose: string, object?: string): boolean => said(plan) === said(prose) || (object !== undefined && (prose === object || (model.get(object)?.data.aliases ?? []).some((alias: { text: string }) => said(alias.text) === said(prose)) || ` ${said(prose)} `.includes(` ${said(plan)} `)));
 
 /** What is the case before the first scene: the plan's facts with a value, and what the backstory left behind. */
 function given(model: Model): Standing[] {
-  const facts = model.all('fact').filter((fact) => !['superseded', 'proposed', 'unknown'].includes(fact.data.status) && (fact.data.perspective ?? 'world') === 'world' && !fact.data.from && typeof fact.data.value !== 'undefined')
-    .map((fact): Standing => ({ subject: fact.data.subject, about: aboutOf(fact.data.predicate), value: String(fact.data.value), scene: null, source: fact.id, carry: fact.data.carry === true }));
+  const facts = model.all('fact').filter((fact) => !['superseded', 'proposed', 'unknown'].includes(fact.data.status) && (fact.data.perspective ?? 'world') === 'world' && !fact.data.from && (fact.data.value !== undefined || fact.data.object !== undefined))
+    .map((fact): Standing => ({ subject: fact.data.subject, about: aboutOf(fact.data.predicate), value: factValue(model, fact.data), scene: null, source: fact.id, carry: fact.data.carry === true }));
   const before = model.all('event').filter((event) => event.data.where === 'backstory' && event.data.status !== 'superseded').sort((a, b) => compare(a.data.time?.start ?? -1e12, b.data.time?.start ?? -1e12) || compare(a.id, b.id));
   return [...facts, ...before.flatMap((event) => leftBy(event))];
 }
@@ -167,8 +190,15 @@ export function continuity(model: Model): Continuity {
           continue;
         }
         const stands = now.get(slot(one));
-        const same = stands !== undefined && said(stands.value) === said(one.value);
+        const same = stands !== undefined && (said(stands.value) === said(one.value) || (model.get(stands.source)?.type === 'fact' && agreeing(model, stands.value, one.value, model.get(stands.source)!.data.value === undefined ? model.get(stands.source)!.data.object : undefined)));
         if (one.does === 'leaves') continue;
+        if (one.does === 'changes' && LASTING.has(canonical(one.about)) && !one.why && !same) clashes.push({ kind: 'lasting', scene: scene.id, entry: one, ...(stands ? { stands } : {}), block });
+        if (one.does === 'sets' && !stands) {
+          // The same thing under another name would never be compared.
+          const words = new Set(canonical(one.about).split('_').filter((word) => BODILY.has(word)));
+          const near = [...now.values()].find((other) => other.subject === one.subject && canonical(other.about) !== canonical(one.about) && said(other.value) !== said(one.value) && canonical(other.about).split('_').some((word) => words.has(word)) && canonical(other.about).split('_').length <= 3 && canonical(one.about).split('_').length <= 3 && !/left|right/.test(`${canonical(other.about)}${canonical(one.about)}`));
+          if (near) clashes.push({ kind: 'near', scene: scene.id, entry: one, stands: near, block });
+        }
         if (one.does === 'relies_on') { if (!stands) clashes.push({ kind: 'unfounded', scene: scene.id, entry: one, block }); else if (!same) clashes.push({ kind: 'contradicts', scene: scene.id, entry: one, stands, block }); continue; }
         if (one.does === 'sets' && stands && !same) clashes.push({ kind: 'contradicts', scene: scene.id, entry: one, stands, block });
         const next: Standing = { subject: one.subject, about: one.about, value: one.value, scene: scene.id, source: log.id, carry: one.carry === true };
@@ -280,10 +310,10 @@ export interface Compared { subject: string; about: string; /** What the plan sa
 export function planAgainstProse(model: Model): Compared[] {
   return model.memo('continuity.compared', () => {
     const out: Compared[] = [];
-    const facts = model.all('fact').filter((fact) => !['superseded', 'proposed', 'unknown', 'inferred'].includes(fact.data.status) && (fact.data.perspective ?? 'world') === 'world' && fact.data.value !== undefined)
-      .map((fact) => ({ id: fact.id, subject: String(fact.data.subject), about: aboutOf(fact.data.predicate), value: String(fact.data.value), from: model.scene(fact.data.from)?.index ?? -1, until: fact.data.until ? model.scene(fact.data.until)?.index ?? 1e9 : 1e9 }));
+    const facts = model.all('fact').filter((fact) => !['superseded', 'proposed', 'unknown', 'inferred'].includes(fact.data.status) && (fact.data.perspective ?? 'world') === 'world' && (fact.data.value !== undefined || fact.data.object !== undefined))
+      .map((fact) => ({ id: fact.id, subject: String(fact.data.subject), about: aboutOf(fact.data.predicate), value: factValue(model, fact.data), object: fact.data.value === undefined ? String(fact.data.object) : undefined, from: model.scene(fact.data.from)?.index ?? -1, until: fact.data.until ? model.scene(fact.data.until)?.index ?? 1e9 : 1e9 }));
     const met = new Set<string>();
-    const planned = (subject: string, about: string, index: number) => facts.filter((fact) => fact.subject === subject && fact.about === about && fact.from <= index && index <= fact.until).sort((a, b) => compare(b.from, a.from) || compare(a.id, b.id))[0];
+    const planned = (subject: string, about: string, index: number) => facts.filter((fact) => fact.subject === subject && canonical(fact.about) === canonical(about) && fact.from <= index && index <= fact.until).sort((a, b) => compare(b.from, a.from) || compare(a.id, b.id))[0];
     for (const scene of model.scenes()) {
       if (!model.published(scene.id)) continue;
       const log = logOf(model, scene.id);
@@ -297,7 +327,7 @@ export function planAgainstProse(model: Model): Compared[] {
         last.set(slot(entry), entry);
         const plan = planned(entry.subject, entry.about, scene.index);
         if (plan) met.add(plan.id);
-        out.push({ subject: entry.subject, about: entry.about, plan: plan?.value ?? null, source: plan?.id ?? null, prose: entry.value, scene: scene.id, ...(entry.quote ? { quote: entry.quote } : {}), ...(block ? { block } : {}), verdict: !plan ? 'expands' : said(plan.value) === said(entry.value) ? 'agrees' : 'contradicts' });
+        out.push({ subject: entry.subject, about: entry.about, plan: plan?.value ?? null, source: plan?.id ?? null, prose: entry.value, scene: scene.id, ...(entry.quote ? { quote: entry.quote } : {}), ...(block ? { block } : {}), verdict: !plan ? 'expands' : agreeing(model, plan.value, entry.value, plan.object) ? 'agrees' : 'contradicts' });
       }
       // What a planned scene is to leave behind.
       for (const event of model.all('event')) {

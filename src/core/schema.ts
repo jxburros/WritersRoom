@@ -88,7 +88,7 @@ function voiceSheet(input: Record<string, any>): Record<string, unknown> {
 
 const PREFIX: Record<string, string> = { Entry: 'in', Requirement: 'r', Exit: 'out', Prohibited: 'no' };
 
-function items(value: unknown, where: string): Array<Record<string, unknown>> | undefined {
+function items(model: Model, value: unknown, where: string): Array<Record<string, unknown>> | undefined {
   const list = asArray(value as any).filter(isObject).map((item, index) => {
     const predicate = oneOf(item.predicate ?? (item.text && !item.target ? 'editorial' : undefined), PREDICATES, `The predicate of ${where} item ${item.id ?? index + 1}`) ?? bad(`${where} item ${item.id ?? index + 1} needs a predicate. These exist: ${PREDICATES.join(', ')}.`);
     if (predicate !== 'word_count' && predicate !== 'phrase_count' && predicate !== 'editorial' && !text(item.target, 80)) bad(`${where} item ${item.id ?? index + 1} (${predicate}) needs a target.`);
@@ -103,6 +103,8 @@ function items(value: unknown, where: string): Array<Record<string, unknown>> | 
   });
   const seen = new Set<string>();
   for (const item of list) {
+    // A target that is not there would never be found, and a prohibition of it always kept.
+    for (const id of [item.target, item.who, (item.when as { record?: string } | undefined)?.record]) if (typeof id === 'string' && !['reader', 'nobody'].includes(id) && !model.get(id)) bad(`${where} item ${String(item.id)}: there is no record with the id ${id.slice(0, 80)}.`, { missing: id });
     if (seen.has(item.id as string)) bad(`Two contract items have the id ${item.id}.`);
     seen.add(item.id as string);
   }
@@ -112,10 +114,10 @@ function items(value: unknown, where: string): Array<Record<string, unknown>> | 
 function contractData(input: Record<string, any>, model: Model, before?: Record<string, any>): Record<string, unknown> {
   return drop({
     scene: exists(model, input.scene ?? before?.scene, 'scene', 'scene') ?? bad('A contract is for a scene.'), revision: (before?.revision ?? 0) + 1,
-    entry: items(input.entry, 'Entry'), requirements: items(input.requirements ?? input.required, 'Requirement'), exit: items(input.exit, 'Exit'), prohibited: items(input.prohibited, 'Prohibited'),
+    entry: items(model, input.entry, 'Entry'), requirements: items(model, input.requirements ?? input.required, 'Requirement'), exit: items(model, input.exit, 'Exit'), prohibited: items(model, input.prohibited, 'Prohibited'),
     editorial: asArray(input.editorial).map((one, index) => (typeof one === 'string' ? { id: `e${index + 1}`, text: one } : one)).filter((one) => isObject(one) && text(one.text)).map((one, index) => drop({ id: text(one.id, 40) ?? `e${index + 1}`, text: text(one.text, 1000), severity: oneOf(one.severity, ['block', 'warning', 'info'] as const, 'severity') })),
     freedoms: asArray(input.freedoms).map((one) => text(one, 2000)).filter(Boolean),
-    cast: isObject(input.cast) ? drop({ expected: ids(input.cast.expected), forbidden: ids(input.cast.forbidden), closed: input.cast.closed === true ? true : undefined }) : undefined,
+    cast: isObject(input.cast) ? drop({ expected: ids(input.cast.expected), forbidden: ids(input.cast.forbidden)?.map((id) => exists(model, id, 'cast.forbidden', 'object')!), closed: input.cast.closed === true ? true : undefined }) : undefined,
     strategies: asArray(input.strategies).filter(isObject).map((one) => drop({ who: exists(model, one.who, 'strategies.who', 'object') ?? bad('A strategy is somebody\'s: give who.'), goal: text(one.goal, 2000), withholds: text(one.withholds, 2000), fears: text(one.fears, 2000), concedes: text(one.concedes, 2000) })), ...common(input),
   });
 }
@@ -173,6 +175,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
       parent: exists(model, input.parent, 'parent', 'object'), coverage: oneOf(input.coverage, COVERAGE, 'coverage'), unique: input.unique === false ? false : undefined,
       exactName: input.exactName === true ? true : undefined, commonName: input.commonName === true ? true : undefined, scanName: input.scanName === false ? false : undefined,
       revealAfter: exists(model, input.revealAfter, 'revealAfter', 'scene'), narrator: isObject(input.narrator) ? drop({ mode: oneOf(input.narrator.mode, MODES, 'narrator.mode') ?? bad(`A narrator needs a mode: ${MODES.join(', ')}.`), who: exists(model, input.narrator.who, 'narrator.who', 'object'), tense: text(input.narrator.tense, 40), knows: text(input.narrator.knows, 4000), never: ids(input.narrator.never)?.map((id) => exists(model, id, 'narrator.never')!), unreliable: input.narrator.unreliable === true ? 'mistaken' : input.narrator.unreliable === false ? undefined : oneOf(input.narrator.unreliable, UNRELIABLE, 'narrator.unreliable'), how: text(input.narrator.how, 4000) }) : undefined,
+      travel: ((list) => (list.length ? list : undefined))(asArray(input.travel as any[]).filter(isObject).map((one) => drop({ to: exists(model, one.to, 'travel.to', 'object') ?? bad('A journey goes somewhere: give to.'), takes: number(one.takes) ?? bad('Say how long the journey takes, in the unit of the story\'s times.'), by: text(one.by, 200) }))),
       tracked: input.tracked === true ? true : undefined,
       power: isObject(input.power) ? drop({ does: text(input.power.does, 4000), cost: text(input.power.cost, 4000), limits: text(input.power.limits, 4000), uses: number(input.power.uses), needs: ((list) => (list.length ? list : undefined))(asArray(input.power.needs).filter(isObject).map((one) => drop({ subject: exists(model, one.subject, 'power.needs.subject', 'object'), about: aboutOf(one.about) || bad('What a power needs is {subject, about, value}: how something has to stand for it to work. Without subject it is the thing itself.'), value: text(one.value, 400) ?? bad('What a power needs has a value.') }))) }) : undefined,
       system: isObject(input.system) ? drop({ domain: oneOf(input.system.domain, DOMAINS, 'system.domain') ?? 'other', works: text(input.system.works, 4000), cost: text(input.system.cost, 4000), limits: text(input.system.limits, 4000), who: text(input.system.who, 4000), everyday: text(input.system.everyday, 4000), strain: text(input.system.strain, 4000), history: text(input.system.history, 4000) }) : undefined, profile: isObject(input.profile) ? input.profile : undefined, voice: isObject(input.voice) ? voiceSheet(input.voice) : undefined, plot, ...common(input),

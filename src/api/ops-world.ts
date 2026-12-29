@@ -1,3 +1,5 @@
+import { habits, saidTwice } from '../core/craft/habits.js';
+import { bookPrint, lastRead, QUESTIONS, standing } from '../core/wholebook.js';
 import { waiverStands } from '../core/eyes.js';
 import { claims, MODE_SAYS, shares, slipsOfView, viewOf } from '../core/narrator.js';
 import { cards, lastTest, lineOf, mistaken, narration, saidBy, sheetOf, slips, TRAITS, unsheeted } from '../core/voice.js';
@@ -228,6 +230,38 @@ export const worldOperations: Operation[] = [
       }
       if (!speaker && !input.compare) out.speakers = [...new Set(lines.map((line) => line.speaker).filter(Boolean))].map((id) => ({ id, name: model.name(id), lines: lines.filter((line) => line.speaker === id).length }));
       return { ...out, snapshot: ctx.snapshot };
+    },
+  },
+  {
+    name: 'read_book',
+    description: 'The whole book, for one pair of eyes. Without answers: the questions to read it with, what the prose does again and again (with every place), sentences that come twice, and what the last reading found. Read the text with export or read_scene first, all of it. With answers and problems: files the reading. Each problem names its scene and quotes its words, and stays open until those words are gone or somebody decides on it.',
+    input: object({ book: str('The book. Default: the first.'), change: str('As it would be after this proposed change.'), answers: list(object({ question: str('Its id.'), answer: str('What you found.') }, ['question', 'answer']), 'An answer to every question.'), problems: list(object({ question: str('The question it came up with.'), scene: str('The scene.'), quote: str('Its words, exactly.'), what: str('What is wrong, for a reader.'), weight: str('heavy if it has to be dealt with, light if it is worth a thought.', { enum: ['heavy', 'light'] }) }, ['scene', 'quote', 'what']), 'What does not work.'), snapshot: SNAPSHOT }),
+    writes: true,
+    run: (ctx, input) => {
+      const model = input.change ? ctx.after(input.change) : ctx.model;
+      const book = input.book ? ctx.need(input.book, 'book').id : model.scenes().find((scene) => model.published(scene.id))?.book ?? null;
+      const mine = model.scenes().filter((scene) => (scene.book ?? null) === book && model.published(scene.id));
+      if (asArray(input.answers).length) {
+        if (mine.some((scene) => !ctx.view.text(scene.id))) throw new RoomError('forbidden', 'You may not read all of this book.');
+        const answers = asArray(input.answers).filter(isObject).map((one) => ({ question: String(one.question), answer: String(one.answer ?? '').trim().slice(0, 4000) })).filter((one) => one.answer);
+        const open = QUESTIONS.filter((one) => !answers.some((other) => other.question === one.id));
+        if (open.length) throw new RoomError('invalid', `These questions have no answer: ${open.map((one) => `${one.id} (${one.ask})`).join(' ')}`);
+        if (ctx.actor.kind === 'agent' && mine.length && mine.filter((scene) => model.published(scene.id)!.version.madeBy.id === ctx.actor.id).length * 2 > mine.length) throw new RoomError('missing_authority', 'You wrote most of this book, so somebody else has to read it whole.');
+        const problems = asArray(input.problems).filter(isObject).slice(0, 60).map((one) => {
+          const scene = ctx.need(one.scene, 'scene').id;
+          const quote = String(one.quote ?? '').trim();
+          if (!quote || !model.blocks(scene).some((block) => block.text.includes(quote))) throw new RoomError('invalid_anchor', `These words are not in one paragraph of ${scene}: "${quote.slice(0, 120)}".`);
+          return { question: String(one.question ?? 'other'), scene, quote: quote.slice(0, 600), what: String(one.what ?? '').trim().slice(0, 1500), weight: one.weight === 'light' ? 'light' : 'heavy' };
+        });
+        const id = newId('report');
+        const written = ctx.write([{ op: 'create', type: 'report', id, data: { kind: 'whole_book', text: `Read whole, ${mine.length} scenes.`, ...(book ? { book } : {}), scenes: mine.length, print: bookPrint(model, book), answers, problems } }]);
+        return { ok: true, id, tx: written.tx, snapshot: written.snapshot, problems: problems.length };
+      }
+      const last = lastRead(model, book);
+      return {
+        book, scenes: mine.map((scene) => scene.id), questions: QUESTIONS, habits: habits(model).map((one) => ({ ...one, spots: one.spots.filter((spot) => ctx.view.text(spot.scene)) })), twice: saidTwice(model).filter((one) => ctx.view.text(one.scene)),
+        last: last ? { by: last.by, at: last.at, scenes: last.scenes, same_text: last.print === bookPrint(model, book), answers: last.answers, problems: last.problems.map((one) => ({ ...one, stands: standing(model, last).includes(one) })) } : null, snapshot: ctx.snapshot,
+      };
     },
   },
   {

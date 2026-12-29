@@ -40,10 +40,20 @@ export function viewOf(model: Model, scene: SceneInfo): View {
 }
 const oneHead = (teller: Teller | null): boolean => teller !== null && ['first', 'second', 'limited', 'document'].includes(teller.mode);
 
-export interface Slipped { scene: string; block: string; quote: string; kind: 'person' | 'head' | 'inside' | 'cannot_know' | 'never'; whom?: string; record?: string }
+export interface Slipped { scene: string; block: string; quote: string; kind: 'person' | 'head' | 'inside' | 'cannot_know' | 'never' | 'tense' | 'nobody'; whom?: string; record?: string }
 
 const INNER = 'knew|felt|wondered|hoped|feared|remembered|realised|realized|wished|believed|regretted|longed|dreaded|understood|resented|imagined';
 const INSIDE = new RegExp(`^\\s+(?:\\p{L}+ly\\s+|had\\s+|still\\s+|suddenly\\s+|never\\s+|always\\s+)?(?:${INNER})(?![\\p{L}])`, 'iu');
+/** What an onlooker may guess, and a narrator over one shoulder may not say of another. */
+const SOFT = 'thought|wanted|decided|guessed|suspected|knew|worried|doubted|considered|(?:could|did not|didn\'t|didn\u2019t) (?:feel|know|want|understand|believe)|was (?:afraid|ashamed|sure|certain|glad|jealous|surprised|relieved|worried|tempted)|felt';
+const SOFTLY = new RegExp(`^\\s+(?:\\p{L}+ly\\s+|had\\s+|still\\s+|suddenly\\s+|never\\s+|always\\s+)?(?:${SOFT})(?![\\p{L}])`, 'iu');
+const THEY_INSIDE = new RegExp(`(?:^|[.!?]\\s+)(?:He|She|They)\\s+(?:\\p{L}+ly\\s+|had\\s+|still\\s+|never\\s+|always\\s+)?(?:${SOFT}|${INNER})(?![\\p{L}])`, 'u');
+const PAST = /\b(?:was|were|had|said|came|went|took|looked|did|could|would|stood|sat|got|made|put|saw|knew)\b/giu;
+const PRESENT = /\b(?:(?:he|she|it|they|I|we|there)\s+(?:is|are|am|has|have|does|do|says|say|walks?|looks?|takes?|goes|go|comes?|stands?|sits?|gets?|makes?|puts?|sees?|knows?|picks?|turns?|opens?|runs?|holds?|gives?|feels?|thinks?|wants?))\b/giu;
+
+/** Somebody doing things, one after the other, in the present. */
+const DOING = /\b(?:(?:he|she|I|they|\p{Lu}\p{Ll}+) |and |then )(?:walks?|looks?|takes?|goes|go|comes?|stands?|sits?|puts?|picks?|turns?|opens?|runs?|holds?|gives?|says?|smiles?|nods?|leans?|pulls?|pushes|reaches|steps?|stops?)\b/gu;
+
 const ANYBODY = new RegExp(`\\b(?:he|she|they)\\s+(?:\\p{L}+ly\\s+|had\\s+|still\\s+|never\\s+|always\\s+)?(?:${INNER})\\b`, 'iu');
 const FIRST = /(?<![\p{L}'\u2019])(?:I|I'm|I'd|I've|I'll|my|me|mine|myself)(?![\p{L}])/u;
 
@@ -65,17 +75,29 @@ export function slipsOfView(model: Model): Slipped[] {
     for (const scene of model.scenes()) {
       const { teller, focus } = views.get(scene.id)!;
       if (!teller || !model.published(scene.id) || formatOf(model, scene.id) === 'script') continue;
-      for (const block of model.blocks(scene.id)) {
-        if (model.frame(scene.id, block.frame).mode !== 'present') continue;
-        const text = narrated(block.text);
+      const present = model.blocks(scene.id).filter((block) => model.frame(scene.id, block.frame).mode === 'present').map((block) => ({ block, text: narrated(block.text) }));
+      const whole = present.map((one) => one.text).join('\n');
+      // Told by an "I" who never says so.
+      if (teller.mode === 'first' && wordCount(whole.replace(/\u0001/g, ' ')) >= 150 && !FIRST.test(whole)) out.push({ scene: scene.id, block: present[0]!.block.id, quote: around(present[0]!.text, 0), kind: 'nobody' });
+      const tense = /past/i.test(teller.tense ?? '') ? 'past' : /present/i.test(teller.tense ?? '') ? 'present' : null;
+      if (tense) for (const { block, text } of present) {
+        const [past, now] = [text.match(PAST)?.length ?? 0, text.match(PRESENT)?.length ?? 0];
+        // A narrator says what is always so in the present. A paragraph that has nothing else, and more than one of it, has slipped.
+        const lone = tense === 'past' ? text.split(/(?<=[.!?])\s+/).find((one) => (one.match(DOING)?.length ?? 0) >= 3 && !new RegExp(PAST.source, 'iu').test(one)) : undefined;
+        if (lone) out.push({ scene: scene.id, block: block.id, quote: lone.replace(/\u0001+/g, '…').trim().slice(0, 160), kind: 'tense' });
+        else if (tense === 'past' ? now >= 4 && past === 0 && (text.match(DOING)?.length ?? 0) >= 2 : past >= 3 && now === 0) out.push({ scene: scene.id, block: block.id, quote: around(text, (tense === 'past' ? new RegExp(PRESENT.source, 'iu') : new RegExp(PAST.source, 'iu')).exec(text)?.index ?? 0), kind: 'tense' });
+      }
+      for (const { block, text } of present) {
         if (['limited', 'omniscient', 'objective'].includes(teller.mode)) { const found = FIRST.exec(text); if (found) out.push({ scene: scene.id, block: block.id, quote: around(text, found.index), kind: 'person' }); }
         if (teller.mode === 'objective') { const found = ANYBODY.exec(text); if (found) out.push({ scene: scene.id, block: block.id, quote: around(text, found.index), kind: 'inside' }); }
         if (!oneHead(teller) && teller.mode !== 'objective') continue;
         const chars = Array.from(text);
+        // One other person is named, and then "she knew": it is that one's head, unless the reader is to take it otherwise.
+        if (teller.mode === 'limited') { const people = [...new Set(scanText(text, table).filter((hit) => hit.candidates.length === 1 && model.get(hit.candidates[0])?.data.kind === 'person').map((hit) => hit.candidates[0]!))]; const slip = THEY_INSIDE.exec(text); if (slip && people.length === 1 && people[0] !== focus) out.push({ scene: scene.id, block: block.id, quote: around(text, slip.index + 2), kind: 'head', whom: people[0]! }); }
         for (const hit of scanText(text, table)) {
           const who = hit.candidates[0];
           if (hit.candidates.length !== 1 || !who || who === focus || model.get(who)?.data.kind !== 'person') continue;
-          if (INSIDE.test(chars.slice(hit.end).join(''))) out.push({ scene: scene.id, block: block.id, quote: around(text, chars.slice(0, hit.start).join('').length), kind: teller.mode === 'objective' ? 'inside' : 'head', whom: who });
+          if (INSIDE.test(chars.slice(hit.end).join('')) || (teller.mode !== 'first' && SOFTLY.test(chars.slice(hit.end).join('')))) out.push({ scene: scene.id, block: block.id, quote: around(text, chars.slice(0, hit.start).join('').length), kind: teller.mode === 'objective' ? 'inside' : 'head', whom: who });
         }
       }
     }

@@ -4,7 +4,7 @@ import { SEVERITY_WORDS, href, isTyping, plural, provenance, when, words } from 
 import type { Finding, Link, QueueChange, QueueItem } from './types';
 import { Dialog, Empty, ErrorNote, FindingActions, Loading, Outcome, ReasonForm, ReviewTag, Tag, ValidityTag, linkDetail, linkHref, useAction, usePlan } from './ui';
 
-interface Queue { items: QueueItem[]; total: number; changes: QueueChange[] }
+interface Queue { items: QueueItem[]; total: number; changes: QueueChange[]; reread?: Array<{ scene: string; title: string | null; because: string[] }> }
 interface Changed { key: string; rule: string; scene?: string; item?: string; was: string | null; now: string; message: string }
 
 function Excerpt({ text }: { text: string | null | undefined }) {
@@ -207,7 +207,7 @@ function LinkRow({ item, excluded, onToggle, onChanged, bulk }: { item: QueueIte
   );
 }
 
-interface Waiting { id: string; type: string; name: string | null; by: string[]; yours: boolean; print: string; reason?: string; data: Record<string, unknown> }
+interface Waiting { id: string; type: string; name: string | null; by: string[]; yours: boolean; print: string; reason?: string; gone?: string; was?: Record<string, unknown>; data: Record<string, unknown> }
 /** Any field of a record, in words: names for ids, a line for each of several. */
 function Shown({ value }: { value: unknown }) {
   const plan = usePlan();
@@ -232,8 +232,8 @@ function SecondLook({ onChanged }: { onChanged: () => void }) {
       <ul className="plain-list inbox-list">{data.waiting.map((one) => (
         <li key={one.id} className="inbox-row">
           <details>
-            <summary><strong>{one.name ?? String(one.data.finding ?? one.data.reason ?? one.id)}</strong> <span className="small muted">{words(one.type)}, by {one.by.join(', ')}{one.reason ? `: ${one.reason}` : ''}</span></summary>
-            <dl className="look small">{Object.entries(one.data).map(([key, value]) => <div key={key}><dt>{words(key)}</dt><dd><Shown value={value} /></dd></div>)}</dl>
+            <summary><strong>{one.name ?? String(one.data.finding ?? one.data.reason ?? one.id)}</strong> <span className="small muted">{words(one.type)}, by {one.by.join(', ')}{one.gone ? `, ${one.gone}` : ''}{one.reason ? `: ${one.reason}` : ''}</span></summary>
+            <dl className="look small">{Object.entries(one.data).map(([key, value]) => <div key={key}><dt>{words(key)}</dt><dd><Shown value={value} />{one.was && key in one.was ? <span className="block muted">was: <Shown value={one.was[key]} /></span> : null}</dd></div>)}</dl>
           </details>
           {may ? <button className="btn small" disabled={action.busy} onClick={() => void agree(one)}>Agree</button> : null}
         </li>
@@ -376,6 +376,13 @@ export function Inbox() {
         ) : null}
       </section>
 
+      {queue.data.reread?.length ? (
+        <section id="inbox-reread">
+          <h2>To read again <span className="count">{queue.data.reread.length}</span></h2>
+          <p className="small muted">Published scenes that do not hold any more, mostly because something before them changed.</p>
+          <ul className="plain-list inbox-list">{queue.data.reread.map((one) => <li key={one.scene} className="inbox-row"><div className="inbox-main"><a href={href(`scene/${one.scene}`)}><strong>{plan.sceneLabel(one.scene)}</strong></a><ul className="small">{one.because.map((why, index) => <li key={index}>{why}</li>)}</ul></div></li>)}</ul>
+        </section>
+      ) : null}
       <SecondLook onChanged={reload} />
 
       <section id="inbox-waive">

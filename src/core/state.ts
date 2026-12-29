@@ -258,6 +258,8 @@ export class State {
           else data[key] = value;
         }
       }
+      // What the checks ask of agents is not an agent's to set. Whatever else it changes in the project stands.
+      if (type === 'project' && tx.actor.kind === 'agent' && !same(data.policy, live?.data.policy)) { data = { ...data }; if (live?.data.policy === undefined) delete data.policy; else data.policy = live.data.policy; }
       if (op.op === 'delete' && op.base !== undefined && op.base !== live!.rev) return reject('conflict', `${op.id} was changed by ${live!.actor.name} in the meantime.`, { changed: [this.describe(branch, op.id)] });
       // Touched twice in one transaction, it is still one version: what it replaces is what was there before the transaction.
       const twice = pending.has(op.id);

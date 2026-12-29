@@ -73,3 +73,5 @@ export function page<T>(items: T[], cursor: unknown, limit: unknown, most = 200)
   const slice = items.slice(from, from + size);
   return { items: slice, total: items.length, ...(from + size < items.length ? { next_cursor: String(from + size) } : {}) };
 }
+
+export const plural = (count: number, word: string): string => `${count.toLocaleString('en')} ${word}${count === 1 ? '' : 's'}`;

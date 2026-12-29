@@ -38,7 +38,7 @@ describe('the MCP program', () => {
       // No unions or references: Togetherness would have to flatten them, and some providers refuse them.
       expect(JSON.stringify(one.inputSchema), one.name).not.toMatch(/\$ref|anyOf|oneOf|allOf|"type":\[/);
     }
-    expect(JSON.stringify(tools).length / 4).toBeLessThan(13_500);
+    expect(JSON.stringify(tools).length / 4).toBeLessThan(14_000);
 
     expect(tool(mcp, 'put_records', { records: [{ type: 'object', kind: 'person', name: 'Cal' }, { type: 'scene', title: 'One' }] })).toMatchObject({ failed: false, records: [{ id: 'cal', made: true }, { id: 's1', made: true }] });
     expect(tool(mcp, 'read_scene', { scene: 'nope' })).toMatchObject({ failed: true, code: 'not_found' });

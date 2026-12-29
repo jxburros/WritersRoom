@@ -316,7 +316,8 @@ describe('milestone 5: long form', () => {
     const timed = <T>(run: () => T): [T, number] => { const from = Date.now(); const result = run(); return [result, Date.now() - from]; };
     const [checked, first] = timed(() => room.call(ann, 'validate', { limit: 50 }));
     // It was made with the same number of scenes in every chapter, and is told so.
-    expect(checked.findings.map((one: any) => one.rule)).toEqual(['RHYTHM-01']);
+    // And its prose, which a program wrote, is told that it repeats itself.
+    expect([...new Set(checked.findings.map((one: any) => one.rule))].filter((rule) => !String(rule).startsWith('CRAFT'))).toEqual(['RHYTHM-01']);
     const [, second] = timed(() => room.call(ann, 'validate', { limit: 50 }));
     const [found, searching] = timed(() => room.call(ann, 'find_passages', { target: 'old-pell', limit: 20 }));
     expect(found.total).toBeGreaterThan(800);
@@ -341,7 +342,7 @@ describe('milestone 5: long form', () => {
     // Deletion: a scene is cut. Only what pointed into it is reported.
     const cut = scenes[10]!;
     room.call(ann, 'import_text', { scene: cut, text: 'Nothing happened here after all.' });
-    const afterCut = room.call(ann, 'validate', { limit: 50 }).findings.filter((finding: any) => finding.rule !== 'RHYTHM-01');
+    const afterCut = room.call(ann, 'validate', { limit: 50 }).findings.filter((finding: any) => finding.rule !== 'RHYTHM-01' && !finding.rule.startsWith('CRAFT'));
     expect(afterCut.length).toBeGreaterThan(0);
     expect(new Set(afterCut.map((finding: any) => finding.target))).toEqual(new Set(['coin', 'debt']));
     expect(afterCut.every((finding: any) => finding.outcome !== 'fail' || finding.rule === 'ITEM-01')).toBe(true);

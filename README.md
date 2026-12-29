@@ -78,7 +78,7 @@ Writers Room is a program that speaks MCP over its own input and output, which i
    - Confirm that you trust the program. Togetherness starts it once to see what it offers.
 3. On **New run**, under **What agents get**, give it to everyone or to some.
 
-Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 13,000 tokens with every call for all 46. Untick the ones a run does not need under **What it offers**.
+Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 13,550 tokens with every call for all 47. Untick the ones a run does not need under **What it offers**.
 
 **How it fits the way Togetherness works.** Togetherness gives every agent its own instance of a tool, on its own copy of the working folder, and saves the files a call changed back into the working folder. If two agents change the same file, one change is dropped. A database file would lose work at once. So a project is kept as a journal of small text files, and each instance only ever adds to files of its own. Two instances never touch the same file, and copies are brought together by copying files. Every instance reads all the files in one fixed order and arrives at the same project. See [How it keeps one story from many copies](#how-it-keeps-one-story-from-many-copies).
 
@@ -177,15 +177,19 @@ Links are stored apart from the prose, as offsets counted in Unicode code points
 |---|---|
 | TXT-01 | Names and phrases that are required or prohibited, with how often |
 | TXT-02 | Length, and lines or phrases repeated by a speaker, with exceptions for repeats that are meant |
-| CAST-01 | Who takes part and how, by frame. A silent character can be present; a name is not a presence |
+| CAST-01 | Who takes part and how, by frame, and who is not to. A silent character can be present; a name is not a presence |
 | DLG-01 | Turns of dialogue by reviewed speaker, or by the cue of a script |
-| TIME-01 | One person in two places at overlapping times |
+| TIME-01 | One person in two places at overlapping times, or without the time to get from one to the other |
 | ITEM-01 | Who holds what: the giver before a handover, the receiver after, two holders at once, somebody using what they do not have |
 | CONT-01 | Contradictions inside a scene and between scenes: what a scene takes for granted, against how things stand by then; and words that cannot be said of somebody |
 | CONT-04 | Facts of the prose that go against the plan, and what the plan has happen that the prose does not show |
-| CONT-02 | A continuity log for every scene an agent writes, and a second reader who signed it |
+| CONT-02 | A continuity log for every scene an agent writes, a second reader who signed it, and whether what they signed for still stands |
 | ITEM-02 | Something that is kept track of, used where it is not, by whom it is not with, or as its power does not allow |
 | CONT-03 | A scene that filed no facts under somebody or something in it |
+| CONT-05 | What the text says and the log does not: people, strangers, looks, numbers, wounds, the dead at work |
+| CRAFT-01 | Words twice, worn phrases, a sentence that stands in the book twice |
+| CRAFT-02 | Habits: scenes that end or open alike, stock gestures, one mould for every comparison |
+| CRAFT-03 | Whether somebody has read the whole book, and what they found that still stands |
 | SEEN-01 | Scenes that rest on parts of the plan only their maker has seen |
 | POV-01 to 04 | Scenes without a teller or a focus; a telling that leaves its place; characters with too little or too much of the book; an unreliable narrator's claims against what happened |
 | VOICE-01 | Words a character would never say, somebody else's phrases in their mouth, and frequent speakers without a voice on record |
@@ -307,11 +311,26 @@ The logs are read in the order things happen, together with the plan's facts and
 
 Drafts written side by side are checked together: `validate` and `get_points` take a proposed `change`. Writers get how things stand in `get_context`; `get_continuity` gives it for one scene, or everything on record about one person, place, system or subplot, with quotes; the app shows the same on each record. The project's `continuity` is `agents` (the default), `everyone` or `off`. The checks know what is on record; a slip that nobody logged is still for the second reader to see.
 
+### What nobody wrote down
+
+A log can only be held against other logs. So the text is read as well, for what its log leaves out (CONT-05): somebody who does something and is not in it, a name nobody has, eyes of another colour, flesh on a brass hand, a dead man at the gate, numbers, wounds, dry streets in the rain. The writer logs what a later scene could get wrong and sets the rest aside (`asides`), where the second reader sees it. This finds words, not meanings: in a trial with sixteen mistakes planted in a finished novel it found thirteen, where the logs alone had found one. The other three, a man of the wrong height and age, a broken rule of magic and a key nobody had logged, are for a reader. `get_continuity` gives whoever signs a scene the questions to ask.
+
+A fact is filed under one name, so that "eyes" and "eye colour" meet. A colour of eyes that changes has to say how.
+
+**When an earlier scene changes**, a published one can stop being true. Such a change is not published unless the later scene is mended with it. Scenes that take up something that has changed are listed for reading again in the **Review inbox**.
+
+## The prose itself
+
+- **Slips** (CRAFT-01): a word twice, phrases worn through, the same sentence in two places.
+- **Habits** (CRAFT-02): what is fine once and tires a reader by the tenth time. How scenes end and open, stock gestures, comparisons built in one mould, words such as *very* and *rather*. They are counted over the whole book, with every place.
+- **The whole book, read by one pair of eyes** (CRAFT-03). `read_book` asks somebody who did not write it ten questions that no check can answer: which scenes turn alike, which threads are lost, who should have known. Each problem they quote stays open until its words are gone or somebody decides on it.
+
 ## A second pair of eyes
 
-No agent signs for its own work. That has always held for texts, connections and changes. Once more than one agent works on a project it holds for the plan as well:
+No agent signs for its own work, brings text in as published, or changes the policy it works under. That has always held for texts, connections and changes. Once more than one agent works on a project it holds for the plan as well:
 
 - **What an agent puts in the plan** is read by somebody else before a scene that rests on it is published (SEEN-01). Your own records need no second look, and neither does anything that came in with an approved change.
+- **What an agent takes out of the plan** is missed until somebody agrees, and they see what it was.
 - **What switches a check off** does nothing until somebody else agrees: a planned trope that is dropped, an exception, a scene that is meant to sound different, a waiver by whoever wrote the text.
 
 `second_look` lists what waits, and takes agreement to exactly what was read; a later change waits again. The **Review inbox** shows the same list, so you can be the second pair of eyes too. `policy.secondLook` on the project can be `when_shared` (the default), `always` or `off`, and only a person can change it.
@@ -419,7 +438,7 @@ Error codes: `invalid`, `not_found`, `forbidden`, `missing_authority`, `conflict
 | `extract_dialogue` | Only what is said, by everybody or by some characters, with how each speaker is known |
 | `check_names` | Which of some names are banned, or the whole list |
 
-There are 45 in all; the rest cover records, history, search, import and export, review queues, branches, earlier lines, reports and budgets.
+There are 46 in all; the rest cover records, history, search, import and export, review queues, branches, earlier lines, reports and budgets.
 
 ## Command line
 
@@ -468,6 +487,7 @@ npm test
 | `tests/engine.test.ts` | The journal, the fixed order, rules of who may change what, reservations, branches, the seal |
 | `tests/names.test.ts` | Banned names, and what the author asks for |
 | `tests/continuity.test.ts` | Contradictions, carried facts, ruled-out words, logs and signatures; tropes of scenes, chapters and books |
+| `tests/holes.test.ts` | What an audit found: ways round the checks, what nobody logged, habits of prose, the whole-book reading |
 | `tests/eyes.test.ts` | The second look: what waits, who may agree, and what does nothing until then |
 | `tests/narrator.test.ts` | Tellers, focus, limits, perspective time and unreliable narrators |
 | `tests/voice.test.ts` | The narration's voice, character sheets, the blind test and its signature |

@@ -61,6 +61,28 @@ function Voices() {
   );
 }
 
+interface BookAnswer { questions: Array<{ id: string; ask: string }>; habits: Array<{ id: string; says: string; of: number; loud: boolean; spots: Array<{ scene: string; block: string; quote: string }> }>; last: { by: string; scenes: number; same_text: boolean; answers: Array<{ question: string; answer: string }>; problems: Array<{ question: string; scene: string; quote: string; what: string; weight: string; stands: boolean }> } | null }
+/** The prose itself: what it does again and again, and what somebody who read the whole book found. */
+export function Prose() {
+  const plan = usePlan();
+  const { data } = useLoad<BookAnswer>('read-book', () => call('read_book', {}));
+  if (!data) return null;
+  const loud = data.habits.filter((one) => one.loud);
+  return (
+    <section>
+      <h2>The prose</h2>
+      {data.last ? (
+        <>
+          <p>{data.last.by} read the whole book, {plural(data.last.scenes, 'scene')}{data.last.same_text ? '' : '; it has changed since'}. {plural(data.last.problems.filter((one) => one.stands).length, 'problem')} of {data.last.problems.length} still stand{data.last.problems.filter((one) => one.stands).length === 1 ? 's' : ''}.</p>
+          <ul>{data.last.problems.filter((one) => one.stands).map((one, index) => <li key={index}><a href={href(`scene/${one.scene}`)}>{plan.sceneLabel(one.scene)}</a>: {one.what} <span className="small muted">“{one.quote}”</span>{one.weight === 'heavy' ? <> <Tag kind="warn">heavy</Tag></> : null}</li>)}</ul>
+          <details><summary>What they answered</summary>{data.questions.map((one) => <p key={one.id}><strong>{one.ask}</strong><br />{data.last!.answers.find((other) => other.question === one.id)?.answer}</p>)}</details>
+        </>
+      ) : <p className="muted">Nobody has read the whole book yet.</p>}
+      {data.habits.length ? <details open={loud.length > 0}><summary><strong>Habits</strong> <span className="small muted">{loud.length} to look at</span></summary>{data.habits.map((one) => <details key={one.id}><summary>{one.of > 2000 ? one.says.replace('{n}', `${one.spots.length} times`) : `${one.spots.length} of ${one.of} ${one.says}`} {one.loud ? <Tag kind="warn">a habit</Tag> : null}</summary><ul className="small">{one.spots.map((spot, index) => <li key={index}><a href={href(`scene/${spot.scene}`)}>{plan.sceneLabel(spot.scene)}</a>: “{spot.quote}”</li>)}</ul></details>)}</details> : null}
+    </section>
+  );
+}
+
 /** Only what is said: all of it, or one character's lines from beginning to end. */
 export function Dialogue() {
   const plan = usePlan();
@@ -93,12 +115,13 @@ export function Dialogue() {
     <main className="page">
       <header className="page-head">
         <div>
-          <h1>Dialogue</h1>
+          <h1>Voices and dialogue</h1>
           <p className="lede">Only what is said, in the order it is read. Choose a character to hear one voice from beginning to end.</p>
         </div>
         <button className="btn small" disabled={action.busy || !data?.total} onClick={() => void save()}>Save as a file</button>
       </header>
       <Voices />
+      <Prose />
       <div className="row dialogue-pick">
         <label>Who <select value={who ?? ''} onChange={(event) => set({ who: event.target.value || undefined })}>
           <option value="">Everybody</option>

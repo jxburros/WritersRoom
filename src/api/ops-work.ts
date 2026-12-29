@@ -168,18 +168,28 @@ function tryCommit(ctx: Ctx, change: Version, expectedHead: string | undefined, 
   const { blocking, undisposed } = gate(findings);
   if (blocking.length) throw new RoomError('unresolved_gate', `${blocking.length} finding${blocking.length === 1 ? ' blocks' : 's block'} approval. The draft is kept.`, { gate: 'findings', blocking: openFindings(ctx, blocking) });
   if (undisposed.length) throw new RoomError('unresolved_gate', `${undisposed.length} warning${undisposed.length === 1 ? ' has' : 's have'} no decision yet. Each needs one, with a reason, before the draft is approved.`, { gate: 'warnings', undisposed: openFindings(ctx, undisposed), how: 'resolve_finding, with this change' });
+  const before = new Map(validate(model, { includePassing: false }).map((finding) => [finding.key, finding]));
+  const texts = scenes.map((scene) => after.published(scene)).filter((one) => one !== undefined);
+  if (texts.some((one) => one.version.madeBy.kind === 'agent')) {
+    const opened = validate(after, { includePassing: false }).filter((finding) => !(finding.scene && scenes.includes(finding.scene)));
+    // What is right here can be wrong there: a scene that is out already and took the old text for granted.
+    const broken = opened.filter((finding) => finding.blocks && finding.scene && finding.rule !== 'SEEN-01' && !before.get(finding.key)?.blocks && after.published(finding.scene)?.version.madeBy.kind === 'agent');
+    if (broken.length) throw new RoomError('unresolved_gate', `This would break ${[...new Set(broken.map((finding) => finding.scene))].join(', ')}, which ${broken.length === 1 ? 'is' : 'are'} published. Mend ${broken.length === 1 ? 'it' : 'them'} and publish them in the same change, or keep to what they rest on.`, { gate: 'ripple', blocking: openFindings(ctx, broken) });
+    // And what is true of the whole book shows in no one scene: whoever crosses a line is told.
+    const whole = opened.filter((finding) => !finding.scene && finding.severity === 'warning' && !finding.waiver && (finding.outcome === 'fail' || finding.outcome === 'unknown') && !before.has(finding.key));
+    if (whole.length) throw new RoomError('unresolved_gate', `With this, ${whole.length} warning${whole.length === 1 ? '' : 's'} about the book as a whole ${whole.length === 1 ? 'has' : 'have'} no decision yet. Each needs one, with a reason.`, { gate: 'warnings', undisposed: openFindings(ctx, whole), how: 'resolve_finding, with this change' });
+  }
   const assumptions = ((assignment?.data.assumptions ?? []) as Assumption[]).map((assumption) => ({ ...assumption, ...checkAssumption(after, assumption) })).filter((one) => one.holds !== true);
   if (assumptions.length) throw new RoomError('unresolved_gate', 'This draft was written on an assumption that is not established yet. It is kept, and can be approved once the assumption holds.', { gate: 'assumptions', assumptions });
 
   const head = ctx.engine.branch(ctx.branch).head;
-  const before = new Map(validate(model, { includePassing: false }).map((finding) => [finding.key, finding.outcome]));
   const lease = assignment?.data.lease ? [{ op: 'release' as const, id: assignment.data.lease as string }] : [];
   const written = ctx.write([
     ...ops, inOne ? { op: 'create', type: 'change', id: change.id, data: { ...change.data, status: 'committed', committedBy: who(ctx.actor), approvedBy: approved } } : { op: 'patch', id: change.id, set: { status: 'committed', committedBy: who(ctx.actor), approvedBy: approved } },
     ...(assignment ? [{ op: 'patch' as const, id: assignment.id, set: { status: 'committed' } }] : []), ...lease,
   ], { reason: change.data.title ?? change.data.rationale });
   const now = ctx.model;
-  const fresh = validate(now, { includePassing: false }).filter((finding) => before.get(finding.key) !== finding.outcome);
+  const fresh = validate(now, { includePassing: false }).filter((finding) => before.get(finding.key)?.outcome !== finding.outcome);
   const others = now.all('assignment').filter((one) => !['committed', 'released'].includes(one.data.status) && changedReads(now, one.data.reads).length);
   return {
     ok: true, change: change.id, tx: written.tx, snapshot: written.snapshot, ...(expectedHead && head && expectedHead !== head ? { rebased: true } : {}),

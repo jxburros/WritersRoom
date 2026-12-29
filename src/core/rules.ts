@@ -4,12 +4,15 @@ import { END, interval, MAIN_FRAME, type Model, type SceneInfo } from './model.j
 import { certain, speeches } from './dialogue.js';
 import { beatsOf, boundWords, droughts, expectationsOf, gapsOf, scoringOf, storyPoints, TOTAL, visionOf, worldKind, worldOwed } from './points.js';
 import { HOW_TO_NAME, namesWords, unaskedFor, unaskedIn } from './names.js';
-import { continuity, enforcedFor, guarded, logOf, notShown, planAgainstProse, unfiled } from './continuity.js';
+import { continuity, enforcedFor, guarded, logOf, notShown, planAgainstProse, standsPrint, unfiled } from './continuity.js';
 import { firstHeading, formatOf } from './script.js';
 import { exceptionsOf, restsOn, secondLook, waiting, waiverStands } from './eyes.js';
+import { habits, saidTwice, sayHabit, slipsOfProse } from './craft/habits.js';
+import { acting, notLogged, sayDetail } from './details.js';
+import { lastRead, standing, wantsReading } from './wholebook.js';
 import { claims, slipsOfView, shares, unproven, viewOf } from './narrator.js';
 import { plotLine, subplotsOf } from './subplots.js';
-import { lastTest, mistaken, narration, slips, TRAITS, unheard, unsheeted } from './voice.js';
+import { lastTest, mistaken, narration, slips, TRAITS, unheard, unsheeted, voicesPrint } from './voice.js';
 import { tropesOf } from './tropes.js';
 import { normalize, pointLength, wordCount, wordsOf } from './text.js';
 import { compare, groupBy, hashOf } from './util.js';
@@ -34,6 +37,10 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'ITEM-02': { version: 1, title: 'Things that are kept track of: whether they are there, and can do what they do', basis: 'structured' },
   'CONT-03': { version: 1, title: 'The facts of a scene, filed under everybody and everything in it', basis: 'structured' },
   'CONT-04': { version: 1, title: 'The facts of the prose against the plan: they may add to it, and not go against it', basis: 'structured' },
+  'CONT-05': { version: 1, title: 'What the text says and nobody has put on record', basis: 'text' },
+  'CRAFT-01': { version: 1, title: 'Words twice, worn phrases, and sentences that stand in the book twice', basis: 'text' },
+  'CRAFT-02': { version: 1, title: 'Habits: what the prose does again and again', basis: 'text' },
+  'CRAFT-03': { version: 1, title: 'The whole book, read by one pair of eyes', basis: 'editorial' },
   'VOICE-01': { version: 1, title: 'Whether each character sounds like themselves', basis: 'structured' },
   'VOICE-02': { version: 1, title: 'Whether the narration keeps one voice', basis: 'text' },
   'VOICE-03': { version: 1, title: 'Whether a listener can tell the characters apart, and has listened', basis: 'editorial' },
@@ -340,6 +347,12 @@ export function sceneFindings(model: Model, id: string): Finding[] {
     if (!contract) return [];
     const found = contractItems(contract.data).map((item) => checkItem(model, scene, contract.id, item));
     const cast = contract.data.cast;
+    for (const who of cast?.forbidden ?? []) {
+      if (!model.published(id)) break;
+      const there = presence(model, id).find((entry) => entry.physical && entry.person === who);
+      const does = acting(model, id).get(who);
+      if (there || does) found.push(finding(model, { rule: 'CAST-01', scene: id, contract: contract.id, target: who, subject: `forbidden.${who}`, outcome: 'fail', severity: 'block', message: `${model.name(who)} is in the scene, and the contract says that they are not to be.`, expected: 'not there', observed: 'there', evidence: there ? there.links.map((link) => ({ link, scene: id })) : [{ scene: id, block: does!.block, quote: does!.quote }] }));
+    }
     if (cast?.closed === true && Array.isArray(cast.expected) && model.published(id)) {
       for (const one of presence(model, id).filter((entry) => entry.physical && !cast.expected.includes(entry.person))) {
         found.push(finding(model, { rule: 'CAST-01', scene: id, contract: contract.id, target: one.person, subject: `unexpected.${one.person}`, outcome: 'fail', severity: 'warning', message: `${model.name(one.person)} is in the scene, and the contract does not expect them.`, evidence: one.links.map((link) => ({ link, scene: id })) }));
@@ -418,6 +431,18 @@ function twoPlaces(model: Model): Finding[] {
       if (!frame.location) continue;
       const { start, end } = interval(frame.time);
       stays.push({ person: one.person, scene, place: frame.location, start, end, links: one.links });
+    }
+  }
+  // Two places can be too far apart for the time between them.
+  const far = (from: string, to: string): number | null => { const way = (one: string, other: string) => (model.get(one)?.data.travel as Array<{ to: string; takes: number }> | undefined)?.filter((leg) => leg.to === other).map((leg) => leg.takes) ?? []; const all = [...way(from, to), ...way(to, from)]; return all.length ? Math.min(...all) : null; };
+  for (const person of new Set(stays.map((one) => one.person))) {
+    const mine = stays.filter((one) => one.person === person && one.start !== null).sort((one, other) => one.start! - other.start! || one.scene.index - other.scene.index);
+    for (let at = 1; at < mine.length; at += 1) {
+      const [one, other] = [mine[at - 1]!, mine[at]!];
+      const takes = one.place === other.place ? null : far(one.place, other.place);
+      const left = one.end ?? one.start!;
+      if (takes === null || other.start! < left || other.start! - left >= takes) continue;
+      found.push(finding(model, { rule: 'TIME-01', scene: other.scene.id, target: person, subject: `${person}.${one.scene.id}.way`, outcome: 'fail', severity: 'block', message: `${model.name(person)} is at ${model.name(one.place)} until ${left} in ${label(one.scene)}, and at ${model.name(other.place)} at ${other.start} in ${label(other.scene)}. The way takes ${takes}.`, expected: takes, observed: other.start! - left, evidence: [...one.links.map((link) => ({ link, scene: one.scene.id })), ...other.links.map((link) => ({ link, scene: other.scene.id }))], records: [one.scene.id, one.place, other.place] }));
     }
   }
   for (let a = 0; a < stays.length; a += 1) {
@@ -665,9 +690,11 @@ function agrees(model: Model): Finding[] {
     const message = clash.kind === 'contradicts' ? `${of(entry)} is "${stands!.value}" ${since(stands!.scene, stands!.source)}, and here ${entry.does === 'relies_on' ? 'the scene takes for granted' : 'it is set as'} "${entry.value}".${entry.does === 'sets' ? ' If it changes here, say "changes" and let the reader see it.' : ' Mend the prose, or show the change before this.'}`
       : clash.kind === 'unfounded' ? `The scene takes for granted that ${of(entry)} is "${entry.value}", and nothing before it says so. If it is said here for the first time, the entry is "sets".`
         : clash.kind === 'gone' ? `The log says that "${entry.quote!.slice(0, 80)}" ${entry.does.replace('_', ' ')} ${of(entry)}, and those words are not in the text any more. Send a new log.`
+          : clash.kind === 'lasting' ? `${of(entry)} changes here to "${entry.value}"${stands ? `, from "${stands.value}"` : ''}. That does not change by itself: give the entry why, and let the reader see how.`
+          : clash.kind === 'near' ? `"${of(entry)}" is "${entry.value}" here, and "${stands!.about.replace(/_/g, ' ')}" is "${stands!.value}". If it is the same side of them, file it under one name, so that the two are compared.`
           : clash.kind === 'cannot_use' ? `${model.name(entry.who)} uses ${model.name(entry.subject)} here (${entry.value}), and cannot: ${clash.because}.`
           : `${of(entry)} is "${stands!.value}" ${since(stands!.scene, stands!.source)}, and was to be carried on. ${model.name(entry.subject)} is in this scene, and its log does not deal with it: relies_on, changes, or leaves with why.`;
-    found.push(finding(model, { rule: clash.kind === 'cannot_use' ? 'ITEM-02' : 'CONT-01', scene: clash.scene, target: entry.subject, subject: which, outcome: clash.kind === 'unfounded' ? 'unknown' : 'fail', severity: 'block', message, ...(stands ? { expected: stands.value } : {}), observed: clash.kind === 'dropped' ? 'not dealt with' : entry.value, evidence: [{ scene: clash.scene, ...(clash.block ? { block: clash.block } : {}), ...(entry.quote ? { quote: entry.quote } : {}) }], records: [...(stands?.scene ? [stands.scene] : []), ...(stands && model.get(stands.source)?.type !== 'continuity' ? [stands.source] : [])] }));
+    found.push(finding(model, { rule: clash.kind === 'cannot_use' ? 'ITEM-02' : 'CONT-01', scene: clash.scene, target: entry.subject, subject: which, outcome: clash.kind === 'unfounded' || clash.kind === 'near' ? 'unknown' : 'fail', severity: clash.kind === 'near' ? 'info' : 'block', message, ...(stands ? { expected: stands.value } : {}), observed: clash.kind === 'dropped' ? 'not dealt with' : entry.value, evidence: [{ scene: clash.scene, ...(clash.block ? { block: clash.block } : {}), ...(entry.quote ? { quote: entry.quote } : {}) }], records: [...(stands?.scene ? [stands.scene] : []), ...(stands && model.get(stands.source)?.type !== 'continuity' ? [stands.source] : [])] }));
   });
   for (const one of guarded(model)) {
     const fact = model.get(one.fact)!;
@@ -693,10 +720,50 @@ function agrees(model: Model): Finding[] {
     const empty = !log || (!log.entries.length && !log.nothing);
     found.push(finding(model, { rule: 'CONT-02', scene: scene.id, subject: 'log', outcome: empty ? 'unknown' : 'pass', severity: 'block', message: empty ? 'Nobody has written down what this scene makes the case and what it takes for granted. Send it with continuity, or log_continuity.' : `The scene has a continuity log of ${log.entries.length} entries.`, expected: 'a continuity log', observed: log?.entries.length ?? 'none' }));
     if (empty) continue;
-    const missing = log.nothing ? [] : unfiled(model, scene.id, log);
+    const missing = unfiled(model, scene.id, log);
     found.push(finding(model, { rule: 'CONT-03', scene: scene.id, subject: 'filed', outcome: missing.length ? 'fail' : 'pass', severity: 'block', message: missing.length ? `The scene has nothing on record about ${missing.map((one) => `${model.name(one.id)} [${one.id}] (${one.as})`).join(', ')}. File what it says of each: people, places, how the world works and where the plot stands. If it says nothing new of one, "leaves" with why.` : 'Everybody and everything in the scene has its facts on record.', expected: 'an entry for each', observed: missing.map((one) => one.id), records: missing.map((one) => one.id) }));
     const signed = assertion(model, scene.id, 'continuity_review', MAIN_FRAME, text.id);
+    const then = signed ? model.get(signed.id)?.data.stood : undefined;
+    if (then && then !== standsPrint(model, scene.id)) found.push(finding(model, { rule: 'CONT-02', scene: scene.id, subject: 'reread', outcome: 'unknown', severity: 'warning', message: `Something that this scene takes up from before it has changed since ${signed!.by} signed. Read it again with get_continuity, and sign again if it still holds.`, expected: 'as it stood', observed: 'changed' }));
     found.push(finding(model, { rule: 'CONT-02', scene: scene.id, subject: 'reader', outcome: signed ? 'pass' : 'unknown', severity: 'block', message: signed ? `${signed.by} has read the scene against its continuity log.` : 'Nobody but its writer has read this text against its continuity log and how things stand. That is signed with sign_review, kind continuity_review.', expected: 'signed', observed: signed ? signed.id : 'not signed' }));
+  }
+  return found;
+}
+
+/** What stands in the text and not in the log, which is how a mistake gets past every other check. */
+function unlogged(model: Model): Finding[] {
+  const enforced = enforcedFor(model);
+  if (enforced === 'off') return [];
+  return model.scenes().flatMap((scene) => {
+    const text = model.published(scene.id);
+    if (!text || (enforced === 'agents' && text.version.madeBy.kind !== 'agent')) return [];
+    const all = notLogged(model, scene.id);
+    const found: Finding[] = [];
+    // A dead man at the gate is a question of its own. The rest are asked about together.
+    for (const one of all) if (['dead', 'colour', 'name', 'body', 'holds'].includes(one.kind)) found.push(finding(model, { rule: 'CONT-05', scene: scene.id, target: one.whom, subject: `${one.kind}.${one.whom ?? wordsOf(one.known ?? '').join('_')}.${one.block}`, outcome: 'fail', severity: one.kind === 'name' || one.kind === 'holds' ? 'warning' : 'block', message: `${sayDetail(model, one)}: "${one.quote}". Mend the text, or put on record how it can be.`, expected: 'as on record', observed: one.quote, evidence: [{ scene: scene.id, block: one.block, quote: one.quote }] }));
+    const rest = all.filter((one) => !['dead', 'colour', 'name', 'body', 'holds'].includes(one.kind));
+    if (rest.length) found.push(finding(model, { rule: 'CONT-05', scene: scene.id, subject: 'details', outcome: 'unknown', severity: 'warning', message: `The text says ${plural(rest.length, 'thing')} that the log does not: ${rest.slice(0, 8).map((one) => `${sayDetail(model, one)} ("${one.quote.slice(0, 90)}")`).join('; ')}${rest.length > 8 ? `; and ${rest.length - 8} more` : ''}. Log what a later scene could get wrong, and set the rest aside with asides. get_continuity lists them all.`, expected: 'logged or set aside', observed: rest.map((one) => one.quote), evidence: rest.slice(0, 20).map((one) => ({ scene: scene.id, block: one.block, quote: one.quote })) }));
+    return found;
+  });
+}
+
+/** The prose as prose: slips, sentences that come twice, habits, and what only somebody who reads the whole book can say. */
+function craft(model: Model): Finding[] {
+  const found: Finding[] = [];
+  const by = (scene: string): Severity => (model.published(scene)?.version.madeBy.kind === 'agent' ? 'warning' : 'info');
+  const excused = exceptionsOf(model).filter((one) => one.data.kind === 'refrain' || one.data.kind === 'callback');
+  const free = (scene: string, block: string) => excused.some((one) => one.data.scene === scene && (!one.data.block || one.data.block === block));
+  for (const one of slipsOfProse(model)) if (!(one.kind === 'echo' && free(one.scene, one.block))) found.push(finding(model, { rule: 'CRAFT-01', scene: one.scene, subject: `${one.kind}.${one.block}.${wordsOf(one.what).slice(0, 6).join('_')}`, outcome: 'fail', severity: by(one.scene), message: one.kind === 'twice' ? `A word stands twice: "${one.what}".` : one.kind === 'echo' ? `"${one.what}" comes again and again in one paragraph. If it is meant as a refrain, record an exception of kind "refrain".` : `"${one.what}" has been read too often to be seen. Say what happens here and nowhere else.`, observed: one.what, evidence: [{ scene: one.scene, block: one.block, quote: one.quote }] }));
+  for (const one of saidTwice(model)) if (!free(one.scene, one.block)) found.push(finding(model, { rule: 'CRAFT-01', scene: one.scene, subject: `again.${one.block}`, outcome: 'fail', severity: by(one.scene), message: `This sentence stands in ${one.before.scene === one.scene ? 'this scene' : one.before.scene} already: "${one.quote}". If it comes back on purpose, record an exception of kind "refrain".`, evidence: [{ scene: one.scene, block: one.block, quote: one.quote }, { scene: one.before.scene, block: one.before.block, quote: one.before.quote, note: 'earlier' }], records: [one.before.scene] }));
+  for (const one of habits(model)) if (one.loud) {
+    found.push(finding(model, { rule: 'CRAFT-02', subject: one.id, outcome: 'unknown', severity: one.spots.some((spot) => by(spot.scene) === 'warning') ? 'warning' : 'info', message: `${sayHabit(one)} No one of them is wrong; together they are a habit. Change those that are not worth it, or decide that it is the voice of this book.`, expected: 'chosen each time', observed: one.id, evidence: one.spots.slice(0, 20).map((spot) => ({ ...spot })) }));
+  }
+  for (const book of new Set(model.scenes().map((scene) => scene.book))) {
+    const last = lastRead(model, book);
+    const due = wantsReading(model, book);
+    const agent = model.scenes().some((scene) => scene.book === book && model.published(scene.id)?.version.madeBy.kind === 'agent');
+    if (due) found.push(finding(model, { rule: 'CRAFT-03', subject: `read.${book ?? '-'}`, outcome: 'unknown', severity: agent ? 'warning' : 'info', message: `${last ? `${due.fresh} scenes are new since anybody read the book whole` : `Nobody has read the book whole, and ${due.written} scenes are written`}. Somebody who did not write it reads it from beginning to end and answers the questions of read_book.`, expected: 'a reading', observed: 'none' }));
+    if (last) for (const one of standing(model, last)) found.push(finding(model, { rule: 'CRAFT-03', scene: one.scene, subject: `problem.${one.question}.${hashOf([one.quote, one.what]).slice(0, 8)}`, outcome: 'fail', severity: one.weight === 'heavy' ? by(one.scene) : 'info', message: `${last.by}, who read the whole book: ${one.what}`, observed: one.quote, evidence: [{ scene: one.scene, quote: one.quote }], records: [last.id] }));
   }
   return found;
 }
@@ -708,7 +775,7 @@ function seen(model: Model): Finding[] {
   const open = new Map(all.map((one) => [one.record.id, one]));
   const found: Finding[] = [];
   const used = new Set<string>();
-  const say = (ids: string[]) => `${ids.slice(0, 6).map((id) => { const record = open.get(id)!.record; return record.type === 'waiver' ? `the waiver of ${record.data.finding}` : model.name(id) || (record.data.reason ? `the exception "${String(record.data.reason).slice(0, 60)}"` : id); }).join('; ')}${ids.length > 6 ? `; and ${ids.length - 6} more` : ''}`;
+  const say = (ids: string[]) => `${ids.slice(0, 6).map((id) => { const { record, gone } = open.get(id)!; if (gone) return `"${String(record.data.name ?? record.data.title ?? record.data.predicate ?? record.id)}", which was ${gone}`; return record.type === 'waiver' ? `the waiver of ${record.data.finding}` : model.name(id) || (record.data.reason ? `the exception "${String(record.data.reason).slice(0, 60)}"` : id); }).join('; ')}${ids.length > 6 ? `; and ${ids.length - 6} more` : ''}`;
   for (const scene of model.scenes()) {
     const mine = [...restsOn(model, scene)].filter((id) => open.has(id)).sort(compare);
     for (const id of mine) used.add(id);
@@ -736,9 +803,9 @@ function telling(model: Model): Finding[] {
   }
   for (const one of slipsOfView(model)) {
     const { teller, focus } = viewOf(model, model.scene(one.scene)!);
-    const message = one.kind === 'person' ? `${teller!.name} tells in the third person, and says "I" here.` : one.kind === 'inside' ? `${teller!.name} tells only what can be seen and heard, and goes into somebody's thoughts here.` : one.kind === 'head' ? `This scene is seen through ${model.name(focus) || 'one character'}, and here we are in ${model.name(one.whom)}'s head. If ${model.name(focus) || 'the teller'} only thinks so, let it be heard.`
+    const message = one.kind === 'nobody' ? `${teller!.name} tells it as "I", and there is no "I" in this scene.` : one.kind === 'tense' ? `${teller!.name} tells it in the ${(teller!.tense ?? '').toLowerCase()} tense, and this paragraph is in another.` : one.kind === 'person' ? `${teller!.name} tells in the third person, and says "I" here.` : one.kind === 'inside' ? `${teller!.name} tells only what can be seen and heard, and goes into somebody's thoughts here.` : one.kind === 'head' ? `This scene is seen through ${model.name(focus) || 'one character'}, and here we are in ${model.name(one.whom)}'s head. If ${model.name(focus) || 'the teller'} only thinks so, let it be heard.`
       : one.kind === 'never' ? `${teller!.name} never knows of "${model.name(one.record)}", in any scene, and tells of it here.` : `The narration tells of "${model.name(one.record)}", and ${model.name(one.whom)}, through whom this scene is seen, does not know of it.`;
-    found.push(finding(model, { rule: 'POV-02', scene: one.scene, target: one.whom ?? one.record ?? teller!.id, subject: `${one.kind}.${one.block}.${one.whom ?? one.record ?? '-'}`, outcome: one.kind === 'head' || one.kind === 'inside' ? 'unknown' : 'fail', severity: one.kind === 'never' ? 'block' : 'warning', message, expected: 'within the view', observed: one.quote, evidence: [{ scene: one.scene, block: one.block, quote: one.quote }], records: one.record ? [one.record] : [] }));
+    found.push(finding(model, { rule: 'POV-02', scene: one.scene, target: one.whom ?? one.record ?? teller!.id, subject: `${one.kind}.${one.block}.${one.whom ?? one.record ?? '-'}`, outcome: ['head', 'inside', 'tense', 'nobody'].includes(one.kind) ? 'unknown' : 'fail', severity: one.kind === 'never' ? 'block' : 'warning', message, expected: 'within the view', observed: one.quote, evidence: [{ scene: one.scene, block: one.block, quote: one.quote }], records: one.record ? [one.record] : [] }));
   }
   for (const book of new Set(model.scenes().map((scene) => scene.book))) for (const one of shares(model, book)) for (const off of one.off) {
     const percent = (value: number) => `${Math.round(value * 100)}%`;
@@ -773,7 +840,10 @@ function voices(model: Model): Finding[] {
   if (written.length) for (const one of unsheeted(model)) found.push(finding(model, { rule: 'VOICE-01', target: one.id, subject: `sheet.${one.id}`, outcome: 'unknown', severity: 'warning', message: `${model.name(one.id)} has ${one.lines} lines and no voice to hold them to. Give the record a voice with says, never, own, contractions or words.`, expected: 'a voice sheet', observed: one.lines }));
   for (const one of unheard(model)) if (theirs(one.scene)) found.push(finding(model, { rule: 'VOICE-01', scene: one.scene, subject: 'unheard', outcome: 'unknown', severity: 'warning', message: `Nobody knows who says ${one.unknown} of the ${one.of} lines here, so they are held to no voice. Connect them with "speaks"; extract_dialogue with unknown lists them.`, expected: 'a speaker for nine lines in ten', observed: one.unknown }));
   for (const scene of written) {
-    const signed = assertion(model, scene.id, 'voice_review', MAIN_FRAME, model.published(scene.id)!.id);
+    const heard = assertion(model, scene.id, 'voice_review', MAIN_FRAME, model.published(scene.id)!.id);
+    const meant = heard ? model.get(heard.id)?.data.voices : undefined;
+    // Somebody was given another voice since, or the scene another teller: then it was signed for something else.
+    const signed = heard && (!meant || meant === voicesPrint(model, scene.id)) ? heard : null;
     found.push(finding(model, { rule: 'VOICE-03', scene: scene.id, subject: 'heard', outcome: signed ? 'pass' : 'unknown', severity: 'block', message: signed ? `${signed.by} has heard every voice in this scene.` : 'Nobody but its writer has read this text for its voices: whether the narrator is the narrator, and every line its speaker\'s. That is signed with sign_review, kind voice_review.', expected: 'signed', observed: signed ? signed.id : 'not signed' }));
   }
   const test = lastTest(model);
@@ -1055,7 +1125,7 @@ function scriptForm(model: Model): Finding[] {
 }
 
 function globalFindings(model: Model): Finding[] {
-  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...seen(model), ...voices(model), ...telling(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...scriptForm(model), ...hygiene(model)]);
+  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...unlogged(model), ...craft(model), ...seen(model), ...voices(model), ...telling(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...scriptForm(model), ...hygiene(model)]);
 }
 
 export interface ValidateOptions { scenes?: string[]; rules?: string[]; includePassing?: boolean }
