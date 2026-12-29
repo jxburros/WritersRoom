@@ -104,6 +104,21 @@ describe('no way round', () => {
   });
 });
 
+describe('evidence in a draft', () => {
+  it('is judged where the new text has it, before it is published', () => {
+    const room = story({ continuity: 'off' });
+    put(room, author, { type: 'event', id: 'fall', title: 'Cal falls', scene: 's1', status: 'accepted' });
+    room.call(author, 'import_text', { scene: 's1', text: 'Cal fell off the wall.' });
+    room.call(author, 'add_links', { scene: 's1', links: [{ target: 'fall', relation: 'depicts', quote: 'Cal fell off the wall.' }] });
+    const { revision } = room.call(wendy, 'submit_draft', { scene: 's1', text: 'Cal fell off the high wall.' });
+    const { change } = room.call(wendy, 'propose_change', { scene: 's1', revision });
+    const stale = found(room, 'LINK-01', { change }).filter((one) => one.scene === 's1');
+    expect(stale).toHaveLength(1);
+    room.call(rex, 'review_link', { links: [stale[0].evidence[0].link], disposition: 'accept', change });
+    expect(found(room, 'LINK-01', { change }).filter((one) => one.scene === 's1')).toEqual([]);
+  });
+});
+
 describe('what the text says and the log does not', () => {
   const details = (room: Room, change: string) => (room.call(author, 'get_continuity', { scene: 's1', change }).not_logged as any[]).map((one) => one.kind).sort();
 

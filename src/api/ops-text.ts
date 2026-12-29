@@ -397,10 +397,11 @@ const operations: Operation[] = [
   {
     name: 'review_link',
     description: 'Accepts or rejects connections as evidence, or marks them as unclear. Accepting one whose passage has moved fixes it to where the passage is now. For a name that could be several things, give the scanner\'s link id for the one it is. Returns the connections as they now stand and every check of their scenes whose result changed.',
-    input: object({ links: strings('The connections, by id.'), disposition: str('What to do with them.', { enum: ['accept', 'reject', 'ambiguous'] }), reason: str('Why.'), except: strings('Ids among them to leave as they are.') }, ['links', 'disposition']),
+    input: object({ links: strings('The connections, by id.'), disposition: str('What to do with them.', { enum: ['accept', 'reject', 'ambiguous'] }), reason: str('Why.'), change: str('A proposed change: judge the connections as they are in its text.'), except: strings('Ids among them to leave as they are.') }, ['links', 'disposition']),
     writes: true,
     run: (ctx, input) => {
-      const { model } = ctx;
+      // In a change, a passage is judged where the new text has it, so that sound evidence need not wait for publication.
+      const model = input.change ? ctx.after(input.change) : ctx.model;
       const skip = new Set(asArray(input.except).map(String));
       const wanted = asArray(input.links).map(String).filter((id) => !skip.has(id));
       if (!wanted.length) throw new RoomError('invalid', 'Name at least one connection.');
@@ -435,7 +436,7 @@ const operations: Operation[] = [
       }
       const before = new Map(validate(model, { scenes: [...scenes] }).map((finding) => [finding.key, finding.outcome]));
       const written = ctx.write(ops, { reason: typeof input.reason === 'string' ? input.reason : `Review: ${input.disposition}` });
-      const after = ctx.model;
+      const after = input.change ? ctx.after(input.change) : ctx.model;
       const findings = validate(after, { scenes: [...scenes] });
       return {
         ok: true, tx: written.tx, snapshot: written.snapshot, links: ids.map((id) => linkById(after, id)).filter((view): view is LinkView => Boolean(view)).map((view) => presentLink(after, view)),

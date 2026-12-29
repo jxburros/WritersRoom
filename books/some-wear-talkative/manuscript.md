@@ -36,7 +36,7 @@ At the end of our own row sat a dowager with a superb violet plait, who had pawn
 
 You don't see much blue. Blue is a certainty, and people will generally sell a kidney first. There's a curate down in the lower town who put up his certainty of God against a new roof, and I went to hear him once, out of nosiness. He kept stopping to ask us what we thought. The place was packed.
 
-Mine is royal blue, which is another thing altogether. It's hereditary. It came in rather late, when I was twenty-two, and rather loud, and I happen to be the only one of the family who got it, as I was explaining to the new ambassador's wife from Yon, who had asked. She considered it for some time. Behind me Lord Venn had become interested in his boots, and Lady Venn moved her head perhaps half an inch from side to side.
+Mine is royal blue, which is another thing altogether. It was hereditary. It had come in rather late, when I was twenty-two, and rather loud, and I happened to be the only one of the family who'd got it, as I was explaining to the new ambassador's wife from Yon, who had asked. She considered it for some time. Behind me Lord Venn had become interested in his boots, and Lady Venn moved her head perhaps half an inch from side to side.
 
 "It's a beautiful colour," said the ambassador's wife, and patted my hand.
 
@@ -64,7 +64,7 @@ He stopped in the middle of the word. I saw him notice the rail. I saw him notic
 
 The wig sailed the width of the stand, turning over, and came down on a tray of pies. The tray was hanging from the neck of Jory Tabb. Jory was coxswain of the harbour boat for twenty-six years, and went out in it on nights when I'd have thought twice about the landing. He pledged his nerve for his granddaughter's lungs. The lungs were a great success. He had saved up to redeem it, what's more; he walked over the causeway with the money in a sock on the last day of his term, and found the Mount shut for the feast of a saint. I've been through three almanacs since then, looking for that saint. Now he sold pies, at a copper each, on the side away from the water, and jumped when the flags cracked.
 
-He knew what it was. He picked it out of the pastry and held it in both hands, with the wind running about in it, red as anything, and it would have taken him one second to put it on. The whole tier had stopped chewing. Then a man in Mount grey came down the steps, taking his time, and held open a bag.
+He knew what it was. He picked it out of the pastry and held it in both hands, with the wind running about in it, red as anything, and it would have taken him one second to put it on. The whole tier had left off chewing. Then a man in Mount grey came down the steps, taking his time, and held open a bag.
 
 "Obliged to you, Mr Tabb," he said. "Property of a client." And he wrote him out a receipt for it.
 
@@ -168,7 +168,7 @@ I waited, in case there was more. He seemed to be waiting too.
 
 There was a long hiss from inside the tent, as of something being put in a bucket.
 
-I could draw you what his face did, I've been over it a good many times. To begin with it did nothing. He went on standing there with his eyebrows a little up, the way you'd wait for somebody you could hear coming along a passage. He tried my left eye, and he tried the right one. Then it all came undone, from the top downwards, and he smiled at me. It was a perfectly kind smile. There was nothing holding it up. Behind him Gwenda, who had been grinning at the pair of us over the mare's back, stopped grinning, and turned round, and leaned her forehead on the saddle.
+I could draw you what his face did, I've been over it a good many times. To begin with it did nothing. He went on standing there with his eyebrows a little up, the way you'd wait for somebody you could hear coming along a passage. He tried my left eye, and he tried the right one. Then it all came undone, from the top downwards, and he smiled at me. It was a perfectly kind smile. There was nothing holding it up. Behind him Gwenda, who had been grinning at the pair of us over the mare's back, left off, and turned round, and leaned her forehead on the saddle.
 
 "Yeah," said Rollo. "He's got a blanket."
 
@@ -178,7 +178,7 @@ I could draw you what his face did, I've been over it a good many times. To begi
 
 "Walk about where?"
 
-"Just about," he said, and went. They were yelling for him from the beer tent, and he lifted an arm to them and kept going, out through the gate and up towards the harbour wall with one gauntlet on. The other was in the mud. Gwenda came and picked it up and wiped it on her tunic, and gave me a look I'd have thought excessive if I had backed a cart over her foot. They're all very sentimental about that horse.
+"Just about," he said, and went. They were yelling for him from the beer tent, and he lifted an arm to them and kept going, out through the gate and up towards the harbour wall with one gauntlet on. The other was in the mud. Gwenda came and picked it up and shook it, as one does for stones, and a bit of folded paper fell out. She read that. She put it away in her own pocket, and wiped the gauntlet on her tunic, and gave me a look I'd have thought excessive if I had backed a cart over her foot. They're all very sentimental about that horse.
 
 The man in grey had come round the end of the tents. He let Rollo have twenty yards, and went up after him towards the wall, at the same pace as before. As he passed he noticed that I was standing rather near a guy rope, and he stopped, and lifted it up out of my way.
 
@@ -192,9 +192,7 @@ He'd seen my face. I have no command of it at close quarters, and there it had b
 
 I went back up to the box. The pies were cold. Lady Venn had got the wig back from the Mount's table, on payment of a fee, and Lord Venn had his boots on the rail once more and was telling the ambassador's wife that he'd hardly noticed the wind.
 
-My man offered, later, to steam the hat. There was a dent in the brim on either side, about the width of a thumb.
-
-I told him to leave it.
+My man offered, later, to steam the hat. There was a dent in the brim on either side, about the width of a thumb, and I heard myself telling him, with some heat, that they were wearing them like that in Yon.
 
 * * *
 
@@ -774,11 +772,11 @@ He'd gone back to the window, and was looking at the place on the outfall where 
 
 "How?"
 
-Rollo can't lie. He doesn't do it badly, he just doesn't do it: he stops, like a horse at a gate, and waits there politely until you take him round some other way. He stood with his thumb rubbing up and down the nape of his neck. The rain ran down the glass behind him.
+Rollo can't lie. He doesn't do it badly, he just doesn't do it. He'll hand you some small true thing and hope it will do; and if it won't he stops, like a horse at a gate, and waits there politely until you take him round some other way. He stood with his thumb rubbing up and down the nape of his neck. The rain ran down the glass behind him.
 
 "He's good," he said in the end. "He's really honest, for a guy like that. I'll ask him." And then, "It's late. I'll walk you up."
 
-He walked on the outside all the way, where the gutter was. I told him about the eleven per cent. I told him again at the top of Tallow Hill, from a different angle, and he said that it was huge, and he asked how I'd thought of eleven, and he listened to the answer. When we got to the garden gate he stopped, with the lantern held low, so that I couldn't make out much of him but his boots.
+He walked on the outside all the way, where the gutter was. I told him about the eleven per cent. I told him again at the top of Tallow Hill, from a different angle, and he said that it was huge, and he asked how I'd thought of eleven, and he listened to the answer. At the garden gate he stood with the lantern held low, so that I couldn't make out much of him but his boots.
 
 "Say it isn't a jewel," said Rollo. "Lot 1. Say it's just some old thing, and it's been gone so long you'd stopped noticing. Would you still want it back?"
 
@@ -1012,11 +1010,9 @@ She sat for a while with her eyes shut.
 
 I had a look, in a tarnished mirror by the pass door, and saw what she meant. I'd had a bad night, but there is a certain line of the jaw.
 
-We left by the front. Rollo went ahead up the Stairs to see to his mare, Countess, whom he'd tied to a pump. My coat was still along the sill, and I went back for it, and as the shutter stood open I looked in. She hadn't moved. She'd got the lamp turned down and the tin in her lap, and she was singing, not loudly, in the old man's voice. *Put the kettle on, my darling, take my hat and take my shoes.* It was a silly tune with a good swing to it. She got through five verses with her eyes shut, and started on the sixth, and about halfway along the second line she stopped.
+We left by the front. Rollo went ahead up the Stairs to see to his mare, Countess, whom he'd tied to a pump. My coat was still along the sill, and I went back for it, and as the shutter stood open I looked in. She hadn't moved. She'd got the lamp turned down and the tin in her lap, and she was singing, not loudly, in the old man's voice. *Put the kettle on, my darling, take my hat and take my shoes.* It was a silly tune with a good swing to it. She got through five verses with her eyes shut, and started on the sixth, and about halfway along the second line the sound went.
 
-I waited on the step with my hand out for the coat. I thought she'd forgotten the words.
-
-After a minute I left it where it was.
+I stood on the step with my hand out for the coat. I thought she'd forgotten the words, and I was going to help her out with them, having picked them up by then; only I saw that her lips were still moving, and that she'd got as far as the bow, and I went up the Stairs in the wind without it.
 
 ## Terms
 
@@ -1054,7 +1050,7 @@ He was behind the second barrel, on one leg, holding his other foot. He hadn't g
 
 "Do what? I haven't got a programme."
 
-Marrow had brought the bread down at ten, smelling of camphor, with a curl of tissue paper caught in the hinge of her arm. She stood a long while looking at it. Then she put it in her apron pocket, and cut all the crusts off, which nobody had asked for, and she didn't call anybody pet until the second plate.
+Marrow had brought the bread down at ten, smelling of camphor, with a curl of tissue paper caught in the hinge of her arm. She stood a long while looking at the paper. Then she put it in her apron pocket, and cut all the crusts off, which nobody had asked for, and she didn't call anybody pet until the second plate.
 
 "For the minutes," said a voice from the table under the stairs, and it was Odile. I could tell by then. I was rather pleased with how well I could tell. Marrow sits back with her weight on the flesh hip and calls me pet; Tuppence has whatever it is halfway picked before you've finished saying it was locked. Odile squares things. She had squared the Minute book to the table edge and the inkwell to the book, and she had unscrewed the crowbar from the left arm, which Tuppence had swapped with Mrs Lathe until noon, and laid it where it could be seen to have been laid. "It is now noon."
 
@@ -1062,7 +1058,7 @@ Her jaw clicked. Pell, who was eating an onion on an upturned crate, took out a 
 
 "Before we spend another day on his chin," said Odile, "the company should be clear what it is doing. Item. A pledge may be redeemed. If it is redeemed, at the price, with the ticket, its working stands. Whatever it did, it goes on doing. Item. A pledge may be stolen." She turned a page. "If it is stolen, its working comes undone at the next tide."
 
-Behind the second barrel Rollo was counting out his stretch under his breath. He had got to seven. He stopped, and began again at one.
+Behind the second barrel Rollo was counting out his stretch under his breath. He had got to seven. He began again at one.
 
 "All of it?" I said.
 
@@ -1090,13 +1086,13 @@ Odile found the page. "Item. A person found inside the Mount with what is not hi
 
 "Forty feet of harbour wall."
 
-The sea shoved. Pell looked at his onion. "That's the horse and cart," he said, "and then they start on me." Tuppence asked whether eight could split it, and Odile said that eight in one body were eight clients, and would be charged eight times. Wendell wanted to know if they could take the way he asked for things, because then he'd just have to go without. Constance said she'd be had up as whoever she was wearing, and then as herself. Mr Hask turned his cuff over. "One would not have a great deal to offer them," he said. It came round to the second barrel. "They can have what they like," said Rollo, to his foot.
+The sea shoved. Pell looked at his onion. "That's the horse and cart," he said, "and then they start on me." Tuppence asked whether eight could split it, and Odile said that eight in one body were eight clients, and would be charged eight times. Wendell wanted to know if they could take the way he asked for things, because then he'd just have to go without. Mr Hask turned his cuff over. "If ours is stolen, one has it back by the next tide," he said. "I hadn't followed that, until now. One had hoped for a cupboard." He got the cuff straight. "I find that I should still prefer it to parties." It came round to the second barrel. "They can have what they like," said Rollo, to his foot.
 
 "And me?"
 
 "Your family stands surety," said Odile. "I imagine they would send it to your sister."
 
-I'd been getting on so well with the barrels. I said, and I made it sound handsome, that nobody had been paid yet, and that anyone who wished to go home might do it now without the least reflection on their character. I waited. I was rather hoping somebody would, so that there'd be a sort of general movement. Constance examined her stick. Mr Hask stayed exactly where he was. Marrow's hip settled into the bench. The goat left, but it came back.
+I'd been getting on so well with the barrels. I said, and I made it sound handsome, that it wasn't too late, and that anyone who wished to go home might do it now, and keep what they'd had, without the least reflection on their character. I waited. I was rather hoping somebody would, so that there'd be a sort of general movement. Constance examined her stick. Mr Hask stayed exactly where he was. Marrow's hip settled into the bench. The goat left, but it came back.
 
 "Saturday's the public day," said Constance. "That's Thursday, Friday, and on. Stop being gracious and get your chin in."
 
@@ -1118,7 +1114,7 @@ Everybody looked at the barrel. Tuppence, who had been about to say something un
 
 The light was behind him, so I had him from the boots up, and there was no point at which it got worse. He was about my height and a few years older, in Mount grey, very plain and well cut. He came down without touching the rail. His hair was a dark green, the green of the underside of a yew, and there was a lot of it, and under it a face that I've several times tried to describe. I get as far as the eyebrows and have to go for a walk. Constance lowered her flask.
 
-"Emeric Stott," he said. "Appraiser. I'm your man inside." He looked round the cellar, taking things in one at a time, and I could practically hear him putting a price on the chair. When he came to me he stopped. "Highness. We've met. You were in a hurry."
+"Emeric Stott," he said. "Appraiser. I'm your man inside." He looked round the cellar, taking things in one at a time, and I could practically hear him putting a price on the chair. When he came to me he left off counting. "Highness. We've met. You were in a hurry."
 
 "I am often in a hurry," I said. "Did I tread on you?"
 
@@ -1206,7 +1202,7 @@ Gwenda stopped with the strap in her hand.
 
 "Sir Rollo's horse. At home."
 
-"Highness, Pargeter's dead." She said it quite gently. "He's been dead four winters. He's under the plum tree at Nethersole. There's a tin sign. They spelt it wrong, and it's the landlord's own name. Sir Rollo's mum called him for the landlord. She wanted one Pargeter about the place that did as he was told."
+"Highness, Pargeter's dead." She said it quite gently. "He's been dead four winters. He's under the plum tree at Nethersole, in his blanket. There's a tin sign. They spelt it wrong, and it's the landlord's own name. Sir Rollo's mum called him for the landlord. She wanted one Pargeter about the place that did as he was told."
 
 "He told me the other day he doesn't like the rain."
 
@@ -1222,7 +1218,7 @@ It was a bad minute. I went over it and saw what had to be done. He mustn't find
 
 "Carrots," said Gwenda, into the hoof.
 
-"Thank you," I said, and went in to find my hat. One puts a palm to the wall in passing. It was very cold, and I could feel the sea lean on the far side of it. The woman in the lane had turned up her collar. She was still there.
+"Thank you," I said, and went in to find my hat. One puts a palm to the wall in passing. It was very cold, and I could feel the sea lean on the far side of it. The woman in the lane had turned up her collar, and was still looking at our grating, like somebody who has been told that it does something on the hour.
 
 * * *
 
@@ -1338,7 +1334,7 @@ I don't propose to itemise the next quarter of an hour. He did; I have since see
 
 When we had the chair upright again I was sitting in it with my shirt anyhow and my feet on the basin, laughing, I forget what at. It struck me that I had gone a whole quarter of an hour without once bringing up Rollo, and I told him so.
 
-He'd been laughing as well. It suited him; he looked surprised by it. He stopped, by degrees, and considered me as people do a coin before they bite it.
+He'd been laughing as well. It suited him; he looked surprised by it. He left off, by degrees, and considered me as people do a coin before they bite it.
 
 He had me get up, and sat down where I'd been, with his back to the glass. He put his left hand on the tide-table. He looked straight up at me, and I noticed that he'd gone rather white round the nostrils, and he said, quite plainly:
 
@@ -1398,7 +1394,7 @@ He stopped, the way he does, and the rain ran off his chin. "Could I have a diff
 
 I said that I was afraid not altogether. It had all been going swimmingly, and then he'd sat down with a face like death and told me about the price of tallow.
 
-Rollo's hands stopped where they were.
+Rollo's hands stayed where they were.
 
 "The price of tallow," he said.
 
@@ -1422,7 +1418,7 @@ Pistols. I'd given up hope of them. I'd had a speech ready since Wednesday, with
 
 Stott was in the chair, where I had left him. He saw who it was. He got to his feet and stood there with his arms at his sides, like someone who has always known that this would fall due. And Rollo walked straight across the shop, streaming, and put both arms round him.
 
-He didn't say anything that I could hear. He hung on, with his cheek against all that green, as you would with somebody at the side of a grave. Stott's hands stuck out at either side. One of them had the pen in it. I could see him going through it for the catch. Then his forehead went down on that great wet shoulder, all at once, and stayed there. Mrs Tiplady put her head in with a kipper on a fork, saw how it was, and drew it out again.
+He didn't say anything that I could hear. He hung on, with his cheek against all that green, the way people do at gravesides. Stott's hands stuck out at either side. One of them had the pen in it. I could see him going through it for the catch. Then his forehead went down on that great wet shoulder, all at once, and stayed there. Mrs Tiplady put her head in with a kipper on a fork, saw how it was, and drew it out again.
 
 I stood in the rain in my warm coat and went at it from every side, and there was only the one way that I could make it come out.
 
@@ -1486,17 +1482,17 @@ You go up a broad stone stair, and there's the Long Gallery. Emeric Stott was at
 
 "None," said Stott. "I look every morning."
 
-I had thought that it would be horrible. It's two hundred paces from end to end, with a polished floor and tall windows down the left-hand side, and all along the right, on brass hooks, from the height of your knee to as high as a man can reach off a ladder, is hair. It's clean, and combed, and hung in order, starting at the top of the stairs with the reds, and it's like walking slowly down the inside of a sunset; people come out for the day with sandwiches. It smells of beeswax, and very slightly of heads. Nobody talks above a murmur. What you hear is boots, and under that a sort of tick, tick, from one end to the other, which is all those little cards stirring on their strings. Each hook had a card. *Temper, one, male. Little used. Fiddle-playing. Sense of direction: found wandering.* Where the greens began there was a couple of about thirty, holding hands. They'd both been cropped, not long ago, and it was growing in brown. *How they met,* said the card in front of them. *A dance. Two views, to be sold together.*
+I had thought that it would be horrible. It's two hundred paces from end to end, with a polished floor and tall windows down the left-hand side, and all along the right, on brass hooks, from the height of your knee to as high as a man can reach off a ladder, is hair. It's clean, and combed, and hung in order, starting at the top of the stairs with the reds, and it's like walking slowly down the inside of a sunset; people come out for the day with sandwiches, and with children, one of whom had folded himself a boat out of something buff. It smells of beeswax, and very slightly of heads. Nobody talks above a murmur. What you hear is boots, and under that a sort of tick, tick, from one end to the other, which is all those little cards stirring on their strings. Each hook had a card. *Temper, one, male. Little used. Fiddle-playing. Sense of direction: found wandering.* Where the greens began there was a couple of about thirty, holding hands. They'd both been cropped, not long ago, when the term ran out, and what was growing in was brown. It does come in plain after that. There's nothing left to show. *How they met,* said the card in front of them. *A dance. Two views, to be sold together.*
 
 "It sounds nice," the girl said.
 
 "It does, doesn't it," said the man, and they read it through again.
 
-And here and there among the greens was a bare hook, with its card already written. Mr Hask had stopped at one of those. He had his hat in his hand. *Accident, foundry,* it said. *Vivid.*
+And here and there among the greens was a bare hook, with its card already written. Mr Hask was at one of those. He had his hat in his hand. *Accident, foundry,* it said. *Vivid.*
 
 "They've spelt it correctly," he said. "One feared they mightn't," and he put out one brass finger and set the card straight.
 
-I had stopped by a window. A small usher hurried up to me with his hands clasped.
+I'd got as far as a window. A small usher hurried up to me with his hands clasped.
 
 "If I might, sir. Not in the light. It's the blue," he said, and he took me by both elbows, delicately, and moved me a yard to the left.
 
@@ -1504,9 +1500,7 @@ It was all like that. A clerk with an armful of files flattened himself against 
 
 "Not till Midsummer, sir," said the usher, quite tenderly.
 
-I supposed the chair was for whoever was going to guard it. The jewel, I thought: they were giving it an alcove to itself. I leaned over the rope to see if there was a cushion. When I straightened up Stott had come down the other side of the gallery with his tray. He'd seen me being moved. He was looking at the chair, now, and at the water, and there was nothing left in his face of Thursday, or of anything. It went on for so long that I patted my top pocket at him, to show I'd got his terms on me. A label slid off the tray, and then several. He didn't pick them up. He turned and went away down the back stairs at something very near a run.
-
-I thought that I must be looking well.
+The jewel, I thought. They were giving it an alcove to itself. I leaned over the rope to see if there was a cushion. When I straightened up Stott had come down the other side of the gallery with his tray. He'd seen me being moved. He was looking at the chair, now, and at the water, and there was nothing left in his face of Thursday, or of anything. It went on for so long that I patted my top pocket at him, to show I'd got his terms on me. A label slid off the tray, and then several. He didn't pick them up. He turned and went away down the back stairs at something very near a run.
 
 "In your own time, Constance," said Odile, out of the side of her mouth.
 
@@ -1660,7 +1654,7 @@ I had left my hat on the table there. I'm always being given tickets for that ha
 
 "Mind how we go," he said.
 
-"You weren't searched," said Tuppence, when we got outside. She'd stopped dead on the mat. She had one stocking on and an arm under the other arm. "They had my *eye* out. My own *eye*. They passed it round on a saucer, they never even asked. And they never laid a finger on you. You could've had the whole bloody catalogue down your trousers!"
+"You weren't searched," said Tuppence, when we got outside. She was standing on the mat and wouldn't come off it. She had one stocking on and an arm under the other arm. "They had my *eye* out. My own *eye*. They passed it round on a saucer, they never even asked. And they never laid a finger on you. You could've had the whole bloody catalogue down your trousers!"
 
 I said it was a question of bearing.
 
@@ -1686,13 +1680,15 @@ Tuppence had been two seconds off it. Constance had been a verse away from the g
 
 "She sewed my button on."
 
-We were about a third of the way over. Pell was up in front, driving from one post to the next with his chin on his chest, and the horse was in it to the knees. Every tenth post has a niche in it, with a saint. Pell had been taking his hat off to those. I noticed he had started doing it to the ones in between. The cart was only a flat with rails. On it we had Constance in the mustard chair, lashed down; and Tuppence and me along the tail, and Rollo's boots. Rollo was in the water with his shoulder to the near wheel. The goat couldn't swim, so the goat had been given the bath, and was sitting up in it, and Wendell was out ahead of us with the tow rope in his teeth, feeling for the edge of the road with his hands. He'd come up every so often and tell Pell "left a bit." He was the only one of us who was having a nice time.
+We were about a third of the way over. Pell was up in front, driving from one post to the next with his chin on his chest, and the horse was in it to the knees. Every tenth post has a niche in it, with a saint. Pell had been taking his hat off to those. I noticed he had started doing it to the ones in between. The cart was only a flat with rails. On it we had Constance in the mustard chair, lashed down; and Tuppence and me along the tail, and Rollo's boots. Rollo was in the water, walking, with his shoulder to the near rail. The goat couldn't swim, so the goat had been given the bath, and was sitting up in it, roped on behind the chair, and Wendell was out ahead of us with the tow rope in his teeth, feeling for the edge of the road with his hands. He'd come up every so often and tell Pell "left a bit." He was the only one of us who was having a nice time.
 
 There ought to have been one more. Stott was to have met us on the slip with anything he'd been able to pick up, and Pell had waited four minutes for him, which in Pell was passion. The porter said that Mr Stott had gone by the staff boat, just before the bell. He'd been in a hurry.
 
+"Then he went before they had found his key," said Odile. "I should like to know what he knew."
+
 "It'll be the tallow," I said.
 
-Rollo said something, to the wheel.
+Rollo said something, to the rail.
 
 "We go back at night," Tuppence said. "Did three of her doors in my *head* while they had my eye out. Ten says—"
 
@@ -1704,7 +1700,7 @@ Wendell's head came up beside the wheel. His hair had gone a deep, pleased viole
 
 "What?"
 
-"I thought there must be something special about the one in the cupboard. Because there's a lady at the front with the ordinary ones. At the little table?" He'd taken the cap off, and was feeling about inside. "I asked if I could have one and she said, of course, dear, they're free. I didn't have to do *anything*. I got two. She thought the frog might like one."
+"I thought there must be something special about the one in the cupboard. Because there's a lady at the front with the ordinary ones. At the little table?" He'd taken the cap off. They're oilskin, the Mount's caps, with a flap that buttons, since a porter may have to come home wet; and he undid it and felt about inside. "I asked if I could have one and she said, of course, dear, they're free. I didn't have to do *anything*. I got two. She thought the frog might like one."
 
 He held it up out of the sea. It had a buff cover. THE SHEARING, it said. MIDSUMMER NIGHT. ALL WELCOME.
 
@@ -1713,6 +1709,14 @@ Nobody spoke for the space of about two posts.
 "Did I do it wrong?" said Wendell.
 
 "No, my duck," said Constance, faintly, from the chair. "You're the only professional here. Give it to the Queen's brother, before I'm sick."
+
+"Mr Stott said that they were locked in the press," said Odile.
+
+"So they were. I saw them, there were five hundred."
+
+"He goes in by the staff stairs," said Marrow slowly. "Every day of his life. I don't suppose he's ever once come in at the front, poor lamb."
+
+"It was on the notice," said Odile. "By the door. Item three. I read it out to the company at three o'clock." She looked at her card, and turned it over, and looked at the rings on the other side. "I took it to be last year's."
 
 They made room for me against the rail. I could see that Lot 1 had the first page to itself, with a border, and I turned that down at the corner, and wouldn't let them look. I'd been looking forward to it for more than a week. I wanted to come to it properly.
 
@@ -1750,7 +1754,7 @@ She'd never sounded like that before, and I would have liked her to stop. I held
 
 "'Pledged by Osbert R., in the year of the flood,'" I read, "'against one harbour wall, forty feet thick; the said wall to stand for as long as the pledge be held. Aged four at time of pledge. Since grown. Sound in wind and limb. Own teeth throughout. Blue, a later addition.'" I put it down. "That's wrong, for a start. It's hereditary."
 
-I don't know why that should have been the thing I chose to argue with. No one took me up on it. Rollo had turned his face away, against the wheel.
+I don't know why that should have been the thing I chose to argue with. No one took me up on it. Rollo had turned his face away, against the rail.
 
 "'Has been kept in good order,'" I said.
 
@@ -1772,11 +1776,13 @@ I did think. I could see that she was offering me something, and that it was kin
 
 Her arm stayed where it was. She didn't say anything else.
 
-I have made a good deal of people's faces in this, so I had better do them all. Constance had taken off the grey wig and was holding it in her lap; she looked very old, and extremely angry, and it wasn't with me. Pell had half turned round. Wendell had his chin on the edge of the cart, by my knee, with his hair gone no colour. He kept opening his mouth to ask for something and not being able to think what. And there was Rollo, up to the thighs in the sea with his back against the wheel. I once saw him carry a dog home that a cart had gone over, and he'd looked like that. It went to my heart, because he'd got there so fast: they'd every one of them been astonished first, you could see it arrive and see it turn into the other thing, and Rollo had gone directly to being sorry. That's like him, I thought. He doesn't stop to be surprised.
+I have made a good deal of people's faces in this, so I had better do them all. Constance had taken off the grey wig and was holding it in her lap; she looked very old, and extremely angry, and it wasn't with me. Pell had half turned round. Wendell had his chin on the edge of the cart, by my knee, with his hair gone no colour. He kept opening his mouth to ask for something and not being able to think what. And there was Rollo, up to the thighs in the sea, with a hand on the rail, and letting it tow him. I once saw him carry a dog home that a cart had gone over, and he'd looked like that. It went to my heart, because he'd got there so fast: they'd every one of them been astonished first, you could see it arrive and see it turn into the other thing, and Rollo had gone directly to being sorry. That's like him, I thought. He doesn't stop to be surprised.
 
 "Item," said Odile. It wasn't quite steady. She cleared her throat and did it again. "Item. If he is redeemed, he is free, and the wall stands. The figure?"
 
 "I turned it upside down," I said. "It didn't help."
+
+She held out her hand for the thing, and found the place, and I saw her go along it twice with her pen. "That is more than the country," she said. "I do not mean more than it has. I mean that if one sold it." She turned back to the buff cover. "And they are giving these away. It will be in every kitchen by Monday."
 
 "Then, item. If he is not redeemed, he is sold. The wall stands. He belongs to whoever has bought him."
 
@@ -1794,7 +1800,7 @@ You never see it from out there. Nobody goes out there to look. If you live in t
 
 I said, "I did tell you that it just sat there."
 
-It was the best I could do, and it fell in the water with the rest. The horse blew down his nose. I looked at that smoke. And I began, for lack of anything better, to go back over how I had got here; and I came to something, and stopped, and went over it again with care, because it surely couldn't be so.
+It was the best I could do, and it fell in the water with the rest. The horse blew down his nose. I looked at that smoke. And I began, for lack of anything better, to go back over how I had got here; and I came to something, and went over it again with care, because it surely couldn't be so.
 
 "Odile," I said. "What have we paid you, up to now?"
 
@@ -1816,13 +1822,27 @@ It was the best I could do, and it fell in the water with the rest. The horse bl
 
 "Eleven per cent," said Odile, in a tiny voice. Then a noise came out of her that I can only compare to a gate, and she put her face down on her brass hand, and howled.
 
-It took the lot of us. I don't defend it. Constance was beating on the arm of the chair with the wig. Pell had his hat over his face, and his shoulders were going, and out from underneath it he said, "He *haggled*," and it set us off again. I laughed until I was lying on my back on the boards with tears running into my ears, and the sky going by. Somebody was holding on to my foot. Tuppence kept trying to work out what I'd have been by the pound. Every time it began to die down, someone would say "in his *socks*," and up it went; and we were still at it, helpless, clutching at each other's sleeves, when the horse stopped, and Pell took his hat off his face and said that the water was over the axle.
+It took the lot of us. I don't defend it. Constance was beating on the arm of the chair with the wig. Pell had his hat over his face, and his shoulders were going, and out from underneath it he said, "He *haggled*," and it set us off again. I laughed until I was lying on my back on the boards with tears running into my ears, and the sky going by. Somebody was holding on to my foot. Tuppence kept trying to work out what I'd have been by the pound. Every time it began to die down, someone would say "in his *socks*," and up it went; and we were still at it, helpless, clutching at each other's sleeves, when the cart wasn't moving any more, and Pell took his hat off his face and said that the water was over the axle.
 
-We stopped laughing then. Everybody got off except Constance and the goat. I'd never pushed a cart before, and I pushed that one with my cheek flat to the tailboard and the sea coming in at my collar, and I should think that it was four hundred yards. Wendell went under the front of it and lifted. No one said anything but "left" and "now". When at last the wheels rang on the slip the tide came up after them and shut over the road, and if you hadn't known, you would have said that there had never been one.
+It went very quiet. You could hear it running through the spokes.
 
-There's a bit of dry stone there, right underneath the wall. We stood about on it, streaming. Some boys were fishing off the top, and one of them waved. I went over and set my palm against the stone, as I had by the door of the Second Opinion, only that this time I was on the other side, with the sea. It was very cold, and it didn't feel as though it had anything to do with me.
+"How far?" said Odile.
 
-My nose was running. I went into my top pocket for a handkerchief. I found Stott's offer in there, all four clauses gone to pulp but for the tail of the last, which said *your own face*, and stuck to the back of it was half a form with holes along the edge. It was my ticket for the hat. I had the hat on. I was going to throw it away, and I saw that it was printed.
+"Four hundred yards. He'll not pull it with that lot on." He was already knotting up the reins. "He'll swim if I let him, and then we've no horse. Off, all of you. Downstream side's the side that kills you, so get on the other."
+
+Odile buttoned the catalogue back into the porter's cap, and gave the cap to Constance to sit on.
+
+Everybody got off except Constance and the goat. I had thought that I knew what cold was. It had hold of me by the ribs before I'd found the bottom, and then I had found it, and it was moving. I'd never pushed a cart before. I put my hat on the goat, for safety, and my cheek flat to the tailboard, next to Tuppence, who had set the wood one against it like a prop and was swearing at the pair of them, and Pell said "Now," and nothing whatever happened; and he said "Now," and it gave about a foot.
+
+We did it by posts. There are forty to the last stretch. You got the wheels as far as one, and hung on to it, and got your breath, and let go. Somewhere before the twentieth a wave went over all of us who were in it, without breaking, quite smoothly, like somebody drawing up a sheet, and when it had gone by, the chair was where it had been, with Constance in it, wet to the lap, holding her tobacco tin above her head and swearing in a good clear chest voice so that we should know where to push. The road went from under my left foot. I don't mean that I slipped, I mean that it wasn't there. I had time to think how annoyed Tilly would be. Then I was hanging in the air by the back of my coat, and Rollo had me by it, in one hand, with the other on the wheel and the wheel on his chest; and he looked at me, with his hair all down in his eyes, exactly as if I had been the one holding him up.
+
+"Right," said a voice out of the sea. "Right! Right! There's a hole, I'm in it!" And our corner of the cart rose up by itself. Wendell had got his back under the axle. I have seen eight men fail to shift that cart in a dry yard. He carried it over the place, singing out all the time how sorry he was about the bump, and set it down on stone.
+
+No one said anything after that but "right" and "now". I counted posts. Every tenth one had its saint, and I'd passed two of those before I noticed that I was asking them for things. When at last the wheels rang on the slip the tide came up after them and shut over the road, and if you hadn't known, you would have said that there had never been one.
+
+There's a bit of dry stone there, right underneath the wall. We stood about on it, streaming. Some boys were fishing off the top, and one of them waved. I went over and set my palm against the stone, as I had by the door of the Second Opinion, only that this time I was on the other side, with the sea. It was very cold, and it didn't feel as though it had anything to do with me. There was that noise in it that Ballast had been on about, low down, like furniture being moved in another house.
+
+My nose was running. I went into my top pocket for a handkerchief. I found Stott's offer in there, all four clauses gone to pulp but for the tail of the last, which said *your own face*, and stuck to the back of it was half a form with holes along the edge. That had come through without a mark. They print them on something like sailcloth, over there; they don't care to lose track of a thing merely because it's been in the sea. It was my ticket for the hat. I'd got the hat back from the goat, and had it on. I was going to throw it away, and I saw that it was printed.
 
 OUT, ON APPROVAL, it said. *Lot 1. To be returned by Midsummer Night.* And then: *In the care of*. There was a dotted line; and along it, and over the end of it, and down the margin, where he'd found there wasn't room, somebody had written in large round careful letters, with a blot at the place where he had stopped to think about the spelling:
 
