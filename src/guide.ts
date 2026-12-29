@@ -38,6 +38,7 @@ const lifecycle = `The usual order of work on a scene:
 2. get_context gives the brief, the contract, how things stand on entry, what is unresolved and what must stay possible later, within a token budget. What it read is recorded on the assignment.
 3. submit_draft sends prose, connections, a continuity log, proposed records, open questions and deviations in one request. Without a log and a second reader's signature the scene is not published (see the continuity topic). It answers with the result of every check as if the draft were published, and with any connection it could not place. A partial draft can be saved with partial: true.
 4. A reviewer looks at the connections (review_link), signs what only a person can know (sign_review: that the cast of a frame is complete, that a reader would not learn the secret), and records a decision on each warning (resolve_finding).
+   Somebody who did not make it also reads the plan the scene rests on, and agrees to it (second_look; guide topic eyes).
 5. propose_change shows what publishing would do: which checks change, which connections stop holding, whose work in progress would be affected. approve records a reviewer's verdict.
 6. commit_change publishes, all or nothing. It fails, and keeps the draft, if something the draft was based on has changed, if a finding blocks, if a warning has no decision or if an assumption does not hold.
 7. list_work shows which assignments now need another look because something they read has changed.
@@ -187,7 +188,7 @@ const tropeGuide = `Tropes and techniques can be planned for a scene, for a chap
 - inverted: true says that it is turned over on purpose. note says how, and what the reader is to expect.
 - Before drafting, get_context gives the larger tropes a scene stands in, with where each was set up and built on, and when it is due.
 - Connect the passage with uses_technique, technique and stage: setup, build or payoff. A use without a stage is the whole thing. Preparing is not landing.
-- Rule PLAN-01: when its place is written, a planned trope has a passage that a reviewer accepted as landing it, or the scene is not published. What is not wanted any more is dropped by a planner, with a reason: dropped: "...". A mention is not a use. A reviewer who is not sure does not accept.`;
+- Rule PLAN-01: when its place is written, a planned trope has a passage that a reviewer accepted as landing it, or the scene is not published. What is not wanted any more is dropped by a planner, with a reason: dropped: "..."; that counts once somebody else has agreed (second_look). A mention is not a use. A reviewer who is not sure does not accept.`;
 
 const voiceGuide = `A book has as many voices as it has speakers, and one more: whoever tells it. They stay who they are, however many hands write.
 
@@ -207,4 +208,15 @@ What is checked: POV-01, that every scene has a teller and a focus. POV-02, that
 
 A claim is a fact with perspective (who believes or says it), value (what they say), truth (what is so), from (the scene), quote, and learned (when the reader finds out). The truth has to agree with the record: there may be a lie, and there is one truth. The teller has to agree with themselves too. get_narrator gives all of it.`;
 
-export const GUIDE: Record<string, string> = { narrator: narratorGuide, voice: voiceGuide, continuity: continuityGuide, tropes: tropeGuide, subplots, work: lifecycle, contracts, relations, rules, records, points: pointsGuide, script };
+const eyesGuide = `Nobody signs for their own work. A text, its log, its connections and a change have always needed somebody else. Once more than one agent works on a project, so does the plan.
+
+What waits: records of the plan that an agent made or changed (people, places, facts, events, relationships, scenes, chapters, books, contracts, project settings), until somebody else has read them as they are now. What a person wrote needs no look, nor does what came in with a change that somebody else approved. A reviewer who accepts what another put forward has looked at it.
+
+- SEEN-01: an agent's scene is not published while it rests on a part of the plan that only its maker has seen: the scene itself, its chapter and book, whoever and whatever is in it, what happens in it, the facts it sets.
+- What switches a check off does nothing until somebody else agrees: a trope that is dropped, an exception, apart on a scene, continuity off, and a waiver by whoever wrote the text or for the plan as a whole.
+
+second_look lists what waits, with each record in full, who made it, and its print. Read each one: is it right, does it agree with the rest, is the reason a good one? Then call it again with records [{id, print}] for those you agree to. The print is of what you read; if it changed in between, you read it again. You cannot agree to what you had a hand in. What is wrong you leave out, and say why to its maker: in a comment, or a change of your own, which then waits for them.
+
+A change made afterwards waits again, by itself. A dropped trope stays agreed to when the rest of the scene's record changes. The author can set policy.secondLook on the project to always or off; only a person can.`;
+
+export const GUIDE: Record<string, string> = { eyes: eyesGuide, narrator: narratorGuide, voice: voiceGuide, continuity: continuityGuide, tropes: tropeGuide, subplots, work: lifecycle, contracts, relations, rules, records, points: pointsGuide, script };

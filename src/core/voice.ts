@@ -1,4 +1,5 @@
 import { certain, speeches, type Speech } from './dialogue.js';
+import { apartAgreed, exceptionsOf } from './eyes.js';
 import type { Model, SceneInfo } from './model.js';
 import { formatOf } from './script.js';
 import { spoken, wordCount, wordsOf } from './text.js';
@@ -59,7 +60,7 @@ const middle = (values: number[]): number => { const sorted = [...values].sort((
 export function narration(model: Model): { scenes: Narration[]; usual: Map<string, Measure> } {
   return model.memo('voice.narration', () => {
     const named = new Set(asArray(model.project().voice?.sample as string[]));
-    const rows = model.scenes().flatMap((scene): Array<{ scene: SceneInfo; words: number; measure: Measure; apart: string | null }> => { const found = narrationOf(model, scene.id); return found ? [{ scene, ...found, apart: typeof scene.data.apart === 'string' ? scene.data.apart : null }] : []; });
+    const rows = model.scenes().flatMap((scene): Array<{ scene: SceneInfo; words: number; measure: Measure; apart: string | null }> => { const found = narrationOf(model, scene.id); return found ? [{ scene, ...found, apart: typeof scene.data.apart === 'string' && apartAgreed(model, scene.id) ? scene.data.apart : null }] : []; });
     const teller = (scene: SceneInfo): string => String(scene.data.pov ?? '');
     const usual = new Map<string, Measure>();
     for (const who of new Set(rows.map((row) => teller(row.scene)))) {
@@ -95,7 +96,7 @@ export function slips(model: Model): Slip[] {
     const out: Slip[] = [];
     const people = model.all('object').filter((one) => ['person', 'group'].includes(one.data.kind));
     const owned = people.flatMap((one) => asArray(sheetOf(model, one.id).own).map((phrase) => ({ whose: one.id, phrase: String(phrase) })));
-    const excused = model.all('exception').filter((one) => one.data.kind === 'voice' && one.data.withdrawn !== true);
+    const excused = exceptionsOf(model).filter((one) => one.data.kind === 'voice');
     const free = (scene: string, block: string, what: string) => excused.some((one) => one.data.scene === scene && one.data.block === block && (!one.data.text || within(what, String(one.data.text)) || within(String(one.data.text), what)));
     for (const line of saidBy(model)) {
       if (!line.speaker) continue;

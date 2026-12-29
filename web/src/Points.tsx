@@ -13,7 +13,7 @@ export interface Technique { id: string; name: string; about: string; points: Su
 interface Anchor { at: number; want: Bounds }
 interface BeatRow extends Beat { book: string | null; scene: string | null; planned: boolean; state: 'landed' | 'waiting' | 'missing' | 'ahead'; landings?: Array<{ scene: string; link: string; accepted: boolean; quote: string }> }
 interface Expected { key: string; genre: string; name: string; by: number; book: string | null; met: boolean; waiting: boolean; subverted: boolean; due: boolean; scene: string | null; any_of: string[] }
-interface TropeRow { level: 'scene' | 'chapter' | 'book'; of: string; technique: string; name: string; state: string; note?: string; why?: string; inverted?: boolean; due: string | null; uses: Array<{ scene: string; stage: string | null; accepted: boolean; link: string; quote: string }> }
+interface TropeRow { asked?: string | null; level: 'scene' | 'chapter' | 'book'; of: string; technique: string; name: string; state: string; note?: string; why?: string; inverted?: boolean; due: string | null; uses: Array<{ scene: string; stage: string | null; accepted: boolean; link: string; quote: string }> }
 interface ScoringSettings { preset: string | null; adjusted: boolean; curve: Anchor[]; beats: Beat[]; path: string; genres: string[]; every: Sum; severity: string; scenes: number | null; demand: number; ground: Sum; world: string | null }
 export interface PointsAnswer {
   on: boolean; scenes: Row[]; too_long_without: Array<{ category: string; scene: string; since: number; most: number; waiting: boolean }>;
@@ -155,12 +155,12 @@ function Tropes({ rows }: { rows: TropeRow[] }) {
   return (
     <section>
       <h2>Planned tropes <span className="count">{rows.length}</span></h2>
-      <p className="small muted">For the whole book, for a chapter or for a scene. Each has to land by its place, or be dropped with a reason.</p>
+      <p className="small muted">For the whole book, for a chapter or for a scene. Each has to land by its place, or be dropped with a reason that somebody else agrees to.</p>
       <table className="table">
         <thead><tr><th scope="col">Trope</th><th scope="col">For</th><th scope="col">Stands</th><th scope="col">Where</th><th scope="col">Due by</th></tr></thead>
         <tbody>{(['book', 'chapter', 'scene'] as const).flatMap((level) => rows.filter((row) => row.level === level)).map((row) => (
           <tr key={`${row.of}.${row.technique}`}>
-            <th scope="row">{row.name}{row.inverted ? <span className="small muted"> turned over</span> : null}{row.note ?? row.why ? <span className="block small muted">{row.note ?? row.why}</span> : null}</th>
+            <th scope="row">{row.name}{row.inverted ? <span className="small muted"> turned over</span> : null}{row.note ?? row.why ? <span className="block small muted">{row.note ?? row.why}</span> : null}{row.asked ? <span className="block small muted">Asked to drop it, waiting for a second look: {row.asked}</span> : null}</th>
             <td>{row.level === 'book' ? 'The book' : row.level === 'chapter' ? `Chapter: ${whose(row)}` : whose(row)}</td>
             <td><Tag kind={row.state === 'missing' ? 'warn' : row.state === 'done' ? 'plain' : 'proposed'}>{TROPE_STATE[row.state] ?? row.state}</Tag></td>
             <td>{row.uses.map((use) => <span key={use.link} className="block small"><a href={href(`scene/${use.scene}`, { link: use.link })}>{plan.sceneLabel(use.scene)}</a>{use.stage ? `, ${{ setup: 'set up', build: 'built on', payoff: 'paid off' }[use.stage] ?? use.stage}` : ''}{use.accepted ? '' : ', not reviewed'}</span>)}</td>

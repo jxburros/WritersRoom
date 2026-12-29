@@ -1,3 +1,4 @@
+import { partsOf, printOf, restsOn, secondLook, waiting } from '../core/eyes.js';
 import { continuity, continuityPrint, filedUnder, logOf, normalizeEntries, planAgainstProse, unfiled } from '../core/continuity.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -504,6 +505,44 @@ const operations: Operation[] = [
     },
   },
   {
+    name: 'second_look',
+    description: 'A second pair of eyes on the plan. Once more than one agent works on a project, what one puts in the plan (records, dropped tropes, exceptions, scenes meant to sound otherwise, waivers of their own) is read by another before a scene resting on it is published. Without records: lists what waits, in full, with who made it. With records: agrees to them, exactly as they were read. To disagree, leave them out and say why in a comment or a change.',
+    input: object({ scenes: strings('Only what these scenes rest on.'), records: list(object({ id: str('The record.'), print: str('Its print, from the list: what was read is what is agreed to.') }, ['id', 'print']), 'What you have read and agree with.'), note: str('What you checked.'), withdraw: str('Instead: the id of a look of yours to take back.'), ...PAGING }),
+    writes: true,
+    run: (ctx, input) => {
+      const { model, view } = ctx;
+      if (typeof input.withdraw === 'string' && input.withdraw) {
+        const signed = ctx.need(input.withdraw, 'assertion');
+        const written = ctx.write([{ op: 'patch', id: signed.id, set: { withdrawn: true }, base: signed.rev }]);
+        return { ok: true, tx: written.tx, snapshot: written.snapshot };
+      }
+      const all = waiting(model).filter((one) => view.sees(one.record.id));
+      if (asArray(input.records).length) {
+        const given = asArray(input.records).filter(isObject);
+        if (given.length > 200) throw new RoomError('invalid', 'At most 200 at once.');
+        const ops = [...new Map(given.map((one) => [String(one.id), one])).values()].map((one) => {
+          const record = ctx.need(one.id);
+          if (printOf(record) !== one.print) throw new RoomError('stale_input', `${record.id} is not as you read it. Read it again.`, { changed: [{ id: record.id, by: record.actor.name }] });
+          const open = all.find((other) => other.record.id === record.id);
+          if (!open) return null;
+          if (ctx.actor.kind === 'agent' && open.by.some((maker) => maker.id === ctx.actor.id)) throw new RoomError('missing_authority', `You had a hand in ${record.id} yourself, so someone else has to look at it.`);
+          return { op: 'create' as const, type: 'assertion', id: newId('sign'), data: { kind: 'second_look', target: record.id, print: one.print, parts: partsOf(record), ...(typeof input.note === 'string' && input.note ? { note: input.note.slice(0, 2000) } : {}) } };
+        }).filter((op) => op !== null);
+        if (!ops.length) return { ok: true, unchanged: true, note: 'None of these waits for a second look.', snapshot: ctx.snapshot };
+        const written = ctx.write(ops);
+        return { ok: true, tx: written.tx, snapshot: written.snapshot, agreed: ops.length, still_waiting: waiting(ctx.model).filter((one) => ctx.view.sees(one.record.id)).length };
+      }
+      const only = asArray(input.scenes).map((id) => ctx.need(id, 'scene').id);
+      const wanted = only.length ? new Set(only.flatMap((id) => [...restsOn(model, model.scene(id)!)])) : null;
+      const paged = page(all.filter((one) => !wanted || wanted.has(one.record.id)), input.cursor, input.limit ?? 50, 200);
+      return {
+        wanted: secondLook(model), total: all.filter((one) => !wanted || wanted.has(one.record.id)).length,
+        waiting: paged.items.map(({ record, by }) => ({ id: record.id, type: record.type, name: model.name(record.id) || null, by: by.map((one) => one.name), yours: by.some((one) => one.id === ctx.actor.id), print: printOf(record), ...(record.reason ? { reason: record.reason } : {}), data: record.data })),
+        ...(paged.next_cursor ? { next_cursor: paged.next_cursor } : {}), snapshot: ctx.snapshot,
+      };
+    },
+  },
+  {
     name: 'compare_revisions',
     description: 'Two revisions of a scene side by side: each paragraph as kept, changed, added or removed, and what became of every connection: kept, moved with its words, needing another look because its surroundings changed, in more than one place, or gone. Also whose work in progress read the scene.',
     input: object({ scene: str('The scene.'), from: str('The earlier revision. Default: the one before `to`.'), to: str('The later revision. Default: the published one.') }, ['scene']),
@@ -569,7 +608,7 @@ const operations: Operation[] = [
       }
       const paged = page(items, input.cursor, input.limit, 200);
       const changes = model.all('change').filter((one) => one.data.status === 'proposed' && view.sees(one.id)).map((one) => ({ id: one.id, title: one.data.title, by: one.madeBy.name, at: one.madeAt, scenes: one.data.scenes ?? [], impact: one.data.impact ?? null, approvals: model.all('approval').filter((approval) => approval.data.change === one.id).map((approval) => ({ by: approval.actor.name, verdict: approval.data.verdict, note: approval.data.note ?? null })) }));
-      return { items: paged.items, total: paged.total, ...(paged.next_cursor ? { next_cursor: paged.next_cursor } : {}), changes, snapshot: ctx.snapshot };
+      return { items: paged.items, total: paged.total, ...(paged.next_cursor ? { next_cursor: paged.next_cursor } : {}), changes, second_look: waiting(model).filter((one) => view.sees(one.record.id) && !one.by.some((maker) => maker.id === ctx.actor.id)).length, snapshot: ctx.snapshot };
     },
   },
   {

@@ -1,3 +1,4 @@
+import { waiverStands } from '../core/eyes.js';
 import { claims, MODE_SAYS, shares, slipsOfView, viewOf } from '../core/narrator.js';
 import { cards, lastTest, lineOf, mistaken, narration, saidBy, sheetOf, slips, TRAITS, unsheeted } from '../core/voice.js';
 import { trackedItems } from '../core/continuity.js';
@@ -146,7 +147,8 @@ export const worldOperations: Operation[] = [
       }
       const id = newId('waiver');
       const written = ctx.write([{ op: 'create', type: 'waiver', id, data: { finding: finding.key, rule: finding.rule, ruleVersion: finding.version, deps: finding.deps, ...(finding.scene ? { scene: finding.scene } : {}), outcome: finding.outcome, severity: finding.severity, disposition, reason: input.reason.trim().slice(0, 4000) } }]);
-      return { ok: true, id, tx: written.tx, snapshot: written.snapshot, finding: finding.key, outcome: finding.outcome, note: 'The finding stays as it is. This decision stops applying when what it rests on changes.' };
+      const stands = waiverStands(change && change.data.status === 'proposed' ? ctx.preview(change.data.ops) : ctx.model, ctx.model.get(id)!);
+      return { ok: true, id, tx: written.tx, snapshot: written.snapshot, finding: finding.key, outcome: finding.outcome, ...(stands ? {} : { waits: 'You wrote this text, or it concerns the plan as a whole, so this counts once somebody else has agreed to it with second_look.' }), note: 'The finding stays as it is. This decision stops applying when what it rests on changes.' };
     },
   },
   {

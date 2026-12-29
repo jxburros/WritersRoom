@@ -78,7 +78,7 @@ Writers Room is a program that speaks MCP over its own input and output, which i
    - Confirm that you trust the program. Togetherness starts it once to see what it offers.
 3. On **New run**, under **What agents get**, give it to everyone or to some.
 
-Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 12,600 tokens with every call for all 45. Untick the ones a run does not need under **What it offers**.
+Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 13,000 tokens with every call for all 46. Untick the ones a run does not need under **What it offers**.
 
 **How it fits the way Togetherness works.** Togetherness gives every agent its own instance of a tool, on its own copy of the working folder, and saves the files a call changed back into the working folder. If two agents change the same file, one change is dropped. A database file would lose work at once. So a project is kept as a journal of small text files, and each instance only ever adds to files of its own. Two instances never touch the same file, and copies are brought together by copying files. Every instance reads all the files in one fixed order and arrives at the same project. See [How it keeps one story from many copies](#how-it-keeps-one-story-from-many-copies).
 
@@ -186,6 +186,7 @@ Links are stored apart from the prose, as offsets counted in Unicode code points
 | CONT-02 | A continuity log for every scene an agent writes, and a second reader who signed it |
 | ITEM-02 | Something that is kept track of, used where it is not, by whom it is not with, or as its power does not allow |
 | CONT-03 | A scene that filed no facts under somebody or something in it |
+| SEEN-01 | Scenes that rest on parts of the plan only their maker has seen |
 | POV-01 to 04 | Scenes without a teller or a focus; a telling that leaves its place; characters with too little or too much of the book; an unreliable narrator's claims against what happened |
 | VOICE-01 | Words a character would never say, somebody else's phrases in their mouth, and frequent speakers without a voice on record |
 | VOICE-02 | Narration that drifts from how its teller usually sounds |
@@ -306,6 +307,15 @@ The logs are read in the order things happen, together with the plan's facts and
 
 Drafts written side by side are checked together: `validate` and `get_points` take a proposed `change`. Writers get how things stand in `get_context`; `get_continuity` gives it for one scene, or everything on record about one person, place, system or subplot, with quotes; the app shows the same on each record. The project's `continuity` is `agents` (the default), `everyone` or `off`. The checks know what is on record; a slip that nobody logged is still for the second reader to see.
 
+## A second pair of eyes
+
+No agent signs for its own work. That has always held for texts, connections and changes. Once more than one agent works on a project it holds for the plan as well:
+
+- **What an agent puts in the plan** is read by somebody else before a scene that rests on it is published (SEEN-01). Your own records need no second look, and neither does anything that came in with an approved change.
+- **What switches a check off** does nothing until somebody else agrees: a planned trope that is dropped, an exception, a scene that is meant to sound different, a waiver by whoever wrote the text.
+
+`second_look` lists what waits, and takes agreement to exactly what was read; a later change waits again. The **Review inbox** shows the same list, so you can be the second pair of eyes too. `policy.secondLook` on the project can be `when_shared` (the default), `always` or `off`, and only a person can change it.
+
 ## Everybody sounds like themselves
 
 **The narration** is measured scene by scene, without the dialogue, and set against what is usual for the same teller: sentence length, contractions, comparisons, adverbs, semicolons, dashes, questions. A scene that is far off is pointed out (VOICE-02), which is how a second writer's hand shows. A scene meant to sound otherwise says why (`apart`). The author can name scenes that have it right (`voice.sample` on the project).
@@ -409,7 +419,7 @@ Error codes: `invalid`, `not_found`, `forbidden`, `missing_authority`, `conflict
 | `extract_dialogue` | Only what is said, by everybody or by some characters, with how each speaker is known |
 | `check_names` | Which of some names are banned, or the whole list |
 
-There are 44 in all; the rest cover records, history, search, import and export, review queues, branches, earlier lines, reports and budgets.
+There are 45 in all; the rest cover records, history, search, import and export, review queues, branches, earlier lines, reports and budgets.
 
 ## Command line
 
@@ -458,6 +468,7 @@ npm test
 | `tests/engine.test.ts` | The journal, the fixed order, rules of who may change what, reservations, branches, the seal |
 | `tests/names.test.ts` | Banned names, and what the author asks for |
 | `tests/continuity.test.ts` | Contradictions, carried facts, ruled-out words, logs and signatures; tropes of scenes, chapters and books |
+| `tests/eyes.test.ts` | The second look: what waits, who may agree, and what does nothing until then |
 | `tests/narrator.test.ts` | Tellers, focus, limits, perspective time and unreliable narrators |
 | `tests/voice.test.ts` | The narration's voice, character sheets, the blind test and its signature |
 | `tests/story-world.test.ts` | How much is asked, worlds and their systems, subplots and what happens out of sight, chapter rhythm |

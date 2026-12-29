@@ -6,6 +6,7 @@ import { beatsOf, boundWords, droughts, expectationsOf, gapsOf, scoringOf, story
 import { HOW_TO_NAME, namesWords, unaskedFor, unaskedIn } from './names.js';
 import { continuity, enforcedFor, guarded, logOf, notShown, planAgainstProse, unfiled } from './continuity.js';
 import { firstHeading, formatOf } from './script.js';
+import { exceptionsOf, restsOn, secondLook, waiting, waiverStands } from './eyes.js';
 import { claims, slipsOfView, shares, unproven, viewOf } from './narrator.js';
 import { plotLine, subplotsOf } from './subplots.js';
 import { lastTest, mistaken, narration, slips, TRAITS, unheard, unsheeted } from './voice.js';
@@ -36,6 +37,7 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'VOICE-01': { version: 1, title: 'Whether each character sounds like themselves', basis: 'structured' },
   'VOICE-02': { version: 1, title: 'Whether the narration keeps one voice', basis: 'text' },
   'VOICE-03': { version: 1, title: 'Whether a listener can tell the characters apart, and has listened', basis: 'editorial' },
+  'SEEN-01': { version: 1, title: 'Whether somebody other than its maker has seen the plan a scene rests on', basis: 'editorial' },
   'POV-01': { version: 1, title: 'Who tells each scene, and through whom it is seen', basis: 'structured' },
   'POV-02': { version: 1, title: 'Whether the telling keeps its place: one person, one head, and what the teller can know', basis: 'text' },
   'POV-03': { version: 1, title: 'How much of the book each character has', basis: 'structured' },
@@ -355,7 +357,7 @@ function repetition(model: Model): Finding[] {
   const window: number = settings.window ?? 1e9;
   const phraseWords: number = settings.phraseWords ?? 6;
   const phraseWindow: number = settings.phraseWindow ?? 3;
-  const allowed = model.all('exception').filter((one) => one.data.withdrawn !== true);
+  const allowed = exceptionsOf(model);
   const excused = (scene: string, block: string, line: string) => allowed.find((one) => one.data.scene === scene && (!one.data.block || one.data.block === block) && (!one.data.text || wordsOf(String(one.data.text)).join(' ') === line || line.includes(wordsOf(String(one.data.text)).join(' '))));
   const found: Finding[] = [];
   const lines = new Map<string, { scene: SceneInfo; block: string; text: string }>();
@@ -699,6 +701,28 @@ function agrees(model: Model): Finding[] {
   return found;
 }
 
+/** What one agent put in the plan and nobody else has read. */
+function seen(model: Model): Finding[] {
+  if (!secondLook(model)) return [];
+  const all = waiting(model);
+  const open = new Map(all.map((one) => [one.record.id, one]));
+  const found: Finding[] = [];
+  const used = new Set<string>();
+  const say = (ids: string[]) => `${ids.slice(0, 6).map((id) => { const record = open.get(id)!.record; return record.type === 'waiver' ? `the waiver of ${record.data.finding}` : model.name(id) || (record.data.reason ? `the exception "${String(record.data.reason).slice(0, 60)}"` : id); }).join('; ')}${ids.length > 6 ? `; and ${ids.length - 6} more` : ''}`;
+  for (const scene of model.scenes()) {
+    const mine = [...restsOn(model, scene)].filter((id) => open.has(id)).sort(compare);
+    for (const id of mine) used.add(id);
+    const text = model.published(scene.id);
+    if (!text) continue;
+    const agent = text.version.madeBy.kind === 'agent';
+    if (!agent && !mine.length) continue;
+    found.push(finding(model, { rule: 'SEEN-01', scene: scene.id, subject: 'plan', outcome: mine.length ? 'unknown' : 'pass', severity: agent ? 'block' : 'info', message: mine.length ? `This scene rests on ${plural(mine.length, 'part')} of the plan that only ${mine.length === 1 ? 'its maker has' : 'their makers have'} seen: ${say(mine)}. Somebody else reads them, and agrees with second_look.` : 'Somebody other than its maker has seen everything in the plan that this scene rests on.', expected: 'a second look', observed: mine.map((id) => [id, open.get(id)!.record.rev]), records: mine.slice(0, 50) }));
+  }
+  const rest = all.map((one) => one.record.id).filter((id) => !used.has(id));
+  if (rest.length) found.push(finding(model, { rule: 'SEEN-01', subject: 'rest', outcome: 'unknown', severity: 'info', message: `${plural(rest.length, 'part')} of the plan that no scene rests on yet ${rest.length === 1 ? 'has' : 'have'} been seen only by whoever made ${rest.length === 1 ? 'it' : 'them'}: ${say(rest)}.`, expected: 'a second look', observed: rest.length }));
+  return found;
+}
+
 /** Who tells it, from where, what they can know, and what they get wrong. */
 function telling(model: Model): Finding[] {
   const found: Finding[] = [];
@@ -917,7 +941,7 @@ function asPlanned(model: Model): Finding[] {
     const partly = one.uses.filter((use) => use.stage === 'setup' || use.stage === 'build');
     found.push(finding(model, {
       rule: 'PLAN-01', scene: one.due, subject: `${one.level === 'scene' ? 'technique' : `${one.level}.${one.of}`}.${one.technique}`, outcome: one.state === 'done' ? 'pass' : one.state === 'waiting' ? 'unknown' : 'fail', severity: severityIn(one.due),
-      message: one.state === 'done' ? `${one.name} was planned ${where}, and lands.` : one.state === 'waiting' ? `${one.name} was planned ${where}. A passage is put forward for it, and no reviewer has accepted that it does.` : `${one.name} was planned ${where}${one.note ? ` (${one.note})` : ''}, and ${partly.length ? 'it is only prepared: no passage lands it' : 'no passage is connected that does it'}. Write it, connect it, or have a planner drop it with a reason (dropped on the technique).`,
+      message: one.state === 'done' ? `${one.name} was planned ${where}, and lands.` : one.state === 'waiting' ? `${one.name} was planned ${where}. A passage is put forward for it, and no reviewer has accepted that it does.` : `${one.name} was planned ${where}${one.note ? ` (${one.note})` : ''}, and ${partly.length ? 'it is only prepared: no passage lands it' : 'no passage is connected that does it'}. ${one.asked ? `Dropping it was asked for ("${one.asked}"), and counts once somebody else has agreed with second_look.` : 'Write it, connect it, or have a planner drop it with a reason (dropped on the technique), which somebody else then has to agree to.'}`,
       expected: one.technique, observed: one.state, evidence: one.uses.map((use) => evidenceOf(use.link)), records: one.uses.map((use) => use.link.target),
     }));
   }
@@ -1031,7 +1055,7 @@ function scriptForm(model: Model): Finding[] {
 }
 
 function globalFindings(model: Model): Finding[] {
-  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...voices(model), ...telling(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...scriptForm(model), ...hygiene(model)]);
+  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...seen(model), ...voices(model), ...telling(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...scriptForm(model), ...hygiene(model)]);
 }
 
 export interface ValidateOptions { scenes?: string[]; rules?: string[]; includePassing?: boolean }
@@ -1041,7 +1065,7 @@ export function validate(model: Model, options: ValidateOptions = {}): Finding[]
   const scope = options.scenes ? new Set(options.scenes) : null;
   const scenes = model.scenes().filter((scene) => !scope || scope.has(scene.id));
   const policy = policyOf(model.project());
-  const waivers = model.all('waiver').filter((waiver) => waiver.data.withdrawn !== true);
+  const waivers = model.all('waiver').filter((waiver) => waiver.data.withdrawn !== true && waiverStands(model, waiver));
   const found = [...scenes.flatMap((scene) => sceneFindings(model, scene.id)), ...globalFindings(model).filter((one) => !scope || (one.scene !== undefined && scope.has(one.scene)))]
     .filter((one) => !options.rules?.length || options.rules.includes(one.rule))
     .map((one): Finding => {

@@ -178,6 +178,8 @@ describe('things that are kept track of', () => {
   });
 });
 
+const look = (room: Room) => room.call(rex, 'second_look', { records: room.call(rex, 'second_look', {}).waiting.map(({ id, print }: any) => ({ id, print })) });
+
 describe('planned tropes', () => {
   const use = (technique: string, quote: string, stage?: string) => ({ relation: 'uses_technique', technique, quote, ...(stage ? { stage } : {}) });
   const log = [entry('sets', 'odile', 'place', 'here', 'Odile')];
@@ -192,6 +194,9 @@ describe('planned tropes', () => {
     expect(plan(room, id)).toEqual([['s1', 'technique.banter', 'unknown'], ['s1', 'technique.cliffhanger', 'fail']]);
     accept(room, 's1', revision);
     room.call(pia, 'put_records', { records: [{ id: 's1', techniques: ['banter', { technique: 'cliffhanger', dropped: 'The quiet end is better.' }] }] });
+    // One agent's word for it is not enough.
+    expect(plan(room, id)).toEqual([['s1', 'technique.cliffhanger', 'fail']]);
+    look(room);
     expect(plan(room, id)).toEqual([]);
   });
 
@@ -204,6 +209,7 @@ describe('planned tropes', () => {
     // Set up is not landed, and it is not due before the chapter ends.
     expect(plan(room, change(room, ['s1', first]))).toEqual([]);
     sign(room, 's1', first);
+    look(room);
     room.call(author, 'commit_change', { change: change(room, ['s1', first]) });
     const told = room.call(wendy, 'get_context', { scene: 's2' }).sections.find((one: any) => one.id === 'tropes').text;
     expect(told).toContain('This chapter: only one bed [only_one_bed], turned over on purpose: There are six beds.. So far: set up in s1. IT HAS TO LAND IN THIS SCENE');

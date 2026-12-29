@@ -1,3 +1,4 @@
+import { exceptionsOf, offAgreed } from './eyes.js';
 import { linksByTarget, sceneLinks } from './links.js';
 import { MAIN_FRAME, type Model, type SceneInfo } from './model.js';
 import { wordsOf } from './text.js';
@@ -39,7 +40,7 @@ const slot = (one: { subject: string; about: string }): string => `${one.subject
 
 export type Enforced = 'agents' | 'everyone' | 'off';
 /** Whose scenes need a log and a second reader. A person who is the author is asked for neither, unless they say so. */
-export const enforcedFor = (model: Model): Enforced => (['agents', 'everyone', 'off'] as const).find((one) => one === model.project().continuity) ?? 'agents';
+export const enforcedFor = (model: Model): Enforced => { const asked = (['agents', 'everyone', 'off'] as const).find((one) => one === model.project().continuity) ?? 'agents'; return asked === 'off' && !offAgreed(model) ? 'agents' : asked; };
 
 export function normalizeEntries(input: unknown, model: Model): Entry[] {
   const list = asArray(input as any[]);
@@ -193,7 +194,7 @@ export function guarded(model: Model): Guarded[] {
     const found: Guarded[] = [];
     const facts = model.all('fact').filter((fact) => asArray(fact.data.rulesOut).length && !['superseded', 'proposed'].includes(fact.data.status));
     if (!facts.length) return found;
-    const excused = model.all('exception').filter((one) => one.data.kind === 'trait' && one.data.withdrawn !== true);
+    const excused = exceptionsOf(model).filter((one) => one.data.kind === 'trait');
     for (const fact of facts) {
       // What is true of a body is true of everybody in it.
       const whom = new Set([fact.data.subject, ...model.all('object').filter((one) => one.data.parent === fact.data.subject).map((one) => one.id)]);

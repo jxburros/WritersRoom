@@ -1,3 +1,4 @@
+import { dropAgreed } from './eyes.js';
 import { sceneLinks, type LinkView } from './links.js';
 import type { Model, SceneInfo } from './model.js';
 import { positionOf, scoringOf } from './points.js';
@@ -15,7 +16,7 @@ export const STAGES = ['setup', 'build', 'payoff'] as const;
 export type Stage = typeof STAGES[number];
 export interface Planned { technique: string; note?: string; dropped?: string; /** Turned over on purpose: the reader is to expect it, and get something else. */ inverted?: boolean; /** For a chapter or a book: the scene by whose end it has landed, or how far through the book, from 0 to 1. */ by?: string | number }
 export interface Use { link: LinkView; stage: Stage | null; accepted: boolean; scene: string }
-export interface Trope extends Planned { level: 'scene' | 'chapter' | 'book'; of: string; name: string; uses: Use[]; /** The scene by whose end it is due, if that scene is known. */ due: string | null; state: 'done' | 'waiting' | 'missing' | 'under_way' | 'ahead' }
+export interface Trope extends Planned { /** Somebody wants it dropped, and nobody else has agreed yet: until then it is still planned. */ asked?: string; level: 'scene' | 'chapter' | 'book'; of: string; name: string; uses: Use[]; /** The scene by whose end it is due, if that scene is known. */ due: string | null; state: 'done' | 'waiting' | 'missing' | 'under_way' | 'ahead' }
 
 const listed = (record: Version | undefined): Planned[] => asArray(record?.data.techniques as Planned[]).filter((one) => one && typeof one === 'object');
 
@@ -25,7 +26,8 @@ export function tropesOf(model: Model): Trope[] {
     const all = model.scenes();
     const out: Trope[] = [];
     const add = (level: Trope['level'], record: Version, scenes: SceneInfo[], dueFor: (one: Planned) => { scene: string | null; past: boolean }) => {
-      for (const one of listed(record)) {
+      for (const given of listed(record)) {
+        const one: Planned & { asked?: string } = given.dropped && !dropAgreed(model, record.id, given.technique) ? { ...given, dropped: undefined, asked: given.dropped } : given;
         const uses = scenes.flatMap((scene) => sceneLinks(model, scene.id).links.filter((link) => link.relation === 'uses_technique' && link.detail.technique === one.technique && link.validity === 'current' && link.review !== 'rejected').map((link): Use => ({ link, stage: STAGES.find((stage) => stage === link.detail.stage) ?? null, accepted: link.qualifies, scene: scene.id })));
         // Setting something up is not doing it, whatever the size.
         const lands = uses.filter((use) => use.stage === 'payoff' || use.stage === null);
