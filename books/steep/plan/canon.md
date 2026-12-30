@@ -33,3 +33,4 @@ The four bibles (mythology, characters, setting-and-period, tea-symbolism) were 
 - **Dryland is Tuesday and Thursday mornings at 6:15 from the Dunham lot,** all fall. Don't use a Mon/Wed/Fri schedule anywhere.
 - **Cody drinks hot sweet tea at the Silver Tea in ch 7, and nothing happens.** "Never hot in Act 1" isn't a rule. The clue is about tea *without sugar*.
 - **Two kinds of Tullis & Vane teapot.** Nearly every house in town has the brown Rockingham-glaze pot (it-tv-teapot). Verna also owns a white hotel-china pot with a blue band, dusty and unused, on top of her fridge. Ch 8's "white teapot with a blue band" is that second pot, and it's correct as written. The crack in the shape of the Ohio on a road map belongs to the squat **brown** pot she actually brews in (ch8s3 p2).
+- **Asa Kinnear was first written in the Ledger on Sept 28** (ch 6). Ch 9's line above Pearlie Stamper on the Aug 17 page is a different name, and writer-9 is changing it.

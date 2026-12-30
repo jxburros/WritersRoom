@@ -453,3 +453,14 @@ Status planned. Page events have a scene; offstage ones have during and learned.
 | `ev-verna-hip` | ch30s2 | page | sp-verna | Verna up and cursing her hip |
 | `ev-arc-cups-cold` | ch30s3 | page | arc-cody, arc-romance | Two cups going cold |
 | `ev-verna-leaves` | ch30s3 | page | sp-verna | Verna reads the leaves and doesn't say |
+| `ev-petey-snow` | ch18s2 | page | sp-petey | Petey at the snow reading |
+| `ev-petey-bus` | ch19s2 | page | sp-petey | Petey on the team bus |
+| `ev-verna-invites` | ch15s3 | offstage (learned ch16s2) | sp-verna | Verna invites both Wellers to Thanksgiving |
+| `ev-slip-window` | ch23s3 | page | th-slipping | Dusties behind the slip-house window |
+| `ev-slip-why` | ch24s1 | page | th-slipping | Why the names slip |
+| `ev-slip-bus` | ch26s1 | page | th-slipping | A teammate forgets his name |
+| `ev-slip-taps` | ch26s2 | page | th-slipping | Soft water through every tap |
+| `ev-slip-line` | ch26s3 | page | th-slipping | Names kept turn the dusties back |
+| `ev-slip-pulled-back` | ch27s3 | page | th-slipping | He pulls the soft water back |
+| `ev-russ-follows` | ch26s4 | page | sp-russ | Russ follows with the tin |
+| `ev-russ-keeps` | ch28s1 | page | sp-russ | Russ keeps him |

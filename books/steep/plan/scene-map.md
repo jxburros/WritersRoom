@@ -6,7 +6,7 @@ Every scene has a contract with id `<scene>.contract` (e.g. `ch23s2.contract`). 
 
 | Chapter | Scene | Title | Date | Summary |
 |---|---|---|---|---|
-| ch1 | s1 | Teague's Marathon, 5:10 a.m. | 2006-08-30 | Before dawn Cody buys his $1.69 gallon of sweet tea and a Route 44 for the drive; Mr. Teague says he'll rot his teeth. |
+| ch1 | s1 | Teague's Marathon, 5:10 a.m. | 2006-08-30 | Before dawn Cody buys his $1.69 gallon of sweet tea and fills his old Sonic Route 44 from it for the drive; Mr. Teague says he'll rot his teeth. |
 | ch1 | s2 | Always Warm | 2006-08-30 | Voluntary conditioning at the Dunham. The pool's always warm, said like weather. |
 | ch1 | s3 | The Porthole Mirror | 2006-08-30 | Locker-room mirror: Cody's hair is whiter than anyone's in the same chlorine (clue 4). |
 | ch1 | s4 | The Prizm | 2006-08-30 | Jolene in the Geo Prizm, the only person Cody is out to (8th grade, Sonic, cherry limeade). |
@@ -90,7 +90,7 @@ Every scene has a contract with id `<scene>.contract` (e.g. `ch23s2.contract`). 
 | ch21 | ch21s3 | Actually | 2007-01-06 | Cody asks Dez how he is, actually, and won't allow a bit; Dez talks about his dad and the AK Steel layoff for ten minutes. |
 | ch21 | ch21s4 | 41-14 | 2007-01-08 | OSU loses to Florida, a town-wide funeral; Russ in a buckeye necklace. |
 | ch22 | ch22s1 | The Driveway | 2007-01-15 | Russ comes home early and sees Cody and Lyle in the Corolla — not a kiss, close enough. |
-| ch22 | ch22s2 | Louder and Clearer | 2007-01-16 | Cody stops drinking the sweet tea and leaves Russ's new gallon unopened in the fridge, a first refusal before he knows it. |
+| ch22 | ch22s2 | Louder and Clearer | 2007-01-16 | Cody stops drinking the sweet tea and leaves Russ's new gallon unopened in the fridge, a refusal before he knows it is one. |
 | ch22 | ch22s3 | 2 a.m. at the Deep End | 2007-01-18 | Gilliland's drill breaks into the spring beside Kiln 3; across town a sound like a kettle under the floor. |
 | ch22 | ch22s4 | Everyone Remembers | 2007-01-18 | Everyone remembers everything: Brock's insult, the false start back on Cody, a junior who saw the Corolla, teachers spelling Weller right; late October homework yelled about (#1 on Cody's list of unexpected joys). |
 | ch23 | ch23s1 | The Tea Room | 2007-01-22 | Gilliland's half-built Tea Room in the restored decorating shop: exposed brick, lit shelves of Riverworks bottles, a bone-china service. |

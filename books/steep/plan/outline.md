@@ -349,7 +349,7 @@ On the night of the February ice storm, every kettle in town screams. The crew h
 - Lyle is the only one who isn't surprised by any of it.
 **Romance:** Lyle finds him in the breezeway at lunch, under the weight of it, and just stands next to him. It's the sycamore again.
 **Clues:** all fifteen are planted by now. (The break shows the mask coming off.)
-**Tea moment:** The new gallon Russ put in the fridge, which Cody leaves unopened. The first refusal, before he knows it is one.
+**Tea moment:** The new gallon Russ put in the fridge, which Cody leaves unopened. A refusal before he knows it is one. (The first *spoken* refusal is "No thank you" to Gilliland in ch 23.)
 **Funny:** The surreal experience of being yelled at by a teacher for late homework from October, which Cody ranks number one on his list of things he never expected to enjoy.
 **Heartfelt:** Petey, at practice, the only one who doesn't look at him differently: "You're still my captain." No crack. Cody keeps it together for Petey.
 **Closing hook:** Gilliland's Buick at the school curb, window down: "Cody. Come by the works after practice. I believe I knew your mother."
