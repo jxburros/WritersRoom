@@ -1,4 +1,5 @@
-import { habits, saidTwice } from '../core/craft/habits.js';
+import { checksOn, craftHabits } from '../core/craft/catalog.js';
+import { saidTwice } from '../core/craft/habits.js';
 import { bookPrint, lastRead, QUESTIONS, standing } from '../core/wholebook.js';
 import { waiverStands } from '../core/eyes.js';
 import { claims, MODE_SAYS, shares, slipsOfView, viewOf } from '../core/narrator.js';
@@ -101,7 +102,7 @@ export const worldOperations: Operation[] = [
   {
     name: 'validate',
     description: 'Runs the checks on scenes, a book or everything, and gives each finding with its rule, what was expected and found, the evidence, the basis (text: the words; structured: accepted annotations and state; editorial: a person\'s judgement) and the outcome: pass, fail, unknown or not applicable. No model is called. The same snapshot gives the same findings in the same order.',
-    input: object({ scenes: strings('Only these scenes.'), revision: str('With exactly one scene: check it as if this revision, such as a draft, were its published text.'), change: str('Check everything as it would be after this proposed change.'), book: str('Only this book.'), rules: strings(`Only these rules: ${Object.keys(RULES).join(', ')}.`), include_passing: bool('Also give checks that pass or do not apply. Default: only what is open.'), ...PAGING, snapshot: SNAPSHOT }),
+    input: object({ scenes: strings('Only these scenes.'), revision: str('With exactly one scene: check it as if this revision, such as a draft, were its published text.'), change: str('Check everything as it would be after this proposed change.'), book: str('Only this book.'), rules: strings('Only these rules, such as CONT-01 (guide topic rules).'), include_passing: bool('Also give checks that pass or do not apply. Default: only what is open.'), ...PAGING, snapshot: SNAPSHOT }),
     run: (ctx, input) => {
       let { model } = ctx;
       let scenes: string[] | undefined = asArray(input.scenes).map(String);
@@ -144,6 +145,9 @@ export const worldOperations: Operation[] = [
       if (finding.outcome === 'pass' || finding.outcome === 'not_applicable') throw new RoomError('invalid', 'That check passes. There is nothing to decide.');
       const disposition = input.disposition === 'note' ? 'note' : 'waive';
       const policy = policyOf(model.project());
+      if (disposition === 'waive' && finding.severity === 'block' && (finding.rule === 'NAME-01' || finding.rule === 'BAN-01') && ctx.actor.kind !== 'human') {
+        throw new RoomError('missing_authority', 'This is on the ban list: names and phrases that AI models fall back on. Only a person can let one through. Change the words.', { finding: finding.key });
+      }
       if (disposition === 'waive' && finding.severity === 'block' && !ctx.actor.roles.some((role) => policy.waiveBlocking.includes(role))) {
         throw new RoomError('missing_authority', `This finding blocks approval. Only ${policy.waiveBlocking.join(' or ')} can waive it. You can correct the prose or the connection, propose a change to the plan, or ask for the exception.`, { finding: finding.key, may_waive: policy.waiveBlocking });
       }
@@ -259,7 +263,7 @@ export const worldOperations: Operation[] = [
       }
       const last = lastRead(model, book);
       return {
-        book, scenes: mine.map((scene) => scene.id), questions: QUESTIONS, habits: habits(model).map((one) => ({ ...one, spots: one.spots.filter((spot) => ctx.view.text(spot.scene)) })), twice: saidTwice(model).filter((one) => ctx.view.text(one.scene)),
+        book, scenes: mine.map((scene) => scene.id), questions: QUESTIONS, habits: craftHabits(model).map(({ says_all: _says, severity: _severity, ...one }) => ({ ...one, spots: one.spots.filter((spot) => ctx.view.text(spot.scene)) })), twice: checksOn(model).has('craft.said_twice') ? saidTwice(model).filter((one) => ctx.view.text(one.scene)) : [],
         last: last ? { by: last.by, at: last.at, scenes: last.scenes, same_text: last.print === bookPrint(model, book), answers: last.answers, problems: last.problems.map((one) => ({ ...one, stands: standing(model, last).includes(one) })) } : null, snapshot: ctx.snapshot,
       };
     },

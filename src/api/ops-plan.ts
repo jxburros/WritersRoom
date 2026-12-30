@@ -1,11 +1,14 @@
 import { has, policyOf } from '../core/access.js';
 import { coverage } from '../core/coverage.js';
+import { craftView } from '../core/craft/catalog.js';
 import type { Op } from '../core/journal.js';
 import { allLinks } from '../core/links.js';
 import { Model } from '../core/model.js';
 import { lengthOf } from '../core/length.js';
-import { bannedNames, HOW_TO_NAME, isRequested, mayUseAnyName, NAME_KINDS, namesWords, requestedNames, unaskedFor } from '../core/names.js';
+import { askedByPeople, bannedNames, HOW_TO_NAME, isRequested, mayUseAnyName, NAME_KINDS, namesWords, requestedNames, unaskedFor } from '../core/names.js';
 import { gate, validate } from '../core/rules.js';
+import { BANNED_PHRASES, phraseAsked, phrasesIn } from '../core/craft/phrases.js';
+import { auditionOf, baselineOf, doneOf, questionsOf } from '../core/quality.js';
 import { normalizeRecord, PLAN_KINDS, slug } from '../core/schema.js';
 import type { Version } from '../core/state.js';
 import { wordCount } from '../core/text.js';
@@ -80,6 +83,16 @@ export function planOps(ctx: Ctx, records: Array<Record<string, any>>): { ops: O
     if (before?.type === 'object' && input.kind && before.data.kind && input.kind !== before.data.kind && typeof input.name === 'string' && input.name.trim() !== before.data.name) throw new RoomError('conflict', `The id ${given} already belongs to the ${before.data.kind} "${before.data.name}". For "${input.name.trim()}" choose another id, or leave the id out. To turn the ${before.data.kind} into a ${input.kind}, change the kind and the name one after the other.`);
     if (typeof type !== 'string' || !PLAN_KINDS.includes(type)) throw new RoomError('invalid', `Record ${index + 1} needs a type. These can be made here: ${PLAN_KINDS.join(', ')}.`);
     if (type === 'project' && input.policy !== undefined && ctx.actor.kind === 'agent' && !same(input.policy, before?.data.policy)) throw new RoomError('missing_authority', 'The policy says what is asked of agents, so only a person can change it. Ask the author.');
+    if (type === 'exception' && input.kind === 'phrase' && ctx.actor.kind !== 'human') throw new RoomError('missing_authority', 'An exception for a banned phrase lifts the ban list in one passage, and only a person can do that. Change the words, or ask the human author.');
+    // The ban list gives way only to a person. An agent, even one that acts as the author, cannot ask for a banned name or phrase.
+    if (type === 'project' && ctx.actor.kind !== 'human' && input.vision && typeof input.vision === 'object') {
+      for (const field of ['names', 'phrases'] as const) {
+        if (!(field in input.vision)) continue;
+        const had = new Set(asArray(before?.data.vision?.[field]).map(String));
+        const added = asArray(input.vision[field]).map((one) => String(one).trim()).filter((one) => one && !had.has(one));
+        if (added.length) throw new RoomError('missing_authority', `Only a person can lift the ban on ${field === 'names' ? 'a name' : 'a phrase'} that AI models fall back on (${added.slice(0, 5).join(', ')}). ${field === 'names' ? HOW_TO_NAME : 'Say what happens here in words of this story.'} If the human author wants it, they add it themselves.`, { field, added });
+      }
+    }
     if (input.type && before && input.type !== before.type) throw new RoomError('invalid', `${before.id} is a ${before.type}, not a ${input.type}.`);
     if (input.delete === true) {
       if (!before) throw new RoomError('not_found', `There is no record with the id ${given}.`);
@@ -145,8 +158,10 @@ function outline(ctx: Ctx): unknown {
   const present = (version: Version) => ({ id: version.id, title: version.data.title ?? null, order: version.data.order ?? null });
   return {
     books: view.clearance === 'reader' ? [] : model.all('book').sort((a, b) => compare(a.data.order ?? 0, b.data.order ?? 0)).map(present),
-    chapters: view.clearance === 'reader' ? [] : model.all('chapter').sort((a, b) => compare(a.data.order ?? 0, b.data.order ?? 0)).map((chapter) => ({ ...present(chapter), book: chapter.data.book ?? null })),
+    chapters: view.clearance === 'reader' ? [] : model.all('chapter').sort((a, b) => compare(a.data.order ?? 0, b.data.order ?? 0)).map((chapter) => { const done = doneOf(model).find((one) => one.chapter === chapter.id); return { ...present(chapter), book: chapter.data.book ?? null, ...(done ? { done: done.done, ...(done.done ? {} : { not_done: done.missing }) } : {}) }; }),
     scenes,
+    // What a reader is asked to guess at, as far as they have read. Nothing of the answer.
+    questions: questionsOf(model).filter((one) => view.clearance !== 'reader' || !ctx.actor.through || (model.scene(ctx.actor.through.split('#')[0]!)?.index ?? -1) < one.reveal.index).map((one) => ({ id: one.id, ask: one.ask, ...(view.clearance === 'reader' ? {} : { record: one.record, revealed_in: one.reveal.id }) })),
   };
 }
 
@@ -166,7 +181,7 @@ export const planOperations: Operation[] = [
       return {
         exists: Boolean(project), project: project ? { ...project.data, rev: project.rev } : null, policy: policyOf(project?.data), you, branch: ctx.branch, snapshot: ctx.snapshot,
         branches: [...ctx.engine.state.branches.values()].map((branch) => ({ name: branch.name, ...(branch.forked ? { from: branch.forked.from } : {}), changes: branch.log.length })),
-        length: lengthOf(model), ...(outline(ctx) as object), objects: counts,
+        length: lengthOf(model), craft: craftView(model), ...(outline(ctx) as object), objects: counts, voice: { chosen: baselineOf(model), audition: auditionOf(model) },
         counts: { facts: model.all('fact').filter((one) => view.sees(one.id)).length, events: model.all('event').filter((one) => view.sees(one.id)).length, links: view.full ? allLinks(model).filter((link) => link.stored).length : undefined },
         journal: { sealed: ctx.engine.journal.sealed, writers: ctx.engine.journal.byWriter.size, problems: [...ctx.engine.journal.problems].map(([file, problem]) => ({ file, problem })) },
       };
@@ -189,11 +204,17 @@ export const planOperations: Operation[] = [
   },
   {
     name: 'check_names',
-    description: 'Says whether names are free to use. Names that AI models fall back on are banned, for people, places, things and concepts, unless the author asked for them. With names: which of them are banned, and by what part. Without: the list itself, in pages.',
-    input: object({ names: strings('The names you think of using.'), kind: str('What they are names of, or which list to give.', { enum: NAME_KINDS }), ...PAGING, snapshot: SNAPSHOT }),
+    description: 'The ban list: names and phrases AI models fall back on, banned unless a person asked for them. names: which are banned. text: banned phrases in it. Neither: the list, in pages.',
+    input: object({ names: strings('Names to check.'), text: str('Prose to check for phrases.'), kind: str('What they are names of, or which list to give.', { enum: [...NAME_KINDS, 'phrases'] }), ...PAGING, snapshot: SNAPSHOT }),
     run: (ctx, input) => {
-      if (input.kind && !NAME_KINDS.includes(input.kind)) throw new RoomError('invalid', `The kind is one of ${NAME_KINDS.join(', ')}.`);
+      if (input.kind && input.kind !== 'phrases' && !NAME_KINDS.includes(input.kind)) throw new RoomError('invalid', `The kind is one of ${NAME_KINDS.join(', ')}, phrases.`);
       const asked = requestedNames(ctx.model);
+      const askedPhrases = askedByPeople(ctx.model, 'phrases');
+      if (typeof input.text === 'string' && input.text.trim()) {
+        const hits = phrasesIn([{ id: 'text', text: input.text.slice(0, 200_000) }]).filter((hit) => !phraseAsked(askedPhrases, hit));
+        return { phrases: hits.map((hit) => ({ found: hit.text, id: hit.phrase.id, like: hit.phrase.example })), free: !hits.length, how: 'Say what happens here in words of this story. Only a person can allow a banned phrase.', snapshot: ctx.snapshot };
+      }
+      if (input.kind === 'phrases') return { phrases: BANNED_PHRASES.map((one) => ({ id: one.id, like: one.example, ...(askedPhrases.includes(one.id) ? { asked_for: true } : {}) })), snapshot: ctx.snapshot };
       const names = asArray(input.names).map(String).filter((name) => name.trim()).slice(0, 200);
       if (names.length) {
         return { names: names.map((name) => { const banned = unaskedFor(ctx.model, { kind: input.kind === 'people' ? 'person' : 'other', name }); return { name, free: !banned.length, ...(banned.length ? { banned: banned.map((one) => one.name) } : {}) }; }), how: HOW_TO_NAME, snapshot: ctx.snapshot };

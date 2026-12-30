@@ -13,7 +13,7 @@ const HELP = `Writers Room ${VERSION}
 
   writers-room serve [folder]      Open the review app on a folder, in the browser.
   writers-room mcp [folder]        Give the tools to an agent, over this program's input and output (MCP).
-  writers-room tools               List the tools an agent gets, with what their descriptions cost.
+  writers-room tools               List the tools an agent gets, with what they cost against the baseline. --update locks a smaller surface in; --allow-growth accepts a larger one.
   writers-room demo [folder]       Put the example scene from the specification in a folder.
   writers-room import <file>       Bring a manuscript (Markdown, text) or a script (.fountain) into a folder.
   writers-room export              Print the manuscript as clean Markdown, or a script as Fountain (--format markdown|text|fountain).
@@ -103,10 +103,21 @@ async function main(): Promise<void> {
       return;
     }
     case 'tools': {
-      const server = new McpServer(fs.mkdtempSync(path.join((await import('node:os')).tmpdir(), 'wr-tools-')), { ...agentActor(args) });
-      const tools = server.tools();
-      for (const tool of tools) console.log(`${String(tool.name).padEnd(22)} ~${Math.round(JSON.stringify(tool).length / 4)} tokens`);
-      console.log(`\n${tools.length} tools, about ${Math.round(JSON.stringify(tools).length / 4)} tokens with every call.`);
+      // The tools are held to a baseline that may shrink and not grow: tests/mcp-surface.test.ts.
+      const { surface, surfaceGrowth, TOOL_CAP } = await import('./mcp.js');
+      const file = path.resolve(flag(args, 'baseline') ?? 'tests/mcp-surface-baseline.json');
+      const now = surface();
+      const baseline = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { roles: {} };
+      for (const [who, mine] of Object.entries(now)) {
+        console.log(`${who}: ${Object.keys(mine.tools).length} tools, ${mine.total_chars} characters (about ${mine.total_tokens} tokens) with every call; instructions ${mine.instructions_chars}.`);
+        for (const [tool, size] of Object.entries(mine.tools)) console.log(`  ${tool.padEnd(10)} ${String(size).padStart(5)}   baseline ${baseline.roles?.[who]?.tools?.[tool] ?? '-'}`);
+      }
+      const grown = surfaceGrowth(now, baseline.roles ?? {});
+      for (const one of grown) console.log(`GROWTH ${one}`);
+      if (!args.flags.has('update')) { if (grown.length) process.exitCode = 1; return; }
+      if (grown.length && !args.flags.has('allow-growth')) { console.error('The baseline is not raised without --allow-growth.'); process.exitCode = 1; return; }
+      fs.writeFileSync(file, `${JSON.stringify({ per_tool_cap: TOOL_CAP, roles: now }, null, 2)}\n`);
+      console.log(`Wrote ${file}.`);
       return;
     }
     case 'demo': {

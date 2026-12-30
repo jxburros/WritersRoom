@@ -36,11 +36,11 @@ export type Measure = Record<Trait, number>;
 const ENOUGH = 350;
 const round = (value: number): number => Math.round(value * 10) / 10;
 
-export function narrationOf(model: Model, scene: string): { words: number; measure: Measure } | null {
-  const revision = model.get(scene)?.data.revision;
+export function narrationOf(model: Model, scene: string, chosen?: string): { words: number; measure: Measure } | null {
+  const revision = chosen ?? model.get(scene)?.data.revision;
   if (!revision || formatOf(model, scene) === 'script') return null;
   return model.memo(`voice.narration.${scene}.${revision}`, () => {
-    const text = straight(model.blocks(scene).map((block) => { const chars = Array.from(block.text); for (const span of spoken(block.text)) chars.fill(' ', span.start, span.end); return chars.join(''); }).join('\n'));
+    const text = straight(model.blocks(scene, revision).map((block) => { const chars = Array.from(block.text); for (const span of spoken(block.text)) chars.fill(' ', span.start, span.end); return chars.join(''); }).join('\n'));
     const words = wordCount(text);
     if (!words) return null;
     const sentences = text.split(/(?<=[.!?\u2026])["\u201d]?\s+|\n+/).map(wordCount).filter((count) => count > 1);
@@ -67,7 +67,12 @@ export function narration(model: Model): { scenes: Narration[]; usual: Map<strin
     const rows = model.scenes().flatMap((scene): Array<{ scene: SceneInfo; words: number; measure: Measure; apart: string | null }> => { const found = narrationOf(model, scene.id); return found ? [{ scene, ...found, apart: typeof scene.data.apart === 'string' && apartAgreed(model, scene.id) ? scene.data.apart : null }] : []; });
     const teller = (scene: SceneInfo): string => tellerKey(model, scene);
     const usual = new Map<string, Measure>();
+    // A voice chosen at an audition is the measure for its teller, whatever the scenes since sound like.
+    const chosen = model.revision(model.project().voice?.chosen);
+    const heard = chosen && model.scene(chosen.scene) ? narrationOf(model, chosen.scene, chosen.id) : null;
+    if (chosen && heard && heard.words >= ENOUGH) usual.set(teller(model.scene(chosen.scene)!), heard.measure);
     for (const who of new Set(rows.map((row) => teller(row.scene)))) {
+      if (usual.has(who)) continue;
       const mine = rows.filter((row) => teller(row.scene) === who && !row.apart && row.words >= ENOUGH);
       const sample = mine.filter((row) => named.has(row.scene.id));
       const from = sample.length ? sample : mine;

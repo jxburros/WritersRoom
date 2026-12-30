@@ -237,7 +237,7 @@ describe('several at work', () => {
     const room = openRoom(tempDir());
     letterPlan(room, ann);
     // What a draft owes for continuity has tests of its own.
-    room.call(ann, 'put_records', { records: [{ type: 'project', continuity: 'off' }] });
+    room.call(ann, 'put_records', { records: [{ type: 'project', continuity: 'off', voice: { sample: ['s14'] } }] });
     room.call(ann, 'put_records', { records: [{ id: 's14.contract', requirements: [{ id: 'd', target: 'letter', predicate: 'holder_at_exit', equals: 'jamie' }], editorial: [] }] });
     const a = room.call(ada, 'claim_work', { scenes: ['s14'] }).assignment.id;
     const b = room.call(bo, 'claim_work', { scenes: ['s15'], assumptions: [{ q: 'holder', item: 'letter', at: 's15:entry', expected: 'jamie', note: 'Scene 14 ends with the handoff.' }] }).assignment.id;
@@ -312,7 +312,7 @@ describe('several at work', () => {
 
   it('13: of two changes made from one base the second is refused with what differs, and neither text is lost', () => {
     const room = openRoom(tempDir());
-    room.call(ann, 'put_records', { records: [{ type: 'project', title: 'T', continuity: 'off' }, { type: 'scene', id: 's1' }] });
+    room.call(ann, 'put_records', { records: [{ type: 'project', title: 'T', continuity: 'off', voice: { sample: ['s1'] } }, { type: 'scene', id: 's1' }] });
     room.call(ann, 'import_text', { scene: 's1', text: 'The door was shut.\n\nNobody came.' });
     const base = room.call(ann, 'read_scene', { scene: 's1' }).revision.id;
     const one = room.call(ada, 'submit_draft', { scene: 's1', base, text: 'The door was open.\n\nNobody came.' });
@@ -333,7 +333,7 @@ describe('several at work', () => {
   it('13b: the same on two copies of the folder: both keep working, and once the copies meet, one change stands and the other author is told', () => {
     const [a, b] = [tempDir('a'), tempDir('b')];
     const left = openRoom(a);
-    left.call(ann, 'put_records', { records: [{ type: 'project', title: 'Two copies', continuity: 'off', policy: { approvals: 0 } }, { type: 'scene', id: 's1' }] });
+    left.call(ann, 'put_records', { records: [{ type: 'project', title: 'Two copies', continuity: 'off', policy: { approvals: 0 }, voice: { sample: ['s1'] } }, { type: 'scene', id: 's1' }] });
     left.call(ann, 'import_text', { scene: 's1', text: 'The door was shut.' });
     share(a, b);
     const right = openRoom(b);

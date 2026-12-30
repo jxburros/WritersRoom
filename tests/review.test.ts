@@ -5,7 +5,7 @@ import { openRoom } from '../src/api/index.js';
 import type { Room } from '../src/api/room.js';
 import { agentActor, parseArgs } from '../src/cli.js';
 import { Engine } from '../src/core/engine.js';
-import { McpServer } from '../src/mcp.js';
+import { ACTION_TOOL, McpServer } from '../src/mcp.js';
 import { RoomError } from '../src/core/util.js';
 import { actor, cleanUp, share, tempDir } from './helpers.js';
 import { letterPlan, letterScene } from './fixtures.js';
@@ -173,7 +173,7 @@ describe('who may judge what', () => {
 
   it('a session keeps the name it did its work under', () => {
     const mcp = new McpServer(tempDir(), agentActor(parseArgs(['mcp'])));
-    const tool = (name: string, args: Record<string, unknown> = {}) => { const answer = (mcp.handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) as any).result; return { failed: answer.isError, ...JSON.parse(answer.content[0].text) }; };
+    const tool = (name: string, args: Record<string, unknown> = {}) => { const answer = (mcp.handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: ACTION_TOOL[name] ? { name: ACTION_TOOL[name], arguments: { action: name, options: args } } : { name, arguments: args } }) as any).result; return { failed: answer.isError, ...JSON.parse(answer.content[0].text) }; };
     tool('put_records', { records: [{ type: 'scene', id: 's1' }] });
     expect(tool('sign_in', { name: 'Somebody Else' })).toMatchObject({ failed: true, code: 'forbidden' });
     // A long scene is given in parts that fit.

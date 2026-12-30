@@ -15,7 +15,7 @@ const put = (room: Room, ...records: Array<Record<string, unknown>>) => room.cal
 function story(): Room {
   const room = openRoom(tempDir());
   // The review board has tests of its own.
-  put(room, { type: 'project', title: 'T', policy: { reviews: 'off' } }, { type: 'object', id: 'teller', kind: 'narrator', name: 'From above', narrator: { mode: 'omniscient' } }, { type: 'project', narrator: 'teller' }, { type: 'book', id: 'b', title: 'B' }, { type: 'chapter', id: 'c1', book: 'b', title: 'One' }, { type: 'chapter', id: 'c2', book: 'b', title: 'Two' },
+  put(room, { type: 'project', title: 'T', policy: { reviews: 'off' }, voice: { sample: ['s1'] } }, { type: 'object', id: 'teller', kind: 'narrator', name: 'From above', narrator: { mode: 'omniscient' } }, { type: 'project', narrator: 'teller' }, { type: 'book', id: 'b', title: 'B' }, { type: 'chapter', id: 'c1', book: 'b', title: 'One' }, { type: 'chapter', id: 'c2', book: 'b', title: 'Two' },
     { type: 'object', id: 'house', kind: 'group', name: 'The Household' }, { type: 'object', id: 'odile', kind: 'person', name: 'Odile', parent: 'house' }, { type: 'object', id: 'hask', kind: 'person', name: 'Hask', parent: 'house' },
     { type: 'scene', id: 's1', chapter: 'c1' }, { type: 'scene', id: 's2', chapter: 'c1' }, { type: 'scene', id: 's3', chapter: 'c2' });
   return room;
@@ -203,7 +203,7 @@ describe('planned tropes', () => {
 
   it('can belong to a chapter or the whole book, and are due where that ends', () => {
     const room = story();
-    room.call(pia, 'put_records', { records: [{ id: 'c1', techniques: [{ technique: 'only_one_bed', inverted: true, note: 'There are six beds.' }] }, { id: 'b', techniques: ['enemies_to_lovers', { technique: 'mentor', by: 's2' }] }] });
+    room.call(pia, 'put_records', { records: [{ id: 'c1', techniques: [{ technique: 'only_one_bed', inverted: true, note: 'There are six beds.' }] }, { id: 'b', techniques: [{ technique: 'enemies_to_lovers', stance: 'lean' }, { technique: 'mentor', by: 's2', stance: 'lean' }] }] });
     expect(() => room.call(pia, 'put_records', { records: [{ id: 's1', techniques: [{ technique: 'mentor', by: 's2' }] }] })).toThrow('by');
     const first = draft(room, wendy, 's1', 'Odile counted the beds. There were six.', log, { links: [use('only_one_bed', 'Odile counted the beds', 'setup'), use('enemies_to_lovers', 'There were six', 'setup')] });
     accept(room, 's1', first);

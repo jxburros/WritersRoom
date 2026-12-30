@@ -1,5 +1,6 @@
 import { AUTHORITY, TRUTH } from './access.js';
 import { aboutOf } from './continuity.js';
+import { normalizeCraft } from './craft/catalog.js';
 import type { Model } from './model.js';
 import { RELATIONS } from './links.js';
 import { beatIds, categoriesOf, normalizeBounds, normalizeScoring, normalizeVision, scoringOf, SHAPES, visionOf, WORLD_KINDS } from './points.js';
@@ -7,6 +8,7 @@ import { normalizeLength } from './length.js';
 import { MODES, UNRELIABLE } from './narrator.js';
 import { eventOrderEdges, orderCycle } from './rules.js';
 import { FORMATS } from './script.js';
+import { normalizeQuality, STANCES } from './quality.js';
 import { LEARNED, WHERE } from './subplots.js';
 import { asArray, isId, isObject, RoomError } from './util.js';
 
@@ -122,6 +124,14 @@ function contractData(input: Record<string, any>, model: Model, before?: Record<
   });
 }
 
+/** The voice chosen for the book: a draft, with why it and not another. */
+function chosenVoice(model: Model, voice: Record<string, any>): Record<string, unknown> {
+  if (voice.chosen === undefined || voice.chosen === null || voice.chosen === '') return {};
+  const revision = model.revision(String(voice.chosen));
+  if (!revision) bad(`voice.chosen: there is no revision ${String(voice.chosen).slice(0, 80)}. Choose a draft of the audition.`);
+  return { chosen: revision!.id, why: text(voice.why, 2000) ?? bad('Say why this voice and not another, in voice.why.') };
+}
+
 /** The techniques planned for a scene, a chapter or a book. A list as it stands is kept, also where one in it was taken out of the catalogue since. */
 function plannedTechniques(model: Model, given: unknown, before: unknown, large: boolean): unknown[] | undefined {
   if (given === before) return given as unknown[] | undefined;
@@ -132,7 +142,12 @@ function plannedTechniques(model: Model, given: unknown, before: unknown, large:
     const by = isObject(one) ? one.by : undefined;
     if (by !== undefined && by !== null && !large) bad('A technique planned for a scene lands in that scene. "by" is for those of a chapter or a book.');
     if (typeof by === 'number' && !(by >= 0 && by <= 1)) bad('by is a scene, or how far through the book from 0 to 1.');
-    return drop({ technique: id, note: isObject(one) ? text(one.note, 500) : undefined, dropped: isObject(one) ? text(one.dropped, 500) : undefined, inverted: isObject(one) && one.inverted === true ? true : undefined, by: typeof by === 'number' ? by : exists(model, by, 'by', 'scene') });
+    const stance = isObject(one) ? oneOf(one.stance, STANCES, 'stance') : undefined;
+    const how = isObject(one) ? text(one.how, 500) : undefined;
+    const why = isObject(one) ? text(one.why, 500) : undefined;
+    if (stance === 'subvert' && !how && !(isObject(one) && text(one.note, 500))) bad(`${id}: say how it is turned over, in how.`);
+    if ((stance === 'ignore' || stance === 'avoid') && !why) bad(`${id}: say why it is left out, in why.`);
+    return drop({ technique: id, stance, how, why, note: isObject(one) ? text(one.note, 500) : undefined, dropped: isObject(one) ? text(one.dropped, 500) : undefined, inverted: isObject(one) && one.inverted === true ? true : undefined, by: typeof by === 'number' ? by : exists(model, by, 'by', 'scene') });
   });
 }
 
@@ -154,11 +169,13 @@ const NORMALIZERS: Record<string, Normalizer> = {
     freedoms: asArray(input.freedoms).map((one) => text(one, 2000)).filter(Boolean),
     policy: isObject(input.policy) ? input.policy : undefined, budget: isObject(input.budget) ? drop({ tokens: number(input.budget.tokens), cost: number(input.budget.cost), rounds: number(input.budget.rounds) }) : undefined,
     format: oneOf(input.format, FORMATS, 'format'), scoring, vision: normalizeVision(input.vision, before?.vision, scoring),
-    voice: isObject(input.voice) ? drop({ sample: ids(input.voice.sample)?.map((id) => exists(model, id, 'voice.sample', 'scene')!), manner: text(input.voice.manner, 4000) }) : undefined,
+    voice: isObject(input.voice) ? drop({ sample: ids(input.voice.sample)?.map((id) => exists(model, id, 'voice.sample', 'scene')!), manner: text(input.voice.manner, 4000), ...chosenVoice(model, input.voice) }) : undefined,
+    quality: normalizeQuality(input.quality, bad),
     narrator: narratorId(model, input.narrator), perspectives: perspectives(model, input.perspectives),
     length: normalizeLength(input.length), continuity: oneOf(input.continuity, ['agents', 'everyone', 'off'] as const, 'continuity'),
     world: isObject(input.world) || typeof input.world === 'string' ? ((world) => drop({ kind: oneOf(world.kind, WORLD_KINDS, 'world.kind'), about: text(world.about, 4000), without: asArray(world.without).map((one) => oneOf(one, DOMAINS, 'world.without')).filter(Boolean) as string[] | undefined }))(isObject(input.world) ? input.world : { kind: input.world }) : undefined,
     repetition: isObject(input.repetition) ? input.repetition : undefined, defaults: isObject(input.defaults) ? input.defaults : undefined,
+    craft: normalizeCraft(input.craft, before?.craft),
     });
   },
   book: (input, model, before) => drop({ narrator: narratorId(model, input.narrator), perspectives: perspectives(model, input.perspectives), length: normalizeLength(input.length), techniques: ((list) => (list?.length ? list : undefined))(plannedTechniques(model, input.techniques, before?.techniques, true)), title: text(input.title, 300) ?? bad('A book needs a title.'), order: number(input.order), brief: text(input.brief), shape: input.shape ? (SHAPES.has(String(input.shape)) ? String(input.shape) : bad(`There is no shape "${String(input.shape).slice(0, 40)}". get_shapes lists them.`)) : undefined, ...common(input) }),
@@ -168,7 +185,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
     const plot = isObject(input.plot) ? drop({
       question: text(input.plot.question, 2000), change: text(input.plot.change, 2000), stakes: text(input.plot.stakes, 2000), depends: ids(input.plot.depends),
       state: oneOf(input.plot.state, ['open', 'fulfilled', 'subverted', 'unresolved', 'retired'] as const, 'plot.state'), from: exists(model, input.plot.from, 'plot.from', 'scene'), by: exists(model, input.plot.by, 'plot.by', 'scene'),
-      next: text(input.plot.next, 2000), maxGap: number(input.plot.maxGap), severity: oneOf(input.plot.severity, ['block', 'warning', 'info'] as const, 'plot.severity'),
+      next: text(input.plot.next, 2000), answer: ids(input.plot.answer)?.map((id) => exists(model, id, 'plot.answer')!), maxGap: number(input.plot.maxGap), severity: oneOf(input.plot.severity, ['block', 'warning', 'info'] as const, 'plot.severity'),
     }) : undefined;
     return drop({
       kind, name: text(input.name, 200) ?? bad('It needs a name.'), aliases: aliases(input.aliases), description: text(input.description), lifecycle: oneOf(input.lifecycle, ['active', 'draft', 'retired'] as const, 'lifecycle'),
@@ -205,6 +222,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
       scene: exists(model, input.scene, 'scene', 'scene'), coverage: oneOf(input.coverage, COVERAGE, 'coverage'), onPage: (where ?? 'page') !== 'page' || (where === undefined && input.onPage === false) ? false : undefined,
       where, during: where === 'offstage' ? exists(model, input.during, 'during', 'scene') : undefined, when: text(input.when, 200), learned: LEARNED.includes(input.learned) ? input.learned : exists(model, input.learned, 'learned', 'scene'),
       leaves: ((list) => (list.length ? list : undefined))(asArray(input.leaves).filter(isObject).map((one) => drop({ subject: exists(model, one.subject, 'leaves.subject', 'object') ?? bad('What an event leaves behind needs a subject.'), about: aboutOf(one.about) || bad('What an event leaves behind needs about.'), value: text(one.value, 400) ?? bad('What an event leaves behind needs a value.'), carry: one.carry === true ? true : undefined }))),
+      question: text(input.question, 1000), answer: ids(input.answer)?.map((id) => exists(model, id, 'answer')!),
       threads: ids(input.threads)?.map((id) => exists(model, id, 'threads', 'object')!), knownBy: ids(input.knownBy)?.map((id) => exists(model, id, 'knownBy', 'object')!), ...common(input),
     });
     // Strict order must not go in a circle.
@@ -245,7 +263,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
     }
     return data;
   },
-  exception: (input, model) => drop({ kind: oneOf(input.kind, ['callback', 'refrain', 'trait', 'voice'] as const, 'kind') ?? 'callback', scene: exists(model, input.scene, 'scene', 'scene') ?? bad('An exception is for a passage in a scene.'), block: text(input.block, 40), text: text(input.text, 2000), reason: text(input.reason, 2000) ?? bad('Say why this repeat is meant.'), withdrawn: input.withdrawn === true ? true : undefined }),
+  exception: (input, model) => drop({ kind: oneOf(input.kind, ['callback', 'refrain', 'trait', 'voice', 'phrase'] as const, 'kind') ?? 'callback', scene: exists(model, input.scene, 'scene', 'scene') ?? bad('An exception is for a passage in a scene.'), block: text(input.block, 40), text: text(input.text, 2000), reason: text(input.reason, 2000) ?? bad('Say why this repeat is meant.'), withdrawn: input.withdrawn === true ? true : undefined }),
   proposal: (input) => drop({ question: text(input.question, 4000) ?? bad('What is the question?'), state: oneOf(input.state, ['collecting', 'comparing', 'decided'] as const, 'state') ?? 'collecting', chosen: text(input.chosen, 80), reasons: isObject(input.reasons) ? input.reasons : undefined, protects: asArray(input.protects).map((one) => text(one, 2000)).filter(Boolean), ...common(input) }),
   alternative: (input, model) => drop({
     round: exists(model, input.round, 'round', 'proposal') ?? bad('An alternative answers a question that was opened.'), title: text(input.title, 300) ?? bad('Give it a title.'), summary: text(input.summary), motivation: text(input.motivation, 4000), support: text(input.support, 4000),

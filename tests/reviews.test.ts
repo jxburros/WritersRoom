@@ -21,7 +21,7 @@ const signAll = (room: Room, who: Who, more = {}) => { for (const key of open(ro
 /** Publishing is not what most of these are about, so the board only tells. */
 function story(reviews = 'note', dir = tempDir()): Room {
   const room = openRoom(dir);
-  put(room, author, { type: 'project', title: 'T', policy: { reviews, approvals: 0 } }, { type: 'object', id: 'above', kind: 'narrator', name: 'From above', narrator: { mode: 'omniscient' } }, { type: 'project', narrator: 'above' }, { type: 'book', id: 'b', title: 'B' },
+  put(room, author, { type: 'project', title: 'T', policy: { reviews, approvals: 0 }, voice: { sample: ['s1'] } }, { type: 'object', id: 'above', kind: 'narrator', name: 'From above', narrator: { mode: 'omniscient' } }, { type: 'project', narrator: 'above' }, { type: 'book', id: 'b', title: 'B' },
     { type: 'chapter', id: 'c1', book: 'b', title: 'One' }, { type: 'chapter', id: 'c2', book: 'b', title: 'Two' }, { type: 'object', id: 'colin', kind: 'person', name: 'Colin', voice: { says: ['lass'] } }, { type: 'object', id: 'gwen', kind: 'person', name: 'Gwen' }, { type: 'object', id: 'oak', kind: 'place', name: 'The Oak' },
     { type: 'scene', id: 's1', title: 'First', chapter: 'c1' }, { type: 'scene', id: 's2', title: 'Second', chapter: 'c1' }, { type: 'scene', id: 's3', title: 'Third', chapter: 'c2' });
   return room;

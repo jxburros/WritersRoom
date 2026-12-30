@@ -1,6 +1,7 @@
 import { has, type Visibility } from './access.js';
 import { checkAssumption, readOf, type Assumption, type Query, type Read } from './deps.js';
 import { continuity, trackedItems } from './continuity.js';
+import { craftBrief } from './craft/catalog.js';
 import { certain, speeches } from './dialogue.js';
 import type { ActorRef } from './journal.js';
 import { passagesFor, sceneLinks, type LinkView } from './links.js';
@@ -247,6 +248,7 @@ export function buildContext(model: Model, view: Sees, actor: ActorRef, sceneId:
     if (!earlier.length) continue;
     add(`history.${id}`, `Earlier passages about ${model.name(id)}`, false, 4, earlier.map(({ link }) => `- (${link.scene}, ${link.relation.replace(/_/g, ' ')}) “${link.ranges.map((range) => range.quote).join(' … ')}”`).join('\n'), [id]);
   }
+  add('craft', 'Craft checks', false, 1, craftBrief(model), ['project']);
   if (Array.isArray(project.style)) project.style.forEach((example: string, index: number) => add(`style.${index + 1}`, `Style example ${index + 1}`, false, 5, example, ['project']));
 
   const mandatory = sections.filter((section) => section.mandatory);

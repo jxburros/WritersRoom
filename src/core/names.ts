@@ -158,8 +158,7 @@ export function requestedNames(model: Model): Set<string> {
       // Who asks for Elara Voss may have her called Elara.
       for (const word of bare(words)) if (BANNED.get(word.key)?.kinds.includes('people')) out.add(word.key);
     };
-    const asked = model.project().vision?.names;
-    if (Array.isArray(asked)) for (const name of asked) add(String(name));
+    for (const name of askedByPeople(model, 'names')) add(name);
     for (const object of model.all('object')) if (isAuthor(object.madeBy) || isAuthor(object.actor)) for (const name of [object.data.name, ...aliasesOf(object.data)]) if (typeof name === 'string') add(name);
     for (const revision of model.all('revision')) {
       if (!isAuthor(revision.madeBy)) continue;
@@ -169,6 +168,31 @@ export function requestedNames(model: Model): Set<string> {
       for (const hit of hitsIn(revision.data as RevisionData)) if (!there.has(hit.banned)) add(hit.banned.name);
     }
     return out;
+  });
+}
+
+/**
+ * What people put on a list of the vision, such as names or phrases. The ban
+ * list gives way only to a person: an entry that an agent added counts for
+ * nothing, even an agent that acts as the author, and even if the list still
+ * holds it. Read along the project's versions, oldest first.
+ */
+export function askedByPeople(model: Model, field: 'names' | 'phrases'): string[] {
+  return model.memo(`names.people.${field}`, () => {
+    const chain: Array<{ list: string[]; human: boolean }> = [];
+    for (let version = model.get('project'); version; version = model.state.versionAt('project', version.prev)) {
+      const list = version.data.vision?.[field];
+      chain.unshift({ list: Array.isArray(list) ? list.map(String) : [], human: version.actor.kind === 'human' });
+    }
+    let allowed = new Set<string>();
+    let before: string[] = [];
+    for (const { list, human } of chain) {
+      const now = new Set<string>();
+      for (const one of list) if (allowed.has(one) || (human && !before.includes(one))) now.add(one);
+      allowed = now;
+      before = list;
+    }
+    return [...allowed];
   });
 }
 
@@ -206,6 +230,6 @@ export const HOW_TO_NAME = 'A name comes from the story: who gave it, when, wher
 
 /** What a writer is told about names before drafting. */
 export function namesBrief(model: Model): string {
-  const asked = [...(model.project().vision?.names ?? [])] as string[];
+  const asked = askedByPeople(model, 'names');
   return `${BANNED.size} names that AI models fall back on are banned: people, places, things and concepts of a made-up world. ${HOW_TO_NAME} Give any new name to check_names before you use it.${asked.length ? ` The author asked for these, so they may be used: ${asked.join(', ')}.` : ''}`;
 }

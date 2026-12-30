@@ -479,29 +479,82 @@ export const workOperations: Operation[] = [
   },
   {
     name: 'file_report',
-    description: 'Files a report: a reader\'s account of the prose up to a point, an editorial verdict on an open-ended intention of a contract, or a review of dialogue. Quotes tie what it says to passages. A reader files only on what it was given to read.',
+    description: 'Files a report: reader (what a blind reader made of the prose: read, suspicions), editorial (a verdict on a contract\'s intention), dialogue, note (a quoted problem in a scene that stays open; grade), verdict (on a note: fixed, decline, agree, reopen) or audition (a draft put forward as the book\'s voice). Guide topics notes and readers.',
     input: object({
-      kind: str('reader, editorial or dialogue.', { enum: ['reader', 'editorial', 'dialogue'] }), text: str('The report.'), scene: str('The scene it is about.'), through: str('For a reader: how far was read.'), item: str('For an editorial verdict: the contract item.'), verdict: str('For an editorial verdict: pass, fail or concern.'),
-      quotes: list(object({ scene: str('The scene.'), block: str('The paragraph.'), quote: str('The words.'), note: str('What about them.') }, ['scene', 'quote']), 'Passages the report points at.'),
-      scores: object({ voice: num('Voice distinctiveness, 1 to 5.'), coherence: num('Causal coherence.'), pacing: num('Pacing.'), credibility: num('Emotional credibility.') }),
+      kind: str('What it is.', { enum: ['reader', 'editorial', 'dialogue', 'note', 'verdict', 'audition'] }), text: str('The report; for a note, what it does to a reader; for a verdict, why.'), scene: str('The scene.'), through: str('Reader: how far was read.'), item: str('Editorial: the contract item. Verdict: the note.'), verdict: str('Editorial: pass, fail or concern. On a note: fixed, decline, agree or reopen.'),
+      grade: str('Note: must, should or author.', { enum: ['must', 'should', 'author'] }), revision: str('Note, verdict fixed, audition: the draft meant.'),
+      quotes: list(object({ scene: str('The scene.'), block: str('The paragraph.'), quote: str('The words.'), note: str('What about them.') }, ['scene', 'quote']), 'Passages it points at. A note quotes one.'),
+      read: list(any('{scene, lost: {quote, note}, confused: [{quote, note}]}'), 'Reader: each scene read.'), suspicions: list(any('{question, suspect, sure: hunch, likely or sure}'), 'Reader: who or what you suspect.'),
+      scores: object({ voice: num('1 to 5.'), coherence: num(''), pacing: num(''), credibility: num('') }),
     }, ['kind', 'text']),
     writes: true,
     reader: true,
     run: (ctx, input) => {
       const { model, view } = ctx;
-      const kind = ['reader', 'editorial', 'dialogue'].includes(input.kind) ? input.kind : 'reader';
+      const kind = ['reader', 'editorial', 'dialogue', 'note', 'verdict', 'audition'].includes(input.kind) ? input.kind : 'reader';
       if (kind === 'editorial' && !has(ctx.actor, 'author', 'coordinator', 'reviewer')) throw new RoomError('forbidden', 'An editorial verdict is a reviewer\'s to give.');
+      if (['note', 'verdict', 'audition'].includes(kind) && view.clearance === 'reader') throw new RoomError('forbidden', 'A reader files reader reports: where you lost interest, what confused you and what you suspect go in read and suspicions.');
       const scene = input.scene ? model.scene(String(input.scene)) : undefined;
       if (input.scene && (!scene || !view.text(scene.id))) throw new RoomError('not_found', `There is no scene with the id ${String(input.scene).slice(0, 80)}.`);
+      const revision = view.clearance !== 'reader' && typeof input.revision === 'string' && input.revision ? model.revision(input.revision) : undefined;
+      if (input.revision && view.clearance !== 'reader' && (!revision || (scene && revision.scene !== scene.id))) throw new RoomError('not_found', `There is no revision ${String(input.revision).slice(0, 80)}${scene ? ` of ${scene.id}` : ''}.`);
       const quotes = asArray(input.quotes).filter(isObject).map((quote) => {
         if (!model.scene(quote.scene) || !view.text(quote.scene)) throw new RoomError('not_found', `There is no scene with the id ${String(quote.scene).slice(0, 80)}.`);
-        const blocks = model.blocks(quote.scene).slice(0, view.blocksUpTo(quote.scene));
-        return { scene: quote.scene, revision: model.get(quote.scene)!.data.revision, range: resolveAnchor(blocks, { block: quote.block, quote: quote.quote }), ...(typeof quote.note === 'string' ? { note: quote.note.slice(0, 1000) } : {}) };
+        const blocks = (revision && revision.scene === quote.scene ? revision.blocks : model.blocks(quote.scene)).slice(0, view.blocksUpTo(quote.scene));
+        return { scene: quote.scene, revision: revision && revision.scene === quote.scene ? revision.id : model.get(quote.scene)!.data.revision, range: resolveAnchor(blocks, { block: quote.block, quote: quote.quote }), ...(typeof quote.note === 'string' ? { note: quote.note.slice(0, 1000) } : {}) };
       });
+      const extra: Record<string, unknown> = {};
+      if (kind === 'note') {
+        const at = quotes[0];
+        if (!at) throw new RoomError('invalid', 'A note quotes the words it is about: quotes [{scene, quote}], from the published text or from revision.');
+        if (!['must', 'should', 'author'].includes(input.grade)) throw new RoomError('invalid', 'grade is must (a slip of fact or continuity, unfair play, copied text, a wrong name, broken typography: it blocks publishing), should (a re-introduction, a tic, an echo, a weak beat: it blocks the chapter being done) or author (taste: length, tone; for the author alone).');
+        if (!String(input.text ?? '').trim()) throw new RoomError('invalid', 'Say what the words do to a reader.');
+        Object.assign(extra, { scene: at.scene, revision: at.revision ?? null, grade: input.grade, quote: at.range.quote, block: at.range.block });
+      }
+      if (kind === 'verdict') {
+        const note = ctx.need(input.item, 'report');
+        if (note.data.kind !== 'note') throw new RoomError('invalid', `${note.id} is not a note.`);
+        const verdict = String(input.verdict ?? '');
+        if (!['fixed', 'decline', 'agree', 'reopen'].includes(verdict)) throw new RoomError('invalid', 'The verdict on a note is fixed (with revision: the text that mends it), decline (with why, in text), agree (to somebody else\'s decline) or reopen.');
+        if (verdict === 'decline' && !String(input.text ?? '').trim()) throw new RoomError('invalid', 'Say why the note is declined.');
+        if (note.data.grade === 'author' && !has(ctx.actor, 'author') && verdict !== 'reopen') throw new RoomError('missing_authority', 'A note of taste is for the author to settle.');
+        const mended = verdict === 'fixed' ? revision ?? model.published(note.data.scene) : undefined;
+        if (verdict === 'fixed') {
+          if (!mended || mended.scene !== note.data.scene) throw new RoomError('invalid', `Name the revision of ${note.data.scene} that mends it.`);
+          if (mended.blocks.some((block) => block.text.includes(String(note.data.quote)))) throw new RoomError('invalid', `The words of the note are still in r${mended.number}: "${String(note.data.quote).slice(0, 120)}".`);
+          if (ctx.actor.kind === 'agent' && !policyOf(model.project()).selfReview && mended.version.madeBy.id === ctx.actor.id) throw new RoomError('missing_authority', 'You wrote the text that mends it, so somebody else has to agree that it does.');
+        }
+        if (verdict === 'agree') {
+          const asked = model.all('report').filter((one) => one.data.kind === 'verdict' && one.data.note === note.id && one.data.verdict === 'decline').sort((a, b) => compare(a.ts, b.ts)).pop();
+          if (!asked) throw new RoomError('invalid', 'Nobody has asked to decline this note. To say that it is mended, the verdict is fixed.');
+          if (asked.actor.id === ctx.actor.id) throw new RoomError('missing_authority', 'You asked to decline it, so somebody else has to agree.');
+        }
+        Object.assign(extra, { note: note.id, scene: note.data.scene, verdict, ...(mended ? { revision: mended.id } : {}) });
+      }
+      if (kind === 'audition') {
+        if (!revision) throw new RoomError('invalid', 'Name the draft you put forward as the voice of the book: revision.');
+        Object.assign(extra, { scene: revision.scene, revision: revision.id });
+      }
+      if (kind === 'reader') {
+        const blocks = (id: string) => model.blocks(id).slice(0, view.blocksUpTo(id));
+        const words = (id: string, one: unknown) => { if (!isObject(one) || typeof one.quote !== 'string') return undefined; return { quote: resolveAnchor(blocks(id), { quote: one.quote }).quote, ...(typeof one.note === 'string' ? { note: one.note.slice(0, 1000) } : {}) }; };
+        const read = asArray(input.read).filter(isObject).map((one) => {
+          const id = String(one.scene ?? '');
+          if (!model.scene(id) || !view.text(id)) throw new RoomError('not_found', `There is no scene with the id ${id.slice(0, 80)}.`);
+          const lost = words(id, one.lost);
+          return { scene: id, ...(lost ? { lost } : {}), ...(asArray(one.confused).length ? { confused: asArray(one.confused).map((two) => words(id, two)).filter(Boolean) } : {}) };
+        });
+        const suspicions = asArray(input.suspicions).filter(isObject).map((one) => {
+          const sure = ['hunch', 'likely', 'sure'].includes(one.sure) ? one.sure : 'hunch';
+          if (!String(one.question ?? '').trim() || !String(one.suspect ?? '').trim()) throw new RoomError('invalid', 'A suspicion is {question: an id from get_project questions, or your own words; suspect: who or what, by name; sure: hunch, likely or sure}.');
+          return { question: String(one.question).slice(0, 300), suspect: String(one.suspect).slice(0, 300), sure, ...(typeof one.why === 'string' ? { why: one.why.slice(0, 1000) } : {}) };
+        });
+        if (input.read !== undefined || input.suspicions !== undefined) Object.assign(extra, { read, suspicions });
+      }
       const id = newId('report');
       const written = ctx.write([{ op: 'create', type: 'report', id, data: {
         kind, text: String(input.text ?? '').slice(0, 20_000), ...(scene ? { scene: scene.id, revision: scene.data.revision } : {}), ...(typeof input.through === 'string' ? { through: input.through } : ctx.actor.through ? { through: ctx.actor.through } : {}),
-        ...(kind === 'editorial' && typeof input.item === 'string' ? { item: input.item } : {}), ...(['pass', 'fail', 'concern'].includes(input.verdict) ? { verdict: input.verdict } : {}), ...(quotes.length ? { quotes } : {}), ...(isObject(input.scores) ? { scores: input.scores } : {}),
+        ...(kind === 'editorial' && typeof input.item === 'string' ? { item: input.item } : {}), ...(['pass', 'fail', 'concern'].includes(input.verdict) ? { verdict: input.verdict } : {}), ...(quotes.length ? { quotes } : {}), ...(isObject(input.scores) ? { scores: input.scores } : {}), ...extra,
       } }]);
       return { ok: true, id, tx: written.tx, quotes: quotes.length };
     },
