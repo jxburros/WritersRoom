@@ -12,10 +12,10 @@ Extends `concept.md`. Every invented proper noun here has been checked against `
 - **1790s–1840s:** a ferry crossing and a salt lick. Keelboats, then steamboats. A packet landing.
 - **1850s–1900s:** the clay in the bluffs turns out to be good. Several small potteries merge into **Tullis & Vane Pottery Co.** (1871), which makes yellowware, then hotel china and restaurant ware. Its best-known line was **brown "Rockingham"-glaze teapots** sold by mail order and in five-and-dimes across the Midwest. Every grandmother in three states has owned one. The loose flavour here is East Liverpool and Zanesville, but this is not either town.
 - **1880s–1920s:** a mineral-springs boom. The **Sulphur Lick Springs Hotel** sells "the waters" to Cincinnati families. After the 1937 flood it never reopens.
-- **1937:** the Great Flood puts water on the second floor of Main Street. The **floodwall** goes up afterward.
+- **1937:** the Great Flood puts water on the second floor of Market Street. The **floodwall** goes up afterward.
 - **1950s–1970s:** Tullis & Vane peaks at 1,100 workers, then gets undersold by imports.
 - **1986:** the works closes. Its pension fund turns out to be "restructured." The town still says *since the works closed* the way other towns say *since the war*.
-- **2006:** a Kroger, a Sonic, a Walmart twenty minutes inland that is killing Main Street, three churches for every bar, and pill problems the adults call "nerves." Half the senior class plans to leave and won't.
+- **2006:** a Kroger, a Sonic, a Walmart twenty minutes inland that is killing Market Street, three churches for every bar, and pill problems the adults call "nerves." Half the senior class plans to leave and won't.
 
 ### Landmarks
 
@@ -27,7 +27,7 @@ Extends `concept.md`. Every invented proper noun here has been checked against `
 6. **Sonic Drive-In** on Route 52. Cherry limeade, tater tots, and the carhop on skates who graduated two years ago. The swim team's after-practice spot.
 7. **Teague's Marathon.** The gas station at the bottom of Front Street where Cody buys his tea. A cooler of gallon jugs of sweet tea from a regional dairy, $1.69 *(plausible 2006 price)*. Mr. Teague says "you'll rot your teeth" every single time.
 8. **First United Methodist Church.** Limestone, a red door, and a fellowship hall with a pass-through kitchen and a 60-cup percolator. Home of the fall **Silver Tea** (see §6).
-9. **The Pie Plate.** A diner on Main, open 5 a.m. to 2 p.m. Works-era men at the counter, iced tea in red plastic tumblers, a pie case, a waitress who calls everyone "hon," and Tullis & Vane restaurant ware still on the tables.
+9. **The Pie Plate.** A diner on Market Street, open 5 a.m. to 2 p.m. Works-era men at the counter, iced tea in red plastic tumblers, a pie case, a waitress who calls everyone "hon," and Tullis & Vane restaurant ware still on the tables.
 10. **The Prentice Bridge.** A 1931 steel truss bridge, two narrow lanes, over to Kentucky. The deck hums under tires. Kids walk out to the middle at night. A sheriff's deputy parks at the Ohio end on weekends.
 11. **The water tower.** It says CARRICK FERRY, HOME OF THE KILNMEN, with graffiti renewed by every class (CF '06, and somebody's girlfriend's name).
 12. **The floodwall.** Concrete along Front Street. The river side has faded 1990s WPA-style murals of steamboats and the works. Someone keeps painting a small black bird in a corner, and nobody admits to it.

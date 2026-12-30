@@ -188,3 +188,115 @@ Supersedes the old ch 4 entry above where they differ.
 - The city pool is two streets from the Dunham. It closed Sat Sept 2, 2006 and was drained the next day.
 - Things Russ says without saying, ranked (ch 2): the porch light, the chili, the burger.
 - A new place record, `pl-poplar-street`, was proposed for Poplar Street.
+
+## Ch 3 — Weller, Comma (voice-C rewrite, writer-3; adds to the Ch 3 list above)
+- Dates: lunch Tue Sept 5; band room Wed Sept 6; Sonic **Thu** Sept 7 (~6:10 p.m.); "He's writing me down" **Fri** Sept 8 at halftime of a home football game (Kilnmen down 21–3; band plays a *Phantom of the Opera* medley), top of the home bleachers under the press box. The Sonic and the football game are now separate scenes and separate nights.
+- News Feed: Jolene's OU cousin called her the morning of Sept 5 (News Feed launched that day), not the night before.
+- Swim table: divers eat with swimmers (an unwritten 30-year rule). Cody settles the table's arguments. His rulings: Pluto is still a planet in its heart (Dustin took the demotion personally), a hot dog isn't a sandwich, Gentry can't call shotgun from inside the building.
+- Plan records proposed: `p-gentry` (junior), `p-matt-pruitt`, `p-dustin-pruitt`.
+- The districts relay: the since-graduated senior on breast stays unnamed. Coach Strunk took his hat off and held it in both hands after the DQ. Brock builds pyramids out of Code Red caps at lunch.
+- Petey: on days he rides along, the gallon rides unbuckled in the back seat. He has a home computer on dial-up, which is where he showed Brittani Cody's MySpace (the public library blocks MySpace, ch 5). He eats lunch in the band room every day.
+- Band room: the music hall smells of valve oil, old carpet and a burrito. Chicken-wire window in the door. A sign reads A BAND IS ONLY AS STRONG AS ITS WEAKEST REED, with a skeleton playing trombone drawn under it.
+- Brittani: two i's, no e. Skull/Hello Kitty barrette, pink hoodie. She says Lyle "wrote me down for two years before he said hi" and that he thinks waving is "a gateway drug."
+- Lyle at lunch: sits on the hall floor across from the band room with his back to the lockers. His watch (Danny's) appears here, unexplained.
+- Cody's three kinds of wave. He does the homecoming-queen wave without meaning to (ch 4: "You always wave"). Cody: "I'm not a write-down kind of guy."
+- Kyle: the visor makes his hair worse. KYLE is written on his cup lid, and the straw is chewed. Their T-ball team was sponsored by the Lions Club. His mom said "church camp," and the second time, "he'd gone to bed." **Cody doesn't remember much about the summer after seventh grade** (one passing line, setting up ch 17's Lick Run reveal). Kyle says "Static" about the flinch at the window. Cody doesn't bring up seventh grade aloud. (The Ch 3 note above, that "Kyle said 'Static' when Cody brought up seventh grade," should read: Kyle said "Static" when their fingers touched.)
+- Jolene ordered Cody's sweet tea and her own cherry limeade, and paid with a ten folded in her bra. She keeps both hands at ten and two when she's trying not to say something. She has been Cody's contract date at three homecomings. On Sept 8 Cody tells her about Lyle; she had noticed him noticing ("You have a very honest neck").
+- Car name: chapters 1, 3 and 5 and record `it-prism` all say **Prism**. The ch 1 note above says "Prizm." The editor should pick one. This chapter uses Prism.
+
+## Ch 5 — rewrite in audition C voice (writer-5; these lines supersede the Ch 5 entry above where they differ)
+- **The fall is in the morning:** Mon Sept 25 at 7:54 a.m. (7:58 by Lyle's watch, which runs 4 min fast), as the senior class pushes through the C-wing landing to homeroom. Cody is coming *down* backward from the senior lockers upstairs; Lyle is coming up. Not "between sixth and seventh period" / 2:47 as the old draft had.
+- Cody's Route 44 was topped off from the gallon after morning practice. Cody lifts his **right** hand after "Tell Coach I died hydrated," and waits a beat before "Is my hair okay?" Lyle quotes all of it, plus "dude" and the Rite Aid line. Notebooks are $1.19 at the Rite Aid.
+- C-wing stairwell: burnt-orange poured concrete, handrail chewed by class rings, senior lockers upstairs, Ohio-shaped water stain on the landing ceiling.
+- Monday people still remember (Ashley Sturgill repeats "Is your hair okay?"; Brock does the fall twice at afternoon practice; Jolene texts "heard u ate it in c wing lol r u ok"). By first period Tuesday nobody does, Gentry and Jolene included.
+- Russ and Cody watch the *Heroes* premiere Monday night with chili; Russ says "Huh" and falls asleep in the recliner.
+- Jolene has a cousin at Miami (Facebook opens to everyone Tue Sept 26).
+- Cody's ranked list of what someone could read back to him: #5 sang "the rockets' red glare" twice into a live mic at the Portsmouth meet, sophomore year; #4 the districts relay (team, Brock included, says Brock flinched); #3 "whatever happened with Kyle Spangler" (he can't say what); he can't come up with a #2.
+- The Dunham pace clock has been on the wall since 1974. Cody misses a send-off by 15 seconds on the fifth of ten 100s on the 1:20 (Tue Sept 26 afternoon practice), his first in four years. Gentry swims five seconds behind him in lane four, then Matt, then Dustin.
+- **The library is on Market Street** ("Main Street" is on the banned-name list; ch 6 also uses "Main Street" and will trip it). Computer lab: four PCs in the 1970s addition, 30-minute sign-up limit; Lyle at #3, Cody signs up for #4.
+- The pantsing, as Lyle tells it at the library: Goodwill trunks two sizes too big, on deck by the diving well; Cody had just done a backflip off the one-meter; Cody was about six feet away. Cody remembers none of it.
+- Chapter structure: the library conversation is folded into ch5s4 (no extra scene break), so "You laughed. Then you handed me a towel..." ends ch5s4, not ch5s3.
+
+## Ch 8 — Unsweetened (Sat. Oct 14, 2006, about 4:00–5:50 pm)
+- Saturdays the crew goes to the works. On Oct 14: Lyle Polaroids Gilliland's survey stakes (he says they've moved); Dez gets Petey to touch the drill-pad fence, which is **not electric**. Fern had a Kroger deli shift; Brittani had a curfew she calls "the Patriot Act."
+- Cody keeps his back to the white sycamore "for allergy reasons" (callback to ch 7).
+- The slag heap: broken kiln brick and glassy black clinker. Petey sprains his ankle (not broken) running down it in the rain and scrapes himself. Verna wraps it in an Ace bandage figure eight over a bag of frozen lima beans ("Nobody eats limas. They're for this.").
+- The Corolla was parked at the Dunham lot. Cody's Route 44 sits half full in its cup holder. Dez has no car; he rides a bicycle.
+- Cody carries Petey piggyback up Tanyard Street. Petey: "You're my captain." Dez carries Petey's left Vans. Dez and Cody's running joke: Cody is "a hummingbird" (with a letter jacket, with leadership qualities).
+- Tanyard Street: tall narrow houses, steps cut into the sidewalks, a Bengals flag, a concrete porch goose in a yellow rain slicker. Verna's is the last house before the cemetery.
+- Verna's house: narrow two-story, **green siding**, porch swing on chains, a low old front door you must duck ("Duck. The door's old."). The front hall runs straight back to the kitchen and carries sound to the porch.
+- Verna's kitchen as drafted:
+  - Cups everywhere: on hooks, on shelves, in a hutch with no glass in its doors, along the cabinet tops.
+  - Mason-jar dates are written in pencil on masking tape (e.g. "Mar. 3, 1971").
+  - The 1958 kettle has a chip off the spout and sits on a low flame on the back burner.
+  - The calendar is from a Portsmouth funeral home, has a covered bridge on it, and reads OCTOBER 2004. Cody joked about it, Lyle turned his watch, and Cody dropped the joke. **Cody doesn't know about Danny yet.**
+  - Red Rose figurines: walrus, fox, beaver, owl, three turtles.
+  - The T&V teapot is white with a blue band, dusty, on top of the fridge ("She doesn't use that one").
+  - The strainer hangs on a nail by the back door.
+  - The radio sits on the breadbox and plays the gospel station. There's a yellow wall phone with a long stretched cord.
+  - **There's no sugar anywhere in the house.**
+  - The brown pot is squat and round, with a crack in the glaze "like a river on a map."
+- Cody sits in the wobbly chair at the end of the table by the window. Lyle looks at it for one second; it's Danny's chair, unnamed on the page.
+- Verna recognises Cody on sight, says nothing, and says "I know who it is." Cody recognises her as the Silver Tea "No thank you" woman. Her first line to him: "Sit. You look like a dog that ate a sock."
+- Denise is asleep upstairs; she works nights at the Portsmouth ER. Cody talks in a "golf announcer" voice the whole visit.
+- Danny's watch is on Lyle's wrist. It's a man's watch with a link out that still slides to his knuckles. Lyle told Cody in the stairwell in September that the right time is "Four minutes before what this says."
+- Dez calls his dad "Pops." Mr. Toliver drives a **maroon Windstar** and collected Dez and Petey at 5:04. Petey: "This is my favorite kitchen."
+- Cody's cup: a brown T&V cup with a white chip on the lip and a maker's thumbprint at the base of the handle. **It isn't identified as the No. 3 cup**; a planner can decide.
+- Verna steeps by feel, with a towel over the pot and her hand on top and no clock: "It tells me."
+- Clue 8: it's Cody's first hot tea ever. Bitter, then an instant headache like coming up too fast in the diving well, then a flash of a woman's hand on a kettle handle (dish towel, wet knuckles, steam). He spits it onto a soaking frying pan in the sink, splashing the window and the ceramic fox. "Sugar withdrawal... I'm on a gallon a day." The headache fades to a "pencil-lead" point between his eyes and is still there on the porch.
+- Cody says he has never turned down anything anyone handed him, including "a Labor Day cup of iced tea from a man in a cream sport coat."
+- Lyle laughs for the first time (cracked, honking; his eyeliner runs worse). He hands Cody two paper towels, and Cody counts them. Lyle then gets him water in a Fred Flintstone jelly glass. Lyle drinks no tea in this chapter.
+- Verna looks a long time at the leaves in Cody's cup, says nothing, and pours it down the sink.
+- Through the screen door, Verna says: "That boy drinks syrup and calls it tea. Well. We start where we are."
+
+## Ch 7 — Homecoming, Allegedly (Fri Oct 6 – Mon Oct 9)
+- Homecoming game Fri Oct 6: Kilnmen lost to Portsmouth West by twenty-four ("tradition").
+- The dance (Sat Oct 7, gym): burnt orange and cream crepe paper on the hoops, a sagging balloon arch, DJ **Mr. Fyffe** (driver's ed; laptop and strobe). Songs: Cha-Cha Slide, "Chasing Cars," "SexyBack."
+- Jolene wore a green dress from the Dillard's in Ashland, with her hair in a twist. The corsage was orange Kroger carnations, $11.99 plus tax. Dinner at Applebee's: riblets for her, chicken fingers for him, one split Blondie. They drove in **two cars**, so Cody had the Corolla.
+- The homecoming contract:
+  - **Article 2:** neither party has to explain their feelings at a school function (written in 8th grade).
+  - **Article 4:** both attend the after-party as a couple, minimum one hour.
+  - **Article 8** (new, written in Wet n Wild lip liner): Cody may leave at midnight if he slow dances one song like he means it.
+  - **Article 9** (new): "When there's a reason, I hear it first." This pays off in ch 21, when he tells her about Lyle first.
+  - Cody owes her Applebee's after districts, both events, mozzarella sticks included.
+- "Chasing Cars" is Cody's secret song. He publicly hates it, knows every word, and has sung it alone in the Corolla on the river road about forty times. Jolene says he sang it in her car in July. During the slow dance he narrated it as a nature documentary and refused the Steve Irwin voice ("Too soon"). He said, "The male is looking at the door," and it came out sincere.
+- The after-party at Gentry's barn happened without him.
+- The works (night of Oct 7–8):
+  - Entry is through a hole in the river-side chain-link past the end of the floodwall, peeled back in the eighties. Park at the boat ramp.
+  - The yard is packed broken pottery (brown root-beer glaze).
+  - There are three brick beehive kilns about 30 ft tall with iron bands and arched black doorways. Inside Kiln 2: round, soft ash floor, strong echo, old-rain smell.
+  - About 200 new survey stakes with hot pink flagging run in rows to the river. Petey's uncle does surveying.
+  - The drill pad is past the third kiln: a chain-link square, padlocked gate, white gravel, a sign reading GILLILAND RIVERWORKS. PHASE ONE. AUTHORIZED PERSONNEL ONLY., and a capped steel pipe sticking up knee-high.
+- The white sycamore stands behind Kiln 3 on top of a slag heap of shards and clinker about 20 ft high. Its bark peels and the trunk and branches are white. On Oct 8 its leaves were still on and yellow. Cody had never seen it.
+- The crying (clue 12):
+  - Cody cried there without sadness for about the length of "Chasing Cars," then it stopped like a tap.
+  - His words: "Allergies. Ragweed. October. It's a whole thing." He repeated "Allergies" to Mrs. Pruitt on Sunday ("easier the second time").
+  - Lyle closed #41, pocketed the pen, said "Okay," and stood about a foot away.
+  - At the boat ramp, Lyle held out his hoodie sleeve, pulled down over his hand, and Cody wiped his face and nose on it: "all the towel I was getting back."
+- Brittani's homecoming dare runs every year: go into a kiln alone and yell who you'd take to homecoming if you could take anybody.
+  - Dez: BEYONCÉ KNOWLES.
+  - Petey: THE ENTIRE CAST OF DEGRASSI, EXCEPT SPINNER.
+  - Brittani: GERARD WAY.
+  - Cody: JOLENE FITCH ("BOO. CONTRACTUAL.").
+  - Lyle never does the dare: "I write down who does."
+- Fern skipped the dare night for a Kroger closing shift. Dez wore a corduroy blazer.
+- A sheriff's spotlight car on the river road ran them off. Nobody was caught.
+- Cody's one dress shirt was torn twice on the fence wire. He also wore khakis, a tie, a wilted orange carnation boutonniere, and dress shoes.
+- The Silver Tea (Sun Oct 8, 1 p.m., fellowship hall):
+  - It is run by **Lois Pruitt**, who heads the Methodist Women. Every fall Coach Strunk volunteers his captains for "community hours."
+  - The silver services are kept in a closet the church calls a safe. There is a white cloth on every table, and the cups are T&V Rockingham brown, stamped T&V.
+  - A cut-glass dish by the door takes silver coins. A 60-cup percolator sits in the kitchen window for the men.
+  - Pourers: **Mrs. Dovie Hackworth** (pinky up, "Let me, hon") and **Mrs. Opal Cantrell** (fur stole, calls everybody "precious," allowed Cody only four sugar cubes).
+- Verna at the Silver Tea:
+  - She sat on the guest side by the radiator. Every woman her age poured except her. When she reached for a pot, Mrs. Hackworth slid it away and poured for her. Nobody named the rule.
+  - Gilliland set a Riverworks bottle in front of her: "Miss Verna. Straight from the source. On the house." She answered **"No thank you"** loud enough to still the room. He said "Suit yourself" and took the bottle back.
+  - Mrs. Cantrell said her name aloud ("Verna Amburgey"). Cody connected the surname and the chin to Lyle without saying so.
+  - Verna looked at Cody, then at the cup in his hand.
+- Pastor Jim Lacey (frosted tips, hemp necklace, a FUSION tee under a sport coat, calls Cody "Captain") had a table of about 100 free Riverworks bottles under a FUSION poster with flames drawn around it. Most people took one.
+- Gilliland told Cody the "sheriff's boys" had run kids off his property the night before: "Somebody's going to fall in a kiln one of these nights."
+- Cody cannot remember ever saying "no thank you" to anyone ("seventeen years of yes"). His list of things he has accepted includes "a cup of iced tea on a pool deck."
+- The mud in the Corolla (Mon Oct 9, 7:15 a.m., Dunham lot, after dryland):
+  - Cody had vacuumed the Corolla on Sunday at Teague's to get the corsage carnation out of the vents and tape deck, and the car was locked overnight.
+  - On Monday there was pale gray-white mud on the passenger floor mat. It smelled of the creek past the works, where he and Kyle caught crawdads in Cool Whip tubs. It was smooth with no tread, long and narrower at one end, with a curve along one side.
+  - He wiped it up with six Sonic napkins. A darker stain in the same shape remains.
+  - Petey's mom picked Petey up after dryland that morning. Lyle's CD is still in the glove box.

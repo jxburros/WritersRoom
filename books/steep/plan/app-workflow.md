@@ -36,3 +36,6 @@ In `plan/`: canon.md (it wins every conflict), outline.md (your chapter), scene-
 - No stock AI names: check every new proper noun with `check_names`.
 - No stock phrases (the app reports them).
 - Keep to the period: nothing later than early 2007.
+
+## Note on VOICE-02 "comparisons, baseline 0"
+That baseline is right; the measurement isn't broken. Outside of dialogue, audition C has no "like a / as if / the way you" comparisons, and the whole text has one. Voice C gets its laughs from lists, rankings, timing and blunt statements, not from similes. So keep comparisons rare. Earn each one, and put it in somebody's mouth where you can.
