@@ -48,3 +48,4 @@ The author has approved reviewer agents signing reviews **one at a time**:
 - each carries its own note saying what was checked.
 
 No scripts or loops that sign several things in one command, and no generic notes. If auto mode blocks a signature anyway, stop and report it. Don't route around the block.
+9. **One chapter at a time, in reading order.** Every publish changes the facts that later chapters rest on, so a later chapter's log fixes made early just get redone. A chapter's final log reconciliation and sign-off happen only once every chapter before it is published. The publish queue is 2 → 3 → 4 → 5 → 7 → 8 → 9 → 10 → 11.
