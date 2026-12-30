@@ -243,6 +243,74 @@ function SecondLook({ onChanged }: { onChanged: () => void }) {
   );
 }
 
+interface ReviewBlock { block: string; kind: string; name: string; flags: number; pieces: number; changed_by: string[]; problems?: Array<{ by: string; note: string }>; last_review: { by: string; at: number } | null; claimed_by?: string; yours?: boolean }
+interface BlockText { question: string; how: string; read: Array<{ text: string; flag?: 'new' | 'changed' | 'gone'; by?: string[] }>; gone: Array<{ what: string; by: string[] }>; print: string | null; next_cursor?: string }
+const BLOCK_WORDS: Record<string, string> = { filed: 'facts recorded', scene: 'scene against plan', facts: 'facts agree', ledger: 'general ledger', plan: 'facts against plan', dialogue: 'dialogue', whole_plan: 'whole plan' };
+
+async function readBlock(block: string): Promise<BlockText> {
+  const all = await call<BlockText>('review_board', { block, limit: 400 });
+  for (let next = all; next.next_cursor;) { next = await call<BlockText>('review_board', { block, limit: 400, cursor: next.next_cursor }); all.read.push(...next.read); all.print = next.print; }
+  return all;
+}
+
+function BlockRow({ one, onChanged }: { one: ReviewBlock; onChanged: () => void }) {
+  const plan = usePlan();
+  const action = useAction();
+  const [open, setOpen] = useState(false);
+  const [wrong, setWrong] = useState(false);
+  const [everything, setEverything] = useState(false);
+  const [text, setText] = useState<BlockText | null>(null);
+  const load = () => action.run(async () => { const all = await readBlock(one.block); setText(all); setEverything(all.read.length <= 60); setOpen(true); });
+  const sign = (verdict: 'holds' | 'problem', note?: string) => action.run(async () => { await write('review_board', { block: one.block, print: text!.print, verdict, ...(note ? { note } : {}) }); onChanged(); });
+  const may = plan.can('author', 'coordinator', 'reviewer');
+  const shown = text?.read.filter((piece) => everything || piece.flag) ?? [];
+  return (
+    <li className="inbox-row" tabIndex={0} data-inbox-row>
+      <div className="inbox-main">
+        <p><Tag>{BLOCK_WORDS[one.kind] ?? one.kind}</Tag> <strong>{one.name}</strong> <span className="small muted">{plural(one.flags, 'flag')}{one.changed_by.length ? `, from ${one.changed_by.join(' and ')}` : ''}. {one.last_review ? `Last read by ${one.last_review.by}, ${when(one.last_review.at)}.` : 'Never read.'}{one.claimed_by ? ` ${one.yours ? 'You are' : `${one.claimed_by} is`} reading it.` : ''}</span></p>
+        {one.problems?.map((problem, index) => <p key={index} className="small"><Tag kind="bad">problem</Tag> {problem.by}: {problem.note}</p>)}
+        {open && text ? (
+          <>
+            <p>{text.question} <span className="small muted">{text.how}</span></p>
+            <ul className="small">
+              {shown.map((piece, index) => <li key={index}>{piece.flag ? <><Tag>{piece.flag}</Tag>{' '}</> : null}<span className="serif">{piece.text}</span>{piece.by?.length ? <span className="muted"> ({piece.by.join(', ')})</span> : null}</li>)}
+              {text.gone.map((piece, index) => <li key={`gone${index}`}><Tag>gone</Tag> {piece.what}{piece.by.length ? <span className="muted"> ({piece.by.join(', ')})</span> : null}</li>)}
+            </ul>
+            <label className="check small"><input type="checkbox" checked={everything} onChange={(event) => setEverything(event.target.checked)} /> <span>Show all {text.read.length} parts, not only what changed</span></label>
+            {wrong ? <ReasonForm label="What is wrong, and where?" verb="Report the problem" busy={action.busy} onCancel={() => setWrong(false)} onSubmit={(note) => void sign('problem', note)} /> : null}
+          </>
+        ) : null}
+        <ErrorNote error={action.error} />
+      </div>
+      <div className="inbox-actions">
+        {open && may && !wrong ? <><button className="btn small primary" disabled={action.busy} onClick={() => void sign('holds')}>It holds</button><button className="btn small quiet" disabled={action.busy} onClick={() => setWrong(true)}>Problem…</button></> : null}
+        <button className="btn small quiet" aria-expanded={open} disabled={action.busy} onClick={() => (open ? setOpen(false) : void load())}>{open ? 'Close' : 'Read…'}</button>
+      </div>
+    </li>
+  );
+}
+
+/** What has to be read again since something changed, in small blocks. */
+function ReviewBoard({ onChanged }: { onChanged: () => void }) {
+  const [kind, setKind] = useState('');
+  const { data, reload } = useLoad<{ open: number; blocks: ReviewBlock[] }>('review-board', () => call('review_board', { limit: 200 }));
+  if (!data?.open) return null;
+  const kinds = [...new Set(data.blocks.map((one) => one.kind))];
+  const blocks = data.blocks.filter((one) => !kinds.includes(kind) || one.kind === kind);
+  return (
+    <section id="inbox-board">
+      <div className="section-head">
+        <h2>To read again since something changed <span className="count">{data.open}</span></h2>
+        <span className="grow" />
+        <label className="small">Show <select value={kinds.includes(kind) ? kind : ''} onChange={(event) => setKind(event.target.value)}><option value="">everything</option>{kinds.map((one) => <option key={one} value={one}>{BLOCK_WORDS[one] ?? one}</option>)}</select></label>
+      </div>
+      <p className="small muted">A review is good until something under it changes. Agents take these too, except those that only their own changes put here.</p>
+      <ul className="plain-list inbox-list">{blocks.map((one) => <BlockRow key={one.block} one={one} onChanged={() => { reload(); onChanged(); }} />)}</ul>
+      {data.open > data.blocks.length ? <p className="small muted">The first {data.blocks.length} are shown.</p> : null}
+    </section>
+  );
+}
+
 export function Inbox() {
   const plan = usePlan();
   const queue = useLoad<Queue>('queue', () => call('review_queue', { limit: 200 }));
@@ -383,6 +451,7 @@ export function Inbox() {
           <ul className="plain-list inbox-list">{queue.data.reread.map((one) => <li key={one.scene} className="inbox-row"><div className="inbox-main"><a href={href(`scene/${one.scene}`)}><strong>{plan.sceneLabel(one.scene)}</strong></a><ul className="small">{one.because.map((why, index) => <li key={index}>{why}</li>)}</ul></div></li>)}</ul>
         </section>
       ) : null}
+      <ReviewBoard onChanged={reload} />
       <SecondLook onChanged={reload} />
 
       <section id="inbox-waive">

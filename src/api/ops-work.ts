@@ -71,7 +71,7 @@ export function impactOf(ctx: Ctx, ops: Op[]): { impact: Impact; after: Model } 
     impact: {
       findings: { new: fresh.filter((finding) => ctx.view.finding(finding)), resolved: resolved.filter((finding) => ctx.view.finding(finding)).map(({ key, rule, scene, message }) => ({ key, rule, ...(scene ? { scene } : {}), message })) },
       scenes: published.map((one) => ({ ...one, connections: connectionsAcross(after, one.scene, one.from ?? undefined, one.to) })),
-      needs_review: [...new Set(fresh.map((finding) => finding.scene).filter((scene): scene is string => Boolean(scene) && !touched.has(scene!)))],
+      needs_review: [...new Set(fresh.filter((finding) => finding.rule !== 'FLAG-01').map((finding) => finding.scene).filter((scene): scene is string => Boolean(scene) && !touched.has(scene!)))],
       assignments, records: [...new Set(ops.flatMap((op) => ('id' in op ? [op.id] : [])))],
     },
   };
@@ -173,7 +173,7 @@ function tryCommit(ctx: Ctx, change: Version, expectedHead: string | undefined, 
   if (texts.some((one) => one.version.madeBy.kind === 'agent')) {
     const opened = validate(after, { includePassing: false }).filter((finding) => !(finding.scene && scenes.includes(finding.scene)));
     // What is right here can be wrong there: a scene that is out already and took the old text for granted.
-    const broken = opened.filter((finding) => finding.blocks && finding.scene && finding.rule !== 'SEEN-01' && !before.get(finding.key)?.blocks && after.published(finding.scene)?.version.madeBy.kind === 'agent');
+    const broken = opened.filter((finding) => finding.blocks && finding.scene && !['SEEN-01', 'FLAG-01'].includes(finding.rule) && !before.get(finding.key)?.blocks && after.published(finding.scene)?.version.madeBy.kind === 'agent');
     if (broken.length) throw new RoomError('unresolved_gate', `This would break ${[...new Set(broken.map((finding) => finding.scene))].join(', ')}, which ${broken.length === 1 ? 'is' : 'are'} published. Mend ${broken.length === 1 ? 'it' : 'them'} and publish them in the same change, or keep to what they rest on.`, { gate: 'ripple', blocking: openFindings(ctx, broken) });
     // And what is true of the whole book shows in no one scene: whoever crosses a line is told.
     const whole = opened.filter((finding) => !finding.scene && finding.severity === 'warning' && !finding.waiver && (finding.outcome === 'fail' || finding.outcome === 'unknown') && !before.has(finding.key));
@@ -194,7 +194,7 @@ function tryCommit(ctx: Ctx, change: Version, expectedHead: string | undefined, 
   return {
     ok: true, change: change.id, tx: written.tx, snapshot: written.snapshot, ...(expectedHead && head && expectedHead !== head ? { rebased: true } : {}),
     published: scenes.map((scene) => ({ scene, revision: now.get(scene)?.data.revision, label: `r${now.published(scene)?.number}` })),
-    needs_review: [...new Set(fresh.map((finding) => finding.scene).filter((scene): scene is string => Boolean(scene) && !scenes.includes(scene!)))],
+    needs_review: [...new Set(fresh.filter((finding) => finding.rule !== 'FLAG-01').map((finding) => finding.scene).filter((scene): scene is string => Boolean(scene) && !scenes.includes(scene!)))],
     findings_changed: openFindings(ctx, fresh).map(({ key, rule, scene, outcome, message }) => ({ key, rule, scene, outcome, message })),
     assignments_to_reconcile: others.map((one) => ({ id: one.id, actor: one.data.actor?.name, scope: one.data.scope })),
   };
