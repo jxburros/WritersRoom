@@ -553,7 +553,7 @@ export const workOperations: Operation[] = [
       }
       const id = newId('report');
       const written = ctx.write([{ op: 'create', type: 'report', id, data: {
-        kind, text: String(input.text ?? '').slice(0, 20_000), ...(scene ? { scene: scene.id, revision: scene.data.revision } : {}), ...(typeof input.through === 'string' ? { through: input.through } : ctx.actor.through ? { through: ctx.actor.through } : {}),
+        kind, text: String(input.text ?? '').slice(0, 20_000), ...(scene ? { scene: scene.id, revision: revision && revision.scene === scene.id ? revision.id : scene.data.revision } : {}), ...(typeof input.through === 'string' ? { through: input.through } : ctx.actor.through ? { through: ctx.actor.through } : {}),
         ...(kind === 'editorial' && typeof input.item === 'string' ? { item: input.item } : {}), ...(['pass', 'fail', 'concern'].includes(input.verdict) ? { verdict: input.verdict } : {}), ...(quotes.length ? { quotes } : {}), ...(isObject(input.scores) ? { scores: input.scores } : {}), ...extra,
       } }]);
       return { ok: true, id, tx: written.tx, quotes: quotes.length };

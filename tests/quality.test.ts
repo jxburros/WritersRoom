@@ -57,6 +57,21 @@ describe('the voice of the book', () => {
   });
 });
 
+describe('editorial verdicts on a draft', () => {
+  it('count for the draft they name, before the scene is published', () => {
+    const room = story({ voice: { sample: ['s1'] } });
+    put(room, { type: 'contract', scene: 's2', editorial: ['The bar should feel like home.'] });
+    const one = draft(room, wendy, 's2', 'Biscuit wiped the bar the way his father had.').revision;
+    const item = () => found(room, 'EDIT-01', { scenes: ['s2'], revision: one, include_passing: true }).find((finding: any) => finding.item === 'e1');
+    expect(item()).toMatchObject({ outcome: 'unknown' });
+    room.call(rex, 'file_report', { kind: 'editorial', scene: 's2', revision: one, item: 'e1', verdict: 'pass', text: 'It does.' });
+    expect(item()).toMatchObject({ outcome: 'pass', basis: 'editorial' });
+    // A verdict on one draft does not carry to the next.
+    const two = draft(room, wendy, 's2', 'Biscuit wiped the bar and left.').revision;
+    expect(found(room, 'EDIT-01', { scenes: ['s2'], revision: two, include_passing: true }).find((finding: any) => finding.item === 'e1')).toMatchObject({ outcome: 'unknown' });
+  });
+});
+
 describe('editorial notes', () => {
   it('a must note blocks the scene until its words are gone and somebody else agrees it is mended', () => {
     const room = story({ voice: { sample: ['s1'] } });
