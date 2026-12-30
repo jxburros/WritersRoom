@@ -8,3 +8,4 @@ Reviewers grade a note "author" when it's a matter of taste. The app leaves thos
 | report_d3q21y1r | 3 (s1 p36) | "I was the only one at that table who could": should clue #2 be quieter here? | The writer cut the line. Accept or restore? |
 | report_saqq2t3d | 3 (s4 p23) | The announcer line plus "Not once." explains the closing hook after it lands. Cut it? | The writer cut the announcer lines. Accept or restore? |
 | (ch 5 note) | 5 (s3) | Grendel's mother "comes up out of a lake… to get her son back," and Cody draws a lake around it. It's pointed, though not a fair-play break. Keep it? | Unchanged |
+| (ch 10 note) | 10 (s1 p16) | The sugar vanishing in the tea, "Not sunk. Gone.": does that wording push a planned symbol into an impossible physical event? | Unchanged |

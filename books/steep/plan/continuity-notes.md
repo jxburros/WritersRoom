@@ -363,7 +363,7 @@ Supersedes the old ch 4 entry above where they differ.
 - Verna's brown pot has a crack across the glaze "in the shape of the Ohio on a road map."
 
 ## Ch 10 — Mona's Boy (writer-10; Sat Oct 21, 2006)
-- **The Pie Plate:** Russ takes Cody on the **third Saturday of every month**. They sit in the second booth; the first booth is **Junior Cottle's** (his since the works closed in 1986; his deer hat has faded to Creamsicle). Russ orders two eggs over, wheat toast, coffee black, said to the menu; he cuts food into squares and never puts his fork down until his plate is clean. Waitress **Darlene** calls everybody "hon" except Russ, who gets "Russ." Counter regular **Ray Spradlin**. Pie case shelf stuck (coconut cream faces the door). Glass sugar shakers with steel flaps; unsweet tea only, in red plastic tumblers; a bell over the door.
+- **The Pie Plate (on Market Street):** Russ takes Cody on the **third Saturday of every month**. They sit in the second booth; the first booth is **Junior Cottle's** (his since the works closed in 1986; his deer hat has faded to Creamsicle). Russ orders two eggs over, wheat toast, coffee black, said to the menu; he cuts food into squares and never puts his fork down until his plate is clean. Waitress **Darlene** calls everybody "hon" except Russ, who gets "Russ." Counter regular **Ray Spradlin**. Pie case shelf stuck (coconut cream faces the door). Glass sugar shakers with steel flaps; unsweet tea only, in red plastic tumblers; a bell over the door.
 - Counter men wear blaze-orange deer hats from the first cold morning (gun season opens the Monday after Thanksgiving). Cody has a lower, slower "counter voice" for counter men, gym teachers and uncles.
 - **Clue 9:** **Hobart Lykins** (about 81, burnt-orange satin Tullis & Vane 25-year jacket) pats Cody: "Mona's boy… Got her hair, don't he, Russ? Lord, that girl's hair." Then he blanks ("Whose boy?" / "Who's Mona?"). Ray supplies "Mona" and doesn't know who she is either. Cody takes it as an old man's mix-up.
 - Russ puts his fork down crossways, leaves a twenty under Cody's tumbler (breakfast ~$11), says "Truck," and is gone before the change. Cody wraps Russ's toast in a napkin and leaves it on the truck dash; he leaves his sugared tea nearly full.
@@ -381,7 +381,7 @@ Supersedes the old ch 4 entry above where they differ.
   - chlorinekid88: "cool. see u thursday," after eleven drafts and 47 minutes. Draft nine, deleted, was "an old guy at the diner thought i was somebody else today. happens a lot. does it ever happen to u." Draft one asked about the handshake "yesterday."
   - Lyle signs off without answering.
 - **Away message:** an unquoted line from near the end of Taking Back Sunday's "Cute Without the E (Cut From the Team)." Lyle signs on at **11:21** and off at **11:22**. AIM doesn't show who read it; Cody "knew."
-- Cody has a *Beowulf* paper on Grendel's mother, not started.
+- Cody has a *Beowulf* paper, not started. (Revision: the Pie Plate is on Market Street; Jolene also drives at ten and two when trying not to say something, per ch3s3.)
 
 ## Ch 8 — canon override
 - **Overridden by canon:** two lines in the original Ch 8 section no longer hold. "first hot tea ever" is now his first *unsweetened* tea (ch 7 Silver Tea was sweet), and "isn't identified as the No. 3 cup" is now: the cup IS the T&V No. 3 cup, unnamed on the page.
@@ -393,3 +393,12 @@ Supersedes the old ch 4 entry above where they differ.
   - Cody's list of things he has said yes to is now: a brownie, a ride, a cup of iced tea on a pool deck, a dare, a seat at a lunch table he never asked for.
   - He still drinks Mrs. Cantrell's hot sweet tea with four sugars, per canon.
 - (Ch 7 fix, writer-7.) On Mon Oct 9, Petey's mom runs home on her break from the early Kroger bakery shift to drive him to school. Ignore "on her way to the bakery" above.
+
+### Ch 11: revision after reviewer-4 (writer-11). These lines replace the Ch 11 notes above wherever the two differ.
+- **The ledger in ch 11:** the losses date from August, when the rig went in the ground (ch 9), not from the first frost. Asa Kinnear and Delphia Spurlock are **slipping**. Fern has written Pearlie Stamper twice. Orville Pettit, Mr. Gullett and Lettie Burchett are holding. Lyle no longer gives dates at the table.
+- Petey is still on the nurse's-office crutch on Oct 22, with Verna's bandage gone gray.
+- Neither Cody nor Lyle mentions AIM on Sunday. Cody knows Lyle was on for one minute at 11:21 the night before, while his away message was up.
+- Brittani's line is "See? Now she has an About Me." ("Content" is cut.)
+- Petey's base-camp mug is a brown T&V mug with its handle glued back on. **It has no thumbprint**: the thumbprint at the handle marks only Cody's cup, the No. 3.
+- Verna's Silver Tea voice is the one "that made the spoons go quiet."
+- **Sonic in ch 11:** Kyle has a grease spot on his visor shaped like Indiana, and his FUSION band has faded to cantaloupe. He holds the cup out by the very top, two fingers on the lid, and lets go early. There are carhops on roller skates. The ch 3 wording about the menu-board buzz and the lid pressed down has been removed.

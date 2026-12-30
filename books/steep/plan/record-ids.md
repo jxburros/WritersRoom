@@ -314,3 +314,142 @@ Every record the world planner put into Writers Room with put_records (actor coo
 | `f-verna-calendar` | pl-verna-kitchen | calendar |
 | `f-verna-kettle` | it-kettle-1958 | since |
 | `f-waters-meet` | pl-kiln-cellars | springs |
+
+## Planned events, planner 2 (arcs ch 10-30, th-slipping, sp-russ, six subplots)
+
+Status planned. Page events have a scene; offstage ones have during and learned. Scenes from ch 9 on require each page event with a warning-level event_occurs item in their contract (id `event_occurs-<event id>`).
+
+| id | scene | where | threads | title |
+|---|---|---|---|---|
+| `ev-petey-idol` | s3 | page | sp-petey | Petey idolizes his captain |
+| `ev-russ-burnt-burger` | ch2s3 | page | sp-russ | Russ burns one on purpose |
+| `ev-petey-tells-crew` | ch3s1 | offstage (learned ch3s2) | sp-petey | Petey tells the crew about his captain |
+| `ev-brit-rawr` | ch3s2 | page | sp-brittani | "Rawr. Ironically." |
+| `ev-petey-cd` | ch4s3 | page | sp-petey | Petey hands over the crew's CD |
+| `ev-russ-two-gallons` | ch4s4 | page | sp-russ | Russ replaces the gallon before it is empty |
+| `ev-russ-tell-russ` | ch6s1 | page | sp-russ | "Tell Russ." |
+| `ev-petey-thursday` | ch6s2 | page | sp-petey | Petey drags Cody to a Thursday thing |
+| `ev-dez-deflectors` | ch6s2 | page | sp-dez | Deflector recognises deflector |
+| `ev-fern-nobody` | ch6s3 | page | sp-fern | "Now she has us." |
+| `ev-brit-ledger-yet` | ch6s3 | page | sp-brittani | "Should we put him in the ledger?" |
+| `ev-brit-dare` | ch7s2 | page | sp-brittani | Brittani's homecoming dare |
+| `ev-lacey-water-table` | ch7s3 | page | sp-lacey | Pastor Lacey's free Riverworks table |
+| `ev-verna-no-thank-you` | ch7s3 | page | sp-verna | Verna says "No thank you" |
+| `ev-russ-morning-mug` | ch7s4 | offstage (learned never) | sp-russ | Russ makes the morning mug |
+| `ev-petey-ankle` | ch8s1 | page | sp-petey | Petey sprains his ankle on the slag |
+| `ev-verna-wraps` | ch8s2 | page | sp-verna, sp-petey | Verna knows him and wraps the ankle |
+| `ev-verna-watches` | ch8s3 | page | sp-verna | Verna pours and watches |
+| `ev-verna-start` | ch8s4 | page | sp-verna | "We start where we are." |
+| `ev-slip-faded` | ch9s1 | page | th-slipping, sp-fern | A kept name fades off the page |
+| `ev-dez-taxonomy` | ch9s1 | page | sp-dez | Dez ranks the town's ghost stories |
+| `ev-petey-third-voice` | ch9s1 | page | sp-petey | Petey reads a third voice on his crutch |
+| `ev-petey-screen-name` | ch9s1 | offstage (learned ch10s4) | sp-petey | Petey passes Cody Lyle's screen name |
+| `ev-slip-dusty` | ch9s2 | page | th-slipping | A dusty in Kiln 3's mouth |
+| `ev-russ-boy` | ch9s3 | page | sp-russ | "Russ's boy." |
+| `ev-russ-pie-plate` | ch10s1 | page | sp-russ | Russ leaves before the change comes |
+| `ev-arc-asks-name` | ch10s2 | page | arc-cody, sp-russ | Cody asks his mother's name and doesn't hear it |
+| `ev-russ-garage` | ch10s3 | page | sp-russ | Russ in the garage with the door down |
+| `ev-arc-aim` | ch10s4 | page | arc-romance | Three lines on AIM |
+| `ev-slip-base-camp` | ch11s1 | page | th-slipping, sp-verna | The war room moves to Verna's table |
+| `ev-brit-myspace` | ch11s1 | page | sp-brittani | A MySpace profile for the Ledger |
+| `ev-fern-hands-ledger` | ch11s1 | page | sp-fern | Fern hands Cody the Ledger |
+| `ev-petey-base-camp` | ch11s1 | page | sp-petey | Petey at base camp |
+| `ev-arc-six-inches` | ch11s1 | page | arc-romance | Six inches |
+| `ev-arc-second-cup` | ch11s2 | page | arc-cody, arc-romance | The second cup, hot and black |
+| `ev-verna-turned-cup` | ch11s2 | page | sp-verna | Verna turns his cup face down |
+| `ev-arc-cassette` | ch11s3 | page | arc-romance | SIDE A / SIDE B |
+| `ev-brit-charm` | ch12s1 | page | sp-brittani | "You're, like, a good-luck charm." |
+| `ev-dez-pops` | ch12s2 | page | sp-dez, arc-cody | Dez makes his dad laugh |
+| `ev-arc-polaroid` | ch12s2 | page | arc-romance | The Polaroid of Cody asleep |
+| `ev-arc-easy` | ch12s3 | page | arc-romance | "You're easy to be around." |
+| `ev-dez-layoff` | - | backstory (learned ch21s3) | sp-dez | Mr. Toliver laid off from AK Steel |
+| `ev-russ-gallon-again` | ch13s1 | offstage (learned never) | sp-russ | The gallon refilled again |
+| `ev-slip-sweep` | ch13s2 | page | th-slipping | A Halloween reading for the slipping names |
+| `ev-arc-flashlight` | ch13s3 | page | arc-cody, arc-romance | The flashlight held steady; the cuff |
+| `ev-fern-danny` | ch13s3 | page | sp-fern | Fern's voice on Danny's name |
+| `ev-dez-whistle` | ch13s4 | page | sp-dez | "The thirsty man has a whistle." |
+| `ev-slip-bottles` | ch13s4 | page | th-slipping | Riverworks bottles to the deputies |
+| `ev-slip-history` | ch14s1 | page | th-slipping | The works' history nobody remembers |
+| `ev-arc-knees` | ch14s1 | page | arc-romance | Knees under the table |
+| `ev-brit-election` | ch14s1 | page | sp-brittani | Brittani live-narrates the election |
+| `ev-dez-strickland` | ch14s1 | page | sp-dez | Dez on Strickland |
+| `ev-fern-letter` | ch14s2 | page | sp-fern | "I got a letter." |
+| `ev-arc-covers` | ch14s3 | page | arc-romance | Lyle covers what he writes |
+| `ev-slip-signature` | ch14s3 | page | th-slipping | The same signature, forty years apart |
+| `ev-petey-cleared` | ch15s1 | offstage (learned never) | sp-petey | Petey back in the water |
+| `ev-lacey-retreat` | ch15s1 | offstage (learned ch17s1) | sp-lacey, sp-kyle | Pastor Lacey's Fresh Start retreat |
+| `ev-arc-first-no` | ch15s2 | page | arc-cody | "No thanks, I'm good." |
+| `ev-russ-troy-smith` | ch15s3 | page | sp-russ | Russ's longest speech |
+| `ev-arc-say-it` | ch15s4 | page | arc-cody, arc-romance | "Say it again." |
+| `ev-slip-half-inch` | ch15s4 | page | th-slipping | Half an inch lower |
+| `ev-russ-leave-that` | ch16s1 | page | sp-russ | "Leave that." |
+| `ev-russ-verna` | ch16s2 | page | sp-russ, sp-verna | "Russell." "Miss Verna." |
+| `ev-verna-extra-cup` | ch16s3 | page | sp-verna, sp-brittani, th-keeps-house | The extra cup for the one who keeps house |
+| `ev-petey-grace` | ch16s3 | page | sp-petey | Petey's grace |
+| `ev-arc-collar` | ch16s3 | page | arc-romance | Foot under the table; the collar |
+| `ev-russ-dishes` | ch16s3 | page | sp-russ, sp-verna | Russ washes dishes beside Verna |
+| `ev-arc-pie` | ch16s4 | page | arc-cody, sp-russ | He changes the subject on himself |
+| `ev-slip-fusion` | ch17s1 | page | th-slipping, sp-lacey | The FUSION fridge full of Riverworks water |
+| `ev-verna-hard-water-kyle` | ch17s1 | page | sp-verna, sp-kyle | Hard water for Kyle |
+| `ev-arc-glad` | ch17s4 | page | arc-cody, arc-romance | Glad somebody wrote it down |
+| `ev-dez-band` | ch17s4 | offstage (learned never) | sp-dez | The band rehearses for a show nobody booked |
+| `ev-fern-pocket` | ch18s2 | offstage (learned ch21s3) | sp-fern | Fern carries the letter |
+| `ev-slip-snow` | ch18s2 | page | th-slipping | The Thursday reading in the first snow |
+| `ev-verna-thermos` | ch18s2 | page | sp-verna | Verna's thermos |
+| `ev-arc-kiss` | ch18s2 | page | arc-cody, arc-romance | The first kiss |
+| `ev-arc-laughing` | ch18s3 | page | arc-romance | Laughing downhill |
+| `ev-russ-mug-midnight` | ch18s4 | page | sp-russ | Russ's mug at midnight |
+| `ev-arc-secret` | ch19s1 | page | arc-romance | Off the record |
+| `ev-russ-camera` | ch19s1 | page | sp-russ | "Camera broke that year." |
+| `ev-arc-fight` | ch19s3 | page | arc-cody, arc-romance | The first fight |
+| `ev-brit-bulletin` | ch19s4 | page | sp-brittani, th-slipping | A dead girl's name in a bulletin |
+| `ev-arc-away` | ch19s4 | page | arc-romance | A Bright Eyes away message, three days |
+| `ev-lacey-silent-night` | ch20s1 | page | sp-lacey | Pastor Lacey's "Silent Night" |
+| `ev-russ-pew` | ch20s1 | page | sp-russ | Russ and Cody in the back pew |
+| `ev-arc-no3` | ch20s3 | page | arc-romance | The No. 3 cup and the blank tape |
+| `ev-verna-porch` | ch20s3 | page | sp-verna | Christmas on Verna's porch |
+| `ev-arc-sugar-gone` | ch20s4 | page | arc-cody | He can't taste the sugar |
+| `ev-slip-teague` | ch21s1 | page | th-slipping | Mr. Teague forgets his line |
+| `ev-arc-jolene-first` | ch21s2 | page | arc-cody, arc-romance, sp-jolene | He tells Jolene about Lyle first |
+| `ev-dez-actually` | ch21s3 | page | sp-dez, arc-cody | "How are you, actually?" |
+| `ev-fern-envelope` | ch21s3 | page | sp-fern | The envelope at the deli |
+| `ev-arc-top-row` | ch21s4 | page | arc-romance | Lyle in the top row |
+| `ev-russ-sweet-tap` | ch21s4 | page | sp-russ, th-slipping | Russ pours out the sweet tap water |
+| `ev-russ-driveway` | ch22s1 | page | sp-russ, arc-romance | The driveway fight |
+| `ev-arc-unopened` | ch22s2 | page | arc-cody, sp-russ | The unopened gallon |
+| `ev-arc-breezeway` | ch22s4 | page | arc-cody, arc-romance | Everything sticks |
+| `ev-petey-captain` | ch22s4 | page | sp-petey | "You're still my captain." |
+| `ev-brit-keeps-posting` | ch22s4 | offstage (learned never) | sp-brittani | Brittani keeps posting kept names |
+| `ev-russ-coffee-can` | ch23s4 | page | sp-russ | The coffee can in the rafters |
+| `ev-arc-engine-off` | ch23s4 | page | arc-cody, arc-romance | Tanyard Street, engine off |
+| `ev-arc-bare` | ch24s2 | page | arc-cody, sp-verna | Her face; no joke comes |
+| `ev-arc-breakup` | ch24s3 | page | arc-cody, arc-romance | The forgetting kind |
+| `ev-verna-kettle-lift` | ch24s3 | page | sp-verna | Verna lifts the kettle |
+| `ev-arc-drain` | ch25s1 | page | arc-cody | Down the drain |
+| `ev-arc-card` | ch25s2 | page | arc-cody, arc-romance, sp-russ, sp-petey | Cody Weller would like to thank |
+| `ev-arc-ledger` | ch25s3 | page | arc-cody, sp-brittani, sp-fern, sp-dez | CODY WELLER in the Ledger |
+| `ev-arc-side-b` | ch25s4 | page | arc-romance, sp-brittani | side b |
+| `ev-brit-siren` | ch26s3 | page | sp-brittani | The megaphone siren |
+| `ev-fern-ink` | ch26s3 | page | sp-fern | Fern's ink freezing |
+| `ev-dez-battery` | ch26s3 | page | sp-dez | Car-battery boomboxes |
+| `ev-petey-kept` | ch26s3 | page | sp-petey | Petey slips and is kept |
+| `ev-lacey-percolator` | ch26s3 | page | sp-lacey | Pastor Lacey carries the percolator |
+| `ev-verna-percolator` | ch26s3 | page | sp-verna | The 1958 kettle cracks |
+| `ev-arc-truce` | ch26s4 | page | arc-romance, arc-cody | The truce in the cave mouth |
+| `ev-arc-tether` | ch27s3 | page | arc-cody, arc-romance | The tether, and Danny's edge |
+| `ev-arc-mona-face` | ch27s4 | page | arc-cody | His mother's face underwater |
+| `ev-petey-diagram` | ch28s1 | page | sp-petey | Petey's laminated diagram |
+| `ev-verna-cold-kitchen` | ch28s2 | page | sp-verna | Verna's cold kitchen |
+| `ev-arc-shoulders` | ch28s3 | page | arc-cody | "You've got a swimmer's shoulders." |
+| `ev-arc-swing` | ch28s4 | page | arc-romance | Asleep on his shoulder |
+| `ev-arc-hi` | ch29s1 | page | arc-cody | "Hi, I'm Cody." |
+| `ev-petey-future` | ch29s1 | page | sp-petey | A future captain |
+| `ev-dez-vfw` | ch29s2 | page | sp-dez | The first VFW show |
+| `ev-fern-travels` | ch29s2 | page | sp-fern | The Ledger can travel |
+| `ev-brit-11000` | ch29s2 | page | sp-brittani | 11,000 views |
+| `ev-arc-reunion` | ch29s4 | page | arc-cody, arc-romance | Say it again, again |
+| `ev-arc-hot-tea` | ch29s5 | page | arc-cody, sp-russ | He pours for his father |
+| `ev-arc-kettle` | ch30s1 | page | arc-cody, sp-verna | A kettle from Kroger |
+| `ev-verna-hip` | ch30s2 | page | sp-verna | Verna up and cursing her hip |
+| `ev-arc-cups-cold` | ch30s3 | page | arc-cody, arc-romance | Two cups going cold |
+| `ev-verna-leaves` | ch30s3 | page | sp-verna | Verna reads the leaves and doesn't say |
