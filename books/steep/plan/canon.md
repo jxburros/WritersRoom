@@ -1,0 +1,22 @@
+# STEEP — Canon decisions (overrides the bibles where they disagree)
+
+The four bibles (mythology, characters, setting-and-period, tea-symbolism) were written in parallel. Where they disagree, **this file wins.**
+
+- **Town:** Carrick Ferry, Ohio, county seat of Cutler County. Use this name in place of [TOWN] everywhere. The high school team is the Carrick Ferry Kilnmen. The old pottery is Tullis & Vane (1871–1986).
+- **Love interest:** Lyle Amburgey. Use this name in place of [LOVE INTEREST]. His grandmother is Verna Amburgey, who lives on Tanyard Street.
+- **The springs:**
+  - *Soft water* (forgetting) rises under the Tullis & Vane beehive kilns, beside a bone-white sycamore.
+  - Dunham Natatorium draws its water from an old well that taps the soft water. That is why "the pool's always warm," and Cody swims in it every day.
+  - *Hard water* (remembering) rises under the padlocked spring house in Ninebark Hill Cemetery. It never freezes.
+  - The two waters meet in the kiln cellars. That is where the act-three battle is fought.
+- **Antagonist:** the Dry, a dead man who refused both springs. Its human face is **Warren Gilliland**, a developer and swim booster. He is reopening Tullis & Vane as "Riverworks Lofts & Tea Room," along with a spring-water bottling line.
+  - Drop "Dale Kittredge" from mythology.md. Every Kittredge beat becomes a Gilliland beat.
+  - The binding hook: early in the book, at a booster event, Gilliland hands Cody a cup of iced tea and Cody takes it without thinking. That one careless cup is the hook.
+- **Coach Dale Strunk** stays in the book as a red herring. **Pastor Jim Lacey** is a minor character who may be a pawn, but is not the antagonist.
+- **Cody's mother:** Mona Weller. She was a daughter of the soft water. She erased herself from the town's memory and went back down to hold the spring shut from below. Russ remembers her, and he hides her photo and her tea tin.
+- **Battle cost:** the town forgets Cody. Only the people who *chose* him still remember him: Russ, Lyle, the emo crew, and Jolene if she has earned it. The ending is bittersweet but warm.
+- **The greater power:**
+  - Mid-book, plant the phrase "the one who keeps house" exactly once.
+  - On the final page, a third cup is already poured and steaming in Verna's kitchen, and nobody poured it.
+  - Verna says: "Somebody pours for both springs."
+- **Tea density:** at most one tea moment per chapter. No character ever explains a symbol.
