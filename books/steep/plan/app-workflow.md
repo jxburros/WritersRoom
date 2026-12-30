@@ -39,3 +39,10 @@ In `plan/`: canon.md (it wins every conflict), outline.md (your chapter), scene-
 
 ## Note on VOICE-02 "comparisons, baseline 0"
 That baseline is right; the measurement isn't broken. Outside of dialogue, audition C has no "like a / as if / the way you" comparisons, and the whole text has one. Voice C gets its laughs from lists, rankings, timing and blunt statements, not from similes. So keep comparisons rare. Earn each one, and put it in somebody's mouth where you can.
+
+## Lessons from the first round (do these in your FIRST submission)
+- **Plot entries in every continuity log.** For every arc or subplot a scene touches, file a plot entry saying where it stands, or a "leaves" entry with the reason. This always includes arc-cody and arc-romance, plus any `sp-*` subplot, promise or thread the contract names. A log without them fails CONT-03, and fixing it later voids the reviewer's continuity signature.
+- **Link every planned event attached to your scene** with `depicts`. `get_context` lists them. Without the link the scene fails CONT-04.
+- **Submit each link once.** Duplicate links make reviewers reject dozens of copies.
+- **Log the small numbers and names,** or set them aside with asides, so CONT-05 stays quiet.
+- **Read `plan/canon.md` again just before you submit.** It grows while you work.

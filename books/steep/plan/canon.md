@@ -30,3 +30,5 @@ The four bibles (mythology, characters, setting-and-period, tea-symbolism) were 
 - **The T&V No. 3 cup is the cup Cody drinks from in Verna's kitchen in ch 8.** It is unnamed there, chipped, with a maker's thumbprint at the handle. In ch 20 Lyle gives Cody that same cup. Cody's guess in ch 8 ("a hundred years ago maybe") is simply wrong: No. 3 was fired in 1986.
 - **Cody's first *unsweetened* tea is in ch 8.** He had hot, sweet tea at the Silver Tea in ch 7, and nothing happened. Only the unsweetened tea triggers clue 8.
 - **Petey weighs about 120 lb** (ch 4).
+- **Dryland is Tuesday and Thursday mornings at 6:15 from the Dunham lot,** all fall. Don't use a Mon/Wed/Fri schedule anywhere.
+- **Cody drinks hot sweet tea at the Silver Tea in ch 7, and nothing happens.** "Never hot in Act 1" isn't a rule. The clue is about tea *without sugar*.

@@ -27,3 +27,6 @@ You are a reviewer. You read, judge and sign. You don't draft prose; if a scene 
    - anything that blocks publication and who has to act on it
 
 The writer's own report may point at links to reject and exceptions to look at. Judge them yourself.
+
+## Editorial verdicts on drafts
+When you file an editorial verdict (`file_report` kind `editorial`) on a scene that is still a draft, pass `revision: <the draft id>`. Before the fix, the app ignored the revision you gave and stored the scene's published revision, which is empty for an unpublished scene, so the verdict never matched the draft. That bug is fixed now (test in tests/quality.test.ts), but any verdicts filed before the fix don't count and have to be filed again with `revision` set.
