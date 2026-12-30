@@ -20,3 +20,6 @@ The four bibles (mythology, characters, setting-and-period, tea-symbolism) were 
   - On the final page, a third cup is already poured and steaming in Verna's kitchen, and nobody poured it.
   - Verna says: "Somebody pours for both springs."
 - **Tea density:** at most one tea moment per chapter. No character ever explains a symbol.
+
+## Decided during drafting
+- **Russ saw the Labor Day pour.** He was carrying a tray of patties in through the natatorium's open bay door when Gilliland handed Cody the cup. He saw Cody drink it and said nothing. Cody doesn't notice him there. This sets up Russ's Chapter 24 line: "I was at the grill. I watched you drink it." It overrides the ch 2 note in continuity-notes.md that Russ didn't see it.

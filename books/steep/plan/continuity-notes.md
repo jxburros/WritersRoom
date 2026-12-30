@@ -27,7 +27,7 @@ Facts the drafts invented that later chapters have to respect. Writers add to th
   - The scoreboard reads GILLILAND RIVERWORKS.
 - The pour:
   - Gilliland poured only for the team, on the pool deck, from a cut-glass pitcher into plastic cups. Cody's cup came last. Petey drank all of his.
-  - Russ was at the grill and did not see the pour.
+  - ~~Russ was at the grill and did not see the pour.~~ Overridden: see canon.md. Russ saw it from the bay door.
 - Mrs. Pruitt runs the concessions (PRUITT POWER). Her small daughter is Kaylee.
 - The local paper is unnamed. "Courier" is on the banned-names list.
 

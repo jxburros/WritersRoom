@@ -2,6 +2,8 @@
 
 Generated from the Writers Room plan (book1). Scene ids are stable; use them in every API call.
 
+Every scene has a contract with id `<scene>.contract` (e.g. `ch23s2.contract`). Scene `time` in the app is days from Wed. Aug 30, 2006 (= 0); the Date column below is the calendar date. Sources: outline.md, canon.md. The reveal scene is **ch23s2**; `sec-cody` revealAfter = ch23s2.
+
 | Chapter | Scene | Title | Date | Summary |
 |---|---|---|---|---|
 | ch1 | s1 | Teague's Marathon, 5:10 a.m. | 2006-08-30 | Before dawn Cody buys his $1.69 gallon of sweet tea and a Route 44 for the drive; Mr. Teague says he'll rot his teeth. |
