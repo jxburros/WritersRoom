@@ -403,3 +403,6 @@ Supersedes the old ch 4 entry above where they differ.
 - Verna's Silver Tea voice is the one "that made the spoons go quiet."
 - **Sonic in ch 11:** Kyle has a grease spot on his visor shaped like Indiana, and his FUSION band has faded to cantaloupe. He holds the cup out by the very top, two fingers on the lid, and lets go early. There are carhops on roller skates. The ch 3 wording about the menu-board buzz and the lid pressed down has been removed.
 - (Ch 7 fix, writer-7.) Coach gave the team the Monday after homecoming (Oct 9) off, so there was no 5:10 Teague's run or morning practice that day.
+
+## Ch 11 — coordinator correction
+- Petey's mug in Verna's kitchen is brown T&V, "with the handle glued back on", and has **no** thumbprint (the thumbprint marks the No. 3 cup alone). This overrides any earlier line that says otherwise.

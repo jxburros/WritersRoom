@@ -353,7 +353,7 @@ Status planned. Page events have a scene; offstage ones have during and learned.
 | `ev-slip-base-camp` | ch11s1 | page | th-slipping, sp-verna | The war room moves to Verna's table |
 | `ev-brit-myspace` | ch11s1 | page | sp-brittani | A MySpace profile for the Ledger |
 | `ev-fern-hands-ledger` | ch11s1 | page | sp-fern | Fern hands Cody the Ledger |
-| `ev-petey-base-camp` | ch11s1 | page | sp-petey | Petey at base camp |
+| `ev-petey-base-camp` | ch11s2 | page | sp-petey | Petey at base camp |
 | `ev-arc-six-inches` | ch11s1 | page | arc-romance | Six inches |
 | `ev-arc-second-cup` | ch11s2 | page | arc-cody, arc-romance | The second cup, hot and black |
 | `ev-verna-turned-cup` | ch11s2 | page | sp-verna | Verna turns his cup face down |
