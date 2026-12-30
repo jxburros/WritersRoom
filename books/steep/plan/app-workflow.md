@@ -46,3 +46,5 @@ That baseline is right; the measurement isn't broken. Outside of dialogue, audit
 - **Submit each link once.** Duplicate links make reviewers reject dozens of copies.
 - **Log the small numbers and names,** or set them aside with asides, so CONT-05 stays quiet.
 - **Read `plan/canon.md` again just before you submit.** It grows while you work.
+- **"sets" or "changes": label by what earlier scenes already set.** Only use "sets" for a fact that no earlier scene has set. If an earlier scene, in this chapter or before it, already set a value (someone's whereabouts, an arc's "stands", what someone knows), log the new value as "changes", or "carries" it on. Each scene validated alone won't catch this. It fails only when the whole chapter is checked as one publish change.
+- **When you relabel "sets" as "changes", don't use merge.** merge:true replaces an entry only when its subject, about and does all match, so sending a "changes" entry with merge keeps the old "sets" entry beside it. Rebuild the scene's whole log with `log_continuity` (no merge) instead.

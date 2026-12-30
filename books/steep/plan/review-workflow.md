@@ -39,3 +39,12 @@ When you file an editorial verdict (`file_report` kind `editorial`) on a scene t
 5. Every remaining warning gets a decision with a reason (`resolve_finding`) on the change. Info-level findings need none.
 6. A reviewer approves the change and the coordinator commits it.
 7. After publishing, two readers from the panel read through the chapter so it counts as done.
+8. **Publish in reading order.** If a chapter goes out before the chapters ahead of it, the earlier chapters' logs set values first, and the later chapter's "sets" entries turn into CONT-01 clashes. Chapter 6 went out first and will need its logs relabelled once Chapter 5 publishes.
+
+## Signing policy (the author's decision)
+The author has approved reviewer agents signing reviews **one at a time**:
+- one call per signature;
+- each signature comes after reading that scene, block or record;
+- each carries its own note saying what was checked.
+
+No scripts or loops that sign several things in one command, and no generic notes. If auto mode blocks a signature anyway, stop and report it. Don't route around the block.

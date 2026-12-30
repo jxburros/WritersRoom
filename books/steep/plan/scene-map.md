@@ -56,7 +56,7 @@ Every scene has a contract with id `<scene>.contract` (e.g. `ch23s2.contract`). 
 | ch12 | ch12s3 | Easy to Be Around | 2006-10-24 | In the car home, Lyle, half-asleep against the window: "You're easy to be around," like a complaint. |
 | ch13 | ch13s1 | VFW Haunted House | 2006-10-31 | The swim team works the VFW haunted house in fake blood; Cody's lifeguard costume ("I'm a terrible lifeguard, I don't notice anything"). |
 | ch13 | ch13s2 | Reading Under the Sweep | 2006-10-31 | Halloween reading for the slipping names while deputies sweep the hill; one deputy knows the whole crew by name. |
-| ch13 | ch13s3 | Danny's Name | 2006-11-01 | Danny's grave, two years this month. Lyle tells everything about Route 52, October 2004: the food, the song, the last stupid thing he said. |
+| ch13 | ch13s3 | Danny's Name | 2006-11-01 | Danny's grave, two years and two weeks since Route 52 (Oct 16, 2004). Lyle tells everything about Route 52, October 2004: the food, the song, the last stupid thing he said. |
 | ch13 | ch13s4 | The Thirsty Man Has a Whistle | 2006-11-01 | At dawn the crew sees Coach Strunk at the river with flowers. |
 | ch14 | ch14s1 | Microfiche | 2006-11-07 | Election day research at the public library (four PCs, MySpace blocked; the librarian versus Brittani's proxy). |
 | ch14 | ch14s2 | High Water, 1991 | 2006-11-07 | A brittle folder of spring-1991 high-water photos: a pale young woman at the floodwall gauge with a toddler on her hip, the caption names water-damaged (clue 14). |

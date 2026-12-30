@@ -183,6 +183,7 @@ Every record the world planner put into Writers Room with put_records (actor coo
 | `it-strainer` | Verna's mesh strainer | item |
 | `it-tin` | Mona's tea tin | item |
 | `it-tv-teapot` | Verna's Tullis & Vane teapot | item |
+| `it-tv-white-pot` | Verna's white Tullis & Vane pot (unused, on the fridge; it-tv-teapot is the brown pot she brews in, with the Ohio crack) | item |
 
 ## Motifs (tea)
 
