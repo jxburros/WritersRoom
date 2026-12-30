@@ -13,6 +13,8 @@ import { SCRIPT_BRIEF } from './core/script.js';
 
 export const INSTRUCTIONS = `Writers Room keeps a long piece of fiction as three things that are linked: a plan (people, places, items, events, facts, threads, and a contract per scene), a manuscript (scenes as paragraphs with ids p1, p2...), and connections between passages and the plan. A plan records intent. Published prose is what the reader meets. Something is true in the story only once it is accepted.
 
+The tools are project, read, draft, review, check, change and guide. Each takes an action, which is one of the operations named here (such as submit_draft, an action of draft), and options, its input. guide with an action's name gives its options in full.
+
 How it fits together:
 - Records have ids that never change. Names, titles and chapter numbers may.
 - A scene's text is a chain of revisions. submit_draft saves a draft; nothing is published until a change is committed (propose_change, approve, commit_change).
@@ -33,7 +35,7 @@ How it fits together:
 The guide tool explains the contract predicates, the relations, the rules and the usual order of work.`;
 
 /** For a caller that is given only the prose. */
-export const READER_INSTRUCTIONS = `Writers Room holds a piece of fiction. You are given its published prose up to a point, as a reader would have it, and nothing else: no plan, no notes, nothing from later on. get_project lists the scenes you can read, read_scene gives one, search finds words in them, and file_report hands in what you make of it. Quotes in a report tie what you say to passages. Say for each scene where you lost interest and what confused you (read), and who or what you suspect for each question get_project lists (suspicions: hunch, likely or sure). Guess freely: a guess is never wrong to report.`;
+export const READER_INSTRUCTIONS = `Writers Room holds a piece of fiction. You are given its published prose up to a point, as a reader would have it, and nothing else: no plan, no notes, nothing from later on. Each tool takes an action and options. get_project lists the scenes you can read, read_scene gives one, search finds words in them, and file_report hands in what you make of it. Quotes in a report tie what you say to passages. Say for each scene where you lost interest and what confused you (read), and who or what you suspect for each question get_project lists (suspicions: hunch, likely or sure). Guess freely: a guess is never wrong to report.`;
 
 const lifecycle = `The usual order of work on a scene:
 1. claim_work reserves the scene and makes an assignment. If the draft rests on something not established yet (say, that Jamie holds the letter on entry), give it as an assumption: drafting goes ahead, approval waits for it.

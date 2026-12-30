@@ -6,7 +6,7 @@ import readline from 'node:readline';
 import { afterEach, describe, expect, it } from 'vitest';
 import { agentActor, parseArgs, projectDir } from '../src/cli.js';
 import { serve, type Served } from '../src/http.js';
-import { McpServer } from '../src/mcp.js';
+import { ACTION_TOOL, McpServer } from '../src/mcp.js';
 import { actor, cleanUp, tempDir } from './helpers.js';
 
 /** The two ways in from outside: the MCP program and the HTTP API. */
@@ -16,7 +16,8 @@ afterEach(async () => { await served?.close(); served = undefined; cleanUp(); })
 
 const server = (dir: string, args: string[] = []) => new McpServer(dir, agentActor(parseArgs(['mcp', ...args])));
 const ask = (mcp: McpServer, id: number, method: string, params?: unknown) => mcp.handle({ jsonrpc: '2.0', id, method, params }) as any;
-const tool = (mcp: McpServer, name: string, args: Record<string, unknown> = {}) => { const answer = ask(mcp, 1, 'tools/call', { name, arguments: args }).result; return { failed: answer.isError, ...JSON.parse(answer.content[0].text) }; };
+// An operation by name, through the tool it belongs to.
+const tool = (mcp: McpServer, name: string, args: Record<string, unknown> = {}) => { const answer = ask(mcp, 1, 'tools/call', ACTION_TOOL[name] ? { name: ACTION_TOOL[name], arguments: { action: name, options: args } } : { name, arguments: args }).result; return { failed: answer.isError, ...JSON.parse(answer.content[0].text) }; };
 
 describe('the MCP program', () => {
   it('shakes hands, lists its tools in a form every provider takes, and answers calls', () => {
@@ -38,12 +39,29 @@ describe('the MCP program', () => {
       // No unions or references: Togetherness would have to flatten them, and some providers refuse them.
       expect(JSON.stringify(one.inputSchema), one.name).not.toMatch(/\$ref|anyOf|oneOf|allOf|"type":\[/);
     }
-    expect(JSON.stringify(tools).length / 4).toBeLessThan(14_000);
+    // What they cost is held to a baseline: tests/mcp-surface.test.ts.
+    expect(tools.map((one: any) => one.name)).toEqual(['project', 'read', 'draft', 'review', 'check', 'change', 'guide']);
 
     expect(tool(mcp, 'put_records', { records: [{ type: 'object', kind: 'person', name: 'Cal' }, { type: 'scene', title: 'One' }] })).toMatchObject({ failed: false, records: [{ id: 'cal', made: true }, { id: 's1', made: true }] });
     expect(tool(mcp, 'read_scene', { scene: 'nope' })).toMatchObject({ failed: true, code: 'not_found' });
     expect(ask(mcp, 5, 'tools/call', { name: 'no_such_tool', arguments: {} }).error.code).toBe(-32602);
     expect(tool(mcp, 'guide', { topic: 'contracts' }).text).toContain('physically_present');
+  });
+
+  it('gives a few tools, each an action with its options, and the detail only when it is asked for', () => {
+    const mcp = server(tempDir());
+    const call = (name: string, args: Record<string, unknown>) => { const answer = ask(mcp, 1, 'tools/call', { name, arguments: args }).result; return { failed: answer.isError, ...JSON.parse(answer.content[0].text) }; };
+    // A wrong field brings back everything the action takes.
+    const wrong = call('draft', { action: 'claim_work', options: { scene: 's1' } });
+    expect(wrong).toMatchObject({ failed: true, code: 'invalid', detail: { action: 'claim_work', options: { type: 'object' } } });
+    expect(wrong.detail.options.properties).toHaveProperty('scenes');
+    // An action that belongs to another tool says which.
+    expect(call('read', { action: 'submit_draft', options: {} })).toMatchObject({ failed: true, message: expect.stringContaining('submit_draft is an action of draft') });
+    expect(ask(mcp, 2, 'tools/call', { name: 'put_records', arguments: {} }).error.message).toContain('put_records is an action of project');
+    // The guide gives an action in full.
+    expect(call('guide', { topic: 'submit_draft' })).toMatchObject({ action: 'submit_draft', tool: 'draft', options: { properties: { scene: { type: 'string' } } } });
+    // Fields beside options are taken as meant.
+    expect(call('project', { action: 'put_records', records: [{ type: 'scene', title: 'One' }] })).toMatchObject({ failed: false, records: [{ id: 's1' }] });
   });
 
   it('takes who the caller is from how it was started, and a name once', () => {
@@ -64,10 +82,11 @@ describe('the MCP program', () => {
     expect(tool(named, 'sign_in', { name: 'Ada Lovelace' })).toMatchObject({ failed: true });
 
     const reader = server(dir, ['--role', 'reader', '--through', 's1']);
-    const offered = ask(reader, 1, 'tools/list').result.tools.map((one: any) => one.name);
+    // A reader is offered only the actions a reader may take.
+    const offered = ask(reader, 1, 'tools/list').result.tools.flatMap((one: any) => one.inputSchema.properties.action?.enum ?? []);
     expect(offered).toEqual(expect.arrayContaining(['read_scene', 'search', 'file_report', 'get_project']));
     expect(offered).not.toEqual(expect.arrayContaining(['find_passages']));
-    expect(tool(reader, 'find_passages', { target: 'x' })).toMatchObject({ failed: true, code: 'forbidden' });
+    expect(tool(reader, 'find_passages', { target: 'x' })).toMatchObject({ failed: true, code: 'invalid' });
     expect(() => agentActor(parseArgs(['mcp', '--role', 'emperor']))).toThrow('no role');
     expect(() => projectDir(parseArgs(['mcp', '--dir', '../elsewhere']))).toThrow('inside');
   });
@@ -83,7 +102,7 @@ describe('the MCP program', () => {
     const send = (message: unknown) => child.stdin.write(`${JSON.stringify(message)}\n`);
     send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: { roots: {} }, clientInfo: { name: 'Togetherness', version: '1' } } });
     send({ jsonrpc: '2.0', method: 'notifications/initialized' });
-    send({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'put_records', arguments: { records: [{ type: 'scene', title: 'One' }] } } });
+    send({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'project', arguments: { action: 'put_records', options: { records: [{ type: 'scene', title: 'One' }] } } } });
     child.stdin.write('not json\n');
     child.stdin.end();
     const code = await new Promise((resolve) => child.once('close', resolve));

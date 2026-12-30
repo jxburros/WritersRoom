@@ -1,0 +1,31 @@
+{
+  "per_tool_cap": 2000,
+  "roles": {
+    "agent": {
+      "tools": {
+        "project": 1192,
+        "read": 1641,
+        "draft": 1100,
+        "review": 1355,
+        "check": 721,
+        "change": 670,
+        "guide": 564
+      },
+      "total_chars": 7251,
+      "total_tokens": 1813,
+      "instructions_chars": 3728
+    },
+    "reader": {
+      "tools": {
+        "project": 747,
+        "read": 680,
+        "draft": 585,
+        "review": 628,
+        "guide": 564
+      },
+      "total_chars": 3210,
+      "total_tokens": 803,
+      "instructions_chars": 623
+    }
+  }
+}

@@ -78,7 +78,7 @@ Writers Room is a program that speaks MCP over its own input and output, which i
    - Confirm that you trust the program. Togetherness starts it once to see what it offers.
 3. On **New run**, under **What agents get**, give it to everyone or to some.
 
-Agents then have tools named `writers_room_get_context`, `writers_room_submit_draft` and so on, and are told in a few lines what Writers Room is. The `guide` tool has the rest. `node dist/cli.js tools` lists the tools and what their descriptions cost: about 14,000 tokens with every call for all 48. Untick the ones a run does not need under **What it offers**.
+Agents then have seven tools, `writers_room_project`, `writers_room_read`, `writers_room_draft`, `writers_room_review`, `writers_room_check`, `writers_room_change` and `writers_room_guide`, and are told in a few lines what Writers Room is. See [The tools an agent gets](#the-tools-an-agent-gets).
 
 **How it fits the way Togetherness works.** Togetherness gives every agent its own instance of a tool, on its own copy of the working folder, and saves the files a call changed back into the working folder. If two agents change the same file, one change is dropped. A database file would lose work at once. So a project is kept as a journal of small text files, and each instance only ever adds to files of its own. Two instances never touch the same file, and copies are brought together by copying files. Every instance reads all the files in one fixed order and arrives at the same project. See [How it keeps one story from many copies](#how-it-keeps-one-story-from-many-copies).
 
@@ -470,6 +470,28 @@ What an assignment depends on is recorded as questions as well as records: "who 
 
 **Cost.** The engine's own estimates of tokens are kept apart from what providers report. Caps on the project and on an assignment are checked before more work is handed out, rounds of revision can be limited, and nothing here replays a chat: agents exchange drafts, proposals and short decisions.
 
+## The tools an agent gets
+
+What an agent is given costs it something with every call, so there are few tools, by what the agent is doing, and the detail is paid for only when it is needed.
+
+| Tool | Its actions |
+|---|---|
+| `project` | get_project, put_records, get_records, get_history, check_names, branches, import_text, export, sign_in |
+| `read` | read_scene, search, find_passages, inspect_passage, compare_revisions, get_coverage, get_state, get_reader_exposure, get_timeline, dialogue, extract_dialogue, get_narrator, get_voice, read_book |
+| `draft` | claim_work, get_context, submit_draft, add_links, log_continuity, release_work, list_work, report_usage |
+| `review` | review_link, sign_review, second_look, review_board, review_queue, resolve_finding, file_report, discuss, alternatives, get_continuity |
+| `check` | validate, get_points, get_shapes |
+| `change` | propose_change, approve, commit_change |
+| `guide` | the topics, and any action in full |
+
+- Every tool but `guide` takes `action`, one of its operations, and `options`, that operation's input: `draft` with `{"action": "submit_draft", "options": {"scene": "s14", "text": "…"}}`.
+- The list says in one line what each action does. `guide` with an action's name gives what it does and every option it takes. A call with a field the action does not take comes back with all of them, so an agent learns an action by using it.
+- A reader is offered only what a reader may do.
+- The whole list is about 7,300 characters (some 1,800 tokens) with every call, where one tool per operation was some 56,000. `node dist/cli.js tools` says what each tool costs against `tests/mcp-surface-baseline.json`. The test fails when a tool, the whole list or the instructions grow past it, or a tool passes 2,000 characters. `tools --update` locks a smaller surface in; `--update --allow-growth` accepts a larger one on purpose.
+- The JSON API keeps one route per operation, as below.
+
+This replaced one tool per operation. An MCP client that called the operations by name (`submit_draft`) calls them through their tool now (`draft`, action `submit_draft`).
+
 ## How it keeps one story from many copies
 
 A project is a folder of append-only text files, the journal. Each running engine (an agent's instance, the review app) is a *writer* and adds only to files of its own. One line is one change: who made it, on which branch, what it was based on, and what it does.
@@ -522,7 +544,7 @@ There are 46 in all; the rest cover records, history, search, import and export,
 ```
 writers-room serve [folder]      Open the review app on a folder.
 writers-room mcp [folder]        Give the tools to an agent, over this program's input and output.
-writers-room tools               List the tools an agent gets, with what their descriptions cost.
+writers-room tools               List the tools an agent gets, with what they cost against the baseline. --update locks a smaller surface in.
 writers-room demo [folder]       Put the example scene in a folder.
 writers-room import <file>       Bring a manuscript (Markdown, text) or a script (.fountain) into a folder.
 writers-room export              Print the manuscript as clean Markdown, or a script as Fountain.
