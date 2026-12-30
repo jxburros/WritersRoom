@@ -10,8 +10,8 @@
 | 6 | **Published** | chg_92mvtwmg | sxdgyhgb, kmrqv5qq, vv272grm, qmwc7z24 | reviewer-2 | Logs reconciled against ch1–5 |
 | 7 | **Published** | chg_mphtaq50 | qb4sjxne, 3p5gspev, 7brh6hyq, f2ztecfe | reviewer-9 (approver must be someone else) | Re-read reflagged blocks |
 | 8 | **Published** | chg_mp3hzm00 | dt4nw4cy, x58p7bbs, 7cpr4c9v, vrynrfsf | reviewer-8 | Board re-reads held until 5–7 are out |
-| 9 | Next | chg_wc6bjeyz | cwxvw5v2, ntqkwmnx, tjfrw89r, fangjxbn | reviewer-1 | Teague habit → relies_on (s1); clothes → changes (s2); 24 editorial verdicts; about 40 calls |
-| 10 | Queued | chg_vm6cyc5f | mcws63z0, d4b3nj4r, 0rvd3cwh, 318zzsew | reviewer-6 | writer-10: sp-russ (s2) becomes changes; s2 must carry the "Mona's boy" fact; screen-name event (s4) linked as `reports`. The comparisons decline needs an agree |
+| 9 | **Published** | chg_wc6bjeyz | cwxvw5v2, ntqkwmnx, tjfrw89r, fangjxbn | reviewer-1 | Teague habit → relies_on (s1); clothes → changes (s2); 24 editorial verdicts; about 40 calls |
+| 10 | Next | chg_vm6cyc5f | mcws63z0, d4b3nj4r, 0rvd3cwh, 318zzsew | reviewer-6 | writer-10: sp-russ (s2) becomes changes; s2 must carry the "Mona's boy" fact; screen-name event (s4) linked as `reports`. The comparisons decline needs an agree |
 | 11 | Queued | (to propose) | s1 kmywx286, s2 s2awef12, s3 2arp1en0 | reviewer-4 | report_6yskvzbx agree; board re-reads |
 | 12–30 | Not drafted | — | — | — | Plan and contracts are ready |
 
@@ -21,3 +21,6 @@
 - ch3s3: "I've done it alone in my room, to check." is the third "to check" beat.
 - s1: "I figured it liked me" (the fog). Consider cutting it, so the fog stays scenery until the planned ch 9 and ch 22 hints.
 These would each need a new revision and another review round. Leave them for a polish pass once Act One is out.
+- ch8s2: "A Q-tip, by Brock Hensley". Q-tip is Jolene's nickname for Cody (ch 1), and Brock has never used it.
+- ch8s1: "since before Reagan" is the fourth president-as-clock gag.
+- ch8s4: "Some things I'd like to report about that porch, in order:" is ch 8's fifth list. Ch 9's lists pay off better if ch 8 has fewer.
