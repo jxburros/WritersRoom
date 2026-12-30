@@ -67,7 +67,7 @@ Facts the drafts invented that later chapters have to respect. Writers add to th
 - The pantsing: June 3, 2003, at the Dunham, on eighth-grade swim day.
   - The three boys were Cody's club-team mates. Two have graduated. One now changes tires at Walmart.
   - Cody, handing Lyle a towel: "Don't worry, man, nobody's gonna remember this."
-- Mrs. Prater teaches AP English in Room 208, third period, reading *Beowulf*. Cody sits in the third row by the windows. Lyle sits in the back corner by the dictionaries and has been there since Aug 29.
+- Mrs. Prater teaches AP English in Room 208, third period, reading *Beowulf*. Cody sits in the third row by the windows. Lyle sits in the back corner by the dictionaries and has been there since Aug 30 (first day; was "Aug 29" in the old draft).
 - Lyle:
   - Gray eyes ("the river under the Prentice Bridge when it's going to rain").
   - Labels his notebook spines in white-out pen.
