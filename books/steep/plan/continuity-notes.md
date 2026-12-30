@@ -406,3 +406,4 @@ Supersedes the old ch 4 entry above where they differ.
 
 ## Ch 11 — coordinator correction
 - Petey's mug in Verna's kitchen is brown T&V, "with the handle glued back on", and has **no** thumbprint (the thumbprint marks the No. 3 cup alone). This overrides any earlier line that says otherwise.
+- (Ch 7 fix, writer-7.) The after-party clause is **Article 4, subsection C** (after-party snacks), which fits ch 2's "Articles 3 through 5 cover snacks": both parties attend the after-party as a couple, minimum one hour, "for appearances and Bagel Bites." Ignore "Article 4: after-party" above.
