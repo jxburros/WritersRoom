@@ -6,9 +6,9 @@
 | 2 | **Published** | chg_mr46kzxx | jxx1c43c, sbqbbswj, sw4yw2q8, 5t96eaa7 | reviewer-5 | — |
 | 3 | **Published** | chg_95rb8235 | b0v5b4x2, b40spvva, gmfvpkdr, 55a56rk8 | reviewer-6 | After ch 2 publishes, writer-3 relabels against ch 1–2: arc-cody (s1), arc-romance, p-lyle look and sp-petey (s2) all become changes; p-jolene "knows" in s4 moves to its own key; link s2 p15 to ev-petey-tells-crew as `reports` |
 | 4 | **Published** | chg_1ngrqz6x | rhzwemj6, awftd8hn, cg8fgv74, 9xcw5mw2 | reviewer-4 | Matt/Dustin speaker links waiting on review |
-| 5 | Next | chg_nsd01hgx | tb953d6y, v0tmck3e, 657br53x, cftz2ked | reviewer-7 | s3 needs signing on the new revision |
+| 5 | **Published** | chg_nsd01hgx | tb953d6y, v0tmck3e, 657br53x, cftz2ked | reviewer-7 | s3 needs signing on the new revision |
 | 6 | **Published** | chg_92mvtwmg | sxdgyhgb, kmrqv5qq, vv272grm, qmwc7z24 | reviewer-2 | Logs reconciled against ch1–5 |
-| 7 | Queued | chg_mphtaq50 | qb4sjxne, 3p5gspev, 7brh6hyq, f2ztecfe | reviewer-9 (approver must be someone else) | Re-read reflagged blocks |
+| 7 | Next | chg_mphtaq50 | qb4sjxne, 3p5gspev, 7brh6hyq, f2ztecfe | reviewer-9 (approver must be someone else) | Re-read reflagged blocks |
 | 8 | Queued | chg_mp3hzm00 | dt4nw4cy, x58p7bbs, 7cpr4c9v, vrynrfsf | reviewer-8 | Board re-reads held until 5–7 are out |
 | 9 | Queued | chg_wc6bjeyz | cwxvw5v2, ntqkwmnx, tjfrw89r, fangjxbn | reviewer-1 | Teague habit → relies_on (s1); clothes → changes (s2); 24 editorial verdicts; about 40 calls |
 | 10 | Queued | chg_vm6cyc5f | mcws63z0, d4b3nj4r, 0rvd3cwh, 318zzsew | reviewer-6 | writer-10: sp-russ (s2) becomes changes; s2 must carry the "Mona's boy" fact; screen-name event (s4) linked as `reports`. The comparisons decline needs an agree |
