@@ -12,7 +12,7 @@
 | 8 | **Published** | chg_mp3hzm00 | dt4nw4cy, x58p7bbs, 7cpr4c9v, vrynrfsf | reviewer-8 | Board re-reads held until 5–7 are out |
 | 9 | **Published** | chg_wc6bjeyz | cwxvw5v2, ntqkwmnx, tjfrw89r, fangjxbn | reviewer-1 | Teague habit → relies_on (s1); clothes → changes (s2); 24 editorial verdicts; about 40 calls |
 | 10 | **Published** | chg_vm6cyc5f | mcws63z0, d4b3nj4r, 0rvd3cwh, 318zzsew | reviewer-6 | writer-10: sp-russ (s2) becomes changes; s2 must carry the "Mona's boy" fact; screen-name event (s4) linked as `reports`. The comparisons decline needs an agree |
-| 11 | Next | (to propose) | s1 kmywx286, s2 s2awef12, s3 2arp1en0 | reviewer-4 | report_6yskvzbx agree; board re-reads |
+| 11 | **Published** | (to propose) | s1 kmywx286, s2 s2awef12, s3 2arp1en0 | reviewer-4 | report_6yskvzbx agree; board re-reads |
 | 12–30 | Not drafted | — | — | — | Plan and contracts are ready |
 
 ## Polish notes for published chapters (light; from the whole-book reads)
