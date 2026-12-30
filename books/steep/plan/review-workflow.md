@@ -30,3 +30,12 @@ The writer's own report may point at links to reject and exceptions to look at. 
 
 ## Editorial verdicts on drafts
 When you file an editorial verdict (`file_report` kind `editorial`) on a scene that is still a draft, pass `revision: <the draft id>`. Before the fix, the app ignored the revision you gave and stored the scene's published revision, which is empty for an unpublished scene, so the verdict never matched the draft. That bug is fixed now (test in tests/quality.test.ts), but any verdicts filed before the fix don't count and have to be filed again with `revision` set.
+
+## The road to publishing (what Chapter 6 taught us)
+1. The chapter reviewer signs continuity, voice and reader on every current revision. Notes get mended and marked `fixed` by someone other than the writer.
+2. Any change to a log voids its continuity signature. Batch log edits, then re-sign once at the end.
+3. The coordinator proposes the publish change. That puts the draft-level review-board blocks on the board. Reviewers who didn't cause them claim them five at a time and sign them.
+4. Editorial verdicts are filed on every contract item with `revision` set to the draft.
+5. Every remaining warning gets a decision with a reason (`resolve_finding`) on the change. Info-level findings need none.
+6. A reviewer approves the change and the coordinator commits it.
+7. After publishing, two readers from the panel read through the chapter so it counts as done.

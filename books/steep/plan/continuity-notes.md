@@ -382,3 +382,13 @@ Supersedes the old ch 4 entry above where they differ.
   - Lyle signs off without answering.
 - **Away message:** an unquoted line from near the end of Taking Back Sunday's "Cute Without the E (Cut From the Team)." Lyle signs on at **11:21** and off at **11:22**. AIM doesn't show who read it; Cody "knew."
 - Cody has a *Beowulf* paper on Grendel's mother, not started.
+
+## Ch 8 — canon override
+- **Overridden by canon:** two lines in the original Ch 8 section no longer hold. "first hot tea ever" is now his first *unsweetened* tea (ch 7 Silver Tea was sweet), and "isn't identified as the No. 3 cup" is now: the cup IS the T&V No. 3 cup, unnamed on the page.
+- (Ch 7 revision, writer-7, after reviewer-9.)
+  - The car is spelled **Prizm**.
+  - The ch7s4 closing has changed. It is set on Mon Oct 9 at 7:15 a.m. in the Weller driveway, not at dryland; dryland stays Tue/Thu per canon. Petey's mom drove him to school.
+  - The mud is now a pale creek-smelling smear on the passenger mat, with no shape. Cody decides it came off his own dress shoes, which he kicked onto the passenger side at the boat ramp Saturday night and carried inside Sunday morning, and he accepts that. Ignore the earlier lines about the locked car, the Sunday vacuum at Teague's and the shape.
+  - The glove-box CD is **it-crew-cd**.
+  - Cody's list of things he has said yes to is now: a brownie, a ride, a cup of iced tea on a pool deck, a dare, a seat at a lunch table he never asked for.
+  - He still drinks Mrs. Cantrell's hot sweet tea with four sugars, per canon.
