@@ -187,8 +187,8 @@ Links are stored apart from the prose, as offsets counted in Unicode code points
 | ITEM-02 | Something that is kept track of, used where it is not, by whom it is not with, or as its power does not allow |
 | CONT-03 | A scene that filed no facts under somebody or something in it |
 | CONT-05 | What the text says and the log does not: people, strangers, looks, numbers, wounds, the dead at work |
-| CRAFT-01 | Words twice, worn phrases, a sentence that stands in the book twice |
-| CRAFT-02 | Habits: scenes that end or open alike, stock gestures, one mould for every comparison |
+| CRAFT-01 | Slips in one place: words twice, worn phrases, a sentence that stands in the book twice, and what switched-on packs add |
+| CRAFT-02 | Habits across the book: scenes that end or open alike, stock gestures, one mould for every comparison, and what switched-on packs add |
 | CRAFT-03 | Whether somebody has read the whole book, and what they found that still stands |
 | FLAG-01 | Scenes that touch something nobody has read again since it changed |
 | SEEN-01 | Scenes that rest on parts of the plan only their maker has seen |
@@ -207,9 +207,15 @@ Links are stored apart from the prose, as offsets counted in Unicode code points
 | PACE-01 | Points for interest against what is wanted at this stage of the story, if the project asks for any |
 | SHAPE-01 | The beats of a path that is to be followed, and what readers of the genre expect |
 | VISION-01 | Techniques the author rules out, and those that have to be there |
-| NAME-01 | Names that AI models fall back on, in records and in the prose, unless the author asked for them |
+| NAME-01 | Names that AI models fall back on, in records and in the prose, unless a person asked for them |
+| BAN-01 | Phrases that AI models fall back on, in narration and speech, unless a person asked for them |
 | SCRIPT-01 | A script without a scene heading, or a cue that names nobody in the plan. For information |
 | EDIT-01 | Intentions such as "make the silence hurt", which wait for a person |
+| NOTE-01 | A reviewer's notes, open until their words are gone and somebody else agrees, or somebody else agrees to decline them. Grade must blocks publishing the scene; should blocks the chapter being done; author waits for the author |
+| READ-02 | The reader panel: readers through each chapter, revelations readers were sure of too soon or never suspected |
+| TROPE-01 | A planned trope without a stance (lean, subvert with how, ignore with why), once its scene has a draft |
+| VOICE-04 | Publishing before the book has a chosen voice |
+| DONE-01 | Whether a chapter is done, and what stands in the way. Never blocks publishing |
 
 | Outcome | Meaning |
 |---|---|
@@ -260,16 +266,31 @@ A scene's place is counted among the scenes of its book. If the outline does not
 
 The values are a starting guess about craft and were not measured on readers. Points show where a story may be flat. They do not show that it is good. Paths known under somebody's name are described here in our own words and from general knowledge, so check the source if you need one to the letter.
 
-## Banned names
+## The ban list
+
+The ban list is not a matter of style, and it is not negotiable: only a person can lift it. It has two parts, names and phrases.
+
+### Banned names
 
 Left to itself, a language model calls everybody the same few things. Nearly 2,600 names of people, places, things and concepts are banned in every project, old ones included. They come from four models, each asked for the first two hundred that came to mind of every kind, and from papers, counts and articles about the names AI overuses. The lists and their sources are in `src/core/craft/names.ts`.
 
 - An agent cannot give a person, place, item or group a name from the list. Any banned part of a person's name counts.
 - NAME-01 blocks a scene whose prose uses one. Only names with their capitals count, so a veil is not the Veil. Where a name is also an ordinary word or something real (Stone, Phoenix, Main Street), it is a warning for a person to look at.
 - **You decide.** Add a name under **Your vision**, one a line, and it is free. What you name yourself in the plan, or write into a scene, is free as well. Correcting an agent's draft does not free the names already in it.
+- **Only you.** An agent cannot add a name to the vision, even an agent given the author role; it is refused, and an entry an agent slipped in some other way counts for nothing. Nor can an agent waive NAME-01.
 - Studies found that a model whose favorite names are forbidden settles on the next few. So writers are not shown the list, which would put it in their heads. They are told where a good name comes from, and to try it with `check_names`.
 
-**How much is asked.** A shape is a sketch of the least, and a project is held to one and a half times that (`demand`, 1.5 unless you change it). On top of the shape, every scene owes something of its people, its place and, where the world is not the reader's own, how that world works (`ground`). A scene is as long as it needs to be and owes by its length: about half at 750 words, half as much again at 3,500 (`words` on a scene says how long it will be before it is written). A curve you write yourself is taken as you wrote it.
+### Banned phrases
+
+The same holds for the phrases a model reaches for when it stops choosing: "a testament to", "the air was thick with", a breath somebody didn't know they were holding, a shiver down a spine, "couldn't help but", a tapestry of anything. The list is in `src/core/craft/phrases.ts`, each pattern narrow enough to find the stock phrase and not the ordinary words in it.
+
+- BAN-01 blocks a scene that uses one, in the narration or in somebody's speech.
+- **You decide.** Put a phrase under `phrases` in your vision, and it is free everywhere. For a character who talks in clichés on purpose, add an exception of kind `phrase` for that scene (and paragraph, and words). Only a person can do either; agents are refused, and cannot waive BAN-01.
+- `check_names` with `text` lists the banned phrases in a passage, so a writer can look before sending a draft. With `kind: "phrases"` it gives the list.
+
+## How much is asked
+
+A shape is a sketch of the least, and a project is held to one and a half times that (`demand`, 1.5 unless you change it). On top of the shape, every scene owes something of its people, its place and, where the world is not the reader's own, how that world works (`ground`). A scene is as long as it needs to be and owes by its length: about half at 750 words, half as much again at 3,500 (`words` on a scene says how long it will be before it is written). A curve you write yourself is taken as you wrote it.
 
 ## A world that is not ours
 
@@ -318,12 +339,22 @@ A log can only be held against other logs. So the text is read as well, for what
 
 A fact is filed under one name, so that "eyes" and "eye colour" meet. A colour of eyes that changes has to say how.
 
+**A mended draft keeps its log.** A new revision sent without a log keeps the one before it: entries whose quotes still stand go on, and those whose words are gone come back as `needs_quote` and count as missing until they are sent again, alone if need be (`log_continuity` with `merge`). The second reader's signature is not carried: the new text is signed again, and nobody who had a hand in the log signs it.
+
 **When an earlier scene changes**, a published one can stop being true. Such a change is not published unless the later scene is mended with it. Scenes that take up something that has changed are listed for reading again in the **Review inbox**.
 
 ## The prose itself
 
 - **Slips** (CRAFT-01): a word twice, phrases worn through, the same sentence in two places.
 - **Habits** (CRAFT-02): what is fine once and tires a reader by the tenth time. How scenes end and open, stock gestures, comparisons built in one mould, words such as *very* and *rather*. They are counted over the whole book, with every place.
+- **Packs of checks, switched for the kind of writing.** Every craft check has an id (`craft.word_twice`, `craft.stock.nod`, `dialogue.bookisms`, `tight.filter_words`, ...) and belongs to packs. `core` and `habits` are on for prose; `screenplay` is on where there is a script, and a script project has the prose packs off. The others are switched on by the project: `dialogue` (said-bookisms, adverbs on tags, *said* avoided, a tag on every line, long runs of bare speech), `tight-prose` (filter words, *began to*, *suddenly*, adverb and passive density, nominalizations), `rhythm` (sentences or paragraphs of one length, one-sentence paragraphs), `young-readers` (long sentences, long words), `poetry-lyric` (switches off prose habits a poem uses on purpose; end words if asked), `comedy` (laughter on the page, narration that exclaims, jokes explained) and `literary` (abstract nouns, lists of three). Each counts and quotes; none says a sentence is wrong.
+
+  ```json
+  { "type": "project", "craft": { "packs": { "dialogue": true, "habits": false },
+    "checks": { "craft.hedges": true, "dialogue.bookisms": { "severity": "block", "threshold": 0.1 }, "craft.stock.nod": false } } }
+  ```
+
+  Defaults come first, then packs, then single checks: a check named on the project beats its pack. `severity` replaces the usual (a warning on an agent's text, info on a person's), so an author can make a habit block a draft. `threshold`, `min` and a check's other numbers change when it is reported; `null` removes a setting. Unknown ids are refused with the ones near them. Only the author or a coordinator changes it. `get_project` (`craft`) and the `guide` tool's `craft` topic list the catalogue and what is on; `get_context` names the packs. Worn phrases and banned names are not craft settings.
 - **The whole book, read by one pair of eyes** (CRAFT-03). `read_book` asks somebody who did not write it ten questions that no check can answer: which scenes turn alike, which threads are lost, who should have known. Each problem they quote stays open until its words are gone or somebody decides on it.
 
 ## A second pair of eyes
@@ -363,6 +394,8 @@ The board knows that something changed. Whether it is right is for whoever reads
 
 **The narration** is measured scene by scene, without the dialogue, and set against what is usual for the same teller: sentence length, contractions, comparisons, adverbs, semicolons, dashes, questions. A scene that is far off is pointed out (VOICE-02), which is how a second writer's hand shows. A scene meant to sound otherwise says why (`apart`). The author can name scenes that have it right (`voice.sample` on the project).
 
+**The voice is chosen before the first scene goes out** (VOICE-04). Without one, no agent's scene is published. Writers audition: each drafts the same passage and puts it forward (`file_report`, kind `audition`), and the author chooses one with a reason (`voice {chosen, why}` on the project), or names sample scenes. VOICE-02 then measures against what was chosen. The author can let a coordinator choose (`quality.chooser`) or make the check a warning (`quality.voice`); nobody else can.
+
 **Each character** has a voice on their record: words they would never use, phrases that are theirs alone, whether they use contractions, how long their lines run. VOICE-01 holds their lines to it, and asks for a sheet once somebody has ten lines.
 
 **A listener** does what counting cannot. `get_voice` with `blind` gives lines without names; whoever takes the test says who speaks. Characters who are mistaken for somebody else more often than not are too close. Every scene an agent wrote also needs somebody else's signature that its voices are right (`voice_review`), or it is not published. The **Dialogue** view shows all of it.
@@ -380,6 +413,26 @@ A record of the kind **narrator** says who tells the story and how: first person
 ## Tropes at their own size
 
 `techniques` can stand on a scene, a chapter or a book. A trope of a chapter lands by the end of its last scene, one of a book by the end of the book, or `by` a scene or a place you give. Uses carry a `stage`: setup, build or payoff, and only a payoff lands it. Writers are told of the larger tropes around their scene. PLAN-01 blocks a scene at which a planned trope is due and has not landed, unless a planner dropped it with a reason. Whether a passage really does it is for a reviewer to judge.
+
+Every planned trope also says what is done with it (`stance`, TROPE-01): `lean` (play it straight, it serves), `subvert` with `how` (`inverted: true` still counts), or `ignore` with `why`. An expectation of the genre the author breaks (`vision.subverts`) counts as subvert. A trope with no stance blocks the scenes it stands over once they have a draft; one ignored on purpose is not due to land, once somebody else agrees. Default treatment is not a choice.
+
+## Quality, held to
+
+The checks above keep a book consistent. These keep it good, and are enforced as firmly. Each is told to agents in the guide (topics `notes`, `readers`, `audition`, `done`).
+
+**Notes that stay open** (NOTE-01). A reviewer files a problem with its quote, what it does to a reader, and a grade: `must` (a slip of fact or continuity, a break of fair play, copied or lifted words, a misquote, a wrong name, broken typography), `should` (a re-introduction, a tic, an echo, a weak beat) or `author` (taste, such as length or tone). The note stays open until its words are gone from the scene and somebody other than whoever wrote the new text agrees it is mended (`file_report` kind `verdict`, `fixed`), or it is declined with a reason that somebody else, or a person who is the author, agrees to. A `must` note blocks publishing the scene; a `should` note keeps the chapter from being done; an `author` note is listed for the author and never stands in an agent's way.
+
+**A reader panel** (READ-02). Readers (`--role reader --through s14`) file what they lost interest in and what confused them, with quotes, and what they suspect for each question the plan gives them (`get_project` lists the questions, never the answers), with how sure they are: hunch, likely or sure. A chapter is not done until two readers who wrote none of it have reported through it. A revelation is flagged when half the readers were sure, and right, three scenes or more before it; an early hunch is fair play. A revelation nobody suspected even as a hunch is flagged as a possible failure of fair play. A scene most readers lost interest in becomes a `should` note by itself. What is right comes from the plan: a secret with `revealAfter` and `plot {question, answer}`, or an event with `learned`, `question` and `answer`.
+
+**Done** (DONE-01). A chapter is done when every scene is published, no `must` or `should` note is open, the panel has read it, and the whole book is not due to be read (CRAFT-03). `get_project` gives `done` or `not_done` for each chapter, and `validate` and `review_queue` show what stands in the way. None of it stops a scene from being published.
+
+**Settings.** The author sets the bar on the project, and only the author changes it:
+
+```json
+{ "type": "project", "quality": { "readers": { "min": 2, "sure": 0.5, "early": 3, "lost": 0.5 }, "tropes": "block", "voice": "block", "chooser": ["author"] } }
+```
+
+`readers.min: 0` turns the panel off; `tropes` can be `block`, `warning` or `off`; `voice` can be `block` or `warning`, never off. Like continuity, the panel and done apply where agents wrote, or everywhere with `continuity: "everyone"`.
 
 ## Dialogue on its own
 
@@ -515,6 +568,7 @@ npm test
 | `tests/reviews.test.ts` | The review board: what a change flags, who may read it, claims on two copies, and what a draft waits for |
 | `tests/eyes.test.ts` | The second look: what waits, who may agree, and what does nothing until then |
 | `tests/narrator.test.ts` | Tellers, focus, limits, perspective time and unreliable narrators |
+| `tests/quality.test.ts` | Notes that stay open, the reader panel, a stance on every trope, the voice audition, done, and the log of a mended draft |
 | `tests/voice.test.ts` | The narration's voice, character sheets, the blind test and its signature |
 | `tests/story-world.test.ts` | How much is asked, worlds and their systems, subplots and what happens out of sight, chapter rhythm |
 | `tests/craft.test.ts` | Points for interest, shapes and genres, the author's vision, dialogue on its own, scripts |
@@ -531,7 +585,7 @@ On the 100,000-word fixture, on the machine this was written on: the first full 
 - **Name hits are not stored.** The scanner works them out from the text each time, so there is nothing to keep in step. A hit gets a link id that is the same every time for the same revision, paragraph, offset and target.
 - **Who the caller is comes from how the program was started** (`--role`, `--actor`) when it runs as an MCP program, since nothing else is known about the caller there. An agent can give itself a name once; it cannot change what it may do.
 - **The seal is an addition.** The specification's rule that a restricted agent learns nothing through any route cannot be kept by an engine alone when that agent can also read the project's files, as in a Togetherness run.
-- **Reader speculation** has no model of its own. What a reader suspects is a report a reader files, tied to passages.
+- **Reader speculation** has no model of its own. What a reader suspects is a report a reader files, tied to passages and to the questions the plan asks, and held against the plan's answers (READ-02).
 - **Points for interest and scripts are additions.** The specification leaves out mandatory story formulas. The points are optional, and every value in them can be changed.
 - **Embeddings** are not used. The specification asks for them only if retrieval tests show a gap; context is put together by rule and rank.
 - **Not built,** as deferred in the specification: publishing, cover art, audio, a full word processor, custom training, and simulation of a population.

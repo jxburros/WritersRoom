@@ -104,15 +104,18 @@ export function agreed(model: Model, id: string, part: (data: Record<string, any
 }
 
 const dropOf = (technique: string) => (data: Record<string, any>): unknown => { const one = asArray(data.techniques as any[]).find((two) => isObject(two) && two.technique === technique); return one?.dropped ? ['dropped', technique, one.dropped] : undefined; };
+const ignoreOf = (technique: string) => (data: Record<string, any>): unknown => { const one = asArray(data.techniques as any[]).find((two) => isObject(two) && two.technique === technique); return one && !one.dropped && (one.stance === 'ignore' || one.stance === 'avoid') ? ['ignore', technique, one.why ?? null] : undefined; };
 const apartOf = (data: Record<string, any>): unknown => (data.apart ? ['apart', data.apart] : undefined);
 const offOf = (data: Record<string, any>): unknown => (data.continuity === 'off' ? ['continuity', 'off'] : undefined);
 
 export const dropAgreed = (model: Model, id: string, technique: string): boolean => agreed(model, id, dropOf(technique));
+/** A planned trope left out on purpose is a check switched off, like one dropped. */
+export const ignoreAgreed = (model: Model, id: string, technique: string): boolean => agreed(model, id, ignoreOf(technique));
 export const apartAgreed = (model: Model, scene: string): boolean => agreed(model, scene, apartOf);
 export const offAgreed = (model: Model): boolean => agreed(model, 'project', offOf);
 
 /** The parts of a record that a look at the whole of it agrees to, so that they stand when the rest changes. */
-export const partsOf = (record: Version): string[] => [...asArray(record.data.techniques as any[]).filter((one) => isObject(one) && one.dropped).map((one) => dropOf(one.technique)(record.data)), apartOf(record.data), offOf(record.data)].filter((part) => part !== undefined).map((part) => partPrint(record.id, part));
+export const partsOf = (record: Version): string[] => [...asArray(record.data.techniques as any[]).filter((one) => isObject(one) && one.dropped).map((one) => dropOf(one.technique)(record.data)), ...asArray(record.data.techniques as any[]).filter(isObject).map((one) => ignoreOf(one.technique)(record.data)), apartOf(record.data), offOf(record.data)].filter((part) => part !== undefined).map((part) => partPrint(record.id, part));
 
 /** Exceptions that stand. */
 export const exceptionsOf = (model: Model): Version[] => model.memo('eyes.exceptions', () => model.all('exception').filter((one) => one.data.withdrawn !== true && (!secondLook(model) || !unseenBy(model, one, printOf).length)));

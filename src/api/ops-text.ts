@@ -1,5 +1,5 @@
 import { partsOf, printOf, restsOn, secondLook, waiting } from '../core/eyes.js';
-import { continuity, continuityPrint, filedUnder, logOf, normalizeEntries, planAgainstProse, standsPrint, unfiled } from '../core/continuity.js';
+import { continuity, continuityPrint, filedUnder, logOf, normalizeEntries, planAgainstProse, standsPrint, unfiled, type Entry } from '../core/continuity.js';
 import { notLogged, sayDetail } from '../core/details.js';
 import { voicesPrint } from '../core/voice.js';
 import fs from 'node:fs';
@@ -122,7 +122,7 @@ export function summary(findings: Finding[]): Record<string, number> {
 }
 
 
-const CONTINUITY = 'Every fact of the scene, filed under the person, place, part of the world (system) or subplot it belongs to, and what the scene takes for granted: {does, subject, about, value, quote, carry}. A thing that is kept track of has about "with" (the id of whoever has it), "place" (the id of where it is) and "state". does: "sets" (this is how it is), "changes" (it was otherwise until here), "relies_on" (the scene only works if it is so; it has to agree with how things stand), "uses" (who makes the thing that is the subject do what it does; value says what) or "leaves" (with why: marked to be carried on, and not touched here). subject is the id of a record, about the side of it that is meant (left_hand, whereabouts, knows_who_wrote), value how it stands, in the same words each time. quote is the words of the scene that do it. carry: true if the next scene with this subject in it has to deal with it.';
+const CONTINUITY = 'Each fact of the scene, filed under the person, place, system or subplot it belongs to, and what the scene takes for granted: [{does, subject, about, value, quote, carry}]. does: sets, changes, relies_on, uses (with who) or leaves (with why). subject: a record id; about: which side of it (whereabouts, left_hand; for a tracked thing with, place or state); value: how it stands, in the same words each time; quote: the words that do it; carry: true if the next scene with this subject must deal with it. Left out: the log of the text before is kept. Guide topic continuity.';
 
 /** The log of a scene, against the text it is of. */
 function continuityOp(model: Model, scene: string, revision: string, blocks: Block[], given: unknown, nothing: unknown, asides: unknown = undefined): Op {
@@ -135,6 +135,16 @@ function continuityOp(model: Model, scene: string, revision: string, blocks: Blo
   const lost = entries.find((one) => one.quote && !blocks.some((block) => block.text.includes(one.quote!)));
   if (lost) throw new RoomError('invalid_anchor', `These words of the continuity log are not in one paragraph of the text: "${lost.quote!.slice(0, 120)}".`);
   return { op: 'create', type: 'continuity', id: newId('log'), data: { scene, revision, entries, ...(why ? { nothing: why } : {}), ...(set.length ? { asides: set } : {}) } };
+}
+
+/** The log of the text before, carried to a new one: entries whose words still stand go on as they were; the rest are kept, and wait for new words. */
+function carriedLog(ctx: Ctx, model: Model, scene: string, parent: string, revision: string, blocks: Block[]): { op: Op; carried: number; needs_quote: Entry[] } | null {
+  const log = logOf(model, scene, parent);
+  if (!log) return null;
+  const stands = (quote: string) => blocks.some((block) => block.text.includes(quote));
+  const needs = log.entries.filter((one) => one.quote && !stands(one.quote));
+  const asides = (log.asides ?? []).filter(stands);
+  return { op: { op: 'create', type: 'continuity', id: newId('log'), data: { scene, revision, entries: log.entries, ...(log.nothing ? { nothing: log.nothing } : {}), ...(asides.length ? { asides } : {}), carried: log.id, hands: [...new Set([...log.hands, ctx.actor.id])] } }, carried: log.entries.length - needs.length, needs_quote: needs };
 }
 
 export const openFindings = (ctx: Ctx, findings: Finding[]): Finding[] => findings.filter((one) => one.outcome !== 'pass' && one.outcome !== 'not_applicable' && ctx.view.finding(one));
@@ -324,7 +334,7 @@ const operations: Operation[] = [
       base: str('The revision this was written from. Default: your last draft of the scene, or the published revision.'), assignment: str('The assignment this is for.'), links: list(LINK_INPUT, 'Connections between passages of this draft and the plan.'),
       records: list(any('A record for the plan, as in put_records.'), 'What the draft adds to or changes in the story: events, facts, objects. A writer\'s are saved as proposals.'),
       questions: strings('Open questions for whoever reviews.'), deviations: strings('Where the draft departs from its contract or the plan, and why.'),
-      continuity: any(CONTINUITY), nothing_to_log: str('Instead of continuity: why this scene sets nothing and takes nothing for granted.'), asides: strings('Words of the scene, quoted, that no later scene need know: a number or a passer-by said once. What the text says and the log does not is asked about otherwise.'), partial: bool('True if the draft is not finished.'), note: str('A note on this revision.'),
+      continuity: list(any('An entry.'), CONTINUITY), nothing_to_log: str('Instead of continuity: why this scene sets nothing and takes nothing for granted.'), asides: strings('Words of the scene, quoted, that no later scene need know: a number or a passer-by said once. What the text says and the log does not is asked about otherwise.'), partial: bool('True if the draft is not finished.'), note: str('A note on this revision.'),
     }, ['scene']),
     writes: true,
     run: (ctx, input) => {
@@ -363,7 +373,10 @@ const operations: Operation[] = [
       for (const [kind, texts] of [['question', asArray(input.questions)], ['deviation', asArray(input.deviations)]] as const) {
         for (const text of texts) if (typeof text === 'string' && text.trim()) ops.push({ op: 'create', type: 'comment', id: newId('note'), data: { about: scene.id, scene: scene.id, revision: revisionId, kind, text: text.trim().slice(0, 4000), open: true } });
       }
-      if (input.continuity !== undefined || input.nothing_to_log) ops.push(continuityOp(withPlan, scene.id, revisionId, blocks, input.continuity, input.nothing_to_log, input.asides));
+      // A small mend of the prose does not ask for the whole log again. A second reader still signs the new text.
+      const carry = changed && parent && (input.continuity === 'carry' || (input.continuity === undefined && !input.nothing_to_log)) ? carriedLog(ctx, withPlan, scene.id, parent.id, revisionId, blocks) : null;
+      if (carry) ops.push(carry.op);
+      else if ((input.continuity !== undefined && input.continuity !== 'carry') || input.nothing_to_log) ops.push(continuityOp(withPlan, scene.id, revisionId, blocks, input.continuity, input.nothing_to_log, input.asides));
       if (changed) ops.push(usageOp(assignment?.id, { output: estimateTokens(blocks.map((block) => block.text).join('\n\n')) }, `Draft of ${scene.id}`));
       if (assignment) ops.push({ op: 'patch', id: assignment.id, set: { drafts: { ...(assignment.data.drafts ?? {}), [scene.id]: revisionId }, status: input.partial === true ? 'active' : 'submitted', rounds: (assignment.data.rounds ?? 0) + (changed ? 1 : 0) } });
       if (!ops.length) return { ok: true, unchanged: true, revision: revisionId, unresolved: links.unresolved, skipped: links.skipped, snapshot: ctx.snapshot };
@@ -376,6 +389,7 @@ const operations: Operation[] = [
         blocks: blocks.map((block) => ({ id: block.id, words: wordCount(block.text), ...(parent && !parent.blocks.some((old) => old.id === block.id && old.text === block.text) ? { changed: true } : {}), ...(block.from ? { from: block.from } : {}) })),
         links: links.made, unresolved: links.unresolved, skipped: links.skipped, records: plan.ids,
         connections: connectionsAcross(after, scene.id, scene.data.revision, revisionId),
+        ...(carry ? { continuity: { carried: carry.carried, ...(carry.needs_quote.length ? { needs_quote: carry.needs_quote, how: 'These entries\' words are gone. Send them again with new quotes: log_continuity with merge: true and only those entries.' } : {}), signature: 'A second reader signs the new text again.' } } : {}),
         checks: { ...summary(findings), findings: openFindings(ctx, findings) }, ...(scoringOf(after).on ? { points: pointsView(after, new View(after, ctx.actor), scene.id) } : {}),
       };
     },
@@ -447,13 +461,24 @@ const operations: Operation[] = [
   {
     name: 'log_continuity',
     description: 'Writes down what a scene makes the case and what it takes for granted, for a text that is already there. It replaces the log of that text. See continuity in submit_draft for the entries.',
-    input: object({ scene: str('The scene.'), revision: str('The revision. Default: the published one.'), entries: any(CONTINUITY), nothing: str('Instead of entries: why this scene sets nothing and takes nothing for granted.'), asides: strings('Words of the scene that no later scene need know.') }, ['scene']),
+    input: object({ scene: str('The scene.'), revision: str('The revision. Default: the published one.'), entries: list(any('An entry.'), CONTINUITY), nothing: str('Instead of entries: why this scene sets nothing and takes nothing for granted.'), asides: strings('Words of the scene that no later scene need know.'), merge: bool('Keep the log, and replace only entries with the same subject, about and does.') }, ['scene']),
     writes: true,
     run: (ctx, input) => {
       const scene = ctx.need(input.scene, 'scene');
       const revision = typeof input.revision === 'string' && input.revision ? ctx.model.revision(input.revision) : ctx.model.published(scene.id);
       if (!revision || revision.scene !== scene.id) throw new RoomError('not_found', `Scene ${scene.id} has no such text.`);
-      const written = ctx.write([continuityOp(ctx.model, scene.id, revision.id, revision.blocks, input.entries, input.nothing, input.asides)], { reason: `Continuity of ${scene.id}` });
+      const before = input.merge === true ? logOf(ctx.model, scene.id, revision.id) : null;
+      let entries = input.entries;
+      if (before) {
+        const given = normalizeEntries(input.entries ?? [], ctx.model);
+        const key = (one: Entry) => `${one.does}\n${one.subject}\n${one.about}`;
+        const replaced = new Set(given.map(key));
+        entries = [...before.entries.filter((one) => !replaced.has(key(one))), ...given];
+      }
+      const op = continuityOp(ctx.model, scene.id, revision.id, revision.blocks, entries, input.nothing ?? before?.nothing, input.asides ?? before?.asides?.filter((one) => revision.blocks.some((block) => block.text.includes(one))));
+      // Whoever had a hand in the log does not sign it, also when somebody else mended part of it.
+      if (before && op.op === 'create') op.data.hands = [...new Set([...before.hands, ctx.actor.id])];
+      const written = ctx.write([op], { reason: `Continuity of ${scene.id}` });
       const after = ctx.preview([{ op: 'patch', id: scene.id, set: { revision: revision.id } }]);
       return { ok: true, tx: written.tx, snapshot: written.snapshot, revision: revision.id, clashes: openFindings(ctx, validate(after, { rules: ['CONT-01', 'CONT-02', 'CONT-03', 'CONT-04', 'CONT-05', 'ITEM-02'], scenes: [scene.id] })) };
     },
@@ -518,7 +543,7 @@ const operations: Operation[] = [
       if (kind === 'continuity_review') {
         const log = logOf(ctx.model, scene.id, revision.id);
         if (!log) throw new RoomError('invalid', `Nobody has written a continuity log for this text of ${scene.id} yet, so there is nothing to read it against.`);
-        if (ctx.actor.kind === 'agent' && !policyOf(ctx.model.project()).selfReview && log.by === ctx.actor.id) throw new RoomError('missing_authority', 'You wrote this continuity log, so someone else has to sign it.');
+        if (ctx.actor.kind === 'agent' && !policyOf(ctx.model.project()).selfReview && (log.by === ctx.actor.id || log.hands.includes(ctx.actor.id))) throw new RoomError('missing_authority', 'You had a hand in this continuity log, so someone else has to sign it.');
       }
       const fingerprint = kind === 'continuity_review' ? continuityPrint(ctx.model, scene.id, revision.id) : kind === 'complete_cast' ? frameFingerprint(ctx.model, scene.id, frame, revision.id) : hashOf(revision.blocks.map((block) => [block.id, block.text]));
       const id = newId('sign');
@@ -601,7 +626,7 @@ const operations: Operation[] = [
   },
   {
     name: 'review_queue',
-    description: 'What waits for a reviewer: connections that were proposed, with those that say the same thing about the same passage grouped; names that could be several things; accepted connections whose surroundings have changed; editorial intentions without a verdict; and proposed changes that need approval.',
+    description: 'What waits for a reviewer: connections that were proposed, with those that say the same thing about the same passage grouped; names that could be several things; accepted connections whose surroundings have changed; editorial intentions without a verdict; notes, reader findings and chapters not done; and proposed changes that need approval.',
     input: object({ scenes: strings('Only these scenes.'), ...PAGING }),
     run: (ctx, input) => {
       const { model, view } = ctx;
@@ -626,7 +651,7 @@ const operations: Operation[] = [
             items.push({ kind: key.split(' ')[0], scene: scene.id, scene_title: scene.data.title ?? null, revision, draft: revision !== scene.data.revision, links: links.map((link) => presentLink(model, link)), excerpt: block && links[0]!.ranges[0] ? excerpt(block.text, links[0]!.ranges[0].start, links[0]!.ranges[0].end) : links[0]!.ranges.map((range) => range.quote).join(' … ') });
           }
         }
-        for (const finding of validate(model, { scenes: [scene.id], rules: ['EDIT-01'] })) if (finding.outcome === 'unknown' && view.finding(finding)) items.push({ kind: 'editorial', scene: scene.id, scene_title: scene.data.title ?? null, finding });
+        for (const finding of validate(model, { scenes: [scene.id], rules: ['EDIT-01', 'NOTE-01', 'READ-02', 'DONE-01'] })) if ((finding.rule === 'EDIT-01' ? finding.outcome === 'unknown' : finding.outcome !== 'pass') && view.finding(finding)) items.push({ kind: finding.rule === 'EDIT-01' ? 'editorial' : finding.rule === 'NOTE-01' ? 'note' : finding.rule === 'DONE-01' ? 'done' : 'readers', scene: scene.id, scene_title: scene.data.title ?? null, finding });
       }
       const paged = page(items, input.cursor, input.limit, 200);
       const changes = model.all('change').filter((one) => one.data.status === 'proposed' && view.sees(one.id)).map((one) => ({ id: one.id, title: one.data.title, by: one.madeBy.name, at: one.madeAt, scenes: one.data.scenes ?? [], impact: one.data.impact ?? null, approvals: model.all('approval').filter((approval) => approval.data.change === one.id).map((approval) => ({ by: approval.actor.name, verdict: approval.data.verdict, note: approval.data.note ?? null })) }));

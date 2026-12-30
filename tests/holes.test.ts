@@ -17,7 +17,7 @@ const keys = (list: any[]) => list.map((one) => one.key.split(':').slice(1).join
 function story(more: Record<string, unknown> = {}, scenes = 3): Room {
   const room = openRoom(tempDir());
   // The review board has tests of its own.
-  put(room, author, { type: 'project', title: 'T', ...more, policy: { reviews: 'off', ...(more.policy as object | undefined) } }, { type: 'object', id: 'cal', kind: 'person', name: 'Cal' }, { type: 'object', id: 'odile', kind: 'person', name: 'Odile' }, { type: 'object', id: 'above', kind: 'narrator', name: 'From above', narrator: { mode: 'omniscient' } }, { type: 'project', narrator: 'above' }, ...Array.from({ length: scenes }, (_, at) => ({ type: 'scene', id: `s${at + 1}` })));
+  put(room, author, { type: 'project', title: 'T', voice: { sample: ['s1'] }, ...more, policy: { reviews: 'off', ...(more.policy as object | undefined) } }, { type: 'object', id: 'cal', kind: 'person', name: 'Cal' }, { type: 'object', id: 'odile', kind: 'person', name: 'Odile' }, { type: 'object', id: 'above', kind: 'narrator', name: 'From above', narrator: { mode: 'omniscient' } }, { type: 'project', narrator: 'above' }, ...Array.from({ length: scenes }, (_, at) => ({ type: 'scene', id: `s${at + 1}` })));
   return room;
 }
 const entry = (does: string, subject: string, about: string, value: string, quote: string, more = {}) => ({ does, subject, about, value, quote, ...more });
@@ -187,13 +187,14 @@ describe('the telling', () => {
 });
 
 describe('craft', () => {
-  it('points at words twice, worn phrases and a sentence that comes again', () => {
+  it('points at words twice and a sentence that comes again, and leaves worn phrases to the ban list, which a person\u2019s own words pass', () => {
     const room = story();
     room.call(author, 'import_text', { scene: 's1', text: 'Cal put the the cup down. A shiver ran down his spine.\n\nThe lamp in the window had gone out an hour before anybody came.' });
     room.call(author, 'import_text', { scene: 's2', text: 'The lamp in the window had gone out an hour before anybody came.' });
-    expect(keys(found(room, 'CRAFT-01')).map((key) => key.split('.')[0])).toEqual(['s1:twice', 's1:worn', 's2:again']);
+    expect(keys(found(room, 'CRAFT-01')).map((key) => key.split('.')[0])).toEqual(['s1:twice', 's2:again']);
+    expect(keys(found(room, 'BAN-01'))).toEqual([]);
     put(room, author, { type: 'exception', kind: 'refrain', scene: 's2', block: 'p1', reason: 'It is meant to come back.' });
-    expect(keys(found(room, 'CRAFT-01')).map((key) => key.split('.')[0])).toEqual(['s1:twice', 's1:worn']);
+    expect(keys(found(room, 'CRAFT-01')).map((key) => key.split('.')[0])).toEqual(['s1:twice']);
   });
 
   it('sees when every scene ends alike', () => {

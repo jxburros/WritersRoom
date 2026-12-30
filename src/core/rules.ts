@@ -3,18 +3,20 @@ import { allLinks, linksByTarget, sceneLinks, SCAN_SOURCE, type LinkView } from 
 import { END, interval, MAIN_FRAME, type Model, type SceneInfo } from './model.js';
 import { certain, speeches } from './dialogue.js';
 import { beatsOf, boundWords, droughts, expectationsOf, gapsOf, scoringOf, storyPoints, TOTAL, visionOf, worldKind, worldOwed } from './points.js';
-import { HOW_TO_NAME, namesWords, unaskedFor, unaskedIn } from './names.js';
+import { askedByPeople, HOW_TO_NAME, namesWords, unaskedFor, unaskedIn } from './names.js';
+import { phraseAsked, phrasesIn } from './craft/phrases.js';
 import { continuity, enforcedFor, guarded, logOf, notShown, planAgainstProse, standsPrint, unfiled } from './continuity.js';
 import { firstHeading, formatOf } from './script.js';
 import { exceptionsOf, restsOn, secondLook, waiting, waiverStands } from './eyes.js';
 import { blockName, blocksAround, reviewed, reviewsOf } from './blocks.js';
-import { habits, saidTwice, sayHabit, slipsOfProse } from './craft/habits.js';
+import { CHECK_IDS, craftHabits, craftSlips } from './craft/catalog.js';
 import { acting, notLogged, sayDetail } from './details.js';
 import { lastRead, standing, wantsReading } from './wholebook.js';
 import { claims, slipsOfView, shares, unproven, viewOf } from './narrator.js';
 import { plotLine, subplotsOf } from './subplots.js';
 import { lastTest, mistaken, narration, slips, TRAITS, unheard, unsheeted, voicesPrint } from './voice.js';
 import { tropesOf } from './tropes.js';
+import { baselineOf, doneOf, heldTo, guesses, lostStretches, notesOf, qualityOf, readerReports, unasked, unstanced } from './quality.js';
 import { normalize, pointLength, wordCount, wordsOf } from './text.js';
 import { compare, groupBy, hashOf } from './util.js';
 import { assertion, effects, exposures, holderOf, knowledge, locationOf, momentPlace, presence, type Effect } from './world.js';
@@ -39,7 +41,7 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'CONT-03': { version: 1, title: 'The facts of a scene, filed under everybody and everything in it', basis: 'structured' },
   'CONT-04': { version: 1, title: 'The facts of the prose against the plan: they may add to it, and not go against it', basis: 'structured' },
   'CONT-05': { version: 1, title: 'What the text says and nobody has put on record', basis: 'text' },
-  'CRAFT-01': { version: 1, title: 'Words twice, worn phrases, and sentences that stand in the book twice', basis: 'text' },
+  'CRAFT-01': { version: 1, title: 'Words twice, echoes, and sentences that stand in the book twice', basis: 'text' },
   'CRAFT-02': { version: 1, title: 'Habits: what the prose does again and again', basis: 'text' },
   'CRAFT-03': { version: 1, title: 'The whole book, read by one pair of eyes', basis: 'editorial' },
   'VOICE-01': { version: 1, title: 'Whether each character sounds like themselves', basis: 'structured' },
@@ -63,8 +65,14 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'PLAN-01': { version: 1, title: 'What was planned for a scene, against what its prose does', basis: 'structured' },
   'VISION-01': { version: 1, title: 'What the author rules out, and what has to be there', basis: 'structured' },
   'NAME-01': { version: 1, title: 'Names that AI models fall back on, and the author did not ask for', basis: 'text' },
+  'BAN-01': { version: 1, title: 'Phrases that AI models fall back on, and no person asked for', basis: 'text' },
   'SCRIPT-01': { version: 1, title: 'The form of a script', basis: 'text' },
   'EDIT-01': { version: 1, title: 'Editorial intentions', basis: 'editorial' },
+  'NOTE-01': { version: 1, title: 'Editorial notes that stay open until they are dealt with', basis: 'editorial' },
+  'READ-02': { version: 1, title: 'What a panel of readers guessed, and where they lost interest', basis: 'editorial' },
+  'TROPE-01': { version: 1, title: 'What is done with every planned trope: lean, subvert or leave out', basis: 'structured' },
+  'VOICE-04': { version: 1, title: 'A voice for the book, chosen before its first scene goes out', basis: 'editorial' },
+  'DONE-01': { version: 1, title: 'Whether a chapter is done', basis: 'editorial' },
 };
 
 export type Outcome = 'pass' | 'fail' | 'unknown' | 'not_applicable';
@@ -755,10 +763,10 @@ function craft(model: Model): Finding[] {
   const by = (scene: string): Severity => (model.published(scene)?.version.madeBy.kind === 'agent' ? 'warning' : 'info');
   const excused = exceptionsOf(model).filter((one) => one.data.kind === 'refrain' || one.data.kind === 'callback');
   const free = (scene: string, block: string) => excused.some((one) => one.data.scene === scene && (!one.data.block || one.data.block === block));
-  for (const one of slipsOfProse(model)) if (!(one.kind === 'echo' && free(one.scene, one.block))) found.push(finding(model, { rule: 'CRAFT-01', scene: one.scene, subject: `${one.kind}.${one.block}.${wordsOf(one.what).slice(0, 6).join('_')}`, outcome: 'fail', severity: by(one.scene), message: one.kind === 'twice' ? `A word stands twice: "${one.what}".` : one.kind === 'echo' ? `"${one.what}" comes again and again in one paragraph. If it is meant as a refrain, record an exception of kind "refrain".` : `"${one.what}" has been read too often to be seen. Say what happens here and nowhere else.`, observed: one.what, evidence: [{ scene: one.scene, block: one.block, quote: one.quote }] }));
-  for (const one of saidTwice(model)) if (!free(one.scene, one.block)) found.push(finding(model, { rule: 'CRAFT-01', scene: one.scene, subject: `again.${one.block}`, outcome: 'fail', severity: by(one.scene), message: `This sentence stands in ${one.before.scene === one.scene ? 'this scene' : one.before.scene} already: "${one.quote}". If it comes back on purpose, record an exception of kind "refrain".`, evidence: [{ scene: one.scene, block: one.block, quote: one.quote }, { scene: one.before.scene, block: one.before.block, quote: one.before.quote, note: 'earlier' }], records: [one.before.scene] }));
-  for (const one of habits(model)) if (one.loud) {
-    found.push(finding(model, { rule: 'CRAFT-02', subject: one.id, outcome: 'unknown', severity: one.spots.some((spot) => by(spot.scene) === 'warning') ? 'warning' : 'info', message: `${sayHabit(one)} No one of them is wrong; together they are a habit. Change those that are not worth it, or decide that it is the voice of this book.`, expected: 'chosen each time', observed: one.id, evidence: one.spots.slice(0, 20).map((spot) => ({ ...spot })) }));
+  // Which checks run, and how loud, is the project's to say: craft {packs, checks}, and the catalogue in craft/catalog.ts.
+  for (const one of craftSlips(model)) if (!(one.excusable && free(one.scene, one.block))) found.push(finding(model, { rule: CHECK_IDS.get(one.check)!.rule, scene: one.scene, subject: one.subject, outcome: 'fail', severity: one.severity ?? by(one.scene), message: one.message, ...(one.records ? { records: one.records } : { observed: one.what }), evidence: one.evidence ?? [{ scene: one.scene, block: one.block, quote: one.quote }] }));
+  for (const one of craftHabits(model)) if (one.loud) {
+    found.push(finding(model, { rule: CHECK_IDS.get(one.check)!.rule, subject: one.id, outcome: 'unknown', severity: one.severity ?? (one.spots.some((spot) => by(spot.scene) === 'warning') ? 'warning' : 'info'), message: `${one.says_all} No one of them is wrong; together they are a habit. Change those that are not worth it, or decide that it is the voice of this book.`, expected: 'chosen each time', observed: one.id, evidence: one.spots.slice(0, 20).map((spot) => ({ ...spot })) }));
   }
   for (const book of new Set(model.scenes().map((scene) => scene.book))) {
     const last = lastRead(model, book);
@@ -1122,6 +1130,39 @@ function bannedNames(model: Model): Finding[] {
   return found;
 }
 
+/**
+ * Phrases from the ban list, in the narration and in what people say. Like a
+ * banned name it blocks, and it gives way only to a person: one who asked for
+ * the phrase in the vision, or allowed it in one passage with an exception of
+ * kind "phrase" (a character who talks in clichés on purpose).
+ */
+function bannedPhrases(model: Model): Finding[] {
+  const found: Finding[] = [];
+  // What a person wrote into the prose themselves they asked for. Mending a comma in an agent's draft does not ask for the phrases in it.
+  const asked = [...askedByPeople(model, 'phrases'), ...model.memo('phrases.written', () => model.all('revision').filter((one) => one.madeBy.kind === 'human').flatMap((one) => {
+    const parent = model.revision(one.data.parent);
+    const there = new Set(parent ? phrasesIn(parent.blocks).map((hit) => hit.text.toLowerCase()) : []);
+    return phrasesIn((one.data as { blocks: Array<{ id: string; text: string }> }).blocks).map((hit) => hit.text.toLowerCase()).filter((text) => !there.has(text));
+  }))];
+  const allowed = model.all('exception').filter((one) => one.data.kind === 'phrase' && one.data.withdrawn !== true && one.madeBy.kind === 'human');
+  for (const scene of model.scenes()) {
+    const revision = model.published(scene.id);
+    if (!revision) continue;
+    const hits = phrasesIn(revision.blocks).filter((hit) => !phraseAsked(asked, hit) && !allowed.some((one) => one.data.scene === scene.id && (!one.data.block || one.data.block === hit.block) && (!one.data.text || hit.text.toLowerCase().includes(String(one.data.text).toLowerCase()) || String(one.data.text).toLowerCase().includes(hit.text.toLowerCase()))));
+    for (const [id, mine] of groupBy(hits, (hit) => hit.phrase.id)) {
+      found.push(finding(model, {
+        rule: 'BAN-01', scene: scene.id, subject: `phrase.${id}`, outcome: 'fail', severity: 'block',
+        message: `"${mine[0]!.text}" is a phrase that AI models fall back on (like "${mine[0]!.phrase.example}"). Say what happens here, in this story's words. Only a person can allow it: in the vision (phrases), or for one passage with an exception of kind "phrase".`,
+        expected: 'words of this story', observed: mine.length, evidence: mine.slice(0, 20).map((hit) => ({ scene: scene.id, block: hit.block, quote: hit.text })), searched: 'the prose of the scene, narration and speech',
+      }));
+    }
+  }
+  return found;
+}
+
+/** The ban list gives way only to a person. */
+const BAN_RULES = new Set(['NAME-01', 'BAN-01']);
+
 /** What a script program, or an actor looking for their lines, would trip over. For information only. */
 function scriptForm(model: Model): Finding[] {
   const found: Finding[] = [];
@@ -1136,8 +1177,110 @@ function scriptForm(model: Model): Finding[] {
   return found;
 }
 
+// ---- quality: notes, readers, tropes, the voice, and done ----
+
+const GRADE_WORD: Record<string, string> = { must: 'must be dealt with before the scene is published', should: 'must be dealt with before the chapter is done', author: 'is for the author to decide' };
+
+/** Notes a reviewer filed, open until their words are gone and somebody else agrees, or somebody else agrees to decline them. */
+function editorialNotes(model: Model): Finding[] {
+  const found: Finding[] = notesOf(model).map((note) => {
+    const open = note.state === 'open' || note.state === 'asked';
+    return finding(model, {
+      rule: 'NOTE-01', scene: note.scene, subject: note.id, outcome: !open ? 'pass' : note.grade === 'author' ? 'unknown' : 'fail', severity: note.grade === 'must' ? 'block' : 'info', records: [note.id],
+      message: !open ? `${note.by.name}'s note (${note.grade}) is settled. ${note.how ?? ''}`.trim() : `${note.by.name}'s note (${note.grade}) ${GRADE_WORD[note.grade]}: "${note.quote.slice(0, 160)}" ${note.effect ? `${note.effect.slice(0, 400)} ` : ''}${note.how ?? ''} Mend the prose, then somebody who did not write the new text agrees with file_report kind verdict, verdict fixed; or decline it with a reason (verdict decline), which somebody else agrees to.`,
+      expected: 'dealt with', observed: note.state, evidence: [{ scene: note.scene, ...(note.block ? { block: note.block } : {}), quote: note.quote, record: note.id }],
+    });
+  });
+  // Where most of the panel stopped caring, there is a note whether or not anybody filed one.
+  for (const one of lostStretches(model)) found.push(finding(model, {
+    rule: 'NOTE-01', scene: one.scene, subject: 'lost', outcome: one.stands ? 'fail' : 'pass', severity: 'info',
+    message: one.stands ? `${one.lost.length} of ${one.of} readers lost interest in this scene (should): ${one.quotes.slice(0, 3).map((quote) => `"${quote.slice(0, 100)}"`).join('; ')}. Rework the stretch, or decide that it stays with resolve_finding and a reason.` : `Readers lost interest here, and the words they quoted are gone.`,
+    expected: 'readers who keep reading', observed: `${one.lost.length} of ${one.of}`, evidence: one.quotes.map((quote) => ({ scene: one.scene, quote })),
+  }));
+  return found;
+}
+
+/** A blind panel: how many have read each chapter, which revelations they were sure of too soon, and which nobody saw coming at all. */
+function readerPanel(model: Model): Finding[] {
+  const quality = qualityOf(model);
+  const found: Finding[] = [];
+  for (const one of guesses(model)) {
+    const { question, early } = one;
+    const scene = question.reveal.id;
+    if (early.of && early.sure.length && early.sure.length / early.of >= quality.readers.sure) found.push(finding(model, {
+      rule: 'READ-02', scene, target: question.record, subject: `early.${question.record}`, outcome: 'fail', severity: 'warning', records: [question.record],
+      message: `${early.sure.length} of ${early.of} readers were sure, and right, about "${question.ask}" ${quality.readers.early} or more scenes before it is revealed in ${scene}. A hunch that early is fair play; certainty is a mystery solved before it is told. Hide the clue better, give a fair red herring, or bring the reveal forward.`,
+      expected: `fewer than ${Math.round(quality.readers.sure * 100)}% sure`, observed: `${early.sure.length} of ${early.of}`,
+    }));
+    if (one.reached && !one.suspected) found.push(finding(model, {
+      rule: 'READ-02', scene, target: question.record, subject: `unseen.${question.record}`, outcome: 'unknown', severity: 'warning', records: [question.record],
+      message: `No reader suspected the answer to "${question.ask}" before it is revealed in ${scene}, not even as a hunch. Check that its clues are on the page and fair: a sharp reader should be able to guess.`,
+      expected: 'a reader who guessed', observed: 'none',
+    }));
+  }
+  if (quality.readers.min > 0) {
+    for (const chapter of model.all('chapter')) {
+      const scenes = model.scenes().filter((scene) => scene.chapter === chapter.id);
+      const last = scenes[scenes.length - 1];
+      if (!last || !scenes.every((scene) => model.published(scene.id)) || !heldTo(model, scenes)) continue;
+      const writers = new Set(scenes.map((scene) => model.published(scene.id)!.version.madeBy.id));
+      const panel = new Set(readerReports(model).filter((report) => report.through >= last.index && !writers.has(report.by.id)).map((report) => report.by.id));
+      found.push(finding(model, {
+        rule: 'READ-02', scene: last.id, target: chapter.id, subject: `panel.${chapter.id}`, outcome: panel.size >= quality.readers.min ? 'pass' : 'unknown', severity: 'info',
+        message: panel.size >= quality.readers.min ? `${panel.size} readers have read ${model.name(chapter.id) || chapter.id} through and reported.` : `${panel.size} of ${quality.readers.min} readers have read ${model.name(chapter.id) || chapter.id} through and reported. A reader (role reader, through ${last.id}) files file_report kind reader with read and suspicions. Until then the chapter is not done.`,
+        expected: quality.readers.min, observed: panel.size,
+      }));
+    }
+    if (readerReports(model).length) for (const record of unasked(model)) found.push(finding(model, { rule: 'READ-02', target: record.id, subject: `question.${record.id}`, outcome: 'unknown', severity: 'info', message: `${model.name(record.id)} is kept from the reader until a scene, and readers are given no question to guess at. Give it a question (plot.question on an object, question on an event) and answer, so the panel can say whether it is guessed too soon or not at all.`, expected: 'a question', observed: 'none' }));
+  }
+  return found;
+}
+
+/** Every planned trope says what is done with it, before the scene it stands over is published. */
+function stances(model: Model): Finding[] {
+  const { tropes } = qualityOf(model);
+  if (tropes === 'off') return [];
+  const found: Finding[] = [];
+  for (const one of unstanced(model)) for (const scene of one.scenes) {
+    const text = model.published(scene) ?? model.all('revision').filter((revision) => revision.data.scene === scene).sort((a, b) => compare(a.ts, b.ts)).map((revision) => model.revision(revision.id)!).pop();
+    const agent = text?.version.madeBy.kind === 'agent';
+    const what = one.missing === 'stance' ? 'has no stance' : one.missing === 'how' ? 'is to be turned over, and does not say how' : 'is to be left out, and does not say why';
+    found.push(finding(model, {
+      rule: 'TROPE-01', scene, target: one.of, subject: `${one.level}.${one.of}.${one.technique}`, outcome: 'fail', severity: agent ? (tropes === 'block' ? 'block' : 'warning') : 'info',
+      message: `${one.technique.replace(/_/g, ' ')}, planned for ${one.level === 'scene' ? 'this scene' : `the ${one.level} ${model.name(one.of) || one.of}`}, ${what}. Give it stance: lean (play it straight, it serves), subvert with how, or ignore with why, on the technique in put_records.`,
+      expected: 'a stance', observed: one.missing,
+    }));
+  }
+  return found;
+}
+
+/** No scene goes out before the book has a voice that somebody chose. */
+function audition(model: Model): Finding[] {
+  if (baselineOf(model)) return [];
+  const { voice } = qualityOf(model);
+  const enforced = enforcedFor(model);
+  return model.scenes().flatMap((scene) => {
+    const text = model.published(scene.id);
+    if (!text || formatOf(model, scene.id) === 'script' || (enforced !== 'everyone' && text.version.madeBy.kind !== 'agent')) return [];
+    return [finding(model, {
+      rule: 'VOICE-04', scene: scene.id, subject: 'baseline', outcome: 'unknown', severity: voice,
+      message: 'The book has no chosen voice, so nothing is published yet. Audition it: two or more writers draft the same passage (submit_draft on one scene), each enters a draft with file_report kind audition, and the author chooses one with put_records on the project, voice {chosen: the revision, why}. Or the author names scenes that have it right, voice {sample}. VOICE-02 then holds every scene to it.',
+      expected: 'a chosen voice', observed: 'none',
+    })];
+  });
+}
+
+/** A chapter is done when it is out, its notes are dealt with, the panel has read it, and the book's reading is not overdue. None of this stops a scene from being published. */
+function done(model: Model): Finding[] {
+  return doneOf(model).flatMap((one) => {
+    const scenes = model.scenes().filter((scene) => scene.chapter === one.chapter);
+    if (!scenes.some((scene) => model.published(scene.id))) return [];
+    return [finding(model, { rule: 'DONE-01', scene: scenes[scenes.length - 1]!.id, target: one.chapter, subject: `chapter.${one.chapter}`, outcome: one.done ? 'pass' : 'unknown', severity: 'info', message: one.done ? `${one.title ?? one.chapter} is done.` : `${one.title ?? one.chapter} is not done: ${one.missing.join('; ')}.`, expected: 'done', observed: one.missing })];
+  });
+}
+
 function globalFindings(model: Model): Finding[] {
-  return model.memo('findings.global', () => [...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...unlogged(model), ...craft(model), ...seen(model), ...flagged(model), ...voices(model), ...telling(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...scriptForm(model), ...hygiene(model)]);
+  return model.memo('findings.global', () => [...editorialNotes(model), ...readerPanel(model), ...stances(model), ...audition(model), ...done(model), ...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...unlogged(model), ...craft(model), ...seen(model), ...flagged(model), ...voices(model), ...telling(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...bannedPhrases(model), ...scriptForm(model), ...hygiene(model)]);
 }
 
 export interface ValidateOptions { scenes?: string[]; rules?: string[]; includePassing?: boolean }
@@ -1155,7 +1298,7 @@ export function validate(model: Model, options: ValidateOptions = {}): Finding[]
       const open = one.outcome === 'fail' || one.outcome === 'unknown';
       if (!decisions.length) return { ...one, blocks: open && one.severity === 'block' };
       // A waiver lets the work go on. It does not make the check pass. A note is only a note, whoever wrote it and whenever.
-      const lifts = decisions.filter((record) => (record.data.disposition ?? 'waive') === 'waive' && record.actor.roles.some((role) => policy.waiveBlocking.includes(role))).pop();
+      const lifts = decisions.filter((record) => (record.data.disposition ?? 'waive') === 'waive' && record.actor.roles.some((role) => policy.waiveBlocking.includes(role)) && (!BAN_RULES.has(one.rule) || one.severity !== 'block' || record.actor.kind === 'human')).pop();
       const waiver = lifts ?? decisions[decisions.length - 1]!;
       return { ...one, waiver: { id: waiver.id, by: waiver.actor.name, reason: String(waiver.data.reason ?? ''), disposition: String(waiver.data.disposition ?? 'waive'), blocking: Boolean(lifts) }, blocks: open && one.severity === 'block' && !lifts };
     });

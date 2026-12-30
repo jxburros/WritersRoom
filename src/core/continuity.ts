@@ -29,7 +29,7 @@ export interface Entry {
   why?: string;
   who?: string;
 }
-export interface Log { id: string; entries: Entry[]; nothing?: string; /** Words of the text that a later scene need not know, set aside by whoever wrote the log. */ asides?: string[]; by: string; /** Entries whose words are not in the text any more. */ gone: Entry[] }
+export interface Log { id: string; entries: Entry[]; nothing?: string; /** Words of the text that a later scene need not know, set aside by whoever wrote the log. */ asides?: string[]; by: string; /** Everybody who wrote any of it: carried forward from an earlier text, or amended. None of them signs it. */ hands: string[]; /** Entries whose words are not in the text any more. */ gone: Entry[] }
 export interface Standing { subject: string; about: string; value: string; scene: string | null; source: string; carry: boolean }
 export interface Clash { kind: 'contradicts' | 'unfounded' | 'gone' | 'dropped' | 'cannot_use' | 'lasting' | 'near'; /** For a use that is not possible: why. */ because?: string; scene: string; entry: Entry; stands?: Standing; block?: string }
 
@@ -88,7 +88,7 @@ export function logOf(model: Model, scene: string, revisionId?: string): Log | n
     const mine = logs.filter((one) => one.data.revision === at).sort((a, b) => compare(a.ts, b.ts) || compare(a.id, b.id)).pop();
     if (mine) {
       const entries = mine.data.entries as Entry[];
-      return { id: mine.id, entries, ...(mine.data.nothing ? { nothing: String(mine.data.nothing) } : {}), ...(asArray(mine.data.asides as string[]).length ? { asides: mine.data.asides as string[] } : {}), by: mine.actor.id, gone: entries.filter((entry) => entry.quote && !text.some((one) => one.includes(entry.quote!))) };
+      return { id: mine.id, entries, ...(mine.data.nothing ? { nothing: String(mine.data.nothing) } : {}), ...(asArray(mine.data.asides as string[]).length ? { asides: mine.data.asides as string[] } : {}), by: mine.actor.id, hands: [...new Set([...asArray(mine.data.hands as string[]), mine.actor.id])], gone: entries.filter((entry) => entry.quote && !text.some((one) => one.includes(entry.quote!))) };
     }
     at = model.revision(at)?.parent ?? null;
   }

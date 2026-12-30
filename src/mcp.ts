@@ -5,6 +5,7 @@ import type { EngineOptions } from './core/engine.js';
 import type { ActorRef } from './core/journal.js';
 import { slug } from './core/schema.js';
 import { RoomError } from './core/util.js';
+import { craftView } from './core/craft/catalog.js';
 import { GUIDE, INSTRUCTIONS, READER_INSTRUCTIONS } from './guide.js';
 
 /**
@@ -43,9 +44,11 @@ export class McpServer {
         description: 'How Writers Room works, by topic: work (the usual order of work on a scene), contracts (what a scene\'s contract can ask and how each item is checked), relations (the kinds of connection between a passage and the plan), rules (the checks and their outcomes), records (what the plan holds), points (tropes and techniques, what they are worth and what a scene should reach), script (writing a script).',
         input: object({ topic: str('The topic.', { enum: Object.keys(GUIDE) }) }),
         reader: true,
-        run: (_ctx, input) => {
+        run: (ctx, input) => {
           const topic = typeof input.topic === 'string' ? input.topic : '';
           if (this.readerOnly) return { text: READER_INSTRUCTIONS };
+          // What is on in this project goes with the catalogue.
+          if (topic === 'craft') return { topic, text: GUIDE[topic], here: craftView(ctx.model) };
           return GUIDE[topic] ? { topic, text: GUIDE[topic] } : { topics: Object.keys(GUIDE), text: INSTRUCTIONS };
         },
       },

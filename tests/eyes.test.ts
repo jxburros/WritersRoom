@@ -15,7 +15,7 @@ const found = (room: Room, rule: string) => room.call(author, 'validate', { rule
 
 function story(more: Record<string, unknown> = {}): Room {
   const room = openRoom(tempDir());
-  put(room, author, { type: 'project', title: 'T', ...more }, { type: 'object', id: 'cal', kind: 'person', name: 'Cal' }, { type: 'scene', id: 's1', focus: 'cal' });
+  put(room, author, { type: 'project', title: 'T', voice: { sample: ['s1'] }, ...more }, { type: 'object', id: 'cal', kind: 'person', name: 'Cal' }, { type: 'scene', id: 's1', focus: 'cal' });
   return room;
 }
 
