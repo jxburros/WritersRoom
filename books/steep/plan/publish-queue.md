@@ -11,8 +11,8 @@
 | 7 | **Published** | chg_mphtaq50 | qb4sjxne, 3p5gspev, 7brh6hyq, f2ztecfe | reviewer-9 (approver must be someone else) | Re-read reflagged blocks |
 | 8 | **Published** | chg_mp3hzm00 | dt4nw4cy, x58p7bbs, 7cpr4c9v, vrynrfsf | reviewer-8 | Board re-reads held until 5–7 are out |
 | 9 | **Published** | chg_wc6bjeyz | cwxvw5v2, ntqkwmnx, tjfrw89r, fangjxbn | reviewer-1 | Teague habit → relies_on (s1); clothes → changes (s2); 24 editorial verdicts; about 40 calls |
-| 10 | Next | chg_vm6cyc5f | mcws63z0, d4b3nj4r, 0rvd3cwh, 318zzsew | reviewer-6 | writer-10: sp-russ (s2) becomes changes; s2 must carry the "Mona's boy" fact; screen-name event (s4) linked as `reports`. The comparisons decline needs an agree |
-| 11 | Queued | (to propose) | s1 kmywx286, s2 s2awef12, s3 2arp1en0 | reviewer-4 | report_6yskvzbx agree; board re-reads |
+| 10 | **Published** | chg_vm6cyc5f | mcws63z0, d4b3nj4r, 0rvd3cwh, 318zzsew | reviewer-6 | writer-10: sp-russ (s2) becomes changes; s2 must carry the "Mona's boy" fact; screen-name event (s4) linked as `reports`. The comparisons decline needs an agree |
+| 11 | Next | (to propose) | s1 kmywx286, s2 s2awef12, s3 2arp1en0 | reviewer-4 | report_6yskvzbx agree; board re-reads |
 | 12–30 | Not drafted | — | — | — | Plan and contracts are ready |
 
 ## Polish notes for published chapters (light; from the whole-book reads)
@@ -24,3 +24,5 @@ These would each need a new revision and another review round. Leave them for a 
 - ch8s2: "A Q-tip, by Brock Hensley". Q-tip is Jolene's nickname for Cody (ch 1), and Brock has never used it.
 - ch8s1: "since before Reagan" is the fourth president-as-clock gag.
 - ch8s4: "Some things I'd like to report about that porch, in order:" is ch 8's fifth list. Ch 9's lists pay off better if ch 8 has fewer.
+
+**Author's instruction:** stop when Chapter 11 is published. Chapters 12–30 are not to be drafted in this session.
