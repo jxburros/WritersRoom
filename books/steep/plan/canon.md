@@ -23,3 +23,5 @@ The four bibles (mythology, characters, setting-and-period, tea-symbolism) were 
 
 ## Decided during drafting
 - **Russ saw the Labor Day pour.** He was carrying a tray of patties in through the natatorium's open bay door when Gilliland handed Cody the cup. He saw Cody drink it and said nothing. Cody doesn't notice him there. This sets up Russ's Chapter 24 line: "I was at the grill. I watched you drink it." It overrides the ch 2 note in continuity-notes.md that Russ didn't see it.
+- **Jolene drives a Geo Prizm**, spelled with a z, which is the real car. Fix "Prism" wherever it appears.
+- **Real band names and the Riverworks slogan are allowed.** That covers Taking Back Sunday, My Chemical Romance and other period bands, plus "Building Carrick Ferry's Future on Its Past." When the name scanner flags them, record an exception. Don't rewrite them.

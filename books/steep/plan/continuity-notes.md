@@ -124,3 +124,67 @@ Facts the drafts invented that later chapters have to respect. Writers add to th
 | Pruitt twins | Matt & Dustin (ch 3) | "Ricky" | **Matt & Dustin**; drop Ricky (fixed in ch 4) |
 
 **Open for the editor:** ch 2 and ch 4 each introduce Russ's cold Lipton mug as if for the first time, in nearly the same words. Trim ch 4 to a short callback.
+
+## Ch 6 — rewrite in voice C (writer-6). These add to the Ch 6 notes above; where they differ, these win.
+- Ch6s1 is at 3:15 p.m. ("Why are you dry"), before practice, not 4:15.
+- Strunk's office also has a Big Gulp sweating on 2003 meet programs and smells of chlorine and muscle rub (no brand). Strunk's favorite story: a Portsmouth kid in 1979 who threw up in the diving well and kept swimming.
+- Cody's MapQuest directions sit in his wallet behind his old learner's permit, which he kept because he looks good in it. The NC school was picked from a library guidebook for its retractable-roof pool. Cody thinks of his mother only as "she left when I was small, and that's the whole file."
+- Ninebark steps: the pipe railing wobbles at step forty and step ninety.
+- The spring house is fieldstone, not limestone. The trough's lip is crusted white. The crew climbs onto the roof from the high side, where it's about two feet off the grass.
+- Brittani: "Rawr. Ironically." Cody: "Rawr. Sincerely." Her MySpace line: 11,000 friends, "four of them real, one of them her mom."
+- Dez keeps a ranked chart proving emo is country; #1 is Taking Back Sunday's "Cute Without the E" ("a Reba song if you slow it down"). "Dashboard Confessional is George Strait in a smaller shirt." His "license" for deflecting is "laminated." He once played the slow version for Petey's mom at 10:30 p.m.; she cried (she has to be at the bakery at four).
+- Petey says Dez's cousin once brought a pipe and Fern made him leave.
+- Petey carries the Speedway sack with the four cups. Dez sets one at Asa Kinnear's stone and the last at Lettie Burchett's. Lyle reads Asa Kinnear and Lettie; Dez reads Orville Pettit.
+- The Ledger line reads: *Lettie Burchett, 1884–1888, aged 4 yrs. 2 mos., Row 9, the lamb.*
+- Lorenzo Dow Gish had two voices the Thursday before (Sept 21). A deputy's spotlight on the river road broke it up. Brittani: "A name with two voices is a song with no chorus."
+- Carrick Ferry lore: a man once rode a lawn tractor down Front Street in the Christmas parade with a live goat on his lap.
+- In Oct 2006 the mums on Front Street porches are orange. On Thurs. Oct 5 Cody parks at the top gate and walks down the 112 steps with the gallon and a 50-count sleeve of cups. Mr. Teague: "You'll rot their teeth too."
+
+## Ch 1 — Route 44 (voice revision, audition C; writer-1)
+These supersede the Ch 1 entries above where they differ.
+- **Teague's Marathon is on Route 7.** Cody buys there at 5:10 every school morning.
+- **Cody buys only the gallon, $1.69.** His Route 44 is a **Sonic cup he's refilled from the gallon since June**. Mr. Teague lets him pour it at the counter and gives him a Teague's fountain lid ("the lids at Teague's never fit"; Cody works it down with his split thumb until it pops). The "$2.98 together" for a fountain cup plus a gallon is retired. Ch 5's "The lids at Teague's never fit. I've said that." still holds.
+- The gallon jug comes from a dairy outside Hillsboro. **The label shows a drawn front porch with empty rocking chairs.** Cody won't buy the half-gallon ("I wasn't going to lie to a jug"). He says a gallon lasts him to about 2 p.m., which Coach calls "a medical event" and Cody calls "a schedule."
+- **Mr. Teague** has said "You'll rot your teeth" every school morning since Cody's freshman year, about seven hundred times. Cody never gives the same comeback twice. Teague talks to Russ only through Cody, about car parts ("Tell your dad the belt came in"). On day one he says Cody's hair has "gone white again" and that **"Bausch boy swims in the same water and his is still brown."** (The second half of clue 4 lands in s3.)
+- **Petey Bausch's hair is brown.**
+- Cody: swim captain; second-team all-district, 100 free; in the paper twice (once for swimming, once for standing behind a fireman at a gas leak). His 100 free at last season's sectionals was 49.8.
+- **Russ:** leaves Post-it notes on the fridge (day one: CHILI IN FRIDGE. DRIVE CAREFUL.). He's always awake when Cody leaves before dawn, standing in his NAPA polo. Instead of waving he lifts his mug a little higher. He says "hm" for both yes and no, and "there's chili" means I love you. **He turns the porch light on when Cody goes out, not when he comes home**, and says it's "so I could find the car" (the car is eleven feet from the door). Cody ranks him: the chili, the Bob Seger, the porch light. (Ch 2's "every porch dark" at 2 a.m., with Cody home, still fits.)
+- Gas is $2.79, down from $3 in July.
+- From Teague's at dawn you can see the dead Tullis & Vane smokestacks by the floodwall, the Methodist steeple and the Dunham's light. Fog comes off the Ohio "most mornings" and crosses the road behind Cody. It's only texture here and isn't linked as the lk-fog leak.
+- Cody's captain duties: he keeps the equipment-closet key (it-captain-key), and people tell him their problems. He swims lane four, Brock lane five.
+- Coach Strunk drinks unsweetened tea with lemon from a Big Gulp. His office has a mini-fridge, where Cody's gallon lives (deal since sophomore year: it never touches his desk), and the Reds on the radio. At lunch on day one he's eating a ham sandwich at his desk.
+- The Pruitt twins aren't named in ch 1 any more ("two thumbs" stays, so ch 5's callback works).
+- Jolene's homecoming contract has been renewed a third time; article six (slow songs) and article seven (corsage and Applebee's) are new. She calls Cody "Q-tip."
+- Carrick Ferry High has about six hundred students.
+- Open: the old notes say "Prizm" but every chapter says "Prism" (the real car is the Geo *Prizm*). Ch 1 keeps "Prism" to match the others. The continuity editor should pick one.
+
+## Ch 4 — Stopwatch Error (rewrite in voice C, writer-4; Thu Sept 14 – Fri Sept 15)
+Supersedes the old ch 4 entry above where they differ.
+- **Dryland is Tuesdays and Thursdays in September** (was Mon/Wed/Fri in the old draft; changed so the steps fall on Thu Sept 14 and the hypoxic set on Fri Sept 15, as scene-map dates them). Met in the Dunham lot in the dark; ten trips up/down the 112 steps; home by the river road. Coach's threat: "everybody swims fly tomorrow."
+- Petey Bausch: sophomore, JV, about 120 lb. His mom works the bakery till noon. He watched every Lonelygirl15 video. He sits on the Corolla's hood though told not to.
+- Old men say the spring-house water cures warts. A new orange plywood sign stands in front of the works (since August).
+- Strunk at the boat ramp: truck running, driver's door open, white New Balances under the water, watching a barge. Back at the Dunham first, dry ankles, white shoes. Cody's run was "six minutes off your Tuesday time"; Cody claims he saw a deer.
+- Mrs. Lois Pruitt (new record p-lois-pruitt, proposed): volunteer timer; timed Cody's first fifty free at nine ("a lovely little stroke, like a seal"). Blames Dustin for dropping the stopwatch. The new stopwatch (Walmart, Hillsboro) appears on deck **Monday morning (Sept 18)**; she takes the old one home in a Ziploc bag.
+- Matt Pruitt once surfaced saying "I saw Grandpa"; Dustin: "Which one."
+- Strunk: "I'd have been in after him at two." Brock's jab in the locker room: "You're gay for stopwatches." The haunted-stopwatch bit is dead by sixth period.
+- The CD: Petey hands it over **after the last bell in the student lot** (not the locker room). Tracks named: Bright Eyes, Death Cab for Cutie, The Postal Service, **Dashboard Confessional** (replaces Sunny Day Real Estate), track 11 "Breakaway." Titles in Sharpie capitals spiralling round the ring; a date, no name; small black bird by the hole. Cody listened in the Kroger lot, out Route 52 to the county line and back, and in the driveway until LO BATT.
+- Heroes: Petey describes the promos (premieres "in like ten days"); the promo plays again on Channel 9 at home.
+- Russ remembers Cody crying after falling off the city-pool high dive in fifth grade ("You cried till Teague's closed"); Cody doesn't remember it that way. "I know it isn't."
+- Things Cody likes and tells nobody: Kelly Clarkson, his dad, the steps.
+- House at ~81°F; heat "breaks Saturday." Freezer magnets: six, one shaped like a spark plug.
+
+## Ch 2 — Booster Pour (writer-2 rewrite, audition C voice)
+- **Russ sees the pour (canon override):** at the moment of the pour, the big bay door at the end of the Dunham deck is propped open "to let the heat out" and "somebody was coming in through it with a tray of patties." Cody doesn't register that it's his dad. Supersedes "Russ was at the grill and did not see the pour" above.
+- Russ calls Cody "Bud" from ch 2 on ("Don't rip the bag, Bud"). He made 60 patties in a Coleman cooler; he's at the grill from about nine.
+- The Lipton mug now appears in ch2s4, not the morning kitchen: at 2 a.m. Cody finds the morning's brown NAPA mug still on the counter by the coffee maker. **Russ usually dumps it before bed**; that night he didn't because of the cookout. Cody leaves it there.
+- Russ falls asleep in his recliner during the Channel 9 weather ("I'm watching that").
+- The pace clock's dead bulb is mentioned in ch 2 (before ch 3).
+- Gilliland's speech: "eleven minutes by the pace clock... call it ten and change." He shakes the principal's hand too long, and Cody's too. Pocket watch: "Right on time."
+- The scoreboard's subtitle is paraphrased in the prose as "a line about building Carrick Ferry's future on its past" (the name scanner flagged the capitalised version).
+- In Gilliland's pour line, Petey is the one who drinks only half and finishes while Gilliland waits. Cody is last in line because of height order (he's next to Brock at the diving board).
+- Clue #1 line: "I couldn't tell you what she looked like if you paid me, and I can draw Uncle Jesse from memory, hair and all."
+- Jolene's homecoming contract: Articles 3 through 5 cover snacks.
+- Cody takes AP English (stated in ch 2).
+- The city pool is two streets from the Dunham. It closed Sat Sept 2, 2006 and was drained the next day.
+- Things Russ says without saying, ranked (ch 2): the porch light, the chili, the burger.
+- A new place record, `pl-poplar-street`, was proposed for Poplar Street.
