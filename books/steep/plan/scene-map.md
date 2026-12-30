@@ -9,7 +9,7 @@ Every scene has a contract with id `<scene>.contract` (e.g. `ch23s2.contract`). 
 | ch1 | s1 | Teague's Marathon, 5:10 a.m. | 2006-08-30 | Before dawn Cody buys his $1.69 gallon of sweet tea and a Route 44 for the drive; Mr. Teague says he'll rot his teeth. |
 | ch1 | s2 | Always Warm | 2006-08-30 | Voluntary conditioning at the Dunham. The pool's always warm, said like weather. |
 | ch1 | s3 | The Porthole Mirror | 2006-08-30 | Locker-room mirror: Cody's hair is whiter than anyone's in the same chlorine (clue 4). |
-| ch1 | s4 | The Prism | 2006-08-30 | Jolene in the Geo Prism, the only person Cody is out to (8th grade, Sonic, cherry limeade). |
+| ch1 | s4 | The Prizm | 2006-08-30 | Jolene in the Geo Prizm, the only person Cody is out to (8th grade, Sonic, cherry limeade). |
 | ch1 | s5 | Room 114 | 2006-08-30 | Homeroom with Mrs. Daugherty, the same roll for four years: she reads straight past "Weller," then backtracks (clue 3). |
 | ch1 | s6 | Under the Tarp | 2006-08-30 | At lunch Cody fetches the gallon from Coach's mini-fridge and sees the tarp over the new scoreboard: UNVEILING SAT. — GILLILAND RIVERWORKS. |
 | ch2 | ch2s1 | The Unveiling | 2006-09-02 | Scoreboard unveiling and booster cookout on the Dunham lawn. |

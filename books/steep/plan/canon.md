@@ -26,3 +26,7 @@ The four bibles (mythology, characters, setting-and-period, tea-symbolism) were 
 - **Jolene drives a Geo Prizm**, spelled with a z, which is the real car. Fix "Prism" wherever it appears.
 - **Real band names and the Riverworks slogan are allowed.** That covers Taking Back Sunday, My Chemical Romance and other period bands, plus "Building Carrick Ferry's Future on Its Past." When the name scanner flags them, record an exception. Don't rewrite them.
 - **Carrick Ferry's main drag is Market Street.** "Main Street" is on the banned-names list. The library and the Pie Plate diner are both on Market Street.
+- **Jolene has one college cousin, at Ohio University in Athens** (ch 3). Ch 5's "my cousin at Miami" becomes "my cousin at OU".
+- **The T&V No. 3 cup is the cup Cody drinks from in Verna's kitchen in ch 8.** It is unnamed there, chipped, with a maker's thumbprint at the handle. In ch 20 Lyle gives Cody that same cup. Cody's guess in ch 8 ("a hundred years ago maybe") is simply wrong: No. 3 was fired in 1986.
+- **Cody's first *unsweetened* tea is in ch 8.** He had hot, sweet tea at the Silver Tea in ch 7, and nothing happened. Only the unsweetened tea triggers clue 8.
+- **Petey weighs about 120 lb** (ch 4).

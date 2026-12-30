@@ -1,0 +1,10 @@
+# Calls only the author can make
+
+Reviewers grade a note "author" when it's a matter of taste. The app leaves those notes for the author alone. They never block an agent.
+
+| Note | Chapter | Question | Current state |
+|---|---|---|---|
+| report_rf17yhmn | 6 (s2 p3) | The sky called a "bruise" repeats ch 1 | The writer already changed it to "a color I'd have a word for if I were a poet." Accept or revert? |
+| report_d3q21y1r | 3 (s1 p36) | "I was the only one at that table who could": should clue #2 be quieter here? | The writer cut the line. Accept or restore? |
+| report_saqq2t3d | 3 (s4 p23) | The announcer line plus "Not once." explains the closing hook after it lands. Cut it? | The writer cut the announcer lines. Accept or restore? |
+| (ch 5 note) | 5 (s3) | Grendel's mother "comes up out of a lake… to get her son back," and Cody draws a lake around it. It's pointed, though not a fair-play break. Keep it? | Unchanged |

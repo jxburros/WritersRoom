@@ -152,11 +152,14 @@ These supersede the Ch 1 entries above where they differ.
 - Gas is $2.79, down from $3 in July.
 - From Teague's at dawn you can see the dead Tullis & Vane smokestacks by the floodwall, the Methodist steeple and the Dunham's light. Fog comes off the Ohio "most mornings" and crosses the road behind Cody. It's only texture here and isn't linked as the lk-fog leak.
 - Cody's captain duties: he keeps the equipment-closet key (it-captain-key), and people tell him their problems. He swims lane four, Brock lane five.
-- Coach Strunk drinks unsweetened tea with lemon from a Big Gulp. His office has a mini-fridge, where Cody's gallon lives (deal since sophomore year: it never touches his desk), and the Reds on the radio. At lunch on day one he's eating a ham sandwich at his desk.
+- Coach Strunk drinks unsweetened tea with lemon from a Big Gulp. His office has a mini-fridge, where Cody's gallon lives (deal since sophomore year: it never touches his desk), and a radio (at lunch on day one: the farm report, hog prices). At lunch he's eating a ham sandwich at his desk.
 - The Pruitt twins aren't named in ch 1 any more ("two thumbs" stays, so ch 5's callback works).
 - Jolene's homecoming contract has been renewed a third time; article six (slow songs) and article seven (corsage and Applebee's) are new. She calls Cody "Q-tip."
 - Carrick Ferry High has about six hundred students.
-- Open: the old notes say "Prizm" but every chapter says "Prism" (the real car is the Geo *Prizm*). Ch 1 keeps "Prism" to match the others. The continuity editor should pick one.
+- Jolene's car is the Geo **Prizm** (canon.md); ch 1 now spells it Prizm.
+- Jolene has been Cody's best friend **since second grade** (canon; the planner is correcting r-cody-jolene and the ch26 line).
+- The contract carries three signatures from each of them (the original plus two renewals); signing on day one is the third renewal.
+- Homeroom order: Vogel, Weller, Whitt. Jason Whitt sits **behind** Cody.
 
 ## Ch 4 — Stopwatch Error (rewrite in voice C, writer-4; Thu Sept 14 – Fri Sept 15)
 Supersedes the old ch 4 entry above where they differ.
@@ -202,7 +205,7 @@ Supersedes the old ch 4 entry above where they differ.
 - Cody's three kinds of wave. He does the homecoming-queen wave without meaning to (ch 4: "You always wave"). Cody: "I'm not a write-down kind of guy."
 - Kyle: the visor makes his hair worse. KYLE is written on his cup lid, and the straw is chewed. Their T-ball team was sponsored by the Lions Club. His mom said "church camp," and the second time, "he'd gone to bed." **Cody doesn't remember much about the summer after seventh grade** (one passing line, setting up ch 17's Lick Run reveal). Kyle says "Static" about the flinch at the window. Cody doesn't bring up seventh grade aloud. (The Ch 3 note above, that "Kyle said 'Static' when Cody brought up seventh grade," should read: Kyle said "Static" when their fingers touched.)
 - Jolene ordered Cody's sweet tea and her own cherry limeade, and paid with a ten folded in her bra. She keeps both hands at ten and two when she's trying not to say something. She has been Cody's contract date at three homecomings. On Sept 8 Cody tells her about Lyle; she had noticed him noticing ("You have a very honest neck").
-- Car name: chapters 1, 3 and 5 and record `it-prism` all say **Prism**. The ch 1 note above says "Prizm." The editor should pick one. This chapter uses Prism.
+- Car name: chapters 1, 3 and 5 and record `it-prism` all say **Prizm**. The ch 1 note above says "Prizm." The editor should pick one. This chapter uses Prizm.
 
 ## Ch 5 — rewrite in audition C voice (writer-5; these lines supersede the Ch 5 entry above where they differ)
 - **The fall is in the morning:** Mon Sept 25 at 7:54 a.m. (7:58 by Lyle's watch, which runs 4 min fast), as the senior class pushes through the C-wing landing to homeroom. Cody is coming *down* backward from the senior lockers upstairs; Lyle is coming up. Not "between sixth and seventh period" / 2:47 as the old draft had.
@@ -243,7 +246,7 @@ Supersedes the old ch 4 entry above where they differ.
 - Dez calls his dad "Pops." Mr. Toliver drives a **maroon Windstar** and collected Dez and Petey at 5:04. Petey: "This is my favorite kitchen."
 - Cody's cup: a brown T&V cup with a white chip on the lip and a maker's thumbprint at the base of the handle. **It isn't identified as the No. 3 cup**; a planner can decide.
 - Verna steeps by feel, with a towel over the pot and her hand on top and no clock: "It tells me."
-- Clue 8: it's Cody's first hot tea ever. Bitter, then an instant headache like coming up too fast in the diving well, then a flash of a woman's hand on a kettle handle (dish towel, wet knuckles, steam). He spits it onto a soaking frying pan in the sink, splashing the window and the ceramic fox. "Sugar withdrawal... I'm on a gallon a day." The headache fades to a "pencil-lead" point between his eyes and is still there on the porch.
+- Clue 8: it's Cody's first unsweetened tea ever. Bitter, then an instant headache like coming up too fast in the diving well, then a flash of a woman's hand on a kettle handle (dish towel, wet knuckles, steam). He spits it onto a soaking frying pan in the sink, splashing the window and the ceramic fox. "Sugar withdrawal... I'm on a gallon a day." The headache fades to a "pencil-lead" point between his eyes and is still there on the porch.
 - Cody says he has never turned down anything anyone handed him, including "a Labor Day cup of iced tea from a man in a cream sport coat."
 - Lyle laughs for the first time (cracked, honking; his eyeliner runs worse). He hands Cody two paper towels, and Cody counts them. Lyle then gets him water in a Fred Flintstone jelly glass. Lyle drinks no tea in this chapter.
 - Verna looks a long time at the leaves in Cody's cup, says nothing, and pours it down the sink.
@@ -300,3 +303,13 @@ Supersedes the old ch 4 entry above where they differ.
   - On Monday there was pale gray-white mud on the passenger floor mat. It smelled of the creek past the works, where he and Kyle caught crawdads in Cool Whip tubs. It was smooth with no tread, long and narrower at one end, with a curve along one side.
   - He wiped it up with six Sonic napkins. A darker stain in the same shape remains.
   - Petey's mom picked Petey up after dryland that morning. Lyle's CD is still in the glove box.
+- (writer-2 revision per reviewer-5) In ch2s1 Cody sees Russ through the **propped bay door at the end of the deck**, standing over the grill behind the Dunham, "out there since nine." The scoreboard slogan is restored word for word: *Building Carrick Ferry's Future on Its Past*. Petey now chugs the second half of his cup on his own as the stack comes; Gilliland doesn't wait for him. Cody has been thinking about the boy with the notebook "since Wednesday" (Aug 30).
+- (Ch 4 revision after reviewer-4.) The crew's burned CD is its own item, **it-crew-cd** ("Lyle's burned mix CD", proposed). It is not it-mixtape-lyle, which is the ch 11 cassette. At home the TV is on Channel 9 (weather, news). Russ flips to **Channel 5** at the commercial, and that's where the Heroes promo plays (NBC). The fridge pickles date from "since Boomer Esiason was the quarterback." The "You good?" exchange is exactly two words each: Cody answers "I'm good." ch4s3 opens "Friday, after the last bell."
+- ⚠ Open: the Corolla has a tape deck (ch 4: Discman through a cassette adapter), but the it-mixtape-lyle record says that in ch 11 "Cody doesn't own a tape deck and buys one at Goodwill." One of them has to change.
+- (Ch 3 revision, writer-3, after reviewer-6.) Car name settled: **Prizm** is canon. Ch 3 now says Prizm, so ignore my "uses Prism" line above. The Sonic visit stays at 6:10 p.m. Sept 7, with the sun still high; sunset is around 8. The Jolene facts list in s4 is gone.
+
+## Ch 5 — revision after reviewer-7 (writer-5; supersedes the two Ch 5 entries above where they differ)
+- Tue Sept 26 morning is **dryland on the Ninebark steps** (ten trips up and down the 112 steps; Coach Strunk at the bottom with his new stopwatch), not a pool practice. Brock's non-mention: "Weller, your shoe's untied." Gentry, bent over at the top on trip six: "Show people what?" Jolene waits in the Dunham lot before homeroom afterward.
+- Jolene's Facebook cousin is at **OU** (Ohio University), the same cousin as ch 3. Not Miami.
+- In the Corolla Cody counts **Dad as the one exception**: Russ brought up the fifth-grade high dive last week ("You cried till Teague's closed", ch4s4); Cody says he had it wrong and that "Dad doesn't count. Dad's Dad."
+- Library: after Lyle closes his page, the monitor shows the plain blue desktop with their faint reflections in it, so the "session will end in 1 minute" pop-up still works.

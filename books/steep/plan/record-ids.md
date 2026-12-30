@@ -179,7 +179,7 @@ Every record the world planner put into Writers Room with put_records (actor coo
 | `it-pitcher` | Gilliland's cut-glass pitcher | item |
 | `it-pocket-watch` | Gilliland's pocket watch | item |
 | `it-polaroid` | the Polaroid of Cody asleep | item |
-| `it-prism` | Jolene's Geo Prism | item |
+| `it-prism` | Jolene's Geo Prizm | item |
 | `it-strainer` | Verna's mesh strainer | item |
 | `it-tin` | Mona's tea tin | item |
 | `it-tv-teapot` | Verna's Tullis & Vane teapot | item |

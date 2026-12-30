@@ -43,7 +43,7 @@ On the night of the February ice storm, every kettle in town screams. The crew h
 - Open at Teague's Marathon before dawn. Cody buys his gallon jug ($1.69); Mr. Teague says "you'll rot your teeth." Cody fills a Route 44 cup for the drive, too.
 - Voluntary 5:30 conditioning at the Dunham. The pool's always warm, and Cody says it like weather. Coach Dale Strunk says "hydrate" like a benediction. Brock Hensley: "Weller, you swim like you're apologizing."
 - Locker room: Cody's hair is whiter than anyone's, in the same chlorine. Petey Bausch, a sophomore in a three-sizes-too-big Taking Back Sunday hoodie, idolizes him at length.
-- Jolene Fitch in the Geo Prism. She's the only person he's out to (8th grade, Sonic lot, cherry limeade). Their homecoming "contract" is renewed for one more year.
+- Jolene Fitch in the Geo Prizm. She's the only person he's out to (8th grade, Sonic lot, cherry limeade). Their homecoming "contract" is renewed for one more year.
 - Homeroom: the teacher reads straight past "Weller" on a roll she's read for four years, then backtracks. Cody makes it a bit.
 - A Pluto-demotion joke ("I relate to Pluto. Everybody liked it fine and then nobody remembered it was supposed to count.").
 - At the end of the day, a tarp over the new scoreboard at the Dunham. A sign: UNVEILING SAT. — GILLILAND RIVERWORKS.
@@ -198,7 +198,7 @@ On the night of the February ice storm, every kettle in town screams. The crew h
 **Tea moment:** The leaves and the turned cup (with the silent second pour folded into the same scene).
 **Funny:** Brittani pitching a MySpace profile for the ledger, with a profile song.
 **Heartfelt:** Verna tells Cody, unprompted, that Danny used to sit in that chair, and that it's good to see it used.
-**Closing hook:** Lyle gives Cody a cassette in tiny capitals: SIDE A: FOR THURSDAYS. SIDE B: FOR WHEN YOU'RE NOT FUNNY. Cody doesn't own a tape deck. He buys one at Goodwill that night.
+**Closing hook:** Lyle gives Cody a cassette in tiny capitals: SIDE A: FOR THURSDAYS. SIDE B: FOR WHEN YOU'RE NOT FUNNY. The Corolla has a tape deck, but Cody wants to play it in his room, so he buys a boombox at Goodwill that night.
 
 ### Chapter 12: "Welcome to the Black Parade"
 **When:** Tues., Oct 24 (MCR's *The Black Parade*, US release). **Where:** the Hot Topic at the regional mall; Dez's basement. **Target:** ~3,100 words.
@@ -280,7 +280,7 @@ On the night of the February ice storm, every kettle in town screams. The crew h
 **Tea moment:** Kyle's cup of hard water, timed to the second on a Razr screen.
 **Funny:** Kyle's youth-group wristband versus Cody's opinions on Christian rock covers of Snow Patrol.
 **Heartfelt:** Kyle, before he goes: "I missed you. I didn't know that's what it was."
-**Closing hook:** Jolene's Prism pulls out of the Sonic lot without a honk. She always honks.
+**Closing hook:** Jolene's Prizm pulls out of the Sonic lot without a honk. She always honks.
 
 ### Chapter 18: "Snow on Ninebark Hill" (FIRST KISS)
 **When:** early Dec (first dual meet the same week). **Where:** the Dunham (dual meet); Ninebark Hill in the first snow. **Target:** ~3,300 words.
@@ -417,7 +417,7 @@ On the night of the February ice storm, every kettle in town screams. The crew h
 **Clues:** n/a.
 **Tea moment:** Every kettle screaming at once.
 **Funny:** Dez narrating the battle as a Hot Topic sales pitch. Brittani's megaphone has a siren button she can't turn off.
-**Heartfelt:** Jolene on the icy hill: "I've known you since you were nine, Weller. I'm not starting over."
+**Heartfelt:** Jolene on the icy hill: "I've known you since second grade, Weller. I'm not starting over."
 **Closing hook:** Cody walks into the kiln cellars half-steeped. His hand won't lift. Gilliland is waiting at the bottom of the stairs with a cup.
 
 ### Chapter 27: "Where the Waters Meet" (BATTLE, PART TWO)
