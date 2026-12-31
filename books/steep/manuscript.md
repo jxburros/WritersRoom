@@ -34,7 +34,7 @@ That's how Russ Weller and Mr. Teague talked to each other: through me, about ca
 
 Top three things about my dad, ranked: the chili, the Bob Seger, and the fact that he leaves the porch light on when I go out instead of when I come home. I asked him about it once and he said it was so I could find the car. The car was in the driveway. It's eleven feet from the door.
 
-So that was the morning. I carried the gallon out by the handle, swinging it, a farm kid with one bucket. Gas was two seventy-nine on the sign, down from three bucks in July, which my dad would want to know. The sky over the river was going from black to the color of a bruise healing. You could see the Tullis & Vane smokestacks down by the floodwall, dead since before I was born, and the Methodist steeple, and the light at the Dunham Natatorium, where the pool's always warm, and the fog coming up off the Ohio in a long low line, crossing the road behind me, same as most mornings. I figured it liked me. Most things in Carrick Ferry did.
+So that was the morning. I carried the gallon out by the handle, swinging it, a farm kid with one bucket. Gas was two seventy-nine on the sign, down from three bucks in July, which my dad would want to know. The sky over the river was going from black to the color of a bruise healing. You could see the Tullis & Vane smokestacks down by the floodwall, dead since before I was born, and the Methodist steeple, and the light at the Dunham Natatorium, where the pool's always warm, and the fog coming up off the Ohio in a long low line, crossing the road behind me, same as most mornings.
 
 I set the gallon on the passenger seat of the Corolla and buckled it in, because I'm responsible.
 
@@ -590,7 +590,7 @@ I ate the tot.
 
 That's how teams are. Something bad happens to all of you, and it gets passed around and sanded down until it doesn't belong to anybody. Gentry was a sophomore fifty yards away. Brock would argue with a tornado if it said his name wrong. I couldn't tell you who false-started at Portsmouth my freshman year either.
 
-I could tell you who did at districts.
+I could tell you who did at districts. I was the only one at that table who could.
 
 "Weller," Gentry said. "Back me up. Bindi Irwin is going to be huge."
 
@@ -704,7 +704,7 @@ There are a few ways to lose a friend. I ranked them once, sophomore year, lying
 2. Drifted. (Everybody else.)
 1. Kyle Spangler. Cause unknown.
 
-Kyle and I were on the same T-ball team when we were five. The Lions Club sponsored us, so we were the Lions, which wasn't anybody's best work. He was the only kid in the outfield who picked dandelions harder than I did. After that we were a unit. His mom called me her second son. Weekends were his basement, the Nintendo 64, GoldenEye, and a box of Totino's pizza rolls, until one of our moms called. Summers were bikes down past the works to the creek, where we caught crawdads in Cool Whip tubs and let every one of them go, because Kyle couldn't stand keeping anything that wanted to leave. We had a handshake that took forty seconds. I can still do it. I've done it alone in my room, to check. My hands knew every part.
+Kyle and I were on the same T-ball team when we were five. The Lions Club sponsored us, so we were the Lions, which wasn't anybody's best work. He was the only kid in the outfield who picked dandelions harder than I did. After that we were a unit. His mom called me her second son. Weekends were his basement, the Nintendo 64, GoldenEye, and a box of Totino's pizza rolls, until one of our moms called. Summers were bikes down past the works to the creek, where we caught crawdads in Cool Whip tubs and let every one of them go, because Kyle couldn't stand keeping anything that wanted to leave. We had a handshake that took forty seconds. I can still do it. I ran through it alone in my room last spring, and my hands knew every part.
 
 Then the summer after seventh grade, he quit calling. I don't remember much about that summer. Nobody remembers summers. That's what makes them summers. I called his house twice. His mom said he was at church camp. The second time she said he'd gone to bed. By the time school started he had a different lunch table, a different locker, and a way of looking at a spot a little to the left of me when we passed in the hall. No fight. No reason. In eighth grade, at the bus stop, I asked him. "Are we okay?" He said, "Yeah, man. We're fine." He never sat with me again.
 
@@ -946,7 +946,7 @@ This was in the locker room with nine minutes to the first bell. I was standing 
 
 "Get down, Weller," Brock said from his locker.
 
-"Slide two. The evidence. Mrs. Pruitt has owned that stopwatch since the first Bush administration. Not one problem. Then this morning it says I was under for four minutes. Gentlemen." I pointed at them with my Speed Stick. "I am many things. A captain. A friend. A decent dancer, if you don't look at my feet. But I am not a whale."
+"Slide two. The evidence. Mrs. Pruitt has owned that stopwatch since before I could float. Not one problem. Then this morning it says I was under for four minutes. Gentlemen." I pointed at them with my Speed Stick. "I am many things. A captain. A friend. A decent dancer, if you don't look at my feet. But I am not a whale."
 
 "You kind of are," Gentry said.
 
@@ -1046,7 +1046,7 @@ He was on the couch in his NAPA polo with his boots off and his feet on the coff
 
 "There's more. Two kinds." He pointed the spoon toward the kitchen. "One's Tuesday's."
 
-Some facts about Russ Weller, for the record. He was forty-six. He ran the parts counter at the NAPA on Second Street. He thought about twenty words for every one he said. His hands had black in the creases that Lava soap gave up on years ago. He reheated everything twice: the first time was for the food, the second was for him. When "Night Moves" came on in the truck, he turned it up at the same part every time, and turned it back down after, fast, caught.
+Russ Weller, by the numbers. He was forty-six. He ran the parts counter at the NAPA on Second Street. He thought about twenty words for every one he said. His hands had black in the creases that Lava soap gave up on years ago. He reheated everything twice: the first time was for the food, the second was for him. When "Night Moves" came on in the truck, he turned it up at the same part every time, and turned it back down after, fast, caught.
 
 I went into the kitchen.
 
@@ -1270,7 +1270,7 @@ Something moved at the corner of his mouth. He put it back.
 
 The bell went. He walked into Room 208. AP English. My third period.
 
-I stood in the commons with my dollar. Then I went in and sat where I'd sat since August 30, third row by the windows, and looked over my shoulder. Lyle Amburgey was in the back corner by the dictionaries with the notebook open and a pen in his teeth. He'd been there since August 30 too. Mrs. Prater talked for forty minutes about Grendel's mother, who doesn't get a name in the whole poem, only Grendel's mother, and comes up out of a lake at night to get her son back and gets her head cut off for it. I wrote it at the top of my notes and drew a lake around it.
+I stood in the commons with my dollar. Then I went in and sat where I'd sat since August 30, third row by the windows, and looked over my shoulder. Lyle Amburgey was in the back corner by the dictionaries with the notebook open and a pen in his teeth. He'd been there since August 30 too. Mrs. Prater talked for forty minutes about *Beowulf*. I took one page of notes, and it was mostly the word Grendel.
 
 I looked back four times. Every time, he was writing.
 
@@ -1448,7 +1448,7 @@ Ninebark Hill Cemetery is terraced into the bluff above town like bleachers for 
 
 I'd run those steps a hundred times for dryland. At six-fifteen in the morning you don't look around. You look at your feet and at Brock's calves in front of you and you think about whether you're going to throw up on them.
 
-I'd never seen the place at dusk. At dusk it's a different hill. The light comes in sideways off the river and catches every stone, and the whole slope goes gold, then orange, then a color I'd have a word for if I were a poet, and I'm not, I'm a hundred freestyler.
+I'd never seen the place at dusk. At dusk it's a different hill. The light comes in sideways off the river and catches every stone, and the whole slope goes gold, then orange, then a color I'd call bruise if I were a poet, and I'm not, I'm a hundred freestyler.
 
 "So it's not a church thing," Petey said, coming down behind me. He'd changed into jeans and the hoodie, and he had his swim bag on one shoulder and a Speedway sack on the other with something in it that sloshed. "And it's not a Satan thing, no matter what Pastor Jim says. He prayed for Fern at FUSION one time. By *name*. And it's not drugs. Dez's cousin brought a pipe once and Fern made him leave. It's more like." He hunted for it. "You know how at a funeral they read the name. It's that. But for people nobody's having a funeral for anymore."
 
@@ -1710,7 +1710,7 @@ Jolene found me by the bleachers at ten-fifteen. She had on a green dress from t
 
 "I need to discuss Article four, subsection C."
 
-She had the contract in her clutch. Of course she did. She unfolded it under the exit sign, purple gel pen on loose-leaf, coffee rings, our signatures from three different years, worse every year.
+She had the contract in her clutch. Of course she did. She unfolded it under the exit sign, purple gel pen on loose-leaf, coffee rings, our signatures from four different years, worse every year.
 
 "Article four is snacks."
 
@@ -1908,11 +1908,11 @@ He'd pulled the sleeve of his hoodie down over his hand, the chewed thumb hole h
 
 I wiped my face on it. Both eyes, then my nose, I'm sorry, but I did. It was soft and it smelled like somebody else's laundry soap.
 
-That was it. That was all the towel I was getting back.
+Fair enough. That was all the towel I was getting back.
 
 * * *
 
-Here's how I ended up at a Methodist tea party on four hours of sleep.
+I spent that Sunday at a Methodist tea party on four hours of sleep, and it was Coach's doing.
 
 Coach Dale Strunk believes in community hours the way other men believe in the Bengals: against all evidence, and on Sundays. Every fall he volunteers his captains to the Methodist Women for the Silver Tea, because it looks good on a questionnaire and because Lois Pruitt, who has timed my races since I was nine, also runs the Methodist Women, and nobody in Carrick Ferry says no to Lois Pruitt.
 
@@ -2000,13 +2000,11 @@ I unlocked the Corolla. I lock it. People in this town will steal a gallon.
 
 There was mud on the passenger-side floor mat.
 
-Pale mud, gray-white, close to the color of pancake batter, still a little wet in the middle and drying lighter at the edges. Not a lot. A smear, longer than it was wide, with a few flecks thrown off to the side. Some of Jolene's orange carnation was stuck in it.
+Pale mud, gray-white, close to the color of pancake batter, still a little wet in the middle and drying lighter at the edges. It had a shape, sort of. I couldn't tell you of what. I looked at it from the driver's side and then from the passenger door, and it stayed the shape it was. Some of Jolene's orange carnation was stuck in it.
 
 I leaned in to look and smelled it.
 
 It smelled like the creek. Not the river. The river smells like diesel and catfish. This was the creek past the works, the one Kyle Spangler and I used to wade up with Cool Whip tubs when we were kids, catching crawdads and letting them go. Cold and green, like a rock you turn over.
-
-Then I figured it out, and I felt dumb. Saturday night at the boat ramp I'd kicked off my dress shoes, because they were full of pottery and fence and whatever else, and thrown them on the passenger side and driven home in my socks. I'd carried them in Sunday morning and never looked at the mat. The works is next to a creek. Shoes go where you walk. Mystery solved. I'm basically a detective.
 
 I got the Sonic napkins out of the glove box. Lyle's CD was in there, under the registration, where it lives. I didn't look at it. I wiped up the mud with six napkins and put them in the Sonic bag on the floor and rolled the top down.
 
@@ -2020,7 +2018,7 @@ We were at the works. Saturdays were the works. Lyle wanted Polaroids of Gillila
 
 Then the sky opened, and all four of us ran for the hole in the fence, and Petey Bausch took the shortcut down the slag.
 
-The slag at Tullis & Vane is a hill of broken kiln brick and glassy black clinker that's been sliding toward the river since before Reagan. Running down it in the rain is how you learn about ankles. Petey's went sideways with a pop I heard over the weather. He sat down hard in the clinker and said, "I'm fine," and then, "I'm not fine," and then, "Sorry," which is how Petey says ow.
+The slag at Tullis & Vane is a hill of broken kiln brick and glassy black clinker that's been sliding toward the river for about a hundred years. Running down it in the rain is how you learn about ankles. Petey's went sideways with a pop I heard over the weather. He sat down hard in the clinker and said, "I'm fine," and then, "I'm not fine," and then, "Sorry," which is how Petey says ow.
 
 Fern had a deli shift. Brittani had a curfew she called the Patriot Act. So it was the four of us, three boys and a sophomore, standing on Front Street in a downpour looking at a foot.
 
@@ -2094,7 +2092,7 @@ She put her glasses on. She took them back off. She looked at me for about as lo
 
 Things people have told me I look like, ranked:
 
-One. Brad Pitt in *Troy*, by Jolene's mom, after wine. Two. A Q-tip, by Brock Hensley, every day since ninth grade. Three. Somebody who'd be good at selling insurance, by a man at the NAPA, as a compliment. I'd never gotten a dog that ate a sock. I still don't know if it was a compliment. I think about it more than the Brad Pitt one.
+One. Brad Pitt in *Troy*, by Jolene's mom, after wine. Two. A Q-tip, by Jolene, with love. Three. Somebody who'd be good at selling insurance, by a man at the NAPA, as a compliment. I'd never gotten a dog that ate a sock. I still don't know if it was a compliment. I think about it more than the Brad Pitt one.
 
 "Not you, honey," she said to Petey. "You go lay on that bench and give me that foot."
 
@@ -2238,9 +2236,7 @@ The rain had thinned out to the kind that hangs in the air and doesn't bother fa
 
 I sat down on the porch swing to get my arms into the jacket. The chains creaked. I sat there way longer than it takes to put on a jacket. I'm not proud of it.
 
-Some things I'd like to report about that porch, in order:
-
-One. The headache was still there, the pencil-lead one, and I pressed my thumb on it, right between my eyebrows, and it didn't help, and I kept doing it. Two. My mouth still tasted of dugout. I'd have given eleven dollars for my Route 44, which was sitting in the cup holder of the Corolla a mile away, half full, warm by now, still perfect. Three. Mostly, I was thinking about the laugh.
+The headache was still there, the pencil-lead one, and I pressed my thumb on it, right between my eyebrows, and it didn't help, and I kept doing it. My mouth still tasted of dugout. I'd have given eleven dollars for my Route 44, which was sitting in the cup holder of the Corolla a mile away, half full, warm by now, still perfect. Mostly, though, I was thinking about the laugh.
 
 I was replaying it. The start. The turn. The part where he put his hand over his mouth and it didn't work. I'd gotten the whole thing, start to finish, and I wasn't letting go of it. I don't keep much. But I had that one in both hands.
 
@@ -2606,11 +2602,11 @@ I dropped my voice about half an octave. I keep a voice for counter men and gym 
 
 The counter laughed. Ray Spradlin said, "Slow. Hear him," and slapped the counter, which made the spoons jump.
 
-The sugar went down in a white rope and hit the ice and was gone. Not sunk. Gone. I kept pouring. The sugar went in, and the tea didn't change color, didn't cloud, didn't do anything. Junior asked if I was still playing football. I've never played football. I said Coach wouldn't let me, on account of I'd hurt somebody, and they loved that, they ate that up, and the sugar went in, and across the table my dad was watching the shaker and not me.
+The sugar went down in a white rope and hit the ice. I looked for it at the bottom, where cold tea always leaves you a drift of it, the best part, and I couldn't find any. I stirred with my straw. Nothing. I kept pouring. The sugar went in, and the tea didn't change color, didn't cloud, didn't do anything. Junior asked if I was still playing football. I've never played football. I said Coach wouldn't let me, on account of I'd hurt somebody, and they loved that, they ate that up, and the sugar went in, and across the table my dad was watching the shaker and not me.
 
 "Hon," Darlene said, going by with a coffeepot. "You want me to bring you the bag?"
 
-I set the shaker down. There was about an inch less of it. I stirred with my straw and drank and it was fine. It wasn't Teague's. Nothing is.
+I set the shaker down. There was about an inch less of it. I drank and it was fine. It wasn't Teague's. Nothing is.
 
 The food came. My pancakes were the size of hubcaps. Dad cut his eggs into squares. He cuts everything into squares. We didn't talk. Breakfast with my dad is the one hour a month where neither of us has to be anybody, and if that sounds sad to you, you've never had it.
 

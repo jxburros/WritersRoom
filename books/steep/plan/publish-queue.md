@@ -26,3 +26,9 @@ These would each need a new revision and another review round. Leave them for a 
 - ch8s4: "Some things I'd like to report about that porch, in order:" is ch 8's fifth list. Ch 9's lists pay off better if ch 8 has fewer.
 
 **Author's instruction:** stop when Chapter 11 is published. Chapters 12–30 are not to be drafted in this session.
+
+## Status (Dec 31): chapters 1–11 are done
+- The app reports every chapter, 1 through 11, as done (DONE-01): every scene is published, no must or should note is open, and the reader panel (two blind readers, reports report_s5vrxjcf and report_yw19eh20) has read through each chapter.
+- The author's taste decisions were drawn by lot and applied. The polish notes from the whole-book reads were applied and re-reviewed.
+- The readers lost interest nowhere. The small confusions they noted are intentional or open threads: Coach in the river, the creek mud, Denise named in ch 11 (she was first mentioned asleep in ch 8), and "Two thumbs" in s3.
+- Their guesses at the secrets reached "likely" at most, never "sure", so no reveal fires too early.
