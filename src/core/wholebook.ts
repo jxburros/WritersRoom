@@ -1,6 +1,7 @@
 import { wordsIn } from './length.js';
 import type { Model } from './model.js';
 import { asArray, compare, hashOf } from './util.js';
+import { changedShare, REREAD } from './reread.js';
 
 /**
  * The book read from beginning to end by one pair of eyes. Every check looks at
@@ -24,14 +25,14 @@ export const QUESTIONS = [
 ] as const;
 
 export interface Problem { question: string; scene: string; quote: string; what: string; weight: 'heavy' | 'light' }
-export interface Whole { id: string; by: string; at: number; book: string | null; scenes: number; print: string; problems: Problem[]; answers: Array<{ question: string; answer: string }> }
+export interface Whole { id: string; by: string; at: number; book: string | null; scenes: number; print: string; /** The text each scene had when it was read. Older readings do not say. */ seen: Record<string, string>; problems: Problem[]; answers: Array<{ question: string; answer: string }> }
 
 export const bookPrint = (model: Model, book: string | null): string => hashOf(model.scenes().filter((scene) => (scene.book ?? null) === book && model.published(scene.id)).map((scene) => scene.data.revision));
 
 /** The last time somebody read a book whole. */
 export function lastRead(model: Model, book: string | null): Whole | null {
   const report = model.all('report').filter((one) => one.data.kind === 'whole_book' && (one.data.book ?? null) === book).sort((a, b) => compare(a.ts, b.ts) || compare(a.id, b.id)).pop();
-  return report ? { id: report.id, by: report.actor.name, at: report.ts, book, scenes: report.data.scenes ?? 0, print: report.data.print, problems: asArray(report.data.problems as Problem[]), answers: asArray(report.data.answers as Whole['answers']) } : null;
+  return report ? { id: report.id, by: report.actor.name, at: report.ts, book, scenes: report.data.scenes ?? 0, print: report.data.print, seen: report.data.seen && typeof report.data.seen === 'object' ? report.data.seen : {}, problems: asArray(report.data.problems as Problem[]), answers: asArray(report.data.answers as Whole['answers']) } : null;
 }
 
 /** Problems whose words are still in the text. */
@@ -42,6 +43,9 @@ export function wantsReading(model: Model, book: string | null): { written: numb
   const scenes = model.scenes().filter((scene) => (scene.book ?? null) === book && model.published(scene.id));
   const words = scenes.reduce((sum, scene) => sum + wordsIn(model, scene.id), 0);
   const last = lastRead(model, book);
-  const fresh = scenes.length - (last?.scenes ?? 0);
+  // New scenes count, and so do scenes rewritten by more than a fifth of their words since the reading.
+  const text = (blocks: Array<{ text: string }>) => blocks.map((block) => block.text).join('\n');
+  const rewritten = last ? scenes.filter((scene) => { const was = last.seen[scene.id]; const now = model.published(scene.id); return was && now && now.id !== was && changedShare(text(model.revision(was)?.blocks ?? []), text(now.blocks)) > REREAD; }).length : 0;
+  const fresh = scenes.length - (last?.scenes ?? 0) + rewritten;
   return scenes.length >= 8 && words >= 10_000 && (!last || fresh >= 8) ? { written: scenes.length, fresh } : null;
 }

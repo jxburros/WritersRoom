@@ -9,6 +9,9 @@ import { normalizeWords } from './text.js';
 import { asArray, compare, hashOf, isObject } from './util.js';
 import { waiverStands } from './eyes.js';
 import { wantsReading } from './wholebook.js';
+import { changedShare, REREAD } from './reread.js';
+
+export { changedShare, REREAD };
 import { enforcedFor } from './continuity.js';
 
 /**
@@ -30,7 +33,7 @@ export type Grade = typeof GRADES[number];
 export const CONFIDENCE = ['hunch', 'likely', 'sure'] as const;
 
 export interface Quality {
-  readers: { /** Distinct readers who have to report through a chapter before it is done. 0 turns the panel off. */ min: number; /** Share of readers sure and right that makes a reveal too easy. */ sure: number; /** How many scenes before the reveal counts as early. */ early: number; /** Share of readers who lost interest in a scene that makes a note of it. */ lost: number };
+  readers: { /** Distinct readers who have to report through a chapter before it is done. 0 turns the panel off. */ min: number; /** Share of readers sure and right that makes a reveal too easy. */ sure: number; /** How many scenes before the reveal counts as early. */ early: number; /** Share of readers who lost interest in a scene that makes a note of it. */ lost: number; /** How often the panel has to read before the book goes on: at the end of every act (chapters say act), every third of the planned book, or off. Without acts, act means third. */ every: 'act' | 'third' | 'off' };
   /** What a planned trope without a stance does to the scene it is planned for. */
   tropes: 'block' | 'warning' | 'off';
   /** What publishing without a chosen voice does. Only the author relaxes it. */
@@ -39,21 +42,22 @@ export interface Quality {
   chooser: Role[];
 }
 
-export const DEFAULT_QUALITY: Quality = { readers: { min: 2, sure: 0.5, early: 3, lost: 0.5 }, tropes: 'block', voice: 'block', chooser: ['author'] };
+export const DEFAULT_QUALITY: Quality = { readers: { min: 2, sure: 0.5, early: 3, lost: 0.5, every: 'act' }, tropes: 'block', voice: 'block', chooser: ['author'] };
 
 const share = (value: unknown, fallback: number): number => (typeof value === 'number' && value >= 0 && value <= 1 ? value : fallback);
 const count = (value: unknown, fallback: number): number => (Number.isInteger(value) && (value as number) >= 0 ? value as number : fallback);
 
 export function normalizeQuality(input: unknown, bad: (message: string) => never): Record<string, unknown> | undefined {
   if (input === undefined || input === null) return undefined;
-  if (!isObject(input)) return bad('quality is an object: readers {min, sure, early, lost}, tropes (block, warning, off), voice (block, warning), chooser [roles].');
+  if (!isObject(input)) return bad('quality is an object: readers {min, sure, early, lost, every}, tropes (block, warning, off), voice (block, warning), chooser [roles].');
   const out: Record<string, unknown> = {};
   if (input.readers !== undefined) {
-    if (!isObject(input.readers)) bad('quality.readers is {min, sure, early, lost}.');
+    if (!isObject(input.readers)) bad('quality.readers is {min, sure, early, lost, every}.');
     const readers = input.readers as Record<string, unknown>;
     for (const key of ['sure', 'lost']) if (readers[key] !== undefined && share(readers[key], -1) < 0) bad(`quality.readers.${key} is a share, from 0 to 1.`);
     for (const key of ['min', 'early']) if (readers[key] !== undefined && count(readers[key], -1) < 0) bad(`quality.readers.${key} is a whole number, 0 or more.`);
-    out.readers = Object.fromEntries(['min', 'sure', 'early', 'lost'].filter((key) => readers[key] !== undefined).map((key) => [key, readers[key]]));
+    if (readers.every !== undefined && !['act', 'third', 'off'].includes(String(readers.every))) bad('quality.readers.every is act, third or off.');
+    out.readers = Object.fromEntries(['min', 'sure', 'early', 'lost', 'every'].filter((key) => readers[key] !== undefined).map((key) => [key, readers[key]]));
   }
   if (input.tropes !== undefined) { if (!['block', 'warning', 'off'].includes(String(input.tropes))) bad('quality.tropes is block, warning or off.'); out.tropes = input.tropes; }
   if (input.voice !== undefined) { if (!['block', 'warning'].includes(String(input.voice))) bad('quality.voice is block or warning. A book always has a voice that was chosen.'); out.voice = input.voice; }
@@ -65,7 +69,7 @@ export function qualityOf(model: Model): Quality {
   const given = model.project().quality ?? {};
   const readers = given.readers ?? {};
   return {
-    readers: { min: count(readers.min, DEFAULT_QUALITY.readers.min), sure: share(readers.sure, DEFAULT_QUALITY.readers.sure), early: count(readers.early, DEFAULT_QUALITY.readers.early), lost: share(readers.lost, DEFAULT_QUALITY.readers.lost) },
+    readers: { min: count(readers.min, DEFAULT_QUALITY.readers.min), sure: share(readers.sure, DEFAULT_QUALITY.readers.sure), early: count(readers.early, DEFAULT_QUALITY.readers.early), lost: share(readers.lost, DEFAULT_QUALITY.readers.lost), every: ['act', 'third', 'off'].includes(readers.every) ? readers.every : DEFAULT_QUALITY.readers.every },
     tropes: ['block', 'warning', 'off'].includes(given.tropes) ? given.tropes : DEFAULT_QUALITY.tropes,
     voice: given.voice === 'warning' ? 'warning' : 'block',
     chooser: Array.isArray(given.chooser) ? given.chooser : DEFAULT_QUALITY.chooser,
@@ -133,15 +137,26 @@ export const openNote = (note: Note): boolean => note.state === 'open' || note.s
 
 export interface Read { scene: string; lost?: { quote: string; note?: string }; confused?: Array<{ quote: string; note?: string }> }
 export interface Suspicion { question: string; suspect: string; sure: typeof CONFIDENCE[number]; why?: string }
-export interface ReaderReport { id: string; by: ActorRef; through: number; read: Read[]; suspicions: Suspicion[] }
+export interface ReaderReport { id: string; by: ActorRef; through: number; read: Read[]; suspicions: Suspicion[]; /** The text each scene had when it was read: scene to revision. Older reports do not say. */ seen: Record<string, string> }
 
 /** Reader reports that say where they lost interest and what they suspect. A report in prose only is kept, and does not count here. */
 export function readerReports(model: Model): ReaderReport[] {
   return model.memo('quality.readers', () => model.all('report').filter((one) => one.data.kind === 'reader' && (Array.isArray(one.data.read) || Array.isArray(one.data.suspicions))).flatMap((one): ReaderReport[] => {
     let through = -1;
     try { through = model.readingPosition(one.data.through ?? one.actor.through).reading; } catch { return []; }
-    return [{ id: one.id, by: one.actor, through, read: asArray(one.data.read as Read[]).filter(isObject), suspicions: asArray(one.data.suspicions as Suspicion[]).filter(isObject) }];
+    return [{ id: one.id, by: one.actor, through, read: asArray(one.data.read as Read[]).filter(isObject), suspicions: asArray(one.data.suspicions as Suspicion[]).filter(isObject), seen: isObject(one.data.seen) ? one.data.seen as Record<string, string> : {} }];
   }).sort((a, b) => compare(a.through, b.through) || compare(a.id, b.id)));
+}
+
+/** Scenes a reader read whose text has since changed by more than REREAD: their reading of them no longer counts. */
+export function rewrittenSince(model: Model, report: ReaderReport, scenes: SceneInfo[]): string[] {
+  return scenes.filter((scene) => {
+    const was = report.seen[scene.id];
+    const now = model.published(scene.id);
+    if (!was || !now || now.id === was) return false;
+    const text = (blocks: Array<{ text: string }>) => blocks.map((block) => block.text).join('\n');
+    return changedShare(text(model.revision(was)?.blocks ?? []), text(now.blocks)) > REREAD;
+  }).map((scene) => scene.id);
 }
 
 export interface Question { id: string; record: string; ask: string; /** The scene in which the reader is told. */ reveal: SceneInfo; /** Who or what the answer is, if the plan says. */ truth: string[] }
@@ -221,13 +236,50 @@ export function lostStretches(model: Model): Lost[] {
   });
 }
 
+/**
+ * Where the panel has to have read before the book goes on: the last scene of every act
+ * but the last (chapters say act), or of every third of the planned book. A panel read
+ * only at the end finds the dull stretch and the solved mystery when they are hardest to mend.
+ */
+export interface Checkpoint { book: string | null; scene: SceneInfo; label: string; panel: string[]; due: boolean }
+
+export function checkpointsOf(model: Model): Checkpoint[] {
+  return model.memo('quality.checkpoints', () => {
+    const quality = qualityOf(model);
+    if (quality.readers.min <= 0 || quality.readers.every === 'off') return [];
+    const out: Checkpoint[] = [];
+    const reports = readerReports(model);
+    for (const book of new Set(model.scenes().map((scene) => scene.book ?? null))) {
+      const scenes = model.scenes().filter((scene) => (scene.book ?? null) === book);
+      if (scenes.length < 3) continue;
+      const actOf = (scene: SceneInfo): string | undefined => { const act = scene.chapter ? model.get(scene.chapter)?.data.act : undefined; return typeof act === 'string' && act.trim() ? act.trim() : undefined; };
+      const byAct = quality.readers.every === 'act' && scenes.some((scene) => actOf(scene) !== undefined);
+      const marks: Array<{ index: number; label: string }> = [];
+      if (byAct) {
+        for (let i = 0; i < scenes.length - 1; i += 1) { const here = actOf(scenes[i]!); if (here !== undefined && actOf(scenes[i + 1]!) !== here) marks.push({ index: i, label: `the end of act ${here}` }); }
+      } else {
+        // A third is worth a panel only when it is a stretch of chapters: a short piece is read when it is done.
+        if (new Set(scenes.map((scene) => scene.chapter).filter(Boolean)).size < 9) continue;
+        for (const [part, label] of [[1, 'the first third'], [2, 'the second third']] as const) marks.push({ index: Math.ceil((scenes.length * part) / 3) - 1, label: `${label} of the planned book` });
+      }
+      for (const { index, label } of marks) {
+        const scene = scenes[index]!;
+        const writers = new Set(scenes.slice(0, index + 1).flatMap((one) => { const text = model.published(one.id); return text ? [text.version.madeBy.id] : []; }));
+        const panel = [...new Set(reports.filter((one) => one.through >= scene.index && !writers.has(one.by.id) && !rewrittenSince(model, one, scenes.slice(0, index + 1)).length).map((one) => one.by.id))];
+        out.push({ book, scene, label, panel, due: panel.length < quality.readers.min });
+      }
+    }
+    return out;
+  });
+}
+
 /** Readers who have read a chapter through, and did not write any of it. */
 export function panelOf(model: Model, chapter: string): string[] {
   const scenes = model.scenes().filter((scene) => scene.chapter === chapter);
   const last = scenes[scenes.length - 1];
   if (!last) return [];
   const writers = new Set(scenes.flatMap((scene) => { const text = model.published(scene.id); return text ? [text.version.madeBy.id] : []; }));
-  return [...new Set(readerReports(model).filter((one) => one.through >= last.index && !writers.has(one.by.id)).map((one) => one.by.id))];
+  return [...new Set(readerReports(model).filter((one) => one.through >= last.index && !writers.has(one.by.id) && !rewrittenSince(model, one, scenes).length).map((one) => one.by.id))];
 }
 
 // ---- tropes ----

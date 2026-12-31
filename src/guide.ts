@@ -293,6 +293,10 @@ READ-02:
 - A revelation is flagged (a warning on its scene) when a share of readers (quality.readers.sure, 0.5) were sure, and right, quality.readers.early scenes (3) or more before it. An early hunch is fair play: most mysteries should let a sharp reader guess.
 - A revelation that no reader suspected at all, not even as a hunch, before its scene is flagged too: its clues may not be on the page.
 - A scene where most readers (quality.readers.lost, 0.5) lost interest becomes a should note by itself (NOTE-01), until its quoted words are reworked or somebody decides it stays (resolve_finding).
+READ-03:
+- The panel reads along the way, not only at the end. Each chapter can say its act (put_records on the chapter, act). At the end of every act but the last, quality.readers.min readers who wrote none of it report through its last scene before any scene past it is published (a block for what agents write).
+- With no acts, the checkpoints fall at the end of the first and second thirds of the planned scenes, once the book plans nine chapters or more.
+- quality.readers.every is act (the default), third, or off.
 What is right comes from the plan, which readers never see: a secret with revealAfter and plot {question, answer}, or an event with learned, question and answer (else its participants).`;
 
 const auditionGuide = `A book has one voice, and it is chosen, not drifted into. Before any scene of a project is published, the project has a voice (VOICE-04): no voice, and the first scene is not published.

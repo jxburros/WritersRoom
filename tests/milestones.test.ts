@@ -19,7 +19,7 @@ const rev = actor('Rev', ['reviewer']);
 /** A ten-chapter story, written without contradictions. Each chapter is one scene. */
 function tenChapters(room: Room): void {
   room.call(ann, 'put_records', { records: [
-    { type: 'project', title: 'The Lamp Road' }, { type: 'book', id: 'book1', title: 'One' },
+    { type: 'project', title: 'The Lamp Road', quality: { readers: { every: 'off' } } }, { type: 'book', id: 'book1', title: 'One' },
     { type: 'object', id: 'mara', kind: 'person', name: 'Mara' }, { type: 'object', id: 'tobin', kind: 'person', name: 'Tobin' }, { type: 'object', id: 'ivo', kind: 'person', name: 'Ivo' },
     { type: 'object', id: 'inn', kind: 'place', name: 'The inn', scanName: false }, { type: 'object', id: 'mill', kind: 'place', name: 'The mill', scanName: false }, { type: 'object', id: 'ferry', kind: 'place', name: 'The ferry', scanName: false },
     { type: 'object', id: 'key', kind: 'item', name: 'The brass key', scanName: false },
@@ -290,7 +290,7 @@ describe('milestone 5: long form', () => {
     const dir = tempDir();
     const room = openRoom(dir);
     const names = ['Mara', 'Tobin', 'Ivo', 'Senna', 'Ruth', 'Old Pell'];
-    room.call(ann, 'put_records', { records: [{ type: 'project', title: 'The long road' }, ...names.map((name) => ({ type: 'object', id: name.toLowerCase().replace(/ /g, '-'), kind: 'person', name })), { type: 'object', id: 'coin', kind: 'item', name: 'The cut coin', scanName: false }, { type: 'object', id: 'debt', kind: 'thread', name: 'The debt', scanName: false }] });
+    room.call(ann, 'put_records', { records: [{ type: 'project', title: 'The long road', quality: { readers: { every: 'off' } } }, ...names.map((name) => ({ type: 'object', id: name.toLowerCase().replace(/ /g, '-'), kind: 'person', name })), { type: 'object', id: 'coin', kind: 'item', name: 'The cut coin', scanName: false }, { type: 'object', id: 'debt', kind: 'thread', name: 'The debt', scanName: false }] });
     // 40 chapters of 5 scenes of 25 paragraphs of about 20 words.
     const sentence = (chapter: number, scene: number, paragraph: number) => `${names[(chapter + scene + paragraph) % names.length]} walked the lamp road through chapter ${chapter} and scene ${scene}, counting step ${paragraph} against the weather, and said nothing to anyone about the coin.`;
     let manuscript = '# The long road\n';

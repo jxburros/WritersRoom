@@ -549,7 +549,11 @@ export const workOperations: Operation[] = [
           if (!String(one.question ?? '').trim() || !String(one.suspect ?? '').trim()) throw new RoomError('invalid', 'A suspicion is {question: an id from get_project questions, or your own words; suspect: who or what, by name; sure: hunch, likely or sure}.');
           return { question: String(one.question).slice(0, 300), suspect: String(one.suspect).slice(0, 300), sure, ...(typeof one.why === 'string' ? { why: one.why.slice(0, 1000) } : {}) };
         });
-        if (input.read !== undefined || input.suspicions !== undefined) Object.assign(extra, { read, suspicions });
+        // What the reader was given to read, so a later rewrite can be told from a polish.
+        let upTo = Number.POSITIVE_INFINITY;
+        try { upTo = model.readingPosition(input.through ?? ctx.actor.through).reading; } catch { /* the whole of what is out */ }
+        const seen = Object.fromEntries(model.scenes().filter((one) => one.index <= upTo && view.text(one.id)).flatMap((one) => { const text = model.published(one.id); return text ? [[one.id, text.id]] : []; }));
+        if (input.read !== undefined || input.suspicions !== undefined) Object.assign(extra, { read, suspicions, seen });
       }
       const id = newId('report');
       const written = ctx.write([{ op: 'create', type: 'report', id, data: {

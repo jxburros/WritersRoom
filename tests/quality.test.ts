@@ -218,3 +218,59 @@ describe('the continuity log of a mended draft', () => {
     expect(reread(two.revision)).toMatchObject([{ outcome: 'pass' }]);
   });
 });
+
+describe('blind readers along the way', () => {
+  function acts(quality: Record<string, unknown> = {}): Room {
+    const room = openRoom(tempDir());
+    put(room, { type: 'project', title: 'Muffins', continuity: 'everyone', quality: { voice: 'warning', ...quality } }, { type: 'book', id: 'b', title: 'B' },
+      { type: 'chapter', id: 'c1', book: 'b', title: 'One', act: '1' }, { type: 'chapter', id: 'c2', book: 'b', title: 'Two', act: '1' }, { type: 'chapter', id: 'c3', book: 'b', title: 'Three', act: '2' },
+      ...['s1', 's2', 's3', 's4', 's5', 's6'].map((id, i) => ({ type: 'scene', id, chapter: i < 2 ? 'c1' : i < 4 ? 'c2' : 'c3' })));
+    for (const id of ['s1', 's2', 's3', 's4']) room.call(author, 'import_text', { scene: id, text: `Biscuit wiped the bar in ${id}.` });
+    return room;
+  }
+
+  it('read the book at the end of every act before anything past it goes out', () => {
+    const room = acts();
+    expect(found(room, 'READ-03')).toMatchObject([{ scene: 's4', outcome: 'unknown', severity: 'info', message: expect.stringContaining('0 of 2 blind readers have read through the end of act 1') }]);
+    const next = draft(room, wendy, 's5', 'Biscuit locked up.').revision;
+    expect(found(room, 'READ-03', { scenes: ['s5'], revision: next })).toMatchObject([{ scene: 's5', severity: 'block', blocks: true, message: expect.stringContaining('past the end of act 1') }]);
+    expect(() => publish(room, 's5', next)).toThrow('block approval');
+    // One reader is not a panel; the second lets the book go on.
+    room.call(reader('Rae', 's4'), 'file_report', { kind: 'reader', text: 'Fun.', read: [{ scene: 's1' }, { scene: 's4' }], suspicions: [] });
+    expect(found(room, 'READ-03', { scenes: ['s5'], revision: next })[0]).toMatchObject({ blocks: true, message: expect.stringContaining('1 of 2') });
+    room.call(reader('Ray', 's4'), 'file_report', { kind: 'reader', text: 'Nice.', read: [{ scene: 's4' }], suspicions: [] });
+    expect(found(room, 'READ-03', { scenes: ['s5'], revision: next }).filter((one) => one.blocks)).toEqual([]);
+  });
+
+  it('fall at every third of the planned book when there are no acts, and can be turned off', () => {
+    const room = openRoom(tempDir());
+    const chapters = Array.from({ length: 9 }, (_, i) => ({ type: 'chapter', id: `k${i + 1}`, book: 'b', order: i + 1 }));
+    const scenes = Array.from({ length: 18 }, (_, i) => ({ type: 'scene', id: `t${i + 1}`, chapter: `k${Math.floor(i / 2) + 1}` }));
+    put(room, { type: 'project', title: 'Long', continuity: 'everyone', quality: { voice: 'warning' } }, { type: 'book', id: 'b', title: 'B' }, ...chapters, ...scenes);
+    for (const id of ['t1', 't2', 't3', 't4', 't5', 't6', 't7']) room.call(author, 'import_text', { scene: id, text: `Biscuit wiped the bar in ${id}.` });
+    // Eighteen planned scenes: the panel reads through t6, the end of the first third, before t7 counts.
+    expect(found(room, 'READ-03').map((one) => [one.scene, one.severity])).toEqual([['t7', 'block']]);
+    expect(found(room, 'READ-03')[0].message).toContain('the first third of the planned book');
+    put(room, { type: 'project', quality: { voice: 'warning', readers: { every: 'off' } } });
+    expect(found(room, 'READ-03')).toEqual([]);
+    expect(() => put(room, { type: 'project', quality: { readers: { every: 'sometimes' } } })).toThrow('act, third or off');
+  });
+});
+
+describe('a reading that no longer counts', () => {
+  it('is one of a chapter rewritten since; a polish leaves it standing', () => {
+    const room = story({ continuity: 'everyone', voice: { sample: ['s1'] } });
+    const text = 'Biscuit wiped the bar and listened to the rain on the window, counting the drops the way his father had taught him on slow nights.';
+    room.call(author, 'import_text', { scene: 's1', text });
+    room.call(author, 'import_text', { scene: 's2', text: 'Mittens came in from the rain and shook herself dry by the door.' });
+    for (const name of ['Rae', 'Ray']) room.call(reader(name, 's2'), 'file_report', { kind: 'reader', text: 'Good.', read: [{ scene: 's1' }, { scene: 's2' }], suspicions: [] });
+    expect(chapter(room, 'c1').done).toBe(true);
+    room.call(author, 'import_text', { scene: 's1', text: text.replace('slow nights', 'slow, wet nights') });
+    expect(chapter(room, 'c1').done).toBe(true);
+    room.call(author, 'import_text', { scene: 's1', text: 'Pip ran the length of the street shouting that the mill was on fire, and nobody believed him.' });
+    expect(chapter(room, 'c1')).toMatchObject({ done: false, not_done: ['0 of 2 readers have reported through its last scene'] });
+    expect(found(room, 'READ-02').find((one: any) => one.key.includes('panel.c1')).message).toContain('s1 changed by more than a fifth');
+    for (const name of ['Rae', 'Ray']) room.call(reader(name, 's2'), 'file_report', { kind: 'reader', text: 'Fire!', read: [{ scene: 's1' }], suspicions: [] });
+    expect(chapter(room, 'c1').done).toBe(true);
+  });
+});

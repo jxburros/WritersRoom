@@ -16,7 +16,7 @@ import { claims, slipsOfView, shares, unproven, viewOf } from './narrator.js';
 import { plotLine, subplotsOf } from './subplots.js';
 import { lastTest, mistaken, narration, slips, TRAITS, unheard, unsheeted, voicesPrint } from './voice.js';
 import { tropesOf } from './tropes.js';
-import { baselineOf, doneOf, heldTo, guesses, lostStretches, notesOf, qualityOf, readerReports, unasked, unstanced } from './quality.js';
+import { baselineOf, checkpointsOf, doneOf, heldTo, panelOf, rewrittenSince, guesses, lostStretches, notesOf, qualityOf, readerReports, unasked, unstanced } from './quality.js';
 import { normalize, pointLength, wordCount, wordsOf } from './text.js';
 import { compare, groupBy, hashOf } from './util.js';
 import { assertion, effects, exposures, holderOf, knowledge, locationOf, momentPlace, presence, type Effect } from './world.js';
@@ -70,6 +70,7 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'EDIT-01': { version: 1, title: 'Editorial intentions', basis: 'editorial' },
   'NOTE-01': { version: 1, title: 'Editorial notes that stay open until they are dealt with', basis: 'editorial' },
   'READ-02': { version: 1, title: 'What a panel of readers guessed, and where they lost interest', basis: 'editorial' },
+  'READ-03': { version: 1, title: 'A blind panel at every act, or every third of the book, before the book goes on', basis: 'editorial' },
   'TROPE-01': { version: 1, title: 'What is done with every planned trope: lean, subvert or leave out', basis: 'structured' },
   'VOICE-04': { version: 1, title: 'A voice for the book, chosen before its first scene goes out', basis: 'editorial' },
   'DONE-01': { version: 1, title: 'Whether a chapter is done', basis: 'editorial' },
@@ -1223,15 +1224,30 @@ function readerPanel(model: Model): Finding[] {
       const scenes = model.scenes().filter((scene) => scene.chapter === chapter.id);
       const last = scenes[scenes.length - 1];
       if (!last || !scenes.every((scene) => model.published(scene.id)) || !heldTo(model, scenes)) continue;
-      const writers = new Set(scenes.map((scene) => model.published(scene.id)!.version.madeBy.id));
-      const panel = new Set(readerReports(model).filter((report) => report.through >= last.index && !writers.has(report.by.id)).map((report) => report.by.id));
+      const panel = new Set(panelOf(model, chapter.id));
+      const rewritten = [...new Set(readerReports(model).filter((report) => report.through >= last.index).flatMap((report) => rewrittenSince(model, report, scenes)))];
       found.push(finding(model, {
         rule: 'READ-02', scene: last.id, target: chapter.id, subject: `panel.${chapter.id}`, outcome: panel.size >= quality.readers.min ? 'pass' : 'unknown', severity: 'info',
-        message: panel.size >= quality.readers.min ? `${panel.size} readers have read ${model.name(chapter.id) || chapter.id} through and reported.` : `${panel.size} of ${quality.readers.min} readers have read ${model.name(chapter.id) || chapter.id} through and reported. A reader (role reader, through ${last.id}) files file_report kind reader with read and suspicions. Until then the chapter is not done.`,
+        message: panel.size >= quality.readers.min ? `${panel.size} readers have read ${model.name(chapter.id) || chapter.id} through and reported.` : `${panel.size} of ${quality.readers.min} readers have read ${model.name(chapter.id) || chapter.id} through and reported${rewritten.length ? ` (${rewritten.join(', ')} changed by more than a fifth of its words since earlier readers read it, so their reading of this chapter no longer counts)` : ''}. A reader (role reader, through ${last.id}) files file_report kind reader with read and suspicions. Until then the chapter is not done.`,
         expected: quality.readers.min, observed: panel.size,
       }));
     }
     if (readerReports(model).length) for (const record of unasked(model)) found.push(finding(model, { rule: 'READ-02', target: record.id, subject: `question.${record.id}`, outcome: 'unknown', severity: 'info', message: `${model.name(record.id)} is kept from the reader until a scene, and readers are given no question to guess at. Give it a question (plot.question on an object, question on an event) and answer, so the panel can say whether it is guessed too soon or not at all.`, expected: 'a question', observed: 'none' }));
+  }
+  return found;
+}
+
+/** A blind panel at each checkpoint (the end of an act, or of a third of the planned book) before anything past it is published. */
+function checkpoints(model: Model): Finding[] {
+  const quality = qualityOf(model);
+  const found: Finding[] = [];
+  for (const point of checkpointsOf(model)) {
+    const after = model.scenes().filter((scene) => (scene.book ?? null) === point.book && scene.index > point.scene.index && model.published(scene.id));
+    const reached = model.published(point.scene.id) !== undefined;
+    if (!point.due) { if (reached) found.push(finding(model, { rule: 'READ-03', scene: point.scene.id, subject: `checkpoint.${point.scene.id}`, outcome: 'pass', severity: 'info', message: `${point.panel.length} readers have read through ${point.label} (${point.scene.id}).`, expected: quality.readers.min, observed: point.panel.length })); continue; }
+    const how = `${point.panel.length} of ${quality.readers.min} blind readers have read through ${point.label}, which ends with ${point.scene.id}. A panel read only at the end finds the dull stretch, the solved mystery and the missing clue when they are hardest to mend. Readers (role reader, who wrote none of it, through ${point.scene.id}) file file_report kind reader with read and suspicions; then the book goes on.`;
+    if (reached && !after.length) found.push(finding(model, { rule: 'READ-03', scene: point.scene.id, subject: `checkpoint.${point.scene.id}`, outcome: 'unknown', severity: 'info', message: `${how} Nothing past it is published until then.`, expected: quality.readers.min, observed: point.panel.length }));
+    for (const scene of after) found.push(finding(model, { rule: 'READ-03', scene: scene.id, subject: `checkpoint.${point.scene.id}`, outcome: 'fail', severity: heldTo(model, [scene]) ? 'block' : 'warning', message: `${scene.id} is past ${point.label}, and the panel has not read that far: ${how}`, expected: quality.readers.min, observed: point.panel.length }));
   }
   return found;
 }
@@ -1280,7 +1296,7 @@ function done(model: Model): Finding[] {
 }
 
 function globalFindings(model: Model): Finding[] {
-  return model.memo('findings.global', () => [...editorialNotes(model), ...readerPanel(model), ...stances(model), ...audition(model), ...done(model), ...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...unlogged(model), ...craft(model), ...seen(model), ...flagged(model), ...voices(model), ...telling(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...bannedPhrases(model), ...scriptForm(model), ...hygiene(model)]);
+  return model.memo('findings.global', () => [...editorialNotes(model), ...readerPanel(model), ...checkpoints(model), ...stances(model), ...audition(model), ...done(model), ...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...unlogged(model), ...craft(model), ...seen(model), ...flagged(model), ...voices(model), ...telling(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...bannedPhrases(model), ...scriptForm(model), ...hygiene(model)]);
 }
 
 export interface ValidateOptions { scenes?: string[]; rules?: string[]; includePassing?: boolean }

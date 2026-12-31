@@ -258,7 +258,7 @@ export const worldOperations: Operation[] = [
           return { question: String(one.question ?? 'other'), scene, quote: quote.slice(0, 600), what: String(one.what ?? '').trim().slice(0, 1500), weight: one.weight === 'light' ? 'light' : 'heavy' };
         });
         const id = newId('report');
-        const written = ctx.write([{ op: 'create', type: 'report', id, data: { kind: 'whole_book', text: `Read whole, ${mine.length} scenes.`, ...(book ? { book } : {}), scenes: mine.length, print: bookPrint(model, book), answers, problems } }]);
+        const written = ctx.write([{ op: 'create', type: 'report', id, data: { kind: 'whole_book', text: `Read whole, ${mine.length} scenes.`, ...(book ? { book } : {}), scenes: mine.length, print: bookPrint(model, book), seen: Object.fromEntries(mine.flatMap((one) => { const text = model.published(one.id); return text ? [[one.id, text.id]] : []; })), answers, problems } }]);
         return { ok: true, id, tx: written.tx, snapshot: written.snapshot, problems: problems.length };
       }
       const last = lastRead(model, book);

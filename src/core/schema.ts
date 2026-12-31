@@ -179,7 +179,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
     });
   },
   book: (input, model, before) => drop({ narrator: narratorId(model, input.narrator), perspectives: perspectives(model, input.perspectives), length: normalizeLength(input.length), techniques: ((list) => (list?.length ? list : undefined))(plannedTechniques(model, input.techniques, before?.techniques, true)), title: text(input.title, 300) ?? bad('A book needs a title.'), order: number(input.order), brief: text(input.brief), shape: input.shape ? (SHAPES.has(String(input.shape)) ? String(input.shape) : bad(`There is no shape "${String(input.shape).slice(0, 40)}". get_shapes lists them.`)) : undefined, ...common(input) }),
-  chapter: (input, model, before) => drop({ techniques: ((list) => (list?.length ? list : undefined))(plannedTechniques(model, input.techniques, before?.techniques, true)), title: text(input.title, 300), book: exists(model, input.book, 'book', 'book'), order: number(input.order), summary: text(input.summary), ...common(input) }),
+  chapter: (input, model, before) => drop({ techniques: ((list) => (list?.length ? list : undefined))(plannedTechniques(model, input.techniques, before?.techniques, true)), title: text(input.title, 300), book: exists(model, input.book, 'book', 'book'), order: number(input.order), act: text(input.act, 80), summary: text(input.summary), ...common(input) }),
   object: (input, model) => {
     const kind = oneOf(input.kind, OBJECT_KINDS, 'kind') ?? 'other';
     const plot = isObject(input.plot) ? drop({

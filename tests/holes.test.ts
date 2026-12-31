@@ -216,6 +216,20 @@ describe('craft', () => {
     room.call(author, 'import_text', { scene: 's3', text: `${long(3)}\n\nCal took the key.` });
     expect(found(room, 'CRAFT-03')).toEqual([]);
   });
+
+  it('wants the book read whole again when much of what was read has been rewritten, and not for a polish', () => {
+    const room = story({ continuity: 'off' }, 9);
+    const long = (at: number, what = 'counted stone') => Array.from({ length: 120 }, (_, n) => `Cal ${what} ${at} and ${n} while the river went by.`).join(' ');
+    for (let at = 1; at <= 9; at += 1) room.call(author, 'import_text', { scene: `s${at}`, text: long(at) });
+    room.call(rex, 'read_book', { answers: room.call(rex, 'read_book', {}).questions.map((one: any) => ({ question: one.id, answer: 'Read.' })) });
+    expect(found(room, 'CRAFT-03')).toEqual([]);
+    // A word here and there in every scene is a polish.
+    for (let at = 1; at <= 9; at += 1) room.call(author, 'import_text', { scene: `s${at}`, text: long(at).replace('river', 'brown river') });
+    expect(found(room, 'CRAFT-03')).toEqual([]);
+    // Eight scenes told again in other words are a new book to read.
+    for (let at = 1; at <= 8; at += 1) room.call(author, 'import_text', { scene: `s${at}`, text: Array.from({ length: 200 }, (_, n) => `Odile sold apples ${at}x${n} at the gate.`).join(' ') });
+    expect(found(room, 'CRAFT-03')).toMatchObject([{ message: expect.stringContaining('8 scenes are new') }]);
+  });
 });
 
 describe('what a writer is told', () => {
