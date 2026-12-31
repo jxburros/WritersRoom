@@ -96,6 +96,19 @@ const called = (model: Model, record: Version): string => {
 
 const planPiece = (model: Model, record: Version, since: number): Piece => ({ print: short(planned(record.data)), what: called(model, record), by: () => handsOn(model, record, since, planned), text: () => JSON.stringify({ id: record.id, type: record.type, ...planned(record.data) }) });
 
+/** A record a scene reads from, without what other blocks look after: how somebody talks is the dialogue's. */
+const unvoiced = (data: Record<string, any>): Record<string, unknown> => { const { voice: _voice, aliases: _aliases, ...rest } = planned(data); return rest; };
+const relatedPiece = (model: Model, record: Version, since: number): Piece => ({ print: short(unvoiced(record.data)), what: called(model, record), by: () => handsOn(model, record, since, unvoiced), text: () => JSON.stringify({ id: record.id, type: record.type, ...unvoiced(record.data) }) });
+
+/** Whoever and whatever a published scene names or links, what it reveals, and where it is. */
+export function readsFrom(model: Model, scene: SceneInfo): Set<string> {
+  const out = new Set<string>(concerns(model, scene.id).map((one) => one.id));
+  for (const link of sceneLinks(model, scene.id).links) if (link.review !== 'rejected' && link.review !== 'proposed' && link.validity === 'current' && (link.stored || link.qualifies) && model.get(link.target)?.type === 'object') out.add(link.target);
+  for (const one of model.all('object')) if (one.data.revealAfter === scene.id) out.add(one.id);
+  if (typeof scene.data.focus === 'string' && model.get(scene.data.focus)) out.add(scene.data.focus);
+  return out;
+}
+
 function entryPieces(model: Model, scene: string, keep: (entry: Entry) => boolean = () => true): Array<[string, Piece]> {
   const log = logOf(model, scene);
   if (!log) return [];
@@ -143,8 +156,17 @@ export function blocksOf(model: Model): Map<string, Block> {
         if (enforcedFor(model) !== 'off') add(`filed:${scene.id}`, 'filed', scene.id, [...textPieces(model, scene.id), ...entryPieces(model, scene.id), ...(log?.asides || log?.nothing ? [['aside', { print: short([log.asides ?? null, log.nothing ?? null]), what: 'what the log sets aside', by: () => unique([model.get(log.id)?.madeBy]), text: () => `Set aside: ${[log.nothing ?? '', ...(log.asides ?? [])].filter(Boolean).join(' / ')}` }] as [string, Piece]] : [])]);
         const key = `scene:${scene.id}`;
         const contract = model.get(scene.data.contract);
+        // What the scene reads from: whoever and whatever it names or links, what it reveals, and what is on record about them by then.
+        // A change to any of it asks for the scene to be read again beside it, as a change to the scene asks for it to be read beside them.
+        const reads = readsFrom(model, scene);
+        const own = [model.get(scene.id)!, ...(scene.chapter ? [model.get(scene.chapter)!] : []), ...(contract ? [contract] : []), ...events.filter((one) => one.data.scene === scene.id || one.data.during === scene.id || one.data.learned === scene.id), ...facts.filter((one) => one.data.from === scene.id)];
+        const ownIds = new Set(own.map((one) => one.id));
+        const before = (from: unknown): boolean => { const at = typeof from === 'string' ? model.scene(from) : undefined; return !at || at.index <= scene.index; };
+        const related = [...reads].map((id) => model.get(id)).filter((one): one is Version => Boolean(one) && !ownIds.has(one!.id));
+        const known = facts.filter((one) => !ownIds.has(one.id) && (reads.has(one.data.subject) || reads.has(one.data.object)) && before(one.data.from));
         add(key, 'scene', scene.id, [
-          ...[model.get(scene.id)!, ...(scene.chapter ? [model.get(scene.chapter)!] : []), ...(contract ? [contract] : []), ...events.filter((one) => one.data.scene === scene.id || one.data.during === scene.id), ...facts.filter((one) => one.data.from === scene.id)].map((record): [string, Piece] => [`r|${record.id}`, planPiece(model, record, since(key))]),
+          ...own.map((record): [string, Piece] => [`r|${record.id}`, planPiece(model, record, since(key))]),
+          ...[...related, ...known].map((record): [string, Piece] => [`r|${record.id}`, relatedPiece(model, record, since(key))]),
           ...textPieces(model, scene.id),
         ]);
       }

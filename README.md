@@ -375,13 +375,14 @@ A review is good only until something under it changes. Then it is due again, by
 | Block | The question |
 |---|---|
 | `filed:` a scene | Are the scene's facts on record as the scene has them, under the right people, places and things? |
-| `scene:` a scene | Does the scene do what was planned for it? |
+| `scene:` a scene | Does the scene do what was planned for it, and does it still agree with everybody and everything it names, links or reveals, and with what is on record about them by then? |
 | `facts:` a person, place or thing | Do all the facts about this one agree with each other? |
 | `ledger:` a chapter | Do the chapter's facts agree across everybody in it, and with what came before? |
 | `plan:` a person, place or thing | Do the facts on record match the plan for this one? |
 | `dialogue:` a person, in a chapter | Do their lines sound like them, and like nobody else? |
 | `whole_plan` | Does the whole plan still work? Any change to the plan asks for it |
 
+- **A change flags both ways.** A change to the prose flags the scene beside everything it reads from. A change to anything a scene reads from flags that scene: a person's or place's record, a motif it echoes, a secret or event it reveals, or a planned fact about any of them that holds by then. How somebody talks is left to their dialogue blocks, so a voice change does not flag every scene they are in. When the reviewer's answer is a further change, that change flags whatever rests on it in turn.
 - **Flags add up.** Every change flags each block it touches. Ten changes to one person are one block with ten flags, and one reading clears them all. Putting a thing back as it was takes its flag away.
 - **Anybody may take a block**, up to five at a time, except an agent whose changes alone put it there. If two agents had a hand in it, either may read it. Your own change does not let an agent judge its own work.
 - **What is read is what is signed.** If the block changes in between, it has to be read again. A reviewer signs that it holds, or says what is wrong; a problem stays until somebody reads the block again and signs.

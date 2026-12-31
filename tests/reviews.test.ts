@@ -121,7 +121,8 @@ describe('the review board', () => {
     first(room);
     signAll(room, cleo);
     put(room, ada, { type: 'fact', id: 'why', subject: 'colin', predicate: 'reason', value: 'he wanted a second pair of ears', status: 'planned' });
-    expect(open(room)).toEqual(['plan:colin', 'whole_plan']);
+    // A scene with Colin in it has to agree with what is now planned for him.
+    expect(open(room)).toEqual(['plan:colin', 'scene:s1', 'whole_plan']);
     expect(read(room, cleo, 'whole_plan').read[0]).toMatchObject({ text: expect.any(String) });
     expect(read(room, cleo, 'whole_plan').read.filter((one: any) => one.flag)).toMatchObject([{ flag: 'new', by: ['Ada'] }]);
     // Whoever reads all of it has taken a second look at it too.
@@ -133,8 +134,9 @@ describe('the review board', () => {
     expect(read(room, cleo, 'whole_plan').gone).toMatchObject([{ what: 'person "Gwen"', by: ['Ada'] }]);
     sign(room, cleo, 'whole_plan');
     sign(room, cleo, 'plan:colin');
+    sign(room, cleo, 'scene:s1');
     put(room, ada, { id: 'why', value: 'he was in a hurry' });
-    expect(open(room)).toEqual(['plan:colin', 'whole_plan']);
+    expect(open(room)).toEqual(['plan:colin', 'scene:s1', 'whole_plan']);
     put(room, ada, { id: 'why', value: 'he wanted a second pair of ears' });
     expect(open(room)).toEqual([]);
     // A suggestion is not the plan yet.
@@ -181,5 +183,28 @@ describe('the review board', () => {
     // What was read as a draft has been read.
     expect(open(room)).toEqual([]);
     expect(room.call(author, 'validate', { rules: ['CONT-02', 'FLAG-01'] }).findings).toEqual([]);
+  });
+});
+
+describe('what a scene reads from', () => {
+  it('asks for the scene again when anybody or anything it names changes, and not for what it does not name', () => {
+    const room = story();
+    first(room);
+    publish(room, ada, 's2', 'Gwen walked out to the oak.', [entry('sets', 'gwen', 'whereabouts', 'the oak', 'Gwen walked out to the oak')]);
+    signAll(room, cleo);
+    expect(open(room)).toEqual([]);
+    put(room, ben, { id: 'gwen', description: 'A miller, older than she looks.' });
+    expect(open(room)).toContain('scene:s2');
+    expect(open(room)).not.toContain('scene:s1');
+    expect(read(room, cleo, 'scene:s2').read.filter((one: any) => one.flag)).toMatchObject([{ flag: 'changed', by: ['Ben'], text: expect.stringContaining('older than she looks') }]);
+    // How somebody talks is the dialogue's to read, not every scene's.
+    signAll(room, cleo);
+    put(room, ben, { id: 'colin', voice: { says: ['lass', 'aye'] } });
+    expect(open(room).filter((key) => key.startsWith('scene:'))).toEqual([]);
+    expect(open(room)).toContain('dialogue:colin:c1');
+    // A fact planned about her, which holds by then, is something the scene has to agree with.
+    signAll(room, cleo);
+    put(room, ben, { type: 'fact', id: 'lame', subject: 'gwen', predicate: 'walks', value: 'with a stick, since s1', from: 's1', status: 'planned' });
+    expect(open(room)).toContain('scene:s2');
   });
 });
