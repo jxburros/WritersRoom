@@ -13,6 +13,7 @@ import { SceneWorkspace } from './SceneWorkspace';
 import { Timeline } from './Timeline';
 import type { Project, RecordBrief } from './types';
 import { Dialog, ErrorNote, Loading, Notices, PlanContext, ShortcutHelp, useAction, type Plan } from './ui';
+import { Voice } from './Voice';
 
 const VIEWS: Array<{ path: string; label: string; key: string; asks: string }> = [
   { path: '', label: 'Overview', key: 'o', asks: 'The book, its scenes and how far each is' },
@@ -128,6 +129,7 @@ export function App() {
   else if (view === 'compare') body = <Compare sceneId={route.path[1]} />;
   else if (view === 'inbox') body = <Inbox />;
   else if (view === 'board') body = <Board />;
+  else if (view === 'voice') body = <Voice />;
   else if (view === 'history') body = <HistoryLog />;
   else body = <main className="page"><p>There is nothing at this address. <a href={href('')}>Go to the overview.</a></p></main>;
 

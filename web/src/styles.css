@@ -557,3 +557,14 @@ ins { background: var(--pass-bg); color: var(--pass); text-decoration: none; }
 .plotline .plotline-backstory { border-left-style: dotted; }
 .scroll-x { overflow-x: auto; }
 @media (max-width: 640px) { .plotline li { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- the voice of the book ---- */
+.auditions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.2rem; align-items: stretch; margin-bottom: 1.2rem; }
+.audition { display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); min-width: 0; }
+.audition-picked { outline: 2px solid var(--ink); outline-offset: -1px; }
+.audition > header { padding: 0.8rem 1rem 0.6rem; border-bottom: 1px solid var(--line); flex: 1 0 auto; }
+.audition h2 { margin-bottom: 0.15rem; }
+.audition details { margin-bottom: 0.5rem; }
+.audition-pick { display: flex; align-items: center; gap: 0.5rem; font-weight: 500; min-height: 2rem; cursor: pointer; }
+.audition-text { height: min(60vh, 42rem); overflow-y: auto; padding: 1rem 1.1rem; }
+.audition-form { max-width: 42rem; }

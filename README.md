@@ -150,6 +150,8 @@ Add the program twice under different names, for example `Writers Room` for the 
 
 There is also an overview (the outline, the brief, import, export and the package to download) and a log of every change.
 
+When writers have put drafts forward for the voice of the book, the overview and the board say so and lead to **The voice of the book**: the drafts side by side, each with what its writer meant it to do. The author chooses one and says why, and can change it later. Nothing is published before that.
+
 Highlights can be turned off, and a reading mode shows the prose alone. Every status is shown as a word, not only as a colour. Findings and passages can be stepped through with the keyboard; `?` lists the keys. Every view and selection has an address that can be opened again. The app looks at the project every few seconds, so what agents save appears without reloading.
 
 Publishing from the scene workspace goes through the same gates as an agent's commit. When it is refused, the findings that block are listed with what each would take, and what else would need another look if it went through.

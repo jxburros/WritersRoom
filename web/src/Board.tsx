@@ -4,6 +4,7 @@ import { href, number, plural, when, words } from './lib';
 import { assumptionWords } from './SceneWorkspace';
 import type { Assignment, Spend } from './types';
 import { Empty, ErrorNote, Loading, ReasonForm, StateTag, Tag, useAction, usePlan } from './ui';
+import { VoiceNote } from './Voice';
 
 interface Work {
   assignments: Assignment[];
@@ -25,6 +26,7 @@ const DOES: Record<string, string> = { plan: 'to plan', audition: 'for the voice
 
 /** The list that every agent gets its next piece of work from. */
 function ToDo() {
+  const plan = usePlan();
   const [all, setAll] = useState(false);
   const list = useLoad<Todo>('todo', () => call('next_task', { list: true, limit: 200 }));
   if (list.error && !list.data) return <ErrorNote error={list.error} onRetry={list.reload} />;
@@ -34,7 +36,7 @@ function ToDo() {
   return (
     <section id="board-todo">
       <h2>What there is to do <span className="count">{total}</span></h2>
-      {yours?.length ? <><h3>Waits for you</h3><ul className="tight">{yours.map((one, index) => <li key={index}>{one}</li>)}</ul></> : null}
+      {yours?.length ? <><h3>Waits for you</h3><ul className="tight">{yours.map((one, index) => <li key={index}>{one}</li>)}</ul>{plan.project && !plan.project.voice?.chosen ? <VoiceNote project={plan.project} /> : null}</> : null}
       <p className="small muted">{total ? `${Object.entries(kinds).map(([kind, count]) => `${count} ${DOES[kind] ?? kind}`).join(', ')}. ` : 'Nothing is open. '}Agents take the next piece from this list, one at a time, and never what they made themselves. Any change brings up what it touches.</p>
       {shown.length ? (
         <table className="table">

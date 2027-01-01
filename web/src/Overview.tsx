@@ -3,6 +3,7 @@ import { call, downloadPackage, say, write } from './api';
 import { go, href, number, plural, saveFile, words } from './lib';
 import type { OutlineScene } from './types';
 import { Dialog, Empty, ErrorNote, RecordPicker, StateTag, Tag, useAction, usePlan } from './ui';
+import { VoiceNote } from './Voice';
 
 /** The example from the specification, made through the same operations anyone else uses. */
 async function loadExample(): Promise<void> {
@@ -271,6 +272,7 @@ export function Overview() {
       <div className="overview">
         <section className="overview-main" aria-label="Outline">
           {project.story ? <p className={project.story.done ? 'verdict' : 'verdict verdict-blocked'}>{project.story.done ? 'Done: everything that was asked for is written, no check is open, and it has been read blind as it stands.' : `Not done: ${project.story.missing.join('; ')}.`} <a href={href('board')}>What there is to do</a></p> : null}
+          <VoiceNote project={project} />
           <div className="section-head">
             <h2>Outline</h2>
             <p className="small muted">{plural(scenes.length, 'scene')}, {number(total)} words{project.length ? ` of ${number(project.length.min)} to ${number(project.length.max)}${project.length.from === 'author' ? '' : ' advised'}` : ''}{blocking ? `, ${plural(blocking, 'finding')} blocking` : ', nothing blocking'}</p>
