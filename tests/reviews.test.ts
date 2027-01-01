@@ -44,7 +44,7 @@ describe('the review board', () => {
     expect(open(room)).toEqual([]);
     first(room);
     // The scene and its log were signed for already.
-    expect(open(room)).toEqual(['dialogue:colin:c1', 'facts:colin', 'ledger:c1', 'plan:colin', 'scene:s1', 'whole_plan']);
+    expect(open(room)).toEqual(['dialogue:colin:c1', 'facts:colin', 'ledger:c1', 'plan:colin', 'repeats:c1', 'scene:s1', 'whole_plan']);
     expect(open(room, cleo, { scene: 's1', kinds: ['facts', 'plan'] })).toEqual(['facts:colin', 'plan:colin']);
     const facts = read(room, cleo, 'facts:colin');
     expect(facts).toMatchObject({ flags: 1, changed_by: ['Ada'], open_to_you: true, last_review: null, read: [{ flag: 'new', by: ['Ada'], text: expect.stringContaining('fear: sets "the oak"') }] });
@@ -59,8 +59,8 @@ describe('the review board', () => {
     signAll(room, cleo);
     expect(open(room)).toEqual([]);
     publish(room, ada, 's2', 'Colin sent Gwen to the oak alone.', [entry('sets', 'colin', 'sent', 'Gwen to the oak', 'sent Gwen to the oak'), entry('sets', 'gwen', 'whereabouts', 'the oak', 'Gwen to the oak')]);
-    // Nobody said anything, and nothing was planned.
-    expect(open(room)).toEqual(['facts:colin', 'facts:gwen', 'ledger:c1', 'plan:colin', 'plan:gwen', 'scene:s2']);
+    // Nobody said anything, and nothing was planned. Where the new scene joins the one before is read, and what the chapter repeats.
+    expect(open(room)).toEqual(['facts:colin', 'facts:gwen', 'ledger:c1', 'plan:colin', 'plan:gwen', 'repeats:c1', 'scene:s2', 'seam:s1:s2']);
     publish(room, ben, 's3', 'Colin was never afraid of anything.', [entry('changes', 'colin', 'fear', 'nothing', 'never afraid')]);
     expect(read(room, cleo, 'facts:colin')).toMatchObject({ flags: 2, pieces: 3, changed_by: ['Ada', 'Ben'], last_review: { by: 'Cleo' } });
     // One reading clears them all.
@@ -116,12 +116,13 @@ describe('the review board', () => {
     expect(open(room)).not.toContain('facts:colin');
   });
 
-  it('asks for the whole plan again when the plan changes, and for the person it is about', () => {
+  it('asks for the whole plan again when the plan changes, for the person it is about, and for every written scene', () => {
     const room = story();
     first(room);
     signAll(room, cleo);
     put(room, ada, { type: 'fact', id: 'why', subject: 'colin', predicate: 'reason', value: 'he wanted a second pair of ears', status: 'planned' });
-    expect(open(room)).toEqual(['plan:colin', 'whole_plan']);
+    expect(open(room)).toEqual(['plan:colin', 'scene:s1', 'whole_plan']);
+    expect(read(room, cleo, 'scene:s1')).toMatchObject({ because: [expect.stringContaining('the plan: the fact that Colin, reason')], read: expect.arrayContaining([expect.objectContaining({ flag: 'new', by: ['Ada'], text: expect.stringContaining('second pair of ears') })]) });
     expect(read(room, cleo, 'whole_plan').read[0]).toMatchObject({ text: expect.any(String) });
     expect(read(room, cleo, 'whole_plan').read.filter((one: any) => one.flag)).toMatchObject([{ flag: 'new', by: ['Ada'] }]);
     // Whoever reads all of it has taken a second look at it too.
@@ -132,9 +133,9 @@ describe('the review board', () => {
     put(room, ada, { id: 'gwen', delete: true });
     expect(read(room, cleo, 'whole_plan').gone).toMatchObject([{ what: 'person "Gwen"', by: ['Ada'] }]);
     sign(room, cleo, 'whole_plan');
-    sign(room, cleo, 'plan:colin');
+    signAll(room, cleo);
     put(room, ada, { id: 'why', value: 'he was in a hurry' });
-    expect(open(room)).toEqual(['plan:colin', 'whole_plan']);
+    expect(open(room)).toEqual(['plan:colin', 'scene:s1', 'whole_plan']);
     put(room, ada, { id: 'why', value: 'he wanted a second pair of ears' });
     expect(open(room)).toEqual([]);
     // A suggestion is not the plan yet.
@@ -173,7 +174,7 @@ describe('the review board', () => {
     expect(room.call(author, 'validate', { change, rules: ['FLAG-01'], scenes: ['s1'] }).findings).toMatchObject([{ blocks: true, message: expect.stringContaining('review_board') }]);
     // Nothing of a draft is on the board of what is out.
     expect(open(room)).toEqual(['whole_plan']);
-    expect(open(room, cleo, { change })).toEqual(['dialogue:colin:c1', 'facts:colin', 'filed:s1', 'ledger:c1', 'plan:colin', 'scene:s1', 'whole_plan']);
+    expect(open(room, cleo, { change })).toEqual(['dialogue:colin:c1', 'facts:colin', 'filed:s1', 'ledger:c1', 'plan:colin', 'repeats:c1', 'scene:s1', 'whole_plan']);
     expect(() => put(room, ben, { type: 'project', policy: { reviews: 'off' } })).toThrow();
     signAll(room, cleo, { change });
     expect(open(room)).toEqual([]);

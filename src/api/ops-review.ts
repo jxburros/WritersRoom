@@ -1,5 +1,5 @@
 import { clearanceOf, has } from '../core/access.js';
-import { BLOCK_KINDS, blockName, blockPrint, blocksAround, causes, mayReview, QUESTIONS, reviewed, reviewsOf, signing, type Reviewed } from '../core/blocks.js';
+import { BLOCK_KINDS, blockName, blockPrint, blocksAfter, blocksAround, causes, mayReview, WHOLE, QUESTIONS, reviewed, reviewsOf, signing, type Reviewed } from '../core/blocks.js';
 import { continuityPrint, logOf, standsPrint } from '../core/continuity.js';
 import { partsOf, printOf, waiting } from '../core/eyes.js';
 import type { Op } from '../core/journal.js';
@@ -12,7 +12,12 @@ import { int, list, object, PAGING, str, strings, type Ctx, type Operation } fro
 
 /** At most this many at a time, so that the board stays open to others. */
 const AT_ONCE = 5;
-const scopeOf = (ctx: Ctx, key: string): string => `review:${ctx.branch}:${key}`;
+/** An answer has to fit, so a block is read in parts of about this many characters. */
+const AT_A_TIME = 26_000;
+export const scopeOf = (ctx: Ctx, key: string): string => `review:${ctx.branch}:${key}`;
+
+/** Why somebody may not read a block that has their own work in it. */
+const whyNot = (one: Reviewed): string => (causes(one).filter((by) => by.kind !== 'human').length > 1 ? 'You had a hand in what changed, and somebody is at work who had none, so they read it.' : 'No other agent had a hand in what changed, so somebody else reads it.');
 
 function claimOn(ctx: Ctx, key: string): Lease | undefined {
   return [...ctx.engine.state.leases.values()].find((lease) => lease.released === undefined && lease.until > ctx.now && lease.scope.includes(scopeOf(ctx, key)));
@@ -24,10 +29,10 @@ function present(ctx: Ctx, model: Model, one: Reviewed): Record<string, unknown>
   const own = !mayReview(model, one, ctx.actor);
   return {
     block: one.block.key, kind: one.block.kind, name: blockName(model, one.block), ...(one.block.about ? { about: one.block.about } : {}),
-    flags: one.flags.length, pieces: one.block.pieces.size, changed_by: causes(one).map((by) => by.name), ...(one.problems.length ? { problems: one.problems.map(({ by, note }) => ({ by, note })) } : {}),
+    flags: one.flags.length, pieces: one.block.pieces.size, changed_by: causes(one).map((by) => by.name), ...(one.last && one.flags.length ? { because: one.flags.slice(0, 6).map((flag) => `${flag.what} (${flag.change}${flag.by.length ? `, ${flag.by.map((by) => by.name).join(' and ')}` : ''})`) } : {}), ...(one.open && !one.near ? { far: true } : {}), ...(one.problems.length ? { problems: one.problems.map(({ by, note }) => ({ by, note })) } : {}),
     last_review: one.last ? { by: one.last.madeBy.name, at: one.last.ts } : null,
     ...(claim ? { claimed_by: claim.actor.name, until: claim.until, ...(claim.actor.id === ctx.actor.id ? { yours: true } : {}) } : {}),
-    open_to_you: one.open && !own && (!claim || claim.actor.id === ctx.actor.id), ...(own ? { why_not: 'No other agent had a hand in what changed, so somebody else reads it.' } : {}),
+    open_to_you: one.open && !own && (!claim || claim.actor.id === ctx.actor.id), ...(own ? { why_not: whyNot(one) } : {}),
   };
 }
 
@@ -49,7 +54,7 @@ export const reviewOperations: Operation[] = [
       const reviewer = has(ctx.actor, 'author', 'coordinator', 'reviewer');
       const mayTake = (one: Reviewed): void => {
         if (!reviewer) throw new RoomError('missing_authority', 'Only a reviewer, a coordinator or the author can review a block.');
-        if (!mayReview(model, one, ctx.actor)) throw new RoomError('missing_authority', `Only your own changes put ${one.block.key} on the board, so somebody else has to read it.`);
+        if (!mayReview(model, one, ctx.actor)) throw new RoomError('missing_authority', causes(one).filter((by) => by.kind !== 'human').length > 1 ? `You had a hand in what changed in ${one.block.key}, so somebody who had none has to read it.` : `Only your own changes put ${one.block.key} on the board, so somebody else has to read it.`);
         const claim = claimOn(ctx, one.block.key);
         if (claim && claim.actor.id !== ctx.actor.id) throw new RoomError('leased', `${claim.actor.name} is reading ${one.block.key}.`, { until: claim.until });
       };
@@ -93,9 +98,12 @@ export const reviewOperations: Operation[] = [
         const one = find(input.block);
         const flagged = new Map(one.flags.map((flag) => [flag.piece, flag]));
         // What changed comes first where the order does not matter, and stays in its place where it does.
-        const pieces = [...one.block.pieces].map(([piece, { text }]) => ({ ...(flagged.has(piece) ? { flag: flagged.get(piece)!.change, by: flagged.get(piece)!.by.map((by) => by.name) } : {}), text: text() }));
+        const told = one.flags.filter((flag) => flag.piece === WHOLE && flag.record).map((flag) => { const record = model.branch.heads.get(flag.record!)!; return { flag: flag.change, by: flag.by.map((by) => by.name), text: `The plan changed: ${JSON.stringify({ id: record.id, type: record.type, ...record.data })}` }; });
+        const pieces = [...told, ...[...one.block.pieces].filter(([piece]) => piece !== WHOLE).map(([piece, { text }]) => ({ ...(flagged.has(piece) ? { flag: flagged.get(piece)!.change, by: flagged.get(piece)!.by.map((by) => by.name) } : {}), text: text() }))];
         if (one.block.kind === 'whole_plan') pieces.sort((a, b) => Number('flag' in a) - Number('flag' in b));
-        const paged = page(pieces, input.cursor, input.limit ?? 150, 400);
+        let fits = 0;
+        for (let size = 0, at = Number(input.cursor) || 0; at + fits < pieces.length && fits < 400; fits += 1) { size += pieces[at + fits]!.text.length + 60; if (size > AT_A_TIME && fits) break; }
+        const paged = page(pieces, input.cursor, Math.min(Math.max(1, fits), Number(input.limit) || 150), 400);
         return {
           ...present(ctx, model, one), question: QUESTIONS[one.block.kind].title, how: QUESTIONS[one.block.kind].ask,
           gone: one.flags.filter((flag) => flag.change === 'gone').map((flag) => ({ what: flag.what, by: flag.by.map((by) => by.name) })), read: paged.items, total: paged.total,
@@ -104,9 +112,9 @@ export const reviewOperations: Operation[] = [
       }
 
       const kinds = asArray(input.kinds).map(String);
-      const around = input.scene ? new Set(blocksAround(model, ctx.need(input.scene, 'scene').id)) : null;
+      const around = input.scene ? new Set([...blocksAround(model, ctx.need(input.scene, 'scene').id), ...blocksAfter(model, String(input.scene))]) : null;
       const open = [...all.values()].filter((one) => one.open && (!kinds.length || kinds.includes(one.block.kind)) && (!around || around.has(one.block.key))).map((one) => present(ctx, model, one));
-      const order = (one: Record<string, unknown>): number => (one.yours ? 0 : one.open_to_you ? 1 : 2) * 100 + BLOCK_KINDS.indexOf(one.kind as typeof BLOCK_KINDS[number]);
+      const order = (one: Record<string, unknown>): number => (one.yours ? 0 : one.open_to_you ? 1 : 2) * 100 + (one.far ? 50 : 0) + BLOCK_KINDS.indexOf(one.kind as typeof BLOCK_KINDS[number]);
       open.sort((a, b) => compare(order(a), order(b)) || compare(Number(b.flags), Number(a.flags)) || compare(String(a.block), String(b.block)));
       const paged = page(open, input.cursor, input.limit, 200);
       return {

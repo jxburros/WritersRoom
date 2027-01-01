@@ -270,6 +270,7 @@ export function Overview() {
 
       <div className="overview">
         <section className="overview-main" aria-label="Outline">
+          {project.story ? <p className={project.story.done ? 'verdict' : 'verdict verdict-blocked'}>{project.story.done ? 'Done: everything that was asked for is written, no check is open, and it has been read blind as it stands.' : `Not done: ${project.story.missing.join('; ')}.`} <a href={href('board')}>What there is to do</a></p> : null}
           <div className="section-head">
             <h2>Outline</h2>
             <p className="small muted">{plural(scenes.length, 'scene')}, {number(total)} words{project.length ? ` of ${number(project.length.min)} to ${number(project.length.max)}${project.length.from === 'author' ? '' : ' advised'}` : ''}{blocking ? `, ${plural(blocking, 'finding')} blocking` : ', nothing blocking'}</p>
@@ -293,14 +294,15 @@ export function Overview() {
                     <tr key={scene.id}>
                       <td className="num">{scene.order}</td>
                       <th scope="row"><a href={href(`scene/${scene.id}`)}>{scene.title ?? 'Untitled'}</a> <span className="muted small">{scene.id}</span></th>
-                      <td>{scene.state ? <StateTag state={scene.state} /> : null}</td>
-                      <td>{scene.revision ? `${scene.revision}, published` : <span className="muted">no text</span>}</td>
+                      <td>{scene.standing ?? scene.state ? <StateTag state={(scene.standing ?? scene.state)!} /> : null}</td>
+                      <td>{scene.revision ? `${scene.revision}, in the book` : <span className="muted">{scene.standing === 'drafted' ? 'a draft' : 'no text'}</span>}</td>
                       <td className="num">{scene.words ? number(scene.words) : ''}</td>
                       <td>{scene.has_contract ? 'yes' : <span className="muted">none</span>}</td>
                       <td>
                         {scene.blocking ? <Tag kind="bad">{scene.blocking} blocking</Tag> : null}{' '}
                         {scene.warnings ? <Tag kind="warn">{plural(scene.warnings, 'warning')} undecided</Tag> : null}
-                        {!scene.blocking && !scene.warnings ? <span className="muted">nothing</span> : null}
+                        {scene.checks ? <Tag kind="warn">{plural(scene.checks, 'check')}</Tag> : null}
+                        {!scene.blocking && !scene.warnings && !scene.checks ? <span className="muted">nothing</span> : null}
                       </td>
                     </tr>
                   )) : <tr><td /><td colSpan={6} className="muted">No scenes in this chapter.</td></tr>}

@@ -243,9 +243,9 @@ function SecondLook({ onChanged }: { onChanged: () => void }) {
   );
 }
 
-interface ReviewBlock { block: string; kind: string; name: string; flags: number; pieces: number; changed_by: string[]; problems?: Array<{ by: string; note: string }>; last_review: { by: string; at: number } | null; claimed_by?: string; yours?: boolean }
+interface ReviewBlock { block: string; kind: string; name: string; flags: number; pieces: number; changed_by: string[]; problems?: Array<{ by: string; note: string }>; because?: string[]; far?: boolean; last_review: { by: string; at: number } | null; claimed_by?: string; yours?: boolean }
 interface BlockText { question: string; how: string; read: Array<{ text: string; flag?: 'new' | 'changed' | 'gone'; by?: string[] }>; gone: Array<{ what: string; by: string[] }>; print: string | null; next_cursor?: string }
-const BLOCK_WORDS: Record<string, string> = { filed: 'facts recorded', scene: 'scene against plan', facts: 'facts agree', ledger: 'general ledger', plan: 'facts against plan', dialogue: 'dialogue', whole_plan: 'whole plan' };
+const BLOCK_WORDS: Record<string, string> = { filed: 'facts recorded', scene: 'scene against plan', facts: 'facts agree', ledger: 'general ledger', plan: 'facts against plan', dialogue: 'dialogue', seam: 'where scenes join', repeats: 'repetition', story: 'facts of the whole story', whole_plan: 'whole plan' };
 
 async function readBlock(block: string): Promise<BlockText> {
   const all = await call<BlockText>('review_board', { block, limit: 400 });
@@ -268,6 +268,7 @@ function BlockRow({ one, onChanged }: { one: ReviewBlock; onChanged: () => void 
     <li className="inbox-row" tabIndex={0} data-inbox-row>
       <div className="inbox-main">
         <p><Tag>{BLOCK_WORDS[one.kind] ?? one.kind}</Tag> <strong>{one.name}</strong> <span className="small muted">{plural(one.flags, 'flag')}{one.changed_by.length ? `, from ${one.changed_by.join(' and ')}` : ''}. {one.last_review ? `Last read by ${one.last_review.by}, ${when(one.last_review.at)}.` : 'Never read.'}{one.claimed_by ? ` ${one.yours ? 'You are' : `${one.claimed_by} is`} reading it.` : ''}</span></p>
+        {one.because?.length ? <p className="small muted">{one.far ? 'A distant change to the plan: ' : 'Because: '}{one.because.join('; ')}.</p> : null}
         {one.problems?.map((problem, index) => <p key={index} className="small"><Tag kind="bad">problem</Tag> {problem.by}: {problem.note}</p>)}
         {open && text ? (
           <>
@@ -304,7 +305,7 @@ function ReviewBoard({ onChanged }: { onChanged: () => void }) {
         <span className="grow" />
         <label className="small">Show <select value={kinds.includes(kind) ? kind : ''} onChange={(event) => setKind(event.target.value)}><option value="">everything</option>{kinds.map((one) => <option key={one} value={one}>{BLOCK_WORDS[one] ?? one}</option>)}</select></label>
       </div>
-      <p className="small muted">A review is good until something under it changes. Agents take these too, except those that only their own changes put here.</p>
+      <p className="small muted">A review is good until something under it changes. Agents take these too, except what they had a hand in themselves.</p>
       <ul className="plain-list inbox-list">{blocks.map((one) => <BlockRow key={one.block} one={one} onChanged={() => { reload(); onChanged(); }} />)}</ul>
       {data.open > data.blocks.length ? <p className="small muted">The first {data.blocks.length} are shown.</p> : null}
     </section>

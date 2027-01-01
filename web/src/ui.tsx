@@ -43,6 +43,7 @@ const STATE_KIND: Record<string, string> = {
   kept: 'good', moved: 'good', changed_meaning: 'stale', ambiguous: 'warn', gone: 'bad', new: 'proposed', changed: 'warn', added: 'proposed', removed: 'bad',
   accepted: 'good', drafting: 'proposed', in_review: 'warn', proposed: 'proposed', superseded: 'plain', inferred: 'warn', unknown: 'warn',
   active: 'good', waiting_for_review: 'proposed', working_from_assumptions: 'warn', blocked: 'bad', needs_reconciliation: 'stale', committed: 'plain', released: 'plain',
+  published: 'good', checking: 'warn', drafted: 'proposed',
   applied: 'good', dropped: 'bad', rejected: 'bad',
 };
 

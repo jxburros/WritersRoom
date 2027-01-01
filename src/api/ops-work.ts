@@ -8,7 +8,8 @@ import { gate, validate, type Finding } from '../core/rules.js';
 import { MAIN, type Version } from '../core/state.js';
 import { wordCount } from '../core/text.js';
 import { asArray, compare, hashOf, isObject, newId, page, RoomError, same } from '../core/util.js';
-import { planOps } from './ops-plan.js';
+import { wroteMost } from '../core/blocks.js';
+import { guardPlan, planOps } from './ops-plan.js';
 import { connectionsAcross, openFindings, summary } from './ops-text.js';
 import { record, who } from './present.js';
 import { ensureBudget, spendOf, usageOp } from './budget.js';
@@ -35,6 +36,9 @@ function assignmentView(ctx: Ctx, version: Version): Record<string, unknown> {
     budget: data.budget ?? null, spent: spendOf(model, version.id), change: data.change ?? null, at: version.madeAt,
   };
 }
+
+/** The work somebody has reserved scenes for at this moment. Without a name, everybody's. */
+export const heldBy = (ctx: Ctx, actor?: string): Version[] => ctx.model.all('assignment').filter((one) => (!actor || one.data.actor?.id === actor) && !['committed', 'released'].includes(one.data.status)).filter((one) => { const lease = ctx.engine.state.leases.get(String(one.data.lease)); return lease && lease.released === undefined && lease.until > ctx.now; });
 
 function needMine(ctx: Ctx, id: unknown): Version {
   const assignment = ctx.need(id, 'assignment');
@@ -90,18 +94,18 @@ function compileEdits(ctx: Ctx, input: Record<string, any>): { ops: Op[]; scenes
     ops.push({ op: 'patch', id: scene.id, set: { revision: revision.id, state: 'accepted' }, base: scene.rev });
     scenes.push(scene.id);
   }
-  if (asArray(input.records).length) ops.push(...planOps(ctx, asArray(input.records)).ops);
+  if (asArray(input.records).length) { const made = planOps(ctx, asArray(input.records)).ops; guardPlan(ctx, made, input.rationale); ops.push(...made); }
   if (!ops.length) throw new RoomError('invalid', 'A change needs something to change: a revision to publish, or records.');
   return { ops, scenes };
 }
 
-/** Whether a change is this actor's own work: it proposed it, or wrote a text it publishes. */
-function ownWork(model: Model, change: Version, actor: string): boolean {
+/** Whether a change is this actor's own work: it proposed it, wrote a text it publishes, or wrote most of one that somebody else mended. */
+export function ownWork(model: Model, change: Version, actor: string): boolean {
   if (change.madeBy.id === actor) return true;
-  return ((change.data.ops ?? []) as Op[]).some((op) => op.op === 'patch' && typeof op.set.revision === 'string' && model.get(op.set.revision)?.madeBy.id === actor);
+  return ((change.data.ops ?? []) as Op[]).some((op) => op.op === 'patch' && typeof op.set.revision === 'string' && (model.get(op.set.revision)?.madeBy.id === actor || wroteMost(model, op.set.revision, actor)));
 }
 
-function approvalsOf(model: Model, change: Version): { approved: string[]; objections: Array<{ by: string; note: string }> } {
+export function approvalsOf(model: Model, change: Version): { approved: string[]; objections: Array<{ by: string; note: string }> } {
   const latest = new Map<string, Version>();
   for (const approval of model.all('approval').filter((one) => one.data.change === change.id).sort((a, b) => compare(a.ts, b.ts))) latest.set(approval.actor.id, approval);
   const policy = policyOf(model.project());
@@ -179,14 +183,18 @@ function tryCommit(ctx: Ctx, change: Version, expectedHead: string | undefined, 
     const whole = opened.filter((finding) => !finding.scene && finding.severity === 'warning' && !finding.waiver && (finding.outcome === 'fail' || finding.outcome === 'unknown') && !before.has(finding.key));
     if (whole.length) throw new RoomError('unresolved_gate', `With this, ${whole.length} warning${whole.length === 1 ? '' : 's'} about the book as a whole ${whole.length === 1 ? 'has' : 'have'} no decision yet. Each needs one, with a reason.`, { gate: 'warnings', undisposed: openFindings(ctx, whole), how: 'resolve_finding, with this change' });
   }
-  const assumptions = ((assignment?.data.assumptions ?? []) as Assumption[]).map((assumption) => ({ ...assumption, ...checkAssumption(after, assumption) })).filter((one) => one.holds !== true);
+  const assumptions = ([...(assignment?.data.assumptions ?? []), ...(change.data.assumptions ?? [])] as Assumption[]).map((assumption) => ({ ...assumption, ...checkAssumption(after, assumption) })).filter((one) => one.holds !== true);
   if (assumptions.length) throw new RoomError('unresolved_gate', 'This draft was written on an assumption that is not established yet. It is kept, and can be approved once the assumption holds.', { gate: 'assumptions', assumptions });
 
   const head = ctx.engine.branch(ctx.branch).head;
-  const lease = assignment?.data.lease ? [{ op: 'release' as const, id: assignment.data.lease as string }] : [];
+  // Work on these scenes that led here through somebody else's mending is finished with them.
+  const through = model.all('assignment').filter((one) => one.id !== assignment?.id && !['committed', 'released'].includes(one.data.status) && asArray(one.data.scope as string[]).every((scene) => scenes.includes(scene)) && Object.entries((one.data.drafts ?? {}) as Record<string, string>).some(([scene, draft]) => { const text = after.published(scene); return text && scenes.includes(scene) && model.isAncestor(draft, text.id); }));
+  // A reservation ends with the draft, or with its holder's own commit. Nobody else's is given back for them.
+  const mineToEnd = (one: Version | undefined): Op[] => { const held = ctx.engine.state.leases.get(String(one?.data.lease)); return held && held.released === undefined && held.actor.id === ctx.actor.id ? [{ op: 'release', id: held.id }] : []; };
+  const lease = mineToEnd(assignment);
   const written = ctx.write([
     ...ops, inOne ? { op: 'create', type: 'change', id: change.id, data: { ...change.data, status: 'committed', committedBy: who(ctx.actor), approvedBy: approved } } : { op: 'patch', id: change.id, set: { status: 'committed', committedBy: who(ctx.actor), approvedBy: approved } },
-    ...(assignment ? [{ op: 'patch' as const, id: assignment.id, set: { status: 'committed' } }] : []), ...lease,
+    ...(assignment ? [{ op: 'patch' as const, id: assignment.id, set: { status: 'committed' } }] : []), ...through.flatMap((one): Op[] => [{ op: 'patch', id: one.id, set: { status: 'committed' } }, ...mineToEnd(one)]), ...lease,
   ], { reason: change.data.title ?? change.data.rationale });
   const now = ctx.model;
   const fresh = validate(now, { includePassing: false }).filter((finding) => before.get(finding.key)?.outcome !== finding.outcome);
@@ -270,7 +278,7 @@ function mergeOps(ctx: Ctx, sourceName: string, targetName: string, prefer: bool
 export const workOperations: Operation[] = [
   {
     name: 'claim_work',
-    description: 'Takes on scenes: makes an assignment and reserves the scenes for a time, so that nobody else publishes over them meanwhile. Records the snapshot and versions the work starts from. assumptions are things the work takes for granted that are not established yet, each a question with the answer expected: {q: "holder", item, at, expected}, {q: "location", who, at, expected}, {q: "knows", who, what, at, expected}, {q: "present", who, scene, expected}. Drafting can go ahead on them; approval waits until they hold. With an assignment of your own, extends its reservation.',
+    description: 'Takes on a scene, one at a time for an agent: makes an assignment and reserves it for a time, so that nobody else publishes over it meanwhile. Submitting the draft ends the reservation: from then on anybody may check and mend it. Records the snapshot and versions the work starts from. assumptions are things the work takes for granted that are not established yet, each a question with the answer expected: {q: "holder", item, at, expected}, {q: "location", who, at, expected}, {q: "knows", who, what, at, expected}, {q: "present", who, scene, expected}. Drafting can go ahead on them; approval waits until they hold. With an assignment of your own, extends its reservation.',
     input: object({ scenes: strings('The scenes.'), title: str('What the work is.'), kind: str('draft, revise, review or plan. Default: draft.'), minutes: int('How long to reserve. Default 60, at most 480.'), assumptions: list(any('A question with the answer expected.'), 'What the work takes for granted.'), budget: object({ tokens: int('A cap on tokens for this assignment.'), rounds: int('A cap on rounds of revision.') }), assignment: str('Instead: an assignment of yours, to extend.') }),
     writes: true,
     run: (ctx, input) => {
@@ -280,6 +288,8 @@ export const workOperations: Operation[] = [
       if (input.assignment) {
         const mine = needMine(ctx, input.assignment);
         ensureBudget(model, mine);
+        // A reservation that has ended is made anew by whoever has the work, not by somebody for them.
+        if (mine.data.actor?.id !== ctx.actor.id && ctx.engine.state.leases.get(String(mine.data.lease))?.released !== undefined) throw new RoomError('invalid', `${mine.data.actor?.name} has handed this in, and nothing is reserved for it any more.`);
         const lease = String(mine.data.lease ?? newId('lease'));
         const written = ctx.write([{ op: 'lease', id: lease, scope: mine.data.scope, until, assignment: mine.id }, ...(mine.data.lease ? [] : [{ op: 'patch' as const, id: mine.id, set: { lease } }])]);
         return { ok: true, tx: written.tx, snapshot: written.snapshot, assignment: assignmentView(ctx, ctx.model.get(mine.id)!) };
@@ -288,6 +298,12 @@ export const workOperations: Operation[] = [
       const scope = asArray(input.scenes).map(String);
       if (!scope.length) throw new RoomError('invalid', 'Name the scenes to take on.');
       for (const scene of scope) ctx.need(scene, 'scene');
+      // A scene at a time, so that there is something for everybody and nobody waits for a chapter.
+      if (ctx.actor.kind === 'agent') {
+        if (new Set(scope).size > 1) throw new RoomError('invalid', 'Take one scene at a time. Others write the ones around it at the same moment; what you need from them goes in assumptions.');
+        const held = heldBy(ctx, ctx.actor.id);
+        if (held.length && !held.some((one) => asArray(one.data.scope as string[]).includes(scope[0]!))) throw new RoomError('invalid', `You still have ${held.map((one) => asArray(one.data.scope as string[]).join(', ')).join(', ')}. Submit that draft or give it back (release_work) before you take another scene.`, { assignment: held[0]!.id });
+      }
       const assumptions = asArray(input.assumptions).filter(isObject).map((one) => { checkAssumption(model, one as Assumption); if (one.expected === undefined) throw new RoomError('invalid', 'An assumption needs the answer expected.'); return one; });
       const id = newId('work');
       const lease = newId('lease');

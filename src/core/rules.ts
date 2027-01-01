@@ -16,7 +16,8 @@ import { claims, slipsOfView, shares, unproven, viewOf } from './narrator.js';
 import { plotLine, subplotsOf } from './subplots.js';
 import { lastTest, mistaken, narration, slips, TRAITS, unheard, unsheeted, voicesPrint } from './voice.js';
 import { tropesOf } from './tropes.js';
-import { baselineOf, doneOf, heldTo, guesses, lostStretches, notesOf, qualityOf, readerReports, unasked, unstanced } from './quality.js';
+import { baselineOf, heldTo, guesses, lostStretches, notesOf, qualityOf, readerReports, unasked, unstanced } from './quality.js';
+import { checksLeft, doneOf, storyDone, type Left } from './done.js';
 import { normalize, pointLength, wordCount, wordsOf } from './text.js';
 import { compare, groupBy, hashOf } from './util.js';
 import { assertion, effects, exposures, holderOf, knowledge, locationOf, momentPlace, presence, type Effect } from './world.js';
@@ -72,7 +73,7 @@ export const RULES: Record<string, { version: number; title: string; basis: 'tex
   'READ-02': { version: 1, title: 'What a panel of readers guessed, and where they lost interest', basis: 'editorial' },
   'TROPE-01': { version: 1, title: 'What is done with every planned trope: lean, subvert or leave out', basis: 'structured' },
   'VOICE-04': { version: 1, title: 'A voice for the book, chosen before its first scene goes out', basis: 'editorial' },
-  'DONE-01': { version: 1, title: 'Whether a chapter is done', basis: 'editorial' },
+  'DONE-01': { version: 1, title: 'Whether a chapter, and the whole of what was asked for, is done', basis: 'editorial' },
 };
 
 export type Outcome = 'pass' | 'fail' | 'unknown' | 'not_applicable';
@@ -805,7 +806,7 @@ function flagged(model: Model): Finding[] {
   if (reviewsOf(model) === 'off') return [];
   const all = reviewed(model);
   return model.scenes().filter((scene) => model.published(scene.id)?.version.madeBy.kind === 'agent').map((scene) => {
-    const open = blocksAround(model, scene.id).map((key) => all.get(key)!).filter((one) => one.open);
+    const open = blocksAround(model, scene.id).map((key) => all.get(key)!).filter((one) => one.near);
     return finding(model, { rule: 'FLAG-01', scene: scene.id, subject: 'blocks', outcome: open.length ? 'unknown' : 'pass', severity: reviewsOf(model) === 'block' ? 'block' : 'info', message: open.length ? `${plural(open.length, 'review')} around this scene ${open.length === 1 ? 'waits' : 'wait'}: ${open.slice(0, 6).map((one) => `${blockName(model, one.block)} [${one.block.key}]${one.problems.length ? `, where ${one.problems[one.problems.length - 1]!.by} found: ${one.problems[one.problems.length - 1]!.note.slice(0, 160)}` : ''}`).join('; ')}${open.length > 6 ? `; and ${open.length - 6} more` : ''}. Take them from review_board.` : 'Everything this scene touches has been read since it last changed.', expected: 'read again', observed: open.map((one) => one.block.key), records: [...new Set(open.map((one) => one.block.about).filter((id): id is string => Boolean(id)))] });
   });
 }
@@ -1270,29 +1271,33 @@ function audition(model: Model): Finding[] {
   });
 }
 
-/** A chapter is done when it is out, its notes are dealt with, the panel has read it, and the book's reading is not overdue. None of this stops a scene from being published. */
+/** Every check that is open, on the text as it stands. */
+export const openChecks = (model: Model): Left => checksLeft(model, core(model, model.scenes()));
+
+/** When a chapter is done, and when everything that was asked for is. None of this stops a scene from going into the book. */
 function done(model: Model): Finding[] {
-  return doneOf(model).flatMap((one) => {
+  const left = openChecks(model);
+  const found = doneOf(model, left).flatMap((one) => {
     const scenes = model.scenes().filter((scene) => scene.chapter === one.chapter);
     if (!scenes.some((scene) => model.published(scene.id))) return [];
     return [finding(model, { rule: 'DONE-01', scene: scenes[scenes.length - 1]!.id, target: one.chapter, subject: `chapter.${one.chapter}`, outcome: one.done ? 'pass' : 'unknown', severity: 'info', message: one.done ? `${one.title ?? one.chapter} is done.` : `${one.title ?? one.chapter} is not done: ${one.missing.join('; ')}.`, expected: 'done', observed: one.missing })];
   });
+  const story = storyDone(model, left);
+  if (story?.scenes.written) found.push(finding(model, { rule: 'DONE-01', subject: 'story', outcome: story.done ? 'pass' : 'unknown', severity: 'info', message: story.done ? 'Everything that was asked for is written, no check is left, and it has been read blind as it stands.' : `The story is not done: ${story.missing.join('; ')}.`, expected: 'done', observed: story.missing }));
+  return found;
 }
 
 function globalFindings(model: Model): Finding[] {
-  return model.memo('findings.global', () => [...editorialNotes(model), ...readerPanel(model), ...stances(model), ...audition(model), ...done(model), ...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...unlogged(model), ...craft(model), ...seen(model), ...flagged(model), ...voices(model), ...telling(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...bannedPhrases(model), ...scriptForm(model), ...hygiene(model)]);
+  return model.memo('findings.global', () => [...editorialNotes(model), ...readerPanel(model), ...stances(model), ...audition(model), ...repetition(model), ...twoPlaces(model), ...possession(model), ...knowledgeUse(model), ...readerOrder(model), ...agrees(model), ...unlogged(model), ...craft(model), ...seen(model), ...flagged(model), ...voices(model), ...telling(model), ...plot(model), ...unseen(model), ...worldBuilt(model), ...rhythm(model), ...pace(model), ...shapeOf(model), ...asPlanned(model), ...vision(model), ...bannedNames(model), ...bannedPhrases(model), ...scriptForm(model), ...hygiene(model)]);
 }
 
 export interface ValidateOptions { scenes?: string[]; rules?: string[]; includePassing?: boolean }
 
-/** Every finding for the scope, in a fixed order, with waivers that still apply noted on them. */
-export function validate(model: Model, options: ValidateOptions = {}): Finding[] {
-  const scope = options.scenes ? new Set(options.scenes) : null;
-  const scenes = model.scenes().filter((scene) => !scope || scope.has(scene.id));
+/** Every finding but whether things are done, which rests on all the others. */
+function core(model: Model, scenes: SceneInfo[]): Finding[] {
   const policy = policyOf(model.project());
   const waivers = model.all('waiver').filter((waiver) => waiver.data.withdrawn !== true && waiverStands(model, waiver));
-  const found = [...scenes.flatMap((scene) => sceneFindings(model, scene.id)), ...globalFindings(model).filter((one) => !scope || (one.scene !== undefined && scope.has(one.scene)))]
-    .filter((one) => !options.rules?.length || options.rules.includes(one.rule))
+  return [...scenes.flatMap((scene) => model.memo(`findings.scene.${scene.id}`, () => sceneFindings(model, scene.id))), ...globalFindings(model)]
     .map((one): Finding => {
       const decisions = waivers.filter((record) => record.data.finding === one.key && record.data.deps === one.deps).sort((a, b) => compare(a.ts, b.ts));
       const open = one.outcome === 'fail' || one.outcome === 'unknown';
@@ -1302,6 +1307,13 @@ export function validate(model: Model, options: ValidateOptions = {}): Finding[]
       const waiver = lifts ?? decisions[decisions.length - 1]!;
       return { ...one, waiver: { id: waiver.id, by: waiver.actor.name, reason: String(waiver.data.reason ?? ''), disposition: String(waiver.data.disposition ?? 'waive'), blocking: Boolean(lifts) }, blocks: open && one.severity === 'block' && !lifts };
     });
+}
+
+/** Every finding for the scope, in a fixed order, with waivers that still apply noted on them. */
+export function validate(model: Model, options: ValidateOptions = {}): Finding[] {
+  const scope = options.scenes ? new Set(options.scenes) : null;
+  const wanted = (rule: string) => !options.rules?.length || options.rules.includes(rule);
+  const found = [...core(model, model.scenes().filter((scene) => !scope || scope.has(scene.id))), ...(wanted('DONE-01') ? model.memo('findings.done', () => done(model)) : [])].filter((one) => wanted(one.rule) && (!scope || (one.scene !== undefined && scope.has(one.scene))));
   const index = (one: Finding) => (one.scene ? model.scene(one.scene)?.index ?? 1e9 : 1e9);
   found.sort((a, b) => compare(index(a), index(b)) || compare(a.rule, b.rule) || compare(a.key, b.key));
   return options.includePassing === false ? found.filter((one) => one.outcome !== 'pass' && one.outcome !== 'not_applicable') : found;

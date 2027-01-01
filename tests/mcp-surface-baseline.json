@@ -5,26 +5,26 @@
       "tools": {
         "project": 1192,
         "read": 1641,
-        "draft": 1100,
+        "draft": 1096,
         "review": 1355,
         "check": 721,
         "change": 670,
-        "guide": 564
+        "guide": 554
       },
-      "total_chars": 7251,
-      "total_tokens": 1813,
-      "instructions_chars": 3728
+      "total_chars": 7237,
+      "total_tokens": 1809,
+      "instructions_chars": 3066
     },
     "reader": {
       "tools": {
         "project": 747,
         "read": 680,
-        "draft": 585,
+        "draft": 531,
         "review": 628,
-        "guide": 564
+        "guide": 554
       },
-      "total_chars": 3210,
-      "total_tokens": 803,
+      "total_chars": 3146,
+      "total_tokens": 787,
       "instructions_chars": 623
     }
   }

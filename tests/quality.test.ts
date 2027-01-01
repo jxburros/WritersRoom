@@ -89,7 +89,7 @@ describe('editorial notes', () => {
     const note = room.call(rex, 'file_report', { kind: 'note', grade: 'should', text: 'She is introduced again; the reader met her a page ago.', quotes: [{ scene: 's2', quote: 'the tabby who ran the bakery' }] }).id;
     expect(found(room, 'NOTE-01')).toMatchObject([{ severity: 'info', blocks: false, outcome: 'fail' }]);
     expect(chapter(room, 'c1')).toMatchObject({ done: false, not_done: [expect.stringContaining('should')] });
-    expect(found(room, 'DONE-01')).toMatchObject([{ scene: 's2', outcome: 'unknown', severity: 'info', message: expect.stringContaining('note') }]);
+    expect(found(room, 'DONE-01').filter((one) => one.target === 'c1')).toMatchObject([{ scene: 's2', outcome: 'unknown', severity: 'info', message: expect.stringContaining('note') }]);
     room.call(wendy, 'file_report', { kind: 'verdict', item: note, verdict: 'decline', text: 'It is a running joke: everybody introduces her that way.' });
     expect(() => room.call(wendy, 'file_report', { kind: 'verdict', item: note, verdict: 'agree', text: 'yes' })).toThrow('somebody else');
     expect(chapter(room, 'c1').done).toBe(false);
@@ -117,7 +117,7 @@ describe('the reader panel', () => {
 
   it('is needed through a chapter before it is done, and asks readers questions without giving the answer', () => {
     const room = mystery();
-    expect(chapter(room, 'c1')).toMatchObject({ done: false, not_done: ['0 of 2 readers have reported through its last scene'] });
+    expect(chapter(room, 'c1')).toMatchObject({ done: false, not_done: expect.arrayContaining(['0 of 2 readers have reported through its last scene']) });
     const rae = reader('Rae', 's2');
     const asked = room.call(rae, 'get_project', {}).questions;
     expect(asked).toEqual([{ id: expect.stringMatching(/^q/), ask: 'Who poisoned the muffins?' }, { id: expect.stringMatching(/^q/), ask: 'Who swapped the diamond?' }]);
@@ -127,7 +127,8 @@ describe('the reader panel', () => {
     room.call(reader('Ray', 's2'), 'file_report', { kind: 'reader', text: 'Nice.' });
     expect(chapter(room, 'c1').done).toBe(false);
     room.call(reader('Ray', 's2'), 'file_report', { kind: 'reader', text: 'Nice.', read: [{ scene: 's2' }], suspicions: [] });
-    expect(chapter(room, 'c1')).toMatchObject({ done: true });
+    // The panel is done. What is left is that nobody has written down the facts of these scenes.
+    expect(chapter(room, 'c1').not_done).toEqual([expect.stringMatching(/^\d+ checks left on s1, s2$/)]);
     // A hunch is fair play.
     expect(found(room, 'READ-02').filter((one) => one.key.includes('early'))).toEqual([]);
   });
@@ -149,7 +150,7 @@ describe('the reader panel', () => {
     expect(found(room, 'NOTE-01')).toMatchObject([{ scene: 's1', key: 'NOTE-01:s1:lost', outcome: 'fail', severity: 'info', message: expect.stringContaining('2 of 3 readers lost interest') }]);
     expect(chapter(room, 'c1').not_done).toContain('most readers lost interest in s1');
     room.call(author, 'resolve_finding', { finding: 'NOTE-01:s1:lost', reason: 'The night is meant to drag; the next scene pays it off.', disposition: 'note' });
-    expect(chapter(room, 'c1').done).toBe(true);
+    expect(chapter(room, 'c1').not_done.join()).not.toContain('lost interest');
   });
 });
 

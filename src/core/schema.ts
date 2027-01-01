@@ -171,6 +171,7 @@ const NORMALIZERS: Record<string, Normalizer> = {
     format: oneOf(input.format, FORMATS, 'format'), scoring, vision: normalizeVision(input.vision, before?.vision, scoring),
     voice: isObject(input.voice) ? drop({ sample: ids(input.voice.sample)?.map((id) => exists(model, id, 'voice.sample', 'scene')!), manner: text(input.voice.manner, 4000), ...chosenVoice(model, input.voice) }) : undefined,
     quality: normalizeQuality(input.quality, bad),
+    requested: ((list) => (list.length ? list : undefined))([...new Set(asArray(input.requested as string[]).map(String))].map((id) => (['scene', 'chapter', 'book'].includes(model.get(id)?.type ?? '') ? id : bad(`requested lists scenes, chapters or books, and "${id.slice(0, 80)}" is none.`)))),
     narrator: narratorId(model, input.narrator), perspectives: perspectives(model, input.perspectives),
     length: normalizeLength(input.length), continuity: oneOf(input.continuity, ['agents', 'everyone', 'off'] as const, 'continuity'),
     world: isObject(input.world) || typeof input.world === 'string' ? ((world) => drop({ kind: oneOf(world.kind, WORLD_KINDS, 'world.kind'), about: text(world.about, 4000), without: asArray(world.without).map((one) => oneOf(one, DOMAINS, 'world.without')).filter(Boolean) as string[] | undefined }))(isObject(input.world) ? input.world : { kind: input.world }) : undefined,

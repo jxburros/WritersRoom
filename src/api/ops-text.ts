@@ -1,3 +1,5 @@
+import { wroteMost } from '../core/blocks.js';
+import { forwardOps } from './forward.js';
 import { partsOf, printOf, restsOn, secondLook, waiting } from '../core/eyes.js';
 import { continuity, continuityPrint, filedUnder, logOf, normalizeEntries, planAgainstProse, standsPrint, unfiled, type Entry } from '../core/continuity.js';
 import { notLogged, sayDetail } from '../core/details.js';
@@ -29,7 +31,7 @@ import type { Version } from '../core/state.js';
 
 const DETAIL = ['who', 'from', 'to', 'item', 'place', 'audience', 'channel', 'mode', 'technique', 'beat', 'stage'] as const;
 
-const LINK_INPUT = any('A connection: target (a record id), relation, and the passage as quote with optionally block, before, after or occurrence to say which of several. Depending on the relation also who, from, to, place, audience, channel (physical, phone, letter, memory...), only (true: takes part in no other way), item (the contract item it is evidence for), technique (for uses_technique, with stage setup, build or payoff if the trope is larger than the scene) or beat (for lands_beat), with the scene as target if none is given, confidence (0 to 1), note.');
+export const LINK_INPUT = any('A connection: target (a record id), relation, and the passage as quote with optionally block, before, after or occurrence to say which of several. Depending on the relation also who, from, to, place, audience, channel (physical, phone, letter, memory...), only (true: takes part in no other way), item (the contract item it is evidence for), technique (for uses_technique, with stage setup, build or payoff if the trope is larger than the scene) or beat (for lands_beat), with the scene as target if none is given, confidence (0 to 1), note.');
 
 export interface LinkDraft { ops: Op[]; made: Array<{ index: number; id: string; review: string }>; unresolved: Array<{ index: number; error: string; detail?: unknown }>; skipped: Array<{ index: number; why: string; id?: string }> }
 
@@ -125,7 +127,7 @@ export function summary(findings: Finding[]): Record<string, number> {
 const CONTINUITY = 'Each fact of the scene, filed under the person, place, system or subplot it belongs to, and what the scene takes for granted: [{does, subject, about, value, quote, carry}]. does: sets, changes, relies_on, uses (with who) or leaves (with why). subject: a record id; about: which side of it (whereabouts, left_hand; for a tracked thing with, place or state); value: how it stands, in the same words each time; quote: the words that do it; carry: true if the next scene with this subject must deal with it. Left out: the log of the text before is kept. Guide topic continuity.';
 
 /** The log of a scene, against the text it is of. */
-function continuityOp(model: Model, scene: string, revision: string, blocks: Block[], given: unknown, nothing: unknown, asides: unknown = undefined): Op {
+export function continuityOp(model: Model, scene: string, revision: string, blocks: Block[], given: unknown, nothing: unknown, asides: unknown = undefined): Op {
   const entries = normalizeEntries(given ?? [], model);
   const why = typeof nothing === 'string' && nothing.trim() ? nothing.trim().slice(0, 1000) : undefined;
   const set = [...new Set(asArray(asides as string[]).map((one) => String(one).trim().slice(0, 400)).filter(Boolean))].slice(0, 100);
@@ -138,7 +140,7 @@ function continuityOp(model: Model, scene: string, revision: string, blocks: Blo
 }
 
 /** The log of the text before, carried to a new one: entries whose words still stand go on as they were; the rest are kept, and wait for new words. */
-function carriedLog(ctx: Ctx, model: Model, scene: string, parent: string, revision: string, blocks: Block[]): { op: Op; carried: number; needs_quote: Entry[] } | null {
+export function carriedLog(ctx: Ctx, model: Model, scene: string, parent: string, revision: string, blocks: Block[]): { op: Op; carried: number; needs_quote: Entry[] } | null {
   const log = logOf(model, scene, parent);
   if (!log) return null;
   const stands = (quote: string) => blocks.some((block) => block.text.includes(quote));
@@ -334,7 +336,7 @@ const operations: Operation[] = [
       base: str('The revision this was written from. Default: your last draft of the scene, or the published revision.'), assignment: str('The assignment this is for.'), links: list(LINK_INPUT, 'Connections between passages of this draft and the plan.'),
       records: list(any('A record for the plan, as in put_records.'), 'What the draft adds to or changes in the story: events, facts, objects. A writer\'s are saved as proposals.'),
       questions: strings('Open questions for whoever reviews.'), deviations: strings('Where the draft departs from its contract or the plan, and why.'),
-      continuity: list(any('An entry.'), CONTINUITY), nothing_to_log: str('Instead of continuity: why this scene sets nothing and takes nothing for granted.'), asides: strings('Words of the scene, quoted, that no later scene need know: a number or a passer-by said once. What the text says and the log does not is asked about otherwise.'), partial: bool('True if the draft is not finished.'), note: str('A note on this revision.'),
+      continuity: list(any('An entry.'), CONTINUITY), nothing_to_log: str('Instead of continuity: why this scene sets nothing and takes nothing for granted.'), asides: strings('Words of the scene, quoted, that no later scene need know: a number or a passer-by said once. What the text says and the log does not is asked about otherwise.'), partial: bool('True if the draft is not finished.'), note: str('A note on this revision.'), propose: bool('Put it forward at once, so that others can check it, in place of an earlier draft that waits.'),
     }, ['scene']),
     writes: true,
     run: (ctx, input) => {
@@ -379,13 +381,18 @@ const operations: Operation[] = [
       else if ((input.continuity !== undefined && input.continuity !== 'carry') || input.nothing_to_log) ops.push(continuityOp(withPlan, scene.id, revisionId, blocks, input.continuity, input.nothing_to_log, input.asides));
       if (changed) ops.push(usageOp(assignment?.id, { output: estimateTokens(blocks.map((block) => block.text).join('\n\n')) }, `Draft of ${scene.id}`));
       if (assignment) ops.push({ op: 'patch', id: assignment.id, set: { drafts: { ...(assignment.data.drafts ?? {}), [scene.id]: revisionId }, status: input.partial === true ? 'active' : 'submitted', rounds: (assignment.data.rounds ?? 0) + (changed ? 1 : 0) } });
+      // A finished draft is everybody's to read and to mend, so nobody keeps it.
+      const lease = input.partial === true ? undefined : ctx.engine.state.leases.get(String(assignment?.data.lease ?? ''));
+      if (lease && lease.released === undefined) ops.push({ op: 'release', id: lease.id });
+      const forward = input.propose === true && input.partial !== true ? forwardOps(ctx, scene.id, revisionId, { title: `Publish ${scene.id}`, ...(assignment ? { assignment: assignment.id } : {}) }) : null;
+      if (forward) ops.push(...forward.ops, ...(assignment ? [{ op: 'patch' as const, id: assignment.id, set: { change: forward.change } }] : []));
       if (!ops.length) return { ok: true, unchanged: true, revision: revisionId, unresolved: links.unresolved, skipped: links.skipped, snapshot: ctx.snapshot };
       const written = ctx.write(ops, { reason: typeof input.note === 'string' ? input.note : `Draft of ${scene.id}` });
       // The checks, as they would come out if this draft were the published text.
       const after = ctx.preview([{ op: 'patch', id: scene.id, set: { revision: revisionId } }]);
       const findings = validate(after, { scenes: [scene.id] });
       return {
-        ok: true, tx: written.tx, snapshot: written.snapshot, revision: revisionId, label: `r${changed ? (parent?.number ?? 0) + 1 : parent!.number}`, parent: changed ? parent?.id ?? null : parent!.parent, published: false,
+        ok: true, tx: written.tx, snapshot: written.snapshot, revision: revisionId, label: `r${changed ? (parent?.number ?? 0) + 1 : parent!.number}`, ...(forward ? { change: forward.change } : {}), parent: changed ? parent?.id ?? null : parent!.parent, published: false,
         blocks: blocks.map((block) => ({ id: block.id, words: wordCount(block.text), ...(parent && !parent.blocks.some((old) => old.id === block.id && old.text === block.text) ? { changed: true } : {}), ...(block.from ? { from: block.from } : {}) })),
         links: links.made, unresolved: links.unresolved, skipped: links.skipped, records: plan.ids,
         connections: connectionsAcross(after, scene.id, scene.data.revision, revisionId),
@@ -537,6 +544,7 @@ const operations: Operation[] = [
       if (!revision || revision.scene !== scene.id) throw new RoomError(input.revision ? 'not_found' : 'invalid', input.revision ? `Scene ${scene.id} has no revision ${input.revision}.` : `${scene.id} has no published text to sign for. Name the draft that was read.`);
       // A review of one's own text is no review.
       if (ctx.actor.kind === 'agent' && !policyOf(ctx.model.project()).selfReview && revision.version.madeBy.id === ctx.actor.id) throw new RoomError('missing_authority', 'You wrote this text, so someone else has to sign its review.');
+      if (ctx.actor.kind === 'agent' && !policyOf(ctx.model.project()).selfReview && wroteMost(ctx.model, revision.id, ctx.actor.id)) throw new RoomError('missing_authority', 'Most of this text is yours, whoever mended it last, so someone else has to sign its review.');
       const frame = typeof input.frame === 'string' && input.frame ? input.frame : MAIN_FRAME;
       if (!ctx.model.frames(scene.id).some((one) => one.id === frame)) throw new RoomError('not_found', `Scene ${scene.id} has no frame ${frame}.`);
       const people = (value: unknown) => asArray(value as string[]).map((id) => ctx.need(id).id);

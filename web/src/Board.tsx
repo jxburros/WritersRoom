@@ -14,6 +14,39 @@ interface Work {
   budget: { tokens?: number; cost?: number; rounds?: number } | null;
 }
 
+interface Todo {
+  total: number;
+  by_kind: Record<string, number>;
+  tasks: Array<{ task: string; do: string; what: string; scene?: string; because?: string[]; taken_by?: string }>;
+  waits_for_the_author?: string[];
+  team?: string;
+}
+const DOES: Record<string, string> = { plan: 'to plan', audition: 'for the voice', draft: 'to write', forward: 'to put forward', mend: 'to mend', reread: 'to read again', check: 'to check', agree: 'to agree', approve: 'to approve', commit: 'to make', read: 'to read' };
+
+/** The list that every agent gets its next piece of work from. */
+function ToDo() {
+  const [all, setAll] = useState(false);
+  const list = useLoad<Todo>('todo', () => call('next_task', { list: true, limit: 200 }));
+  if (list.error && !list.data) return <ErrorNote error={list.error} onRetry={list.reload} />;
+  if (!list.data) return null;
+  const { total, by_kind: kinds, tasks, waits_for_the_author: yours } = list.data;
+  const shown = all ? tasks : tasks.slice(0, 12);
+  return (
+    <section id="board-todo">
+      <h2>What there is to do <span className="count">{total}</span></h2>
+      {yours?.length ? <><h3>Waits for you</h3><ul className="tight">{yours.map((one, index) => <li key={index}>{one}</li>)}</ul></> : null}
+      <p className="small muted">{total ? `${Object.entries(kinds).map(([kind, count]) => `${count} ${DOES[kind] ?? kind}`).join(', ')}. ` : 'Nothing is open. '}Agents take the next piece from this list, one at a time, and never what they made themselves. Any change brings up what it touches.</p>
+      {shown.length ? (
+        <table className="table">
+          <thead><tr><th scope="col">Work</th><th scope="col">What</th><th scope="col">Why</th><th scope="col">Who has it</th></tr></thead>
+          <tbody>{shown.map((one) => <tr key={one.task}><td><Tag>{DOES[one.do] ?? one.do}</Tag></td><th scope="row">{one.scene ? <a href={href(`scene/${one.scene}`)}>{one.what}</a> : one.what}</th><td className="small">{one.because?.slice(0, 2).join(' ') ?? ''}{(one.because?.length ?? 0) > 2 ? ` And ${one.because!.length - 2} more.` : ''}</td><td className="small">{one.taken_by ?? <span className="muted">nobody yet</span>}</td></tr>)}</tbody>
+        </table>
+      ) : null}
+      {tasks.length > 12 ? <button className="btn small quiet" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show ${tasks.length === total ? `all ${total}` : `the first ${tasks.length}`}`}</button> : null}
+    </section>
+  );
+}
+
 const STATES: Array<{ id: string; label: string; says: string }> = [
   { id: 'needs_reconciliation', label: 'Needs another look', says: 'Something this work read has changed since. The draft is kept; it has to be checked against what is there now.' },
   { id: 'blocked', label: 'Blocked', says: 'Given back as unable to go on until something else happens.' },
@@ -94,6 +127,8 @@ export function Board() {
         <label className="check small"><input type="checkbox" checked={all} onChange={(event) => setAll(event.target.checked)} /> Also show finished work</label>
       </header>
 
+      <ToDo />
+
       <section className="board-sum">
         <div>
           <h2>Spent</h2>
@@ -122,7 +157,7 @@ export function Board() {
         <h2>Work <span className="count">{work.data.total}</span></h2>
         {!assignments.length ? (
           <Empty title={all ? 'No work has been taken on yet.' : 'Nobody is working on anything now.'}>
-            <p>An agent takes on a scene with claim_work. It then shows here with what it reserved, what it assumes, what it has drafted and what it has spent.</p>
+            <p>An agent takes on a scene with next_task. It then shows here with what it reserved, what it assumes, what it has drafted and what it has spent.</p>
           </Empty>
         ) : (
           <table className="table board">

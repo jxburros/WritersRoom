@@ -121,9 +121,12 @@ export interface PassageAnswer {
   notes: RecordFull[];
 }
 
-export interface OutlineScene { id: string; title: string | null; book: string | null; chapter: string | null; order: number; state?: string; revision: string | null; words: number; blocking?: number; warnings?: number; has_contract?: boolean }
+export interface OutlineScene { id: string; title: string | null; book: string | null; chapter: string | null; order: number; state?: string; standing?: string; checks?: number; revision: string | null; words: number; blocking?: number; warnings?: number; has_contract?: boolean }
+
+export interface StoryDone { done: boolean; scenes: { asked: number; written: number; published: number }; checks: number; final_reading: 'later' | 'due' | 'done'; missing: string[] }
 
 export interface Project {
+  story?: StoryDone | null;
   exists: boolean;
   project: (Record<string, any> & { rev: string }) | null;
   policy: { selfReview: boolean; agentApproval: boolean; delegates: string[]; approvals: number; waiveBlocking: string[] };
