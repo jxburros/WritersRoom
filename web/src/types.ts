@@ -125,7 +125,10 @@ export interface OutlineScene { id: string; title: string | null; book: string |
 
 export interface StoryDone { done: boolean; scenes: { asked: number; written: number; published: number }; checks: number; final_reading: 'later' | 'due' | 'done'; missing: string[] }
 
+export interface AuditionDraft { revision: string; scene: string; by: string; note: string }
+
 export interface Project {
+  voice?: { chosen: { kind: 'chosen'; revision: string; scene: string; why: string } | { kind: 'sample'; scenes: string[] } | null; audition: AuditionDraft[] };
   story?: StoryDone | null;
   exists: boolean;
   project: (Record<string, any> & { rev: string }) | null;
