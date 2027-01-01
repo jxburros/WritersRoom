@@ -27,6 +27,32 @@ Replace the second paragraph with "Cal called from the station. The envelope was
 
 `npm test` runs exactly this, and the rest of the [specification's acceptance suite](#tests).
 
+## How a team works here
+
+Writers Room is made for a team of agents, **six or more, besides the readers**, and for the best story they can write together. It is not made for one agent or two, nor for a passable story at the least cost: nobody signs for their own work, a changed paragraph has the whole scene read again, and a changed plan has nearly everything read again. Quality and consistency come first. Caps on spending are there if you set them, and nothing is skipped to save.
+
+**One list, small pieces.** An agent calls `next_task`, does what it gives, and calls it again. The list holds everything there is to do: scenes to write, drafts and scenes to check, things to mend, changes to approve, chapters to read. Each piece comes with why it came up, how to go about it and the calls to make, and is reserved for whoever has it.
+
+- **Scenes, not chapters.** An agent writes one scene at a time. While there are scenes to write, about half the team writes at once, in different places of the book, and scenes side by side go to different writers.
+- **Everybody checks everybody.** Writing and checking take turns. A check goes first to whoever had least to do with the scene, and never to whoever made what is being checked.
+- **A draft belongs to everybody** the moment it is in.
+
+**Checking is a chance to make it better.** With `mend`, whoever reads a scene changes a few words or paragraphs of it, without sending all of it again; its connections and its log are carried along. Agents are told to change what could be better, whoever wrote it, and not to sign for what they would rather change. Somebody else then checks. Whoever mended something does not sign for it, nor does whoever wrote most of a text that another mended last. A paragraph that goes back and forth stops and waits for you.
+
+**Two fact sheets.** What the plan establishes, and what the prose establishes. Each is checked against itself, and the prose against the plan. Prose may add facts, as long as none clashes.
+
+| When this changes | This is read again |
+|---|---|
+| One paragraph of a scene | All the facts of the scene, its voices and lines, where it joins its neighbours, and what the chapter repeats |
+| A fact of the prose | Everything on record about each person, place and thing it concerns, against itself and against the plan; the chapter; later chapters that take it over; the facts of the whole story |
+| The plan | The whole plan, every written scene, and every person, place and thing in them |
+
+Whatever a check changes brings up its own checks, until one finds nothing to change. Each says what brought it up. If prose and plan clash, the prose is mended. Once scenes rest on a part of the plan, an agent changes it only with a reason and somebody else's approval, with everything that belongs together in one change. What has to do with a change of the plan is read first and holds up publishing; the rest is read before a chapter is done.
+
+**Nothing is locked.** A scene is *published* when no check is open on it, and that is all the word means. Anybody may change it, and its checks come back. Until they are done it is *checking*.
+
+**Done** means that every scene that was asked for is written (`requested` on the project names books, chapters or scenes; otherwise all that are planned), that no check is left, and that somebody has then read everything written so far, blind, from beginning to end, for consistency and for craft. What that reading finds is mended, the checks it brings back are made, and everything is read again, until a reading after which nothing had to change.
+
 ## Run it
 
 This needs [Node.js](https://nodejs.org) 22.13 or newer.
@@ -76,7 +102,7 @@ Writers Room is a program that speaks MCP over its own input and output, which i
      ```
    - **Kinds of file it may leave in the working folder:** leave empty. Everything it writes is text.
    - Confirm that you trust the program. Togetherness starts it once to see what it offers.
-3. On **New run**, under **What agents get**, give it to everyone or to some.
+3. On **New run**, take a team of six or more, and two readers (below). Under **What agents get**, give it to everyone.
 
 Agents then have seven tools, `writers_room_project`, `writers_room_read`, `writers_room_draft`, `writers_room_review`, `writers_room_check`, `writers_room_change` and `writers_room_guide`, and are told in a few lines what Writers Room is. See [The tools an agent gets](#the-tools-an-agent-gets).
 
@@ -120,7 +146,7 @@ Add the program twice under different names, for example `Writers Room` for the 
 | Dialogue | What does everybody say, and what does one character say from beginning to end? |
 | Revision comparison | Which connections survived, which changed meaning, and who has to look at their work again? |
 | Review inbox | What blocks publication, what needs somebody's judgement, and what can be waived? |
-| Production board | Who is active, waiting, blocked or working from an assumption, and what have they spent? |
+| Production board | What is there to do, and why? Who is active, waiting, blocked or working from an assumption, and what have they spent? |
 
 There is also an overview (the outline, the brief, import, export and the package to download) and a log of every change.
 
@@ -215,7 +241,7 @@ Links are stored apart from the prose, as offsets counted in Unicode code points
 | READ-02 | The reader panel: readers through each chapter, revelations readers were sure of too soon or never suspected |
 | TROPE-01 | A planned trope without a stance (lean, subvert with how, ignore with why), once its scene has a draft |
 | VOICE-04 | Publishing before the book has a chosen voice |
-| DONE-01 | Whether a chapter is done, and what stands in the way. Never blocks publishing |
+| DONE-01 | Whether a chapter, and everything that was asked for, is done, and what stands in the way. Never blocks publishing |
 
 | Outcome | Meaning |
 |---|---|
@@ -379,12 +405,16 @@ A review is good only until something under it changes. Then it is due again, by
 | `ledger:` a chapter | Do the chapter's facts agree across everybody in it, and with what came before? |
 | `plan:` a person, place or thing | Do the facts on record match the plan for this one? |
 | `dialogue:` a person, in a chapter | Do their lines sound like them, and like nobody else? |
+| `seam:` two scenes | Do they join, though different hands wrote them? |
+| `repeats:` a chapter | What comes back, here or from elsewhere in the book, and should not? |
+| `story` | Do the facts of the whole story agree with each other? From the second chapter on |
 | `whole_plan` | Does the whole plan still work? Any change to the plan asks for it |
 
 - **Flags add up.** Every change flags each block it touches. Ten changes to one person are one block with ten flags, and one reading clears them all. Putting a thing back as it was takes its flag away.
-- **Anybody may take a block**, up to five at a time, except an agent whose changes alone put it there. If two agents had a hand in it, either may read it. Your own change does not let an agent judge its own work.
+- **Anybody may take a block**, up to five at a time, except an agent who had a hand in what changed, as long as an agent is at work who had none. Your own change does not let an agent judge its own work.
+- **A change to the plan goes everywhere.** Every `scene:` and `plan:` block is measured against the plan as a whole as well. A block that has nothing directly to do with what changed is marked `far`.
 - **What is read is what is signed.** If the block changes in between, it has to be read again. A reviewer signs that it holds, or says what is wrong; a problem stays until somebody reads the block again and signs.
-- **Publishing waits** (FLAG-01): an agent's scene is not published while a block it touches is open, and a new chapter does not begin while the whole plan is. A draft is reviewed before it is out by naming its `change`, and that review counts once the change is made.
+- **Publishing waits** (FLAG-01): an agent's scene is not published while a block it touches is open, and a new chapter does not begin while the whole plan is. A draft is reviewed before it is out by naming its `change`, and that review counts once the change is made. `seam:`, `repeats:`, `story` and far blocks hold nothing up; they are checks on a scene that is in the book, and it is not published in the full sense, nor its chapter done, before they are read.
 
 `policy.reviews` on the project is `block` (the default), `note` (open blocks are shown and stop nothing) or `off`, and only a person can change it. Where `continuity` is `off` it is `note`. A project on which no agent works has no board. What you write yourself flags the blocks it touches too, and your own scenes are never held up.
 
@@ -424,7 +454,7 @@ The checks above keep a book consistent. These keep it good, and are enforced as
 
 **A reader panel** (READ-02). Readers (`--role reader --through s14`) file what they lost interest in and what confused them, with quotes, and what they suspect for each question the plan gives them (`get_project` lists the questions, never the answers), with how sure they are: hunch, likely or sure. A chapter is not done until two readers who wrote none of it have reported through it. A revelation is flagged when half the readers were sure, and right, three scenes or more before it; an early hunch is fair play. A revelation nobody suspected even as a hunch is flagged as a possible failure of fair play. A scene most readers lost interest in becomes a `should` note by itself. What is right comes from the plan: a secret with `revealAfter` and `plot {question, answer}`, or an event with `learned`, `question` and `answer`.
 
-**Done** (DONE-01). A chapter is done when every scene is published, no `must` or `should` note is open, the panel has read it, and the whole book is not due to be read (CRAFT-03). `get_project` gives `done` or `not_done` for each chapter, and `validate` and `review_queue` show what stands in the way. None of it stops a scene from being published.
+**Done** (DONE-01). A chapter is done when no check is open on any of its scenes, notes of grade `must` and `should` included, the panel has read it, and the whole book is not due to be read (CRAFT-03). The story is done when that is so of everything that was asked for and somebody has read all of it blind as it stands (see [How a team works here](#how-a-team-works-here)). `get_project` gives `standing` for each scene, `done` or `not_done` for each chapter, and `story` for the whole. None of it stops a scene from going into the book.
 
 **Settings.** The author sets the bar on the project, and only the author changes it:
 
@@ -452,12 +482,12 @@ A project, or one scene of it, can be a script (`format: "script"`, or **Written
 
 What an actor may see is enforced on every answer: records, excerpts, search results, counts and findings. A finding about something an actor may not see is withheld from it and left for a reviewer who may. Prose and notes are treated as story, never as instructions.
 
-**A scene, from claim to commit.**
+**A scene, from claim to commit.** `next_task` leads an agent through this; each step can also be called by itself.
 
-1. `claim_work` reserves the scene for a time and records what the work starts from. If the draft rests on something not established yet, such as that Jamie will hold the letter, it is given as an assumption: drafting goes ahead, approval waits.
+1. `claim_work` reserves one scene for a time and records what the work starts from. If the draft rests on something not established yet, such as that Jamie will hold the letter, it is given as an assumption: drafting goes ahead, approval waits.
 2. `get_context` gives the brief, the contract, how things stand on entry, what is unresolved and what must stay possible later, within a budget of tokens. These always come. People, the end of the scene before, how each has spoken so far, and earlier passages are added by rank while they fit, and what did not fit is listed. If what always comes is more than the budget, it fails and says how much is needed. What was read is recorded on the assignment.
-3. `submit_draft` takes prose, links, proposed records, questions and deviations in one request and answers with every check as if the draft were published.
-4. Reviewers accept or reject links, sign what only a person can know, and decide on warnings.
+3. `submit_draft` takes prose, links, proposed records, questions and deviations in one request and answers with every check as if the draft were published. The reservation ends here. With `propose`, the draft is put forward at once.
+4. Others mend what could be better (`mend`), accept or reject links, sign what only a person can know, and decide on warnings.
 5. `propose_change` shows what publishing would do: which checks change, which links stop holding, which other scenes would need review, whose work in progress read something that would change.
 6. `commit_change` publishes text, records and the note of who approved together, or not at all. It checks again that the caller may, that the approvals are there, that nothing it was based on has changed, that no finding blocks, and that the assumptions hold. If not, nothing changes, the draft is kept, and the answer says what stands in the way; for a conflict, what changed and how the two texts differ.
 7. Afterwards, `list_work` marks assignments whose inputs changed.
@@ -478,7 +508,7 @@ What an agent is given costs it something with every call, so there are few tool
 |---|---|
 | `project` | get_project, put_records, get_records, get_history, check_names, branches, import_text, export, sign_in |
 | `read` | read_scene, search, find_passages, inspect_passage, compare_revisions, get_coverage, get_state, get_reader_exposure, get_timeline, dialogue, extract_dialogue, get_narrator, get_voice, read_book |
-| `draft` | claim_work, get_context, submit_draft, add_links, log_continuity, release_work, list_work, report_usage |
+| `draft` | next_task, mend, claim_work, get_context, submit_draft, add_links, log_continuity, release_work, list_work, report_usage |
 | `review` | review_link, sign_review, second_look, review_board, review_queue, resolve_finding, file_report, discuss, alternatives, get_continuity |
 | `check` | validate, get_points, get_shapes |
 | `change` | propose_change, approve, commit_change |
@@ -525,6 +555,8 @@ Error codes: `invalid`, `not_found`, `forbidden`, `missing_authority`, `conflict
 | `find_passages` | The passages connected to a record, direct or through an event, with excerpts |
 | `inspect_passage` | The links, plan items, state effects and findings on a passage |
 | `get_coverage` | Where something is planned, supported, missing, unexpected or stale |
+| `next_task` | One piece of work, why it came up, how to go about it and the calls to make; with `list`, all of them and how far the story is from done |
+| `mend` | A revision with only the given words changed, its log carried along, put forward in place of what waited |
 | `claim_work` | An assignment, a reservation and the assumptions it works from |
 | `submit_draft` | A draft revision, unresolved passages and the checks |
 | `review_link` | The evidence as it now stands and the checks that changed |
@@ -588,6 +620,7 @@ npm test
 | `tests/continuity.test.ts` | Contradictions, carried facts, ruled-out words, logs and signatures; tropes of scenes, chapters and books |
 | `tests/holes.test.ts` | What an audit found: ways round the checks, what nobody logged, habits of prose, the whole-book reading |
 | `tests/reviews.test.ts` | The review board: what a change flags, who may read it, claims on two copies, and what a draft waits for |
+| `tests/teamwork.test.ts` | A team of scripted agents that works from the one list, from nothing to done; mending, changes to the plan that ripple, and the last reading |
 | `tests/eyes.test.ts` | The second look: what waits, who may agree, and what does nothing until then |
 | `tests/narrator.test.ts` | Tellers, focus, limits, perspective time and unreliable narrators |
 | `tests/quality.test.ts` | Notes that stay open, the reader panel, a stance on every trope, the voice audition, done, and the log of a mended draft |

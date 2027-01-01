@@ -199,7 +199,8 @@ describe('milestone 3: parallel production', () => {
     expect(books[0]).toContain('slid the envelope');
     expect(books[0]).toContain('opened the letter');
     expect(books[0]).toContain('mended a net');
-    expect(home.call(ann, 'validate', {}).findings).toEqual([]);
+    // Nothing is wrong. That nobody has read all of it blind yet is told, and is all that is.
+    expect(home.call(ann, 'validate', {}).findings.map((one: any) => one.key)).toEqual(['DONE-01:-:story']);
     expect(home.call(ann, 'get_history', {}).changes.filter((change: any) => change.status === 'rejected')).toHaveLength(1);
     expect(new Set([home, rooms.a, rooms.b, rooms.c].map((room) => room.engine.snapshot())).size).toBe(1);
     // The folder itself tells nobody the secret.

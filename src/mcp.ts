@@ -37,7 +37,7 @@ export const TOOL_CAP = 2000;
 export const GROUPS: Array<{ name: string; about: string; actions: string[] }> = [
   { name: 'project', about: 'The project and its plan: records, names, history, branches, import and export.', actions: ['get_project', 'put_records', 'get_records', 'get_history', 'check_names', 'branches', 'import_text', 'export', 'sign_in'] },
   { name: 'read', about: 'Read the story: scenes, passages and their connections, how things stand at a point, timeline, dialogue, voices, the whole book.', actions: ['read_scene', 'search', 'find_passages', 'inspect_passage', 'compare_revisions', 'get_coverage', 'get_state', 'get_reader_exposure', 'get_timeline', 'dialogue', 'extract_dialogue', 'get_narrator', 'get_voice', 'read_book'] },
-  { name: 'draft', about: 'Write: take work on, get its context, submit drafts with their connections and continuity log, give work back.', actions: ['claim_work', 'get_context', 'submit_draft', 'add_links', 'log_continuity', 'release_work', 'list_work', 'report_usage'] },
+  { name: 'draft', about: 'Work: next_task first. Write scenes, and mend anybody\'s.', actions: ['next_task', 'mend', 'claim_work', 'get_context', 'submit_draft', 'add_links', 'log_continuity', 'release_work', 'list_work', 'report_usage'] },
   { name: 'review', about: 'Review others\' work: connections, signatures, the plan, the review board, findings, notes and reports.', actions: ['review_link', 'sign_review', 'second_look', 'review_board', 'review_queue', 'resolve_finding', 'file_report', 'discuss', 'alternatives', 'get_continuity'] },
   { name: 'check', about: 'Run the checks, and see points for interest and the shapes a story can take.', actions: ['validate', 'get_points', 'get_shapes'] },
   { name: 'change', about: 'Publish: put a change forward, approve it, make it.', actions: ['propose_change', 'approve', 'commit_change'] },
@@ -67,9 +67,11 @@ export const SUMMARY: Record<string, string> = {
   get_narrator: "who tells each scene, whose view, what they may know",
   get_voice: "how the narration and each speaker sound; blind listening",
   read_book: "the whole book for one reader, with the questions to answer",
-  claim_work: "reserve scenes and record what the work rests on",
-  get_context: "what to know before writing a scene, within a budget",
-  submit_draft: "save a draft with its connections and continuity log; get every check",
+  next_task: "your next piece of work, from one list for all",
+  mend: "change part of any scene, also one in the book",
+  claim_work: "reserve a scene",
+  get_context: "what to know before writing a scene",
+  submit_draft: "save a draft with connections and log",
   add_links: "connect passages to the plan",
   log_continuity: "what a text sets, changes and relies on",
   release_work: "give an assignment back, with a note",
@@ -147,7 +149,7 @@ export class McpServer {
     this.room.add(
       {
         name: 'guide',
-        description: `How Writers Room works, by topic, and what each action takes. A topic: ${Object.keys(GUIDE).join(', ')}. An action's name (such as submit_draft): what it does and its options in full. Nothing: the instructions and every action by tool.`,
+        description: `How Writers Room works, by topic, and what each action takes. A topic: ${Object.keys(GUIDE).join(', ')}. An action's name (such as submit_draft): what it does and its options in full. Nothing: every action.`,
         input: object({ topic: str('A topic or an action.') }),
         reader: true,
         run: (ctx, input) => {

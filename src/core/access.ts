@@ -80,6 +80,8 @@ export function refusal(actor: ActorRef, op: Op, before: Before | undefined, pol
     if ('vision' in setting && !has(actor, 'author')) return 'The vision is the author\'s. Only the author can change it.';
     // The bar the work is held to is the author's, whoever runs the project.
     if ('quality' in setting && JSON.stringify(setting.quality ?? null) !== JSON.stringify(before?.data.quality ?? null) && !has(actor, 'author')) return 'The quality settings are the author\'s. Only the author can change them.';
+    // What was asked for is not made less by whoever has to deliver it.
+    if ('requested' in setting && actor.kind === 'agent' && before?.data.requested !== undefined && JSON.stringify(setting.requested ?? null) !== JSON.stringify(before.data.requested)) return 'What was asked for is settled. Only a person can change it.';
     if ('voice' in setting && (setting.voice?.chosen ?? null) !== (before?.data.voice?.chosen ?? null)) {
       const chooser: Role[] = Array.isArray(before?.data.quality?.chooser) ? before!.data.quality.chooser : ['author'];
       if (!actor.roles.some((role) => role === 'author' || chooser.includes(role))) return `The voice of the book is chosen by ${chooser.join(' or ')}.`;

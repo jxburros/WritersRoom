@@ -7,8 +7,6 @@ import { scoringOf, visionOf } from './points.js';
 import type { Version } from './state.js';
 import { normalizeWords } from './text.js';
 import { asArray, compare, hashOf, isObject } from './util.js';
-import { waiverStands } from './eyes.js';
-import { wantsReading } from './wholebook.js';
 import { enforcedFor } from './continuity.js';
 
 /**
@@ -288,31 +286,3 @@ export const auditionOf = (model: Model): Array<{ revision: string; scene: strin
 
 /** Whether a chapter is held to the panel and to done: as continuity is, where agents wrote, or everywhere if the project says so. */
 export const heldTo = (model: Model, scenes: SceneInfo[]): boolean => enforcedFor(model) === 'everyone' || scenes.some((scene) => model.published(scene.id)?.version.madeBy.kind === 'agent');
-
-export interface ChapterDone { chapter: string; title: string | null; done: boolean; missing: string[] }
-
-/** Whether each chapter is done: every scene out, no note open that has to be dealt with, read by the panel, and the book read whole when it is due. */
-export function doneOf(model: Model): ChapterDone[] {
-  return model.memo('quality.done', () => {
-    const quality = qualityOf(model);
-    const notes = notesOf(model).filter((one) => one.grade !== 'author' && openNote(one));
-    const lost = lostStretches(model).filter((one) => one.stands && !model.all('waiver').some((waiver) => waiver.data.finding === `NOTE-01:${one.scene}:lost` && waiver.data.withdrawn !== true && waiverStands(model, waiver)));
-    const all = model.scenes();
-    return [...model.all('chapter')].sort((a, b) => compare(a.data.order ?? 0, b.data.order ?? 0)).flatMap((chapter): ChapterDone[] => {
-      const scenes = all.filter((scene) => scene.chapter === chapter.id);
-      if (!scenes.length || !heldTo(model, scenes)) return [];
-      const missing: string[] = [];
-      const unwritten = scenes.filter((scene) => !model.published(scene.id));
-      if (unwritten.length) missing.push(`not published: ${unwritten.map((scene) => scene.id).join(', ')}`);
-      const mine = new Set(scenes.map((scene) => scene.id));
-      const open = notes.filter((one) => mine.has(one.scene));
-      if (open.length) missing.push(`${open.length} note${open.length === 1 ? '' : 's'} open (${open.map((one) => `${one.grade} ${one.id}`).join(', ')})`);
-      const bored = lost.filter((one) => mine.has(one.scene));
-      if (bored.length) missing.push(`most readers lost interest in ${bored.map((one) => one.scene).join(', ')}`);
-      if (quality.readers.min > 0) { const panel = panelOf(model, chapter.id); if (panel.length < quality.readers.min) missing.push(`${panel.length} of ${quality.readers.min} readers have reported through its last scene`); }
-      const book = scenes[0]!.book;
-      if (wantsReading(model, book)) missing.push('the book is due to be read whole (read_book)');
-      return [{ chapter: chapter.id, title: chapter.data.title ?? null, done: !missing.length, missing }];
-    });
-  });
-}

@@ -4,15 +4,18 @@ import { craftView } from '../core/craft/catalog.js';
 import type { Op } from '../core/journal.js';
 import { allLinks } from '../core/links.js';
 import { Model } from '../core/model.js';
+import { logOf } from '../core/continuity.js';
+import { restsOn } from '../core/eyes.js';
 import { lengthOf } from '../core/length.js';
 import { askedByPeople, bannedNames, HOW_TO_NAME, isRequested, mayUseAnyName, NAME_KINDS, namesWords, requestedNames, unaskedFor } from '../core/names.js';
-import { gate, validate } from '../core/rules.js';
+import { gate, openChecks, validate } from '../core/rules.js';
 import { BANNED_PHRASES, phraseAsked, phrasesIn } from '../core/craft/phrases.js';
-import { auditionOf, baselineOf, doneOf, questionsOf } from '../core/quality.js';
+import { doneOf, standingOf, storyDone } from '../core/done.js';
+import { auditionOf, baselineOf, questionsOf } from '../core/quality.js';
 import { normalizeRecord, PLAN_KINDS, slug } from '../core/schema.js';
 import type { Version } from '../core/state.js';
 import { wordCount } from '../core/text.js';
-import { asArray, compare, isId, isObject, newId, page, randomWord, RoomError, same } from '../core/util.js';
+import { asArray, compare, hashOf, isId, isObject, newId, page, randomWord, RoomError, same } from '../core/util.js';
 import { any, bool, list, object, PAGING, SNAPSHOT, str, strings, View, type Ctx, type Operation } from './room.js';
 import { brief, record, who } from './present.js';
 
@@ -142,23 +145,64 @@ export function planOps(ctx: Ctx, records: Array<Record<string, any>>): { ops: O
 
 function fail(message: string): never { throw new RoomError('invalid', message); }
 
+// ---- what changes the plan once there is prose ----
+
+/** Kinds of record that prose is written from. How a scene or a chapter is planned has a look of its own. */
+const STANDS = new Set(['project', 'book', 'object', 'fact', 'event', 'relationship']);
+/** Saying how sure something is, how somebody sounds or how the work is done does not change what is so. */
+const HOW = new Set(['status', 'provenance', 'voice', 'quality', 'craft', 'scoring', 'requested', 'policy', 'budget', 'length', 'continuity']);
+
+/** Of some changes to the plan, the records they alter or take out that written scenes rest on. Adding to the plan is free. */
+function altered(ctx: Ctx, ops: Op[]): Version[] {
+  const { model } = ctx;
+  const rests = model.memo('plan.rests', () => new Set(model.scenes().filter((scene) => model.published(scene.id)).flatMap((scene) => [...restsOn(model, scene), ...(logOf(model, scene.id)?.entries ?? []).map((one) => one.subject)])));
+  const empty = (value: unknown) => value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length);
+  const adds = (was: any, now: any): boolean => empty(was) || (Array.isArray(was) && Array.isArray(now) && was.every((one) => now.some((other) => same(one, other)))) || (isObject(was) && isObject(now) && Object.keys(was).every((key) => same(was[key], now[key]) || adds(was[key], now[key])));
+  return ops.flatMap((op) => {
+    if (op.op !== 'patch' && op.op !== 'delete') return [];
+    const record = model.get(op.id);
+    if (!record || !STANDS.has(record.type) || ['proposed', 'unknown', 'inferred'].includes(record.data.status)) return [];
+    const { data } = record;
+    if (![record.id, data.subject, data.object, data.from, data.to, data.scene, ...asArray(data.participants as any[]).map((one) => one?.id)].some((id) => typeof id === 'string' && rests.has(id))) return [];
+    return op.op === 'delete' || Object.entries(op.set).some(([key, value]) => !HOW.has(key) && !adds(data[key], value)) ? [record] : [];
+  });
+}
+
+/** What an agent says about changing the plan under scenes that are written: why, and not the same thing back and forth. */
+export function guardPlan(ctx: Ctx, ops: Op[], why: unknown): void {
+  if (ctx.actor.kind !== 'agent') return;
+  const mine = altered(ctx, ops);
+  if (!mine.length) return;
+  if (!String(why ?? '').trim()) throw new RoomError('invalid', `Written scenes rest on ${mine.map((one) => ctx.model.name(one.id)).join(', ')}. Say in rationale why the plan has to change, and not the prose.`);
+  for (const record of mine) {
+    const op = ops.find((one) => (one.op === 'patch' || one.op === 'delete') && one.id === record.id)!;
+    const next = op.op === 'patch' ? hashOf(Object.fromEntries(Object.entries({ ...record.data, ...op.set }).filter(([, value]) => value !== null && value !== undefined))) : '';
+    const past: string[] = [];
+    for (let at: Version | undefined = record, hops = 0; at && hops < 500 && at.actor.kind === 'agent'; hops += 1) { const print = hashOf(at.data); if (past[0] !== print) past.unshift(print); at = at.prev && at.prev !== at.rev ? ctx.model.state.versionAt(at.id, at.prev) : undefined; }
+    if (past.length > new Set(past).size && past.includes(next)) throw new RoomError('missing_authority', `${ctx.model.name(record.id)} has been changed back and forth. It stays as it is until the author decides: ask with discuss, kind question.`, { waits_for: 'author', record: record.id });
+  }
+}
+
 function outline(ctx: Ctx): unknown {
   const { model, view } = ctx;
   const findings = view.full ? validate(model, { includePassing: false }) : [];
+  const left = openChecks(model);
+  const done = doneOf(model, left);
   const scenes = model.scenes().filter((scene) => view.text(scene.id)).map((scene) => {
     const revision = model.published(scene.id);
     const mine = findings.filter((finding) => finding.scene === scene.id);
     const { blocking, undisposed } = gate(mine);
     return {
-      id: scene.id, title: scene.data.title ?? null, book: scene.book, chapter: scene.chapter, order: scene.index + 1, ...(view.clearance === 'reader' ? {} : { state: scene.data.state ?? 'planned' }),
+      id: scene.id, title: scene.data.title ?? null, book: scene.book, chapter: scene.chapter, order: scene.index + 1, ...(view.clearance === 'reader' ? {} : { state: scene.data.state ?? 'planned', standing: standingOf(model, left, scene.id) }),
       revision: revision ? `r${revision.number}` : null, words: revision ? revision.blocks.slice(0, view.blocksUpTo(scene.id)).reduce((sum, block) => sum + wordCount(block.text), 0) : 0,
-      ...(view.full ? { blocking: blocking.length, warnings: undisposed.length, has_contract: Boolean(model.get(scene.data.contract)) } : {}),
+      ...(view.full ? { blocking: blocking.length, warnings: undisposed.length, checks: left.scenes.get(scene.id)?.length ?? 0, has_contract: Boolean(model.get(scene.data.contract)) } : {}),
     };
   });
   const present = (version: Version) => ({ id: version.id, title: version.data.title ?? null, order: version.data.order ?? null });
   return {
     books: view.clearance === 'reader' ? [] : model.all('book').sort((a, b) => compare(a.data.order ?? 0, b.data.order ?? 0)).map(present),
-    chapters: view.clearance === 'reader' ? [] : model.all('chapter').sort((a, b) => compare(a.data.order ?? 0, b.data.order ?? 0)).map((chapter) => { const done = doneOf(model).find((one) => one.chapter === chapter.id); return { ...present(chapter), book: chapter.data.book ?? null, ...(done ? { done: done.done, ...(done.done ? {} : { not_done: done.missing }) } : {}) }; }),
+    chapters: view.clearance === 'reader' ? [] : model.all('chapter').sort((a, b) => compare(a.data.order ?? 0, b.data.order ?? 0)).map((chapter) => { const mine = done.find((one) => one.chapter === chapter.id); return { ...present(chapter), book: chapter.data.book ?? null, ...(mine ? { done: mine.done, ...(mine.done ? {} : { not_done: mine.missing }) } : {}) }; }),
+    ...(view.full ? { story: storyDone(model, left) } : {}),
     scenes,
     // What a reader is asked to guess at, as far as they have read. Nothing of the answer.
     questions: questionsOf(model).filter((one) => view.clearance !== 'reader' || !ctx.actor.through || (model.scene(ctx.actor.through.split('#')[0]!)?.index ?? -1) < one.reveal.index).map((one) => ({ id: one.id, ask: one.ask, ...(view.clearance === 'reader' ? {} : { record: one.record, revealed_in: one.reveal.id }) })),
@@ -197,6 +241,12 @@ export const planOperations: Operation[] = [
       if (!records.length) throw new RoomError('invalid', 'Give at least one record.');
       const { ops, ids } = planOps(ctx, records);
       if (!ops.length) return { ok: true, unchanged: true, records: ids, snapshot: ctx.snapshot };
+      // The prose follows the plan. To change the plan under it takes a reason and somebody else, since almost everything is then read again.
+      const policy = policyOf(ctx.model.project());
+      if (ctx.actor.kind === 'agent' && !policy.selfReview && policy.approvals > 0) {
+        const mine = altered(ctx, ops);
+        if (mine.length) throw new RoomError('unresolved_gate', `Written scenes rest on ${mine.slice(0, 6).map((one) => `${ctx.model.name(one.id)} [${one.id}]`).join(', ')}. First see whether the prose can be mended to fit the plan. If the plan has to change, put it forward with propose_change: records (all that belong together in one change), and rationale. Somebody else approves it, and every scene is then checked against it.`, { gate: 'plan', records: mine.map((one) => one.id) });
+      }
       const written = ctx.write(ops, { reason: typeof input.reason === 'string' ? input.reason : undefined });
       const model = ctx.model;
       return { ok: true, tx: written.tx, snapshot: written.snapshot, records: ids.map((one) => ({ ...one, rev: model.get(one.id)?.rev ?? null })) };

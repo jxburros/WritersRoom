@@ -113,12 +113,16 @@ describe('the state and the journal', () => {
   it('a reviewer can look at a draft of a reserved scene, and a reservation extended by a coordinator stays its holder\u2019s', () => {
     const room = kitchen();
     const work = room.call(wes, 'claim_work', { scenes: ['s1'] }).assignment.id;
-    const draft = room.call(wes, 'submit_draft', { scene: 's1', assignment: work, text: 'Cal entered the kitchen and sat.' });
+    const draft = room.call(wes, 'submit_draft', { scene: 's1', assignment: work, text: 'Cal entered the kitchen and sat.', partial: true });
     expect(room.call(rev, 'get_coverage', { scene: 's1', revision: draft.revision }).items).toHaveLength(1);
     expect(room.call(rev, 'validate', { scenes: ['s1'], revision: draft.revision }).findings.length).toBeGreaterThan(0);
     room.call(actor('Cora', ['coordinator'], 'human'), 'claim_work', { assignment: work, minutes: 90 });
-    expect(room.call(wes, 'submit_draft', { scene: 's1', assignment: work, text: 'Cal entered the kitchen and stood.' }).ok).toBe(true);
+    expect(room.call(wes, 'submit_draft', { scene: 's1', assignment: work, text: 'Cal entered the kitchen and stood.', partial: true }).ok).toBe(true);
     expect(code(() => room.call(actor('Yan', ['writer']), 'submit_draft', { scene: 's1', text: 'Mine now.' }))).toBe('leased');
+    // A finished draft is nobody's to keep.
+    room.call(wes, 'submit_draft', { scene: 's1', assignment: work, text: 'Cal entered the kitchen and stood there.' });
+    expect(room.call(actor('Yan', ['writer']), 'submit_draft', { scene: 's1', text: 'Mine now.' }).ok).toBe(true);
+    expect(() => room.call(actor('Cora', ['coordinator'], 'human'), 'claim_work', { assignment: work })).toThrow('handed this in');
   });
 
   it('a merge takes every record that differs, however many', () => {
